@@ -1,0 +1,637 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; connect-src 'self'; base-uri 'none'; form-action 'none'">
+<title>Configure Continuous Export to Log Analytics for Microsoft Defender for Cloud · Bylaw conversion gallery</title>
+<meta name="description" content="Configure streaming export setting of Defender for Cloud data to Log Analytics.">
+<link rel="icon" type="image/png" href="../../bylaw-logo.png">
+<link rel="stylesheet" href="../../gallery.css">
+</head>
+<body>
+<header class="top">
+  <div class="wrap">
+    <a class="brand" href="../../../"><img src="../../bylaw-logo.png" alt="">Bylaw</a>
+    <nav class="links">
+      <a href="../../">Gallery</a>
+      <a href="../../coverage/">Coverage</a>
+      <a href="../../../latest/">Documentation</a>
+    </nav>
+  </div>
+</header>
+<main class="wrap">
+<p class="crumbs"><a href="../../">Gallery</a> &rsaquo; <a href="../../categories/defender-for-cloud/">Defender for Cloud</a> &rsaquo; AzPolicyFactory</p>
+<h1>Configure Continuous Export to Log Analytics for Microsoft Defender for Cloud</h1>
+<p class="badges"><span class="badge status-failed">Breaks a Bylaw check</span> <span class="badge">Policy</span> <span class="badge">DeployIfNotExists</span> <span class="badge">Disabled</span> <span class="badge">Mode All</span> <span class="badge">Version 1.0.0</span></p>
+<div class="description"><p>Configure streaming export setting of Defender for Cloud data to Log Analytics.</p></div>
+<section class="outcome">
+<p>This policy breaks a Bylaw check, so <code>ConvertTo-Bylaw</code> can't convert it as it is:</p><ul class="reasons">
+<li><a href="https://bylaw.cloud/0.11/reference/Diagnostics-BYL6xxx/#byl6013">BYL6013</a> The definition breaks a Bylaw check, so ConvertTo-Bylaw can&#39;t convert it as it is: <a href="https://bylaw.cloud/0.11/reference/Diagnostics-BYL3xxx/#byl3060">BYL3060</a> at properties.policyRule.then.details.roleDefinitionIds[0]: Role definition ID &#39;/providers/Microsoft.Authorization/roleDefinitions/b24988ac-6180-42a0-ab88-20f7382dd24&#39; doesn&#39;t end in a role&#39;s GUID, so it isn&#39;t one Azure can assign.</li>
+</ul>
+</section>
+<div class="panels">
+<div class="panel"><div class="label"><strong>Azure Policy JSON</strong><span>pol-deploy-defender-export-law.json &middot; 592 lines</span></div><pre><code>{
+  <span class="y">&quot;name&quot;</span>: <span class="s">&quot;pol-deploy-defender-export-law&quot;</span>,
+  <span class="y">&quot;properties&quot;</span>: {
+    <span class="y">&quot;displayName&quot;</span>: <span class="s">&quot;Configure Continuous Export to Log Analytics for Microsoft Defender for Cloud&quot;</span>,
+    <span class="y">&quot;mode&quot;</span>: <span class="s">&quot;All&quot;</span>,
+    <span class="y">&quot;description&quot;</span>: <span class="s">&quot;Configure streaming export setting of Defender for Cloud data to Log Analytics.&quot;</span>,
+    <span class="y">&quot;metadata&quot;</span>: {
+      <span class="y">&quot;version&quot;</span>: <span class="s">&quot;1.0.0&quot;</span>,
+      <span class="y">&quot;category&quot;</span>: <span class="s">&quot;Defender for Cloud&quot;</span>
+    },
+    <span class="y">&quot;parameters&quot;</span>: {
+      <span class="y">&quot;effect&quot;</span>: {
+        <span class="y">&quot;type&quot;</span>: <span class="s">&quot;string&quot;</span>,
+        <span class="y">&quot;defaultValue&quot;</span>: <span class="s">&quot;DeployIfNotExists&quot;</span>,
+        <span class="y">&quot;metadata&quot;</span>: {
+          <span class="y">&quot;displayName&quot;</span>: <span class="s">&quot;Effect&quot;</span>,
+          <span class="y">&quot;description&quot;</span>: <span class="s">&quot;Enable or disable the execution of the policy&quot;</span>
+        },
+        <span class="y">&quot;allowedValues&quot;</span>: [
+          <span class="s">&quot;DeployIfNotExists&quot;</span>,
+          <span class="s">&quot;Disabled&quot;</span>
+        ]
+      },
+      <span class="y">&quot;evaluationDelay&quot;</span>: {
+        <span class="y">&quot;type&quot;</span>: <span class="s">&quot;string&quot;</span>,
+        <span class="y">&quot;metadata&quot;</span>: {
+          <span class="y">&quot;displayName&quot;</span>: <span class="s">&quot;Evaluation Delay&quot;</span>,
+          <span class="y">&quot;description&quot;</span>: <span class="s">&quot;Specifies when the existence of the related resources should be evaluated. The delay is only used for evaluations that are a result of a create or update resource request. Allowed values are AfterProvisioning, AfterProvisioningSuccess, AfterProvisioningFailure, or an ISO 8601 duration between 0 and 360 minutes.&quot;</span>
+        },
+        <span class="y">&quot;defaultValue&quot;</span>: <span class="s">&quot;AfterProvisioning&quot;</span>
+      },
+      <span class="y">&quot;automationName&quot;</span>: {
+        <span class="y">&quot;type&quot;</span>: <span class="s">&quot;String&quot;</span>,
+        <span class="y">&quot;metadata&quot;</span>: {
+          <span class="y">&quot;displayName&quot;</span>: <span class="s">&quot;Automation name&quot;</span>,
+          <span class="y">&quot;description&quot;</span>: <span class="s">&quot;The name of the Defender for Cloud continuous export configuration.&quot;</span>
+        },
+        <span class="y">&quot;defaultValue&quot;</span>: <span class="s">&quot;ExportToWorkspace&quot;</span>
+      },
+      <span class="y">&quot;resourceGroupName&quot;</span>: {
+        <span class="y">&quot;type&quot;</span>: <span class="s">&quot;String&quot;</span>,
+        <span class="y">&quot;metadata&quot;</span>: {
+          <span class="y">&quot;displayName&quot;</span>: <span class="s">&quot;Resource group name&quot;</span>,
+          <span class="y">&quot;description&quot;</span>: <span class="s">&quot;The resource group name where the export configuration will reside.&quot;</span>
+        }
+      },
+      <span class="y">&quot;location&quot;</span>: {
+        <span class="y">&quot;type&quot;</span>: <span class="s">&quot;String&quot;</span>,
+        <span class="y">&quot;metadata&quot;</span>: {
+          <span class="y">&quot;displayName&quot;</span>: <span class="s">&quot;Location&quot;</span>,
+          <span class="y">&quot;description&quot;</span>: <span class="s">&quot;The location where the resource group and the export configuration are created.&quot;</span>,
+          <span class="y">&quot;strongType&quot;</span>: <span class="s">&quot;location&quot;</span>
+        },
+        <span class="y">&quot;defaultValue&quot;</span>: <span class="s">&quot;australiaeast&quot;</span>
+      },
+      <span class="y">&quot;logAnalyticsWorkspaceId&quot;</span>: {
+        <span class="y">&quot;type&quot;</span>: <span class="s">&quot;String&quot;</span>,
+        <span class="y">&quot;metadata&quot;</span>: {
+          <span class="y">&quot;displayName&quot;</span>: <span class="s">&quot;Log Analytics workspace&quot;</span>,
+          <span class="y">&quot;description&quot;</span>: <span class="s">&quot;The Log Analytics workspace where Defender for Cloud data will be exported.&quot;</span>,
+          <span class="y">&quot;strongType&quot;</span>: <span class="s">&quot;Microsoft.OperationalInsights/workspaces&quot;</span>
+        }
+      },
+      <span class="y">&quot;exportSecurityRecommendations&quot;</span>: {
+        <span class="y">&quot;type&quot;</span>: <span class="s">&quot;Boolean&quot;</span>,
+        <span class="y">&quot;metadata&quot;</span>: {
+          <span class="y">&quot;displayName&quot;</span>: <span class="s">&quot;Export security recommendations&quot;</span>,
+          <span class="y">&quot;description&quot;</span>: <span class="s">&quot;Export individual security recommendations with all categories and all severity levels.&quot;</span>
+        },
+        <span class="y">&quot;defaultValue&quot;</span>: <span class="l">true</span>
+      },
+      <span class="y">&quot;exportSecureScore&quot;</span>: {
+        <span class="y">&quot;type&quot;</span>: <span class="s">&quot;Boolean&quot;</span>,
+        <span class="y">&quot;metadata&quot;</span>: {
+          <span class="y">&quot;displayName&quot;</span>: <span class="s">&quot;Export secure score&quot;</span>,
+          <span class="y">&quot;description&quot;</span>: <span class="s">&quot;Export overall secure score and all secure score controls.&quot;</span>
+        },
+        <span class="y">&quot;defaultValue&quot;</span>: <span class="l">true</span>
+      },
+      <span class="y">&quot;exportSecurityAlerts&quot;</span>: {
+        <span class="y">&quot;type&quot;</span>: <span class="s">&quot;Boolean&quot;</span>,
+        <span class="y">&quot;metadata&quot;</span>: {
+          <span class="y">&quot;displayName&quot;</span>: <span class="s">&quot;Export security alerts&quot;</span>,
+          <span class="y">&quot;description&quot;</span>: <span class="s">&quot;Export all security alerts. Alerts are only exported as streaming updates.&quot;</span>
+        },
+        <span class="y">&quot;defaultValue&quot;</span>: <span class="l">true</span>
+      },
+      <span class="y">&quot;exportRegulatoryCompliance&quot;</span>: {
+        <span class="y">&quot;type&quot;</span>: <span class="s">&quot;Boolean&quot;</span>,
+        <span class="y">&quot;metadata&quot;</span>: {
+          <span class="y">&quot;displayName&quot;</span>: <span class="s">&quot;Export regulatory compliance&quot;</span>,
+          <span class="y">&quot;description&quot;</span>: <span class="s">&quot;Export all regulatory compliance assessments.&quot;</span>
+        },
+        <span class="y">&quot;defaultValue&quot;</span>: <span class="l">true</span>
+      },
+      <span class="y">&quot;exportSecurityAttackPaths&quot;</span>: {
+        <span class="y">&quot;type&quot;</span>: <span class="s">&quot;Boolean&quot;</span>,
+        <span class="y">&quot;metadata&quot;</span>: {
+          <span class="y">&quot;displayName&quot;</span>: <span class="s">&quot;Export security attack paths&quot;</span>,
+          <span class="y">&quot;description&quot;</span>: <span class="s">&quot;Export all security attack paths.&quot;</span>
+        },
+        <span class="y">&quot;defaultValue&quot;</span>: <span class="l">true</span>
+      },
+      <span class="y">&quot;exportStreamingUpdates&quot;</span>: {
+        <span class="y">&quot;type&quot;</span>: <span class="s">&quot;Boolean&quot;</span>,
+        <span class="y">&quot;metadata&quot;</span>: {
+          <span class="y">&quot;displayName&quot;</span>: <span class="s">&quot;Export frequency: streaming updates&quot;</span>,
+          <span class="y">&quot;description&quot;</span>: <span class="s">&quot;Export updates in real-time.&quot;</span>
+        },
+        <span class="y">&quot;defaultValue&quot;</span>: <span class="l">true</span>
+      },
+      <span class="y">&quot;exportSnapshots&quot;</span>: {
+        <span class="y">&quot;type&quot;</span>: <span class="s">&quot;Boolean&quot;</span>,
+        <span class="y">&quot;metadata&quot;</span>: {
+          <span class="y">&quot;displayName&quot;</span>: <span class="s">&quot;Export frequency: snapshots&quot;</span>,
+          <span class="y">&quot;description&quot;</span>: <span class="s">&quot;Export a weekly snapshot of the selected data types. Not supported for security alerts.&quot;</span>
+        },
+        <span class="y">&quot;defaultValue&quot;</span>: <span class="l">true</span>
+      }
+    },
+    <span class="y">&quot;policyRule&quot;</span>: {
+      <span class="y">&quot;if&quot;</span>: {
+        <span class="y">&quot;field&quot;</span>: <span class="s">&quot;type&quot;</span>,
+        <span class="y">&quot;equals&quot;</span>: <span class="s">&quot;Microsoft.Resources/subscriptions&quot;</span>
+      },
+      <span class="y">&quot;then&quot;</span>: {
+        <span class="y">&quot;effect&quot;</span>: <span class="s">&quot;[parameters(&#39;effect&#39;)]&quot;</span>,
+        <span class="y">&quot;details&quot;</span>: {
+          <span class="y">&quot;type&quot;</span>: <span class="s">&quot;Microsoft.Security/automations&quot;</span>,
+          <span class="y">&quot;name&quot;</span>: <span class="s">&quot;[parameters(&#39;automationName&#39;)]&quot;</span>,
+          <span class="y">&quot;existenceScope&quot;</span>: <span class="s">&quot;resourcegroup&quot;</span>,
+          <span class="y">&quot;ResourceGroupName&quot;</span>: <span class="s">&quot;[parameters(&#39;resourceGroupName&#39;)]&quot;</span>,
+          <span class="y">&quot;deploymentScope&quot;</span>: <span class="s">&quot;subscription&quot;</span>,
+          <span class="y">&quot;evaluationDelay&quot;</span>: <span class="s">&quot;[parameters(&#39;evaluationDelay&#39;)]&quot;</span>,
+          <span class="y">&quot;roleDefinitionIds&quot;</span>: [
+            <span class="s">&quot;/providers/Microsoft.Authorization/roleDefinitions/b24988ac-6180-42a0-ab88-20f7382dd24&quot;</span>
+          ],
+          <span class="y">&quot;existenceCondition&quot;</span>: {
+            <span class="y">&quot;allOf&quot;</span>: [
+              {
+                <span class="y">&quot;field&quot;</span>: <span class="s">&quot;Microsoft.Security/automations/isEnabled&quot;</span>,
+                <span class="y">&quot;equals&quot;</span>: <span class="l">true</span>
+              },
+              {
+                <span class="y">&quot;count&quot;</span>: {
+                  <span class="y">&quot;field&quot;</span>: <span class="s">&quot;Microsoft.Security/automations/actions[*]&quot;</span>,
+                  <span class="y">&quot;where&quot;</span>: {
+                    <span class="y">&quot;allOf&quot;</span>: [
+                      {
+                        <span class="y">&quot;field&quot;</span>: <span class="s">&quot;Microsoft.Security/automations/actions[*].actionType&quot;</span>,
+                        <span class="y">&quot;equals&quot;</span>: <span class="s">&quot;Workspace&quot;</span>
+                      },
+                      {
+                        <span class="y">&quot;field&quot;</span>: <span class="s">&quot;Microsoft.Security/automations/actions[*].Workspace.workspaceResourceId&quot;</span>,
+                        <span class="y">&quot;equals&quot;</span>: <span class="s">&quot;[parameters(&#39;logAnalyticsWorkspaceId&#39;)]&quot;</span>
+                      }
+                    ]
+                  }
+                },
+                <span class="y">&quot;greaterOrEquals&quot;</span>: <span class="l">1</span>
+              },
+              {
+                <span class="y">&quot;count&quot;</span>: {
+                  <span class="y">&quot;field&quot;</span>: <span class="s">&quot;Microsoft.Security/automations/sources[*]&quot;</span>
+                },
+                <span class="y">&quot;equals&quot;</span>: <span class="s">&quot;[length(concat(if(and(parameters(&#39;exportSecurityRecommendations&#39;), parameters(&#39;exportStreamingUpdates&#39;)), createArray(&#39;Assessments&#39;), createArray()), if(and(parameters(&#39;exportSecurityRecommendations&#39;), parameters(&#39;exportSnapshots&#39;)), createArray(&#39;AssessmentsSnapshot&#39;), createArray()), if(and(parameters(&#39;exportSecureScore&#39;), parameters(&#39;exportStreamingUpdates&#39;)), createArray(&#39;SecureScores&#39;, &#39;SecureScoreControls&#39;), createArray()), if(and(parameters(&#39;exportSecureScore&#39;), parameters(&#39;exportSnapshots&#39;)), createArray(&#39;SecureScoresSnapshot&#39;, &#39;SecureScoreControlsSnapshot&#39;), createArray()), if(and(parameters(&#39;exportSecurityAlerts&#39;), parameters(&#39;exportStreamingUpdates&#39;)), createArray(&#39;Alerts&#39;), createArray()), if(and(parameters(&#39;exportRegulatoryCompliance&#39;), parameters(&#39;exportStreamingUpdates&#39;)), createArray(&#39;RegulatoryComplianceAssessment&#39;), createArray()), if(and(parameters(&#39;exportRegulatoryCompliance&#39;), parameters(&#39;exportSnapshots&#39;)), createArray(&#39;RegulatoryComplianceAssessmentSnapshot&#39;), createArray()), if(and(parameters(&#39;exportSecurityAttackPaths&#39;), parameters(&#39;exportStreamingUpdates&#39;)), createArray(&#39;AttackPaths&#39;), createArray()), if(and(parameters(&#39;exportSecurityAttackPaths&#39;), parameters(&#39;exportSnapshots&#39;)), createArray(&#39;AttackPathsSnapshot&#39;), createArray())))]&quot;</span>
+              },
+              {
+                <span class="y">&quot;count&quot;</span>: {
+                  <span class="y">&quot;field&quot;</span>: <span class="s">&quot;Microsoft.Security/automations/sources[*]&quot;</span>,
+                  <span class="y">&quot;where&quot;</span>: {
+                    <span class="y">&quot;field&quot;</span>: <span class="s">&quot;Microsoft.Security/automations/sources[*].eventSource&quot;</span>,
+                    <span class="y">&quot;in&quot;</span>: <span class="s">&quot;[concat(if(and(parameters(&#39;exportSecurityRecommendations&#39;), parameters(&#39;exportStreamingUpdates&#39;)), createArray(&#39;Assessments&#39;), createArray()), if(and(parameters(&#39;exportSecurityRecommendations&#39;), parameters(&#39;exportSnapshots&#39;)), createArray(&#39;AssessmentsSnapshot&#39;), createArray()), if(and(parameters(&#39;exportSecureScore&#39;), parameters(&#39;exportStreamingUpdates&#39;)), createArray(&#39;SecureScores&#39;, &#39;SecureScoreControls&#39;), createArray()), if(and(parameters(&#39;exportSecureScore&#39;), parameters(&#39;exportSnapshots&#39;)), createArray(&#39;SecureScoresSnapshot&#39;, &#39;SecureScoreControlsSnapshot&#39;), createArray()), if(and(parameters(&#39;exportSecurityAlerts&#39;), parameters(&#39;exportStreamingUpdates&#39;)), createArray(&#39;Alerts&#39;), createArray()), if(and(parameters(&#39;exportRegulatoryCompliance&#39;), parameters(&#39;exportStreamingUpdates&#39;)), createArray(&#39;RegulatoryComplianceAssessment&#39;), createArray()), if(and(parameters(&#39;exportRegulatoryCompliance&#39;), parameters(&#39;exportSnapshots&#39;)), createArray(&#39;RegulatoryComplianceAssessmentSnapshot&#39;), createArray()), if(and(parameters(&#39;exportSecurityAttackPaths&#39;), parameters(&#39;exportStreamingUpdates&#39;)), createArray(&#39;AttackPaths&#39;), createArray()), if(and(parameters(&#39;exportSecurityAttackPaths&#39;), parameters(&#39;exportSnapshots&#39;)), createArray(&#39;AttackPathsSnapshot&#39;), createArray()))]&quot;</span>
+                  }
+                },
+                <span class="y">&quot;equals&quot;</span>: <span class="s">&quot;[length(concat(if(and(parameters(&#39;exportSecurityRecommendations&#39;), parameters(&#39;exportStreamingUpdates&#39;)), createArray(&#39;Assessments&#39;), createArray()), if(and(parameters(&#39;exportSecurityRecommendations&#39;), parameters(&#39;exportSnapshots&#39;)), createArray(&#39;AssessmentsSnapshot&#39;), createArray()), if(and(parameters(&#39;exportSecureScore&#39;), parameters(&#39;exportStreamingUpdates&#39;)), createArray(&#39;SecureScores&#39;, &#39;SecureScoreControls&#39;), createArray()), if(and(parameters(&#39;exportSecureScore&#39;), parameters(&#39;exportSnapshots&#39;)), createArray(&#39;SecureScoresSnapshot&#39;, &#39;SecureScoreControlsSnapshot&#39;), createArray()), if(and(parameters(&#39;exportSecurityAlerts&#39;), parameters(&#39;exportStreamingUpdates&#39;)), createArray(&#39;Alerts&#39;), createArray()), if(and(parameters(&#39;exportRegulatoryCompliance&#39;), parameters(&#39;exportStreamingUpdates&#39;)), createArray(&#39;RegulatoryComplianceAssessment&#39;), createArray()), if(and(parameters(&#39;exportRegulatoryCompliance&#39;), parameters(&#39;exportSnapshots&#39;)), createArray(&#39;RegulatoryComplianceAssessmentSnapshot&#39;), createArray()), if(and(parameters(&#39;exportSecurityAttackPaths&#39;), parameters(&#39;exportStreamingUpdates&#39;)), createArray(&#39;AttackPaths&#39;), createArray()), if(and(parameters(&#39;exportSecurityAttackPaths&#39;), parameters(&#39;exportSnapshots&#39;)), createArray(&#39;AttackPathsSnapshot&#39;), createArray())))]&quot;</span>
+              }
+            ]
+          },
+          <span class="y">&quot;deployment&quot;</span>: {
+            <span class="y">&quot;location&quot;</span>: <span class="s">&quot;australiaeast&quot;</span>,
+            <span class="y">&quot;properties&quot;</span>: {
+              <span class="y">&quot;mode&quot;</span>: <span class="s">&quot;incremental&quot;</span>,
+              <span class="y">&quot;template&quot;</span>: {
+                <span class="y">&quot;$schema&quot;</span>: <span class="s">&quot;https://schema.management.azure.com/schemas/2018-05-01/subscriptionDeploymentTemplate.json#&quot;</span>,
+                <span class="y">&quot;contentVersion&quot;</span>: <span class="s">&quot;1.0.0.0&quot;</span>,
+                <span class="y">&quot;parameters&quot;</span>: {
+                  <span class="y">&quot;automationName&quot;</span>: {
+                    <span class="y">&quot;type&quot;</span>: <span class="s">&quot;string&quot;</span>
+                  },
+                  <span class="y">&quot;resourceGroupName&quot;</span>: {
+                    <span class="y">&quot;type&quot;</span>: <span class="s">&quot;string&quot;</span>
+                  },
+                  <span class="y">&quot;location&quot;</span>: {
+                    <span class="y">&quot;type&quot;</span>: <span class="s">&quot;string&quot;</span>
+                  },
+                  <span class="y">&quot;logAnalyticsWorkspaceId&quot;</span>: {
+                    <span class="y">&quot;type&quot;</span>: <span class="s">&quot;string&quot;</span>
+                  },
+                  <span class="y">&quot;exportSecurityRecommendations&quot;</span>: {
+                    <span class="y">&quot;type&quot;</span>: <span class="s">&quot;bool&quot;</span>
+                  },
+                  <span class="y">&quot;exportSecureScore&quot;</span>: {
+                    <span class="y">&quot;type&quot;</span>: <span class="s">&quot;bool&quot;</span>
+                  },
+                  <span class="y">&quot;exportSecurityAlerts&quot;</span>: {
+                    <span class="y">&quot;type&quot;</span>: <span class="s">&quot;bool&quot;</span>
+                  },
+                  <span class="y">&quot;exportRegulatoryCompliance&quot;</span>: {
+                    <span class="y">&quot;type&quot;</span>: <span class="s">&quot;bool&quot;</span>
+                  },
+                  <span class="y">&quot;exportSecurityAttackPaths&quot;</span>: {
+                    <span class="y">&quot;type&quot;</span>: <span class="s">&quot;bool&quot;</span>
+                  },
+                  <span class="y">&quot;exportStreamingUpdates&quot;</span>: {
+                    <span class="y">&quot;type&quot;</span>: <span class="s">&quot;bool&quot;</span>
+                  },
+                  <span class="y">&quot;exportSnapshots&quot;</span>: {
+                    <span class="y">&quot;type&quot;</span>: <span class="s">&quot;bool&quot;</span>
+                  },
+                  <span class="y">&quot;guidValue&quot;</span>: {
+                    <span class="y">&quot;type&quot;</span>: <span class="s">&quot;string&quot;</span>,
+                    <span class="y">&quot;defaultValue&quot;</span>: <span class="s">&quot;[newGuid()]&quot;</span>
+                  }
+                },
+                <span class="y">&quot;variables&quot;</span>: {
+                  <span class="y">&quot;scopeDescription&quot;</span>: <span class="s">&quot;scope for subscription {0}&quot;</span>,
+                  <span class="y">&quot;assessmentRuleSets&quot;</span>: [
+                    {
+                      <span class="y">&quot;rules&quot;</span>: [
+                        {
+                          <span class="y">&quot;propertyJPath&quot;</span>: <span class="s">&quot;type&quot;</span>,
+                          <span class="y">&quot;propertyType&quot;</span>: <span class="s">&quot;String&quot;</span>,
+                          <span class="y">&quot;expectedValue&quot;</span>: <span class="s">&quot;Microsoft.Security/assessments&quot;</span>,
+                          <span class="y">&quot;operator&quot;</span>: <span class="s">&quot;Contains&quot;</span>
+                        },
+                        {
+                          <span class="y">&quot;propertyJPath&quot;</span>: <span class="s">&quot;properties.metadata.recommendationCategory&quot;</span>,
+                          <span class="y">&quot;propertyType&quot;</span>: <span class="s">&quot;String&quot;</span>,
+                          <span class="y">&quot;expectedValue&quot;</span>: <span class="s">&quot;Unknown&quot;</span>,
+                          <span class="y">&quot;operator&quot;</span>: <span class="s">&quot;Equals&quot;</span>
+                        }
+                      ]
+                    },
+                    {
+                      <span class="y">&quot;rules&quot;</span>: [
+                        {
+                          <span class="y">&quot;propertyJPath&quot;</span>: <span class="s">&quot;type&quot;</span>,
+                          <span class="y">&quot;propertyType&quot;</span>: <span class="s">&quot;String&quot;</span>,
+                          <span class="y">&quot;expectedValue&quot;</span>: <span class="s">&quot;Microsoft.Security/assessments&quot;</span>,
+                          <span class="y">&quot;operator&quot;</span>: <span class="s">&quot;Contains&quot;</span>
+                        },
+                        {
+                          <span class="y">&quot;propertyJPath&quot;</span>: <span class="s">&quot;properties.metadata.recommendationCategory&quot;</span>,
+                          <span class="y">&quot;propertyType&quot;</span>: <span class="s">&quot;String&quot;</span>,
+                          <span class="y">&quot;expectedValue&quot;</span>: <span class="s">&quot;SoftwareUpdate&quot;</span>,
+                          <span class="y">&quot;operator&quot;</span>: <span class="s">&quot;Equals&quot;</span>
+                        }
+                      ]
+                    },
+                    {
+                      <span class="y">&quot;rules&quot;</span>: [
+                        {
+                          <span class="y">&quot;propertyJPath&quot;</span>: <span class="s">&quot;type&quot;</span>,
+                          <span class="y">&quot;propertyType&quot;</span>: <span class="s">&quot;String&quot;</span>,
+                          <span class="y">&quot;expectedValue&quot;</span>: <span class="s">&quot;Microsoft.Security/assessments&quot;</span>,
+                          <span class="y">&quot;operator&quot;</span>: <span class="s">&quot;Contains&quot;</span>
+                        },
+                        {
+                          <span class="y">&quot;propertyJPath&quot;</span>: <span class="s">&quot;properties.metadata.recommendationCategory&quot;</span>,
+                          <span class="y">&quot;propertyType&quot;</span>: <span class="s">&quot;String&quot;</span>,
+                          <span class="y">&quot;expectedValue&quot;</span>: <span class="s">&quot;SystemVulnerabilities&quot;</span>,
+                          <span class="y">&quot;operator&quot;</span>: <span class="s">&quot;Equals&quot;</span>
+                        }
+                      ]
+                    },
+                    {
+                      <span class="y">&quot;rules&quot;</span>: [
+                        {
+                          <span class="y">&quot;propertyJPath&quot;</span>: <span class="s">&quot;type&quot;</span>,
+                          <span class="y">&quot;propertyType&quot;</span>: <span class="s">&quot;String&quot;</span>,
+                          <span class="y">&quot;expectedValue&quot;</span>: <span class="s">&quot;Microsoft.Security/assessments&quot;</span>,
+                          <span class="y">&quot;operator&quot;</span>: <span class="s">&quot;Contains&quot;</span>
+                        },
+                        {
+                          <span class="y">&quot;propertyJPath&quot;</span>: <span class="s">&quot;properties.metadata.recommendationCategory&quot;</span>,
+                          <span class="y">&quot;propertyType&quot;</span>: <span class="s">&quot;String&quot;</span>,
+                          <span class="y">&quot;expectedValue&quot;</span>: <span class="s">&quot;CodeVulnerabilities&quot;</span>,
+                          <span class="y">&quot;operator&quot;</span>: <span class="s">&quot;Equals&quot;</span>
+                        }
+                      ]
+                    },
+                    {
+                      <span class="y">&quot;rules&quot;</span>: [
+                        {
+                          <span class="y">&quot;propertyJPath&quot;</span>: <span class="s">&quot;type&quot;</span>,
+                          <span class="y">&quot;propertyType&quot;</span>: <span class="s">&quot;String&quot;</span>,
+                          <span class="y">&quot;expectedValue&quot;</span>: <span class="s">&quot;Microsoft.Security/assessments&quot;</span>,
+                          <span class="y">&quot;operator&quot;</span>: <span class="s">&quot;Contains&quot;</span>
+                        },
+                        {
+                          <span class="y">&quot;propertyJPath&quot;</span>: <span class="s">&quot;properties.metadata.recommendationCategory&quot;</span>,
+                          <span class="y">&quot;propertyType&quot;</span>: <span class="s">&quot;String&quot;</span>,
+                          <span class="y">&quot;expectedValue&quot;</span>: <span class="s">&quot;ApiVulnerabilities&quot;</span>,
+                          <span class="y">&quot;operator&quot;</span>: <span class="s">&quot;Equals&quot;</span>
+                        }
+                      ]
+                    },
+                    {
+                      <span class="y">&quot;rules&quot;</span>: [
+                        {
+                          <span class="y">&quot;propertyJPath&quot;</span>: <span class="s">&quot;type&quot;</span>,
+                          <span class="y">&quot;propertyType&quot;</span>: <span class="s">&quot;String&quot;</span>,
+                          <span class="y">&quot;expectedValue&quot;</span>: <span class="s">&quot;Microsoft.Security/assessments&quot;</span>,
+                          <span class="y">&quot;operator&quot;</span>: <span class="s">&quot;Contains&quot;</span>
+                        },
+                        {
+                          <span class="y">&quot;propertyJPath&quot;</span>: <span class="s">&quot;properties.metadata.recommendationCategory&quot;</span>,
+                          <span class="y">&quot;propertyType&quot;</span>: <span class="s">&quot;String&quot;</span>,
+                          <span class="y">&quot;expectedValue&quot;</span>: <span class="s">&quot;IacVulnerabilities&quot;</span>,
+                          <span class="y">&quot;operator&quot;</span>: <span class="s">&quot;Equals&quot;</span>
+                        }
+                      ]
+                    },
+                    {
+                      <span class="y">&quot;rules&quot;</span>: [
+                        {
+                          <span class="y">&quot;propertyJPath&quot;</span>: <span class="s">&quot;type&quot;</span>,
+                          <span class="y">&quot;propertyType&quot;</span>: <span class="s">&quot;String&quot;</span>,
+                          <span class="y">&quot;expectedValue&quot;</span>: <span class="s">&quot;Microsoft.Security/assessments&quot;</span>,
+                          <span class="y">&quot;operator&quot;</span>: <span class="s">&quot;Contains&quot;</span>
+                        },
+                        {
+                          <span class="y">&quot;propertyJPath&quot;</span>: <span class="s">&quot;properties.metadata.recommendationCategory&quot;</span>,
+                          <span class="y">&quot;propertyType&quot;</span>: <span class="s">&quot;String&quot;</span>,
+                          <span class="y">&quot;expectedValue&quot;</span>: <span class="s">&quot;ExposedSecrets&quot;</span>,
+                          <span class="y">&quot;operator&quot;</span>: <span class="s">&quot;Equals&quot;</span>
+                        }
+                      ]
+                    },
+                    {
+                      <span class="y">&quot;rules&quot;</span>: [
+                        {
+                          <span class="y">&quot;propertyJPath&quot;</span>: <span class="s">&quot;type&quot;</span>,
+                          <span class="y">&quot;propertyType&quot;</span>: <span class="s">&quot;String&quot;</span>,
+                          <span class="y">&quot;expectedValue&quot;</span>: <span class="s">&quot;Microsoft.Security/assessments&quot;</span>,
+                          <span class="y">&quot;operator&quot;</span>: <span class="s">&quot;Contains&quot;</span>
+                        },
+                        {
+                          <span class="y">&quot;propertyJPath&quot;</span>: <span class="s">&quot;properties.metadata.recommendationCategory&quot;</span>,
+                          <span class="y">&quot;propertyType&quot;</span>: <span class="s">&quot;String&quot;</span>,
+                          <span class="y">&quot;expectedValue&quot;</span>: <span class="s">&quot;SystemUpdate&quot;</span>,
+                          <span class="y">&quot;operator&quot;</span>: <span class="s">&quot;Equals&quot;</span>
+                        }
+                      ]
+                    },
+                    {
+                      <span class="y">&quot;rules&quot;</span>: [
+                        {
+                          <span class="y">&quot;propertyJPath&quot;</span>: <span class="s">&quot;type&quot;</span>,
+                          <span class="y">&quot;propertyType&quot;</span>: <span class="s">&quot;String&quot;</span>,
+                          <span class="y">&quot;expectedValue&quot;</span>: <span class="s">&quot;Microsoft.Security/assessments&quot;</span>,
+                          <span class="y">&quot;operator&quot;</span>: <span class="s">&quot;Contains&quot;</span>
+                        },
+                        {
+                          <span class="y">&quot;propertyJPath&quot;</span>: <span class="s">&quot;properties.metadata.recommendationCategory&quot;</span>,
+                          <span class="y">&quot;propertyType&quot;</span>: <span class="s">&quot;String&quot;</span>,
+                          <span class="y">&quot;expectedValue&quot;</span>: <span class="s">&quot;HostMisconfigurations&quot;</span>,
+                          <span class="y">&quot;operator&quot;</span>: <span class="s">&quot;Equals&quot;</span>
+                        }
+                      ]
+                    },
+                    {
+                      <span class="y">&quot;rules&quot;</span>: [
+                        {
+                          <span class="y">&quot;propertyJPath&quot;</span>: <span class="s">&quot;type&quot;</span>,
+                          <span class="y">&quot;propertyType&quot;</span>: <span class="s">&quot;String&quot;</span>,
+                          <span class="y">&quot;expectedValue&quot;</span>: <span class="s">&quot;Microsoft.Security/assessments&quot;</span>,
+                          <span class="y">&quot;operator&quot;</span>: <span class="s">&quot;Contains&quot;</span>
+                        },
+                        {
+                          <span class="y">&quot;propertyJPath&quot;</span>: <span class="s">&quot;properties.metadata.recommendationCategory&quot;</span>,
+                          <span class="y">&quot;propertyType&quot;</span>: <span class="s">&quot;String&quot;</span>,
+                          <span class="y">&quot;expectedValue&quot;</span>: <span class="s">&quot;ServiceUpgrade&quot;</span>,
+                          <span class="y">&quot;operator&quot;</span>: <span class="s">&quot;Equals&quot;</span>
+                        }
+                      ]
+                    },
+                    {
+                      <span class="y">&quot;rules&quot;</span>: [
+                        {
+                          <span class="y">&quot;propertyJPath&quot;</span>: <span class="s">&quot;type&quot;</span>,
+                          <span class="y">&quot;propertyType&quot;</span>: <span class="s">&quot;String&quot;</span>,
+                          <span class="y">&quot;expectedValue&quot;</span>: <span class="s">&quot;Microsoft.Security/assessments&quot;</span>,
+                          <span class="y">&quot;operator&quot;</span>: <span class="s">&quot;Contains&quot;</span>
+                        },
+                        {
+                          <span class="y">&quot;propertyJPath&quot;</span>: <span class="s">&quot;properties.metadata.recommendationCategory&quot;</span>,
+                          <span class="y">&quot;propertyType&quot;</span>: <span class="s">&quot;String&quot;</span>,
+                          <span class="y">&quot;expectedValue&quot;</span>: <span class="s">&quot;AiModelVulnerabilities&quot;</span>,
+                          <span class="y">&quot;operator&quot;</span>: <span class="s">&quot;Equals&quot;</span>
+                        }
+                      ]
+                    }
+                  ],
+                  <span class="y">&quot;alertRuleSets&quot;</span>: [
+                    {
+                      <span class="y">&quot;rules&quot;</span>: [
+                        {
+                          <span class="y">&quot;propertyJPath&quot;</span>: <span class="s">&quot;Severity&quot;</span>,
+                          <span class="y">&quot;propertyType&quot;</span>: <span class="s">&quot;String&quot;</span>,
+                          <span class="y">&quot;expectedValue&quot;</span>: <span class="s">&quot;low&quot;</span>,
+                          <span class="y">&quot;operator&quot;</span>: <span class="s">&quot;Equals&quot;</span>
+                        }
+                      ]
+                    },
+                    {
+                      <span class="y">&quot;rules&quot;</span>: [
+                        {
+                          <span class="y">&quot;propertyJPath&quot;</span>: <span class="s">&quot;Severity&quot;</span>,
+                          <span class="y">&quot;propertyType&quot;</span>: <span class="s">&quot;String&quot;</span>,
+                          <span class="y">&quot;expectedValue&quot;</span>: <span class="s">&quot;medium&quot;</span>,
+                          <span class="y">&quot;operator&quot;</span>: <span class="s">&quot;Equals&quot;</span>
+                        }
+                      ]
+                    },
+                    {
+                      <span class="y">&quot;rules&quot;</span>: [
+                        {
+                          <span class="y">&quot;propertyJPath&quot;</span>: <span class="s">&quot;Severity&quot;</span>,
+                          <span class="y">&quot;propertyType&quot;</span>: <span class="s">&quot;String&quot;</span>,
+                          <span class="y">&quot;expectedValue&quot;</span>: <span class="s">&quot;high&quot;</span>,
+                          <span class="y">&quot;operator&quot;</span>: <span class="s">&quot;Equals&quot;</span>
+                        }
+                      ]
+                    },
+                    {
+                      <span class="y">&quot;rules&quot;</span>: [
+                        {
+                          <span class="y">&quot;propertyJPath&quot;</span>: <span class="s">&quot;Severity&quot;</span>,
+                          <span class="y">&quot;propertyType&quot;</span>: <span class="s">&quot;String&quot;</span>,
+                          <span class="y">&quot;expectedValue&quot;</span>: <span class="s">&quot;informational&quot;</span>,
+                          <span class="y">&quot;operator&quot;</span>: <span class="s">&quot;Equals&quot;</span>
+                        }
+                      ]
+                    }
+                  ],
+                  <span class="y">&quot;attackPathRuleSets&quot;</span>: [
+                    {
+                      <span class="y">&quot;rules&quot;</span>: [
+                        {
+                          <span class="y">&quot;propertyJPath&quot;</span>: <span class="s">&quot;attackPath.riskLevel&quot;</span>,
+                          <span class="y">&quot;propertyType&quot;</span>: <span class="s">&quot;String&quot;</span>,
+                          <span class="y">&quot;expectedValue&quot;</span>: <span class="s">&quot;Low&quot;</span>,
+                          <span class="y">&quot;operator&quot;</span>: <span class="s">&quot;Equals&quot;</span>
+                        }
+                      ]
+                    },
+                    {
+                      <span class="y">&quot;rules&quot;</span>: [
+                        {
+                          <span class="y">&quot;propertyJPath&quot;</span>: <span class="s">&quot;attackPath.riskLevel&quot;</span>,
+                          <span class="y">&quot;propertyType&quot;</span>: <span class="s">&quot;String&quot;</span>,
+                          <span class="y">&quot;expectedValue&quot;</span>: <span class="s">&quot;Medium&quot;</span>,
+                          <span class="y">&quot;operator&quot;</span>: <span class="s">&quot;Equals&quot;</span>
+                        }
+                      ]
+                    },
+                    {
+                      <span class="y">&quot;rules&quot;</span>: [
+                        {
+                          <span class="y">&quot;propertyJPath&quot;</span>: <span class="s">&quot;attackPath.riskLevel&quot;</span>,
+                          <span class="y">&quot;propertyType&quot;</span>: <span class="s">&quot;String&quot;</span>,
+                          <span class="y">&quot;expectedValue&quot;</span>: <span class="s">&quot;High&quot;</span>,
+                          <span class="y">&quot;operator&quot;</span>: <span class="s">&quot;Equals&quot;</span>
+                        }
+                      ]
+                    },
+                    {
+                      <span class="y">&quot;rules&quot;</span>: [
+                        {
+                          <span class="y">&quot;propertyJPath&quot;</span>: <span class="s">&quot;attackPath.riskLevel&quot;</span>,
+                          <span class="y">&quot;propertyType&quot;</span>: <span class="s">&quot;String&quot;</span>,
+                          <span class="y">&quot;expectedValue&quot;</span>: <span class="s">&quot;Critical&quot;</span>,
+                          <span class="y">&quot;operator&quot;</span>: <span class="s">&quot;Equals&quot;</span>
+                        }
+                      ]
+                    }
+                  ],
+                  <span class="y">&quot;enabledSources&quot;</span>: <span class="s">&quot;[concat(if(and(parameters(&#39;exportSecurityRecommendations&#39;), parameters(&#39;exportStreamingUpdates&#39;)), createArray(createObject(&#39;eventSource&#39;, &#39;Assessments&#39;, &#39;ruleSets&#39;, variables(&#39;assessmentRuleSets&#39;))), createArray()), if(and(parameters(&#39;exportSecurityRecommendations&#39;), parameters(&#39;exportSnapshots&#39;)), createArray(createObject(&#39;eventSource&#39;, &#39;AssessmentsSnapshot&#39;, &#39;ruleSets&#39;, variables(&#39;assessmentRuleSets&#39;))), createArray()), if(and(parameters(&#39;exportSecureScore&#39;), parameters(&#39;exportStreamingUpdates&#39;)), createArray(createObject(&#39;eventSource&#39;, &#39;SecureScores&#39;), createObject(&#39;eventSource&#39;, &#39;SecureScoreControls&#39;)), createArray()), if(and(parameters(&#39;exportSecureScore&#39;), parameters(&#39;exportSnapshots&#39;)), createArray(createObject(&#39;eventSource&#39;, &#39;SecureScoresSnapshot&#39;), createObject(&#39;eventSource&#39;, &#39;SecureScoreControlsSnapshot&#39;)), createArray()), if(and(parameters(&#39;exportSecurityAlerts&#39;), parameters(&#39;exportStreamingUpdates&#39;)), createArray(createObject(&#39;eventSource&#39;, &#39;Alerts&#39;, &#39;ruleSets&#39;, variables(&#39;alertRuleSets&#39;))), createArray()), if(and(parameters(&#39;exportRegulatoryCompliance&#39;), parameters(&#39;exportStreamingUpdates&#39;)), createArray(createObject(&#39;eventSource&#39;, &#39;RegulatoryComplianceAssessment&#39;)), createArray()), if(and(parameters(&#39;exportRegulatoryCompliance&#39;), parameters(&#39;exportSnapshots&#39;)), createArray(createObject(&#39;eventSource&#39;, &#39;RegulatoryComplianceAssessmentSnapshot&#39;)), createArray()), if(and(parameters(&#39;exportSecurityAttackPaths&#39;), parameters(&#39;exportStreamingUpdates&#39;)), createArray(createObject(&#39;eventSource&#39;, &#39;AttackPaths&#39;, &#39;ruleSets&#39;, variables(&#39;attackPathRuleSets&#39;))), createArray()), if(and(parameters(&#39;exportSecurityAttackPaths&#39;), parameters(&#39;exportSnapshots&#39;)), createArray(createObject(&#39;eventSource&#39;, &#39;AttackPathsSnapshot&#39;, &#39;ruleSets&#39;, variables(&#39;attackPathRuleSets&#39;))), createArray()))]&quot;</span>
+                },
+                <span class="y">&quot;resources&quot;</span>: [
+                  {
+                    <span class="y">&quot;name&quot;</span>: <span class="s">&quot;[parameters(&#39;resourceGroupName&#39;)]&quot;</span>,
+                    <span class="y">&quot;type&quot;</span>: <span class="s">&quot;Microsoft.Resources/resourceGroups&quot;</span>,
+                    <span class="y">&quot;apiVersion&quot;</span>: <span class="s">&quot;2019-10-01&quot;</span>,
+                    <span class="y">&quot;location&quot;</span>: <span class="s">&quot;[parameters(&#39;location&#39;)]&quot;</span>
+                  },
+                  {
+                    <span class="y">&quot;type&quot;</span>: <span class="s">&quot;Microsoft.Resources/deployments&quot;</span>,
+                    <span class="y">&quot;apiVersion&quot;</span>: <span class="s">&quot;2019-10-01&quot;</span>,
+                    <span class="y">&quot;name&quot;</span>: <span class="s">&quot;[concat(&#39;nestedAutomationDeployment&#39;, &#39;_&#39;, parameters(&#39;guidValue&#39;))]&quot;</span>,
+                    <span class="y">&quot;resourceGroup&quot;</span>: <span class="s">&quot;[parameters(&#39;resourceGroupName&#39;)]&quot;</span>,
+                    <span class="y">&quot;dependsOn&quot;</span>: [
+                      <span class="s">&quot;[resourceId(&#39;Microsoft.Resources/resourceGroups/&#39;, parameters(&#39;resourceGroupName&#39;))]&quot;</span>
+                    ],
+                    <span class="y">&quot;properties&quot;</span>: {
+                      <span class="y">&quot;mode&quot;</span>: <span class="s">&quot;Incremental&quot;</span>,
+                      <span class="y">&quot;template&quot;</span>: {
+                        <span class="y">&quot;$schema&quot;</span>: <span class="s">&quot;https://schema.management.azure.com/schemas/2019-04-01/deploymentTemplate.json#&quot;</span>,
+                        <span class="y">&quot;contentVersion&quot;</span>: <span class="s">&quot;1.0.0.0&quot;</span>,
+                        <span class="y">&quot;parameters&quot;</span>: {},
+                        <span class="y">&quot;variables&quot;</span>: {},
+                        <span class="y">&quot;resources&quot;</span>: [
+                          {
+                            <span class="y">&quot;apiVersion&quot;</span>: <span class="s">&quot;2023-12-01-preview&quot;</span>,
+                            <span class="y">&quot;location&quot;</span>: <span class="s">&quot;[parameters(&#39;location&#39;)]&quot;</span>,
+                            <span class="y">&quot;name&quot;</span>: <span class="s">&quot;[parameters(&#39;automationName&#39;)]&quot;</span>,
+                            <span class="y">&quot;type&quot;</span>: <span class="s">&quot;Microsoft.Security/automations&quot;</span>,
+                            <span class="y">&quot;tags&quot;</span>: {},
+                            <span class="y">&quot;properties&quot;</span>: {
+                              <span class="y">&quot;description&quot;</span>: <span class="s">&quot;Continuous export of Microsoft Defender for Cloud data to Log Analytics workspace&quot;</span>,
+                              <span class="y">&quot;isEnabled&quot;</span>: <span class="l">true</span>,
+                              <span class="y">&quot;scopes&quot;</span>: [
+                                {
+                                  <span class="y">&quot;description&quot;</span>: <span class="s">&quot;[replace(variables(&#39;scopeDescription&#39;), &#39;{0}&#39;, subscription().subscriptionId)]&quot;</span>,
+                                  <span class="y">&quot;scopePath&quot;</span>: <span class="s">&quot;[subscription().id]&quot;</span>
+                                }
+                              ],
+                              <span class="y">&quot;sources&quot;</span>: <span class="s">&quot;[variables(&#39;enabledSources&#39;)]&quot;</span>,
+                              <span class="y">&quot;actions&quot;</span>: [
+                                {
+                                  <span class="y">&quot;actionType&quot;</span>: <span class="s">&quot;Workspace&quot;</span>,
+                                  <span class="y">&quot;workspaceResourceId&quot;</span>: <span class="s">&quot;[parameters(&#39;logAnalyticsWorkspaceId&#39;)]&quot;</span>
+                                }
+                              ]
+                            }
+                          }
+                        ]
+                      }
+                    }
+                  }
+                ],
+                <span class="y">&quot;outputs&quot;</span>: {
+                  <span class="y">&quot;automationResourceId&quot;</span>: {
+                    <span class="y">&quot;type&quot;</span>: <span class="s">&quot;string&quot;</span>,
+                    <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[resourceId(subscription().subscriptionId, parameters(&#39;resourceGroupName&#39;), &#39;Microsoft.Security/automations&#39;, parameters(&#39;automationName&#39;))]&quot;</span>
+                  }
+                }
+              },
+              <span class="y">&quot;parameters&quot;</span>: {
+                <span class="y">&quot;automationName&quot;</span>: {
+                  <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[parameters(&#39;automationName&#39;)]&quot;</span>
+                },
+                <span class="y">&quot;resourceGroupName&quot;</span>: {
+                  <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[parameters(&#39;resourceGroupName&#39;)]&quot;</span>
+                },
+                <span class="y">&quot;location&quot;</span>: {
+                  <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[parameters(&#39;location&#39;)]&quot;</span>
+                },
+                <span class="y">&quot;logAnalyticsWorkspaceId&quot;</span>: {
+                  <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[parameters(&#39;logAnalyticsWorkspaceId&#39;)]&quot;</span>
+                },
+                <span class="y">&quot;exportSecurityRecommendations&quot;</span>: {
+                  <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[parameters(&#39;exportSecurityRecommendations&#39;)]&quot;</span>
+                },
+                <span class="y">&quot;exportSecureScore&quot;</span>: {
+                  <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[parameters(&#39;exportSecureScore&#39;)]&quot;</span>
+                },
+                <span class="y">&quot;exportSecurityAlerts&quot;</span>: {
+                  <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[parameters(&#39;exportSecurityAlerts&#39;)]&quot;</span>
+                },
+                <span class="y">&quot;exportRegulatoryCompliance&quot;</span>: {
+                  <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[parameters(&#39;exportRegulatoryCompliance&#39;)]&quot;</span>
+                },
+                <span class="y">&quot;exportSecurityAttackPaths&quot;</span>: {
+                  <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[parameters(&#39;exportSecurityAttackPaths&#39;)]&quot;</span>
+                },
+                <span class="y">&quot;exportStreamingUpdates&quot;</span>: {
+                  <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[parameters(&#39;exportStreamingUpdates&#39;)]&quot;</span>
+                },
+                <span class="y">&quot;exportSnapshots&quot;</span>: {
+                  <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[parameters(&#39;exportSnapshots&#39;)]&quot;</span>
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+}</code></pre></div>
+</div>
+<p class="source">Source: <a href="https://github.com/Azure/AzPolicyFactory/blob/12ca5a90a26cf667fa34ce9bb26252c1755e037b/policyDefinitions/mdc/pol-deploy-defender-export-law.json">policyDefinitions/mdc/pol-deploy-defender-export-law.json</a> in Azure/AzPolicyFactory, under the <a href="../../notices/">MIT licence</a>.</p>
+
+</main>
+<footer>
+  <div class="wrap">
+    <span>Converted by Bylaw 0.11.0-beta from AzPolicyFactory at <a href="https://github.com/Azure/AzPolicyFactory/tree/12ca5a90a26cf667fa34ce9bb26252c1755e037b">12ca5a9</a>.</span>
+    <span><a href="../../notices/">Notices</a> · Bylaw is free and open source under the MIT licence.</span>
+  </div>
+</footer>
+</body>
+</html>

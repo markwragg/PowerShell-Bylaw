@@ -1,0 +1,144 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; connect-src 'self'; base-uri 'none'; form-action 'none'">
+<title>Allowed Resource Providers · Bylaw conversion gallery</title>
+<meta name="description" content="This policy enables you to specify which resource providers are allowed.">
+<link rel="icon" type="image/png" href="../../bylaw-logo.png">
+<link rel="stylesheet" href="../../gallery.css">
+</head>
+<body>
+<header class="top">
+  <div class="wrap">
+    <a class="brand" href="../../../"><img src="../../bylaw-logo.png" alt="">Bylaw</a>
+    <nav class="links">
+      <a href="../../">Gallery</a>
+      <a href="../../coverage/">Coverage</a>
+      <a href="../../../latest/">Documentation</a>
+    </nav>
+  </div>
+</header>
+<main class="wrap">
+<p class="crumbs"><a href="../../">Gallery</a> &rsaquo; <a href="../../categories/general/">General</a> &rsaquo; AzPolicyFactory</p>
+<h1>Allowed Resource Providers</h1>
+<p class="badges"><span class="badge status-converted">Converted</span> <span class="badge">Policy</span> <span class="badge">Audit</span> <span class="badge">Deny</span> <span class="badge">Disabled</span> <span class="badge">Mode All</span> <span class="badge">Version 1.0.0</span></p>
+<div class="description"><p>This policy enables you to specify which resource providers are allowed.</p></div>
+<section class="outcome">
+<p><code>ConvertTo-Bylaw</code> converted this policy, and proved that the file compiles back to the same definition.</p>
+</section>
+<div class="panels">
+<div class="panel"><div class="label"><strong>Azure Policy JSON</strong><span>pol-allowed-resource-providers.json &middot; 64 lines</span></div><pre><code>{
+  <span class="y">&quot;name&quot;</span>: <span class="s">&quot;pol-allowed-resource-providers&quot;</span>,
+  <span class="y">&quot;properties&quot;</span>: {
+    <span class="y">&quot;displayName&quot;</span>: <span class="s">&quot;Allowed Resource Providers&quot;</span>,
+    <span class="y">&quot;description&quot;</span>: <span class="s">&quot;This policy enables you to specify which resource providers are allowed.&quot;</span>,
+    <span class="y">&quot;metadata&quot;</span>: {
+      <span class="y">&quot;category&quot;</span>: <span class="s">&quot;General&quot;</span>,
+      <span class="y">&quot;version&quot;</span>: <span class="s">&quot;1.0.0&quot;</span>,
+      <span class="y">&quot;preview&quot;</span>: <span class="l">false</span>,
+      <span class="y">&quot;deprecated&quot;</span>: <span class="l">false</span>
+    },
+    <span class="y">&quot;mode&quot;</span>: <span class="s">&quot;All&quot;</span>,
+    <span class="y">&quot;parameters&quot;</span>: {
+      <span class="y">&quot;effect&quot;</span>: {
+        <span class="y">&quot;type&quot;</span>: <span class="s">&quot;String&quot;</span>,
+        <span class="y">&quot;metadata&quot;</span>: {
+          <span class="y">&quot;displayName&quot;</span>: <span class="s">&quot;Effect&quot;</span>,
+          <span class="y">&quot;description&quot;</span>: <span class="s">&quot;Enable or disable the execution of the policy&quot;</span>
+        },
+        <span class="y">&quot;allowedValues&quot;</span>: [
+          <span class="s">&quot;Audit&quot;</span>,
+          <span class="s">&quot;Deny&quot;</span>,
+          <span class="s">&quot;Disabled&quot;</span>
+        ],
+        <span class="y">&quot;defaultValue&quot;</span>: <span class="s">&quot;Deny&quot;</span>
+      },
+      <span class="y">&quot;allowedResourceProviders&quot;</span>: {
+        <span class="y">&quot;type&quot;</span>: <span class="s">&quot;array&quot;</span>,
+        <span class="y">&quot;metadata&quot;</span>: {
+          <span class="y">&quot;description&quot;</span>: <span class="s">&quot;The resource providers that are allowed to be deployed. Make sure all the resource providers from the default value are included when you specify this parameter.&quot;</span>,
+          <span class="y">&quot;displayName&quot;</span>: <span class="s">&quot;Allowed Resource Providers&quot;</span>
+        },
+        <span class="y">&quot;defaultValue&quot;</span>: [
+          <span class="s">&quot;microsoft.authorization&quot;</span>,
+          <span class="s">&quot;microsoft.resources&quot;</span>,
+          <span class="s">&quot;microsoft.consumption&quot;</span>,
+          <span class="s">&quot;microsoft.policyInsights&quot;</span>,
+          <span class="s">&quot;microsoft.security&quot;</span>,
+          <span class="s">&quot;microsoft.advisor&quot;</span>,
+          <span class="s">&quot;microsoft.subscriptions&quot;</span>,
+          <span class="s">&quot;microsoft.support&quot;</span>
+        ]
+      }
+    },
+    <span class="y">&quot;policyRule&quot;</span>: {
+      <span class="y">&quot;if&quot;</span>: {
+        <span class="y">&quot;not&quot;</span>: {
+          <span class="y">&quot;count&quot;</span>: {
+            <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[parameters(&#39;allowedResourceProviders&#39;)]&quot;</span>,
+            <span class="y">&quot;name&quot;</span>: <span class="s">&quot;rp&quot;</span>,
+            <span class="y">&quot;where&quot;</span>: {
+              <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[field(&#39;type&#39;)]&quot;</span>,
+              <span class="y">&quot;like&quot;</span>: <span class="s">&quot;[concat(current(&#39;rp&#39;), &#39;/*&#39;)]&quot;</span>
+            }
+          },
+          <span class="y">&quot;greater&quot;</span>: <span class="l">0</span>
+        }
+      },
+      <span class="y">&quot;then&quot;</span>: {
+        <span class="y">&quot;effect&quot;</span>: <span class="s">&quot;[parameters(&#39;effect&#39;)]&quot;</span>
+      }
+    }
+  }
+}</code></pre></div>
+<div class="panel"><div class="label"><strong>Bylaw</strong><span>pol-allowed-resource-providers.bylaw.ps1 &middot; 37 lines</span></div><pre><code># Converted from pol-allowed-resource-providers.json by ConvertTo-Bylaw.
+<span class="k">Policy</span> <span class="s">&#39;pol-allowed-resource-providers&#39;</span> {
+
+    <span class="k">Properties</span> @{
+        DisplayName = <span class="s">&#39;Allowed Resource Providers&#39;</span>
+        Description = <span class="s">&#39;This policy enables you to specify which resource providers are allowed.&#39;</span>
+        Category    = <span class="s">&#39;General&#39;</span>
+        Version     = <span class="s">&#39;1.0.0&#39;</span>
+        Preview     = $false
+        Deprecated  = $false
+        Mode        = <span class="s">&#39;All&#39;</span>
+    }
+
+    <span class="k">Parameter</span> Effect @{
+        AllowedValues = @(<span class="s">&#39;Audit&#39;</span>, <span class="s">&#39;Deny&#39;</span>, <span class="s">&#39;Disabled&#39;</span>)
+        Default       = <span class="s">&#39;Deny&#39;</span>
+        DisplayName   = <span class="s">&#39;Effect&#39;</span>
+        Description   = <span class="s">&#39;Enable or disable the execution of the policy&#39;</span>
+    }
+    <span class="k">Parameter</span> AllowedResourceProviders @{
+        Type        = <span class="s">&#39;array&#39;</span>
+        Default     = @(<span class="s">&#39;microsoft.authorization&#39;</span>, <span class="s">&#39;microsoft.resources&#39;</span>, <span class="s">&#39;microsoft.consumption&#39;</span>, <span class="s">&#39;microsoft.policyInsights&#39;</span>, <span class="s">&#39;microsoft.security&#39;</span>, <span class="s">&#39;microsoft.advisor&#39;</span>, <span class="s">&#39;microsoft.subscriptions&#39;</span>, <span class="s">&#39;microsoft.support&#39;</span>)
+        DisplayName = <span class="s">&#39;Allowed Resource Providers&#39;</span>
+        Description = <span class="s">&#39;The resource providers that are allowed to be deployed. Make sure all the resource providers from the default value are included when you specify this parameter.&#39;</span>
+    }
+
+    <span class="k">Resource</span> * {
+
+        <span class="k">Require</span> <span class="s">&#39;type is as required&#39;</span> {
+            <span class="k">Count</span> <span class="p">-Value</span> (<span class="k">Param</span> AllowedResourceProviders) <span class="p">-Name</span> rp <span class="p">-Where</span> {
+                <span class="k">Arm</span> <span class="s">&#39;[field(&#39;&#39;type&#39;&#39;)]&#39;</span> | <span class="k">Must</span> <span class="p">-BeLike</span> (<span class="k">Arm</span> <span class="s">&#39;[concat(current(&#39;&#39;rp&#39;&#39;), &#39;&#39;/*&#39;&#39;)]&#39;</span>)
+            } | <span class="k">Must</span> <span class="p">-BeGreaterThan</span> <span class="l">0</span>
+        }
+    }
+
+    <span class="k">Effect</span> (<span class="k">Param</span> Effect)
+}</code></pre></div>
+</div>
+<p class="source">Source: <a href="https://github.com/Azure/AzPolicyFactory/blob/12ca5a90a26cf667fa34ce9bb26252c1755e037b/policyDefinitions/general/pol-allowed-resource-providers.json">policyDefinitions/general/pol-allowed-resource-providers.json</a> in Azure/AzPolicyFactory, under the <a href="../../notices/">MIT licence</a>.</p>
+
+</main>
+<footer>
+  <div class="wrap">
+    <span>Converted by Bylaw 0.11.0-beta from AzPolicyFactory at <a href="https://github.com/Azure/AzPolicyFactory/tree/12ca5a90a26cf667fa34ce9bb26252c1755e037b">12ca5a9</a>.</span>
+    <span><a href="../../notices/">Notices</a> · Bylaw is free and open source under the MIT licence.</span>
+  </div>
+</footer>
+</body>
+</html>

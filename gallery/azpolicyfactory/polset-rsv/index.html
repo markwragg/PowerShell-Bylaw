@@ -1,0 +1,99 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; connect-src 'self'; base-uri 'none'; form-action 'none'">
+<title>Azure Recovery Services Vault Policy Initiative · Bylaw conversion gallery</title>
+<meta name="description" content="This policy initiative defines the foundation security requirements for Azure Recovery Services Vaults">
+<link rel="icon" type="image/png" href="../../bylaw-logo.png">
+<link rel="stylesheet" href="../../gallery.css">
+</head>
+<body>
+<header class="top">
+  <div class="wrap">
+    <a class="brand" href="../../../"><img src="../../bylaw-logo.png" alt="">Bylaw</a>
+    <nav class="links">
+      <a href="../../">Gallery</a>
+      <a href="../../coverage/">Coverage</a>
+      <a href="../../../latest/">Documentation</a>
+    </nav>
+  </div>
+</header>
+<main class="wrap">
+<p class="crumbs"><a href="../../">Gallery</a> &rsaquo; <a href="../../categories/recovery-services-vault/">Recovery Services Vault</a> &rsaquo; AzPolicyFactory</p>
+<h1>Azure Recovery Services Vault Policy Initiative</h1>
+<p class="badges"><span class="badge status-failed">Breaks a Bylaw check</span> <span class="badge">Initiative</span> <span class="badge">Version 1.0.0</span></p>
+<div class="description"><p>This policy initiative defines the foundation security requirements for Azure Recovery Services Vaults</p></div>
+<section class="outcome">
+<p>This initiative breaks a Bylaw check, so <code>ConvertTo-Bylaw</code> can't convert it as it is:</p><ul class="reasons">
+<li><a href="https://bylaw.cloud/0.11/reference/Diagnostics-BYL6xxx/#byl6013">BYL6013</a> The definition breaks a Bylaw check, so ConvertTo-Bylaw can&#39;t convert it as it is: <a href="https://bylaw.cloud/0.11/reference/Diagnostics-BYL3xxx/#byl3111">BYL3111</a> at properties.policyDefinitions[0].policyDefinitionId: policyDefinitionId &#39;{policyLocationResourceId}/providers/Microsoft.Authorization/policyDefinitions/pol-audit-rsv-private-endpoint&#39; is not a policy definition ID. Azure needs /providers/Microsoft.Authorization/policyDefinitions/&lt;name&gt;, optionally after a management group or subscription scope. If {policyLocationResourceId} is a token your deployment replaces, replace it before converting.</li>
+</ul>
+</section>
+<div class="panels">
+<div class="panel"><div class="label"><strong>Azure Policy JSON</strong><span>polset-rsv.json &middot; 51 lines</span></div><pre><code>{
+  <span class="y">&quot;name&quot;</span>: <span class="s">&quot;polset-rsv&quot;</span>,
+  <span class="y">&quot;properties&quot;</span>: {
+    <span class="y">&quot;displayName&quot;</span>: <span class="s">&quot;Azure Recovery Services Vault Policy Initiative&quot;</span>,
+    <span class="y">&quot;description&quot;</span>: <span class="s">&quot;This policy initiative defines the foundation security requirements for Azure Recovery Services Vaults&quot;</span>,
+    <span class="y">&quot;metadata&quot;</span>: {
+      <span class="y">&quot;category&quot;</span>: <span class="s">&quot;Recovery Services Vault&quot;</span>,
+      <span class="y">&quot;version&quot;</span>: <span class="s">&quot;1.0.0&quot;</span>,
+      <span class="y">&quot;preview&quot;</span>: <span class="l">false</span>,
+      <span class="y">&quot;deprecated&quot;</span>: <span class="l">false</span>
+    },
+    <span class="y">&quot;parameters&quot;</span>: {
+      <span class="y">&quot;RSV-001_Effect&quot;</span>: {
+        <span class="y">&quot;type&quot;</span>: <span class="s">&quot;String&quot;</span>,
+        <span class="y">&quot;metadata&quot;</span>: {
+          <span class="y">&quot;displayName&quot;</span>: <span class="s">&quot;RSV-001 Effect: Azure Recovery Services vaults should use private link for backup&quot;</span>,
+          <span class="y">&quot;description&quot;</span>: <span class="s">&quot;Enable or disable the execution of the policy&quot;</span>
+        },
+        <span class="y">&quot;allowedValues&quot;</span>: [
+          <span class="s">&quot;Audit&quot;</span>,
+          <span class="s">&quot;Disabled&quot;</span>
+        ],
+        <span class="y">&quot;defaultValue&quot;</span>: <span class="s">&quot;Audit&quot;</span>
+      }
+    },
+    <span class="y">&quot;policyDefinitionGroups&quot;</span>: [
+      {
+        <span class="y">&quot;name&quot;</span>: <span class="s">&quot;ISO27001-2013_A.12.2.1&quot;</span>,
+        <span class="y">&quot;additionalMetadataId&quot;</span>: <span class="s">&quot;/providers/Microsoft.PolicyInsights/policyMetadata/ISO27001-2013_A.12.2.1&quot;</span>
+      },
+      {
+        <span class="y">&quot;name&quot;</span>: <span class="s">&quot;CB-AZ-011&quot;</span>
+      }
+    ],
+    <span class="y">&quot;policyDefinitions&quot;</span>: [
+      {
+        <span class="y">&quot;policyDefinitionReferenceId&quot;</span>: <span class="s">&quot;RSV-001&quot;</span>,
+        <span class="y">&quot;policyDefinitionId&quot;</span>: <span class="s">&quot;{policyLocationResourceId}/providers/Microsoft.Authorization/policyDefinitions/pol-audit-rsv-private-endpoint&quot;</span>,
+        <span class="y">&quot;parameters&quot;</span>: {
+          <span class="y">&quot;effect&quot;</span>: {
+            <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[parameters(&#39;RSV-001_Effect&#39;)]&quot;</span>
+          }
+        },
+        <span class="y">&quot;groupNames&quot;</span>: [
+          <span class="s">&quot;ISO27001-2013_A.12.2.1&quot;</span>,
+          <span class="s">&quot;CB-AZ-011&quot;</span>
+        ]
+      }
+    ]
+  }
+}</code></pre></div>
+</div>
+<h2>Members (1)</h2><ul class="members">
+<li><a href="../../azpolicyfactory/pol-audit-rsv-private-endpoint/">Azure Recovery Services vaults should use private link for backup</a></li>
+</ul>
+<p class="source">Source: <a href="https://github.com/Azure/AzPolicyFactory/blob/12ca5a90a26cf667fa34ce9bb26252c1755e037b/policyInitiatives/polset-rsv.json">policyInitiatives/polset-rsv.json</a> in Azure/AzPolicyFactory, under the <a href="../../notices/">MIT licence</a>.</p>
+
+</main>
+<footer>
+  <div class="wrap">
+    <span>Converted by Bylaw 0.11.0-beta from AzPolicyFactory at <a href="https://github.com/Azure/AzPolicyFactory/tree/12ca5a90a26cf667fa34ce9bb26252c1755e037b">12ca5a9</a>.</span>
+    <span><a href="../../notices/">Notices</a> · Bylaw is free and open source under the MIT licence.</span>
+  </div>
+</footer>
+</body>
+</html>

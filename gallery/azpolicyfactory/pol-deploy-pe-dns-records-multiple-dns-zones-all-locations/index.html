@@ -1,0 +1,303 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; connect-src 'self'; base-uri 'none'; form-action 'none'">
+<title>Configure Private Endpoints to use Private DNS Zones (Multiple DNS Zones All Locations) · Bylaw conversion gallery</title>
+<meta name="description" content="This policy creates a Private DNS Group link for a Azure PaaS Private Endpoint Resource that requires DNS records in multiple Private DNS zones.">
+<link rel="icon" type="image/png" href="../../bylaw-logo.png">
+<link rel="stylesheet" href="../../gallery.css">
+</head>
+<body>
+<header class="top">
+  <div class="wrap">
+    <a class="brand" href="../../../"><img src="../../bylaw-logo.png" alt="">Bylaw</a>
+    <nav class="links">
+      <a href="../../">Gallery</a>
+      <a href="../../coverage/">Coverage</a>
+      <a href="../../../latest/">Documentation</a>
+    </nav>
+  </div>
+</header>
+<main class="wrap">
+<p class="crumbs"><a href="../../">Gallery</a> &rsaquo; <a href="../../categories/private-endpoint/">Private Endpoint</a> &rsaquo; AzPolicyFactory</p>
+<h1>Configure Private Endpoints to use Private DNS Zones (Multiple DNS Zones All Locations)</h1>
+<p class="badges"><span class="badge status-converted">Converted</span> <span class="badge">Policy</span> <span class="badge">DeployIfNotExists</span> <span class="badge">Disabled</span> <span class="badge">Mode All</span> <span class="badge">Version 1.0.0</span></p>
+<div class="description"><p>This policy creates a Private DNS Group link for a Azure PaaS Private Endpoint Resource that requires DNS records in multiple Private DNS zones.</p></div>
+<section class="outcome">
+<p><code>ConvertTo-Bylaw</code> converted this policy, and proved that the file compiles back to the same definition.</p>
+</section>
+<div class="panels">
+<div class="panel"><div class="label"><strong>Azure Policy JSON</strong><span>pol-deploy-pe-dns-records-multiple-dns-zones-all-locations.json &middot; 180 lines</span></div><pre><code>{
+  <span class="y">&quot;name&quot;</span>: <span class="s">&quot;pol-deploy-pe-dns-records-multiple-dns-zones-all-locations&quot;</span>,
+  <span class="y">&quot;properties&quot;</span>: {
+    <span class="y">&quot;displayName&quot;</span>: <span class="s">&quot;Configure Private Endpoints to use Private DNS Zones (Multiple DNS Zones All Locations)&quot;</span>,
+    <span class="y">&quot;description&quot;</span>: <span class="s">&quot;This policy creates a Private DNS Group link for a Azure PaaS Private Endpoint Resource that requires DNS records in multiple Private DNS zones.&quot;</span>,
+    <span class="y">&quot;metadata&quot;</span>: {
+      <span class="y">&quot;category&quot;</span>: <span class="s">&quot;Private Endpoint&quot;</span>,
+      <span class="y">&quot;version&quot;</span>: <span class="s">&quot;1.0.0&quot;</span>,
+      <span class="y">&quot;preview&quot;</span>: <span class="l">false</span>,
+      <span class="y">&quot;deprecated&quot;</span>: <span class="l">false</span>
+    },
+    <span class="y">&quot;mode&quot;</span>: <span class="s">&quot;All&quot;</span>,
+    <span class="y">&quot;parameters&quot;</span>: {
+      <span class="y">&quot;evaluationDelay&quot;</span>: {
+        <span class="y">&quot;type&quot;</span>: <span class="s">&quot;string&quot;</span>,
+        <span class="y">&quot;metadata&quot;</span>: {
+          <span class="y">&quot;displayName&quot;</span>: <span class="s">&quot;Evaluation Delay&quot;</span>,
+          <span class="y">&quot;description&quot;</span>: <span class="s">&quot;Specifies when the existence of the related resources should be evaluated. The delay is only used for evaluations that are a result of a create or update resource request. Allowed values are AfterProvisioning, AfterProvisioningSuccess, AfterProvisioningFailure, or an ISO 8601 duration between 0 and 360 minutes.&quot;</span>
+        },
+        <span class="y">&quot;defaultValue&quot;</span>: <span class="s">&quot;AfterProvisioning&quot;</span>
+      },
+      <span class="y">&quot;groupId&quot;</span>: {
+        <span class="y">&quot;type&quot;</span>: <span class="s">&quot;String&quot;</span>,
+        <span class="y">&quot;metadata&quot;</span>: {
+          <span class="y">&quot;displayName&quot;</span>: <span class="s">&quot;Group ID&quot;</span>,
+          <span class="y">&quot;description&quot;</span>: <span class="s">&quot;Target group id (sub resource type) for the private endpoint.&quot;</span>
+        }
+      },
+      <span class="y">&quot;effect&quot;</span>: {
+        <span class="y">&quot;type&quot;</span>: <span class="s">&quot;string&quot;</span>,
+        <span class="y">&quot;metadata&quot;</span>: {
+          <span class="y">&quot;displayName&quot;</span>: <span class="s">&quot;Effect&quot;</span>,
+          <span class="y">&quot;description&quot;</span>: <span class="s">&quot;Enable or disable the execution of the policy&quot;</span>
+        },
+        <span class="y">&quot;allowedValues&quot;</span>: [
+          <span class="s">&quot;DeployIfNotExists&quot;</span>,
+          <span class="s">&quot;Disabled&quot;</span>
+        ],
+        <span class="y">&quot;defaultValue&quot;</span>: <span class="s">&quot;DeployIfNotExists&quot;</span>
+      },
+      <span class="y">&quot;privateDnsZoneIds&quot;</span>: {
+        <span class="y">&quot;metadata&quot;</span>: {
+          <span class="y">&quot;displayName&quot;</span>: <span class="s">&quot;Private DNS Zone Resource IDs&quot;</span>,
+          <span class="y">&quot;description&quot;</span>: <span class="s">&quot;The resource IDs of the private DNS zones&quot;</span>
+        },
+        <span class="y">&quot;type&quot;</span>: <span class="s">&quot;Array&quot;</span>
+      },
+      <span class="y">&quot;privateLinkServiceResourceType&quot;</span>: {
+        <span class="y">&quot;metadata&quot;</span>: {
+          <span class="y">&quot;displayName&quot;</span>: <span class="s">&quot;Private Link Service Resource Type&quot;</span>,
+          <span class="y">&quot;description&quot;</span>: <span class="s">&quot;The resource type of the private link service&quot;</span>
+        },
+        <span class="y">&quot;type&quot;</span>: <span class="s">&quot;String&quot;</span>
+      }
+    },
+    <span class="y">&quot;policyRule&quot;</span>: {
+      <span class="y">&quot;if&quot;</span>: {
+        <span class="y">&quot;allOf&quot;</span>: [
+          {
+            <span class="y">&quot;field&quot;</span>: <span class="s">&quot;type&quot;</span>,
+            <span class="y">&quot;equals&quot;</span>: <span class="s">&quot;Microsoft.Network/privateEndpoints&quot;</span>
+          },
+          {
+            <span class="y">&quot;anyOf&quot;</span>: [
+              {
+                <span class="y">&quot;count&quot;</span>: {
+                  <span class="y">&quot;field&quot;</span>: <span class="s">&quot;Microsoft.Network/privateEndpoints/privateLinkServiceConnections[*]&quot;</span>,
+                  <span class="y">&quot;where&quot;</span>: {
+                    <span class="y">&quot;allOf&quot;</span>: [
+                      {
+                        <span class="y">&quot;field&quot;</span>: <span class="s">&quot;Microsoft.Network/privateEndpoints/privateLinkServiceConnections[*].privateLinkServiceId&quot;</span>,
+                        <span class="y">&quot;contains&quot;</span>: <span class="s">&quot;[parameters(&#39;privateLinkServiceResourceType&#39;)]&quot;</span>
+                      },
+                      {
+                        <span class="y">&quot;field&quot;</span>: <span class="s">&quot;Microsoft.Network/privateEndpoints/privateLinkServiceConnections[*].groupIds[*]&quot;</span>,
+                        <span class="y">&quot;equals&quot;</span>: <span class="s">&quot;[parameters(&#39;groupId&#39;)]&quot;</span>
+                      }
+                    ]
+                  }
+                },
+                <span class="y">&quot;greaterOrEquals&quot;</span>: <span class="l">1</span>
+              },
+              {
+                <span class="y">&quot;count&quot;</span>: {
+                  <span class="y">&quot;field&quot;</span>: <span class="s">&quot;Microsoft.Network/privateEndpoints/manualPrivateLinkServiceConnections[*]&quot;</span>,
+                  <span class="y">&quot;where&quot;</span>: {
+                    <span class="y">&quot;allOf&quot;</span>: [
+                      {
+                        <span class="y">&quot;field&quot;</span>: <span class="s">&quot;Microsoft.Network/privateEndpoints/manualPrivateLinkServiceConnections[*].privateLinkServiceId&quot;</span>,
+                        <span class="y">&quot;contains&quot;</span>: <span class="s">&quot;[parameters(&#39;privateLinkServiceResourceType&#39;)]&quot;</span>
+                      },
+                      {
+                        <span class="y">&quot;field&quot;</span>: <span class="s">&quot;Microsoft.Network/privateEndpoints/manualPrivateLinkServiceConnections[*].groupIds[*]&quot;</span>,
+                        <span class="y">&quot;equals&quot;</span>: <span class="s">&quot;[parameters(&#39;groupId&#39;)]&quot;</span>
+                      }
+                    ]
+                  }
+                },
+                <span class="y">&quot;greaterOrEquals&quot;</span>: <span class="l">1</span>
+              }
+            ]
+          }
+        ]
+      },
+      <span class="y">&quot;then&quot;</span>: {
+        <span class="y">&quot;effect&quot;</span>: <span class="s">&quot;[parameters(&#39;effect&#39;)]&quot;</span>,
+        <span class="y">&quot;details&quot;</span>: {
+          <span class="y">&quot;type&quot;</span>: <span class="s">&quot;Microsoft.Network/privateEndpoints/privateDnsZoneGroups&quot;</span>,
+          <span class="y">&quot;evaluationDelay&quot;</span>: <span class="s">&quot;[parameters(&#39;evaluationDelay&#39;)]&quot;</span>,
+          <span class="y">&quot;roleDefinitionIds&quot;</span>: [
+            <span class="s">&quot;/providers/Microsoft.Authorization/roleDefinitions/4d97b98b-1d4f-4787-a291-c67834d212e7&quot;</span>
+          ],
+          <span class="y">&quot;existenceCondition&quot;</span>: {
+            <span class="y">&quot;count&quot;</span>: {
+              <span class="y">&quot;field&quot;</span>: <span class="s">&quot;Microsoft.Network/privateEndpoints/privateDnsZoneGroups/privateDnsZoneConfigs[*]&quot;</span>
+            },
+            <span class="y">&quot;equals&quot;</span>: <span class="s">&quot;[length(parameters(&#39;privateDnsZoneIds&#39;))]&quot;</span>
+          },
+          <span class="y">&quot;deployment&quot;</span>: {
+            <span class="y">&quot;properties&quot;</span>: {
+              <span class="y">&quot;mode&quot;</span>: <span class="s">&quot;incremental&quot;</span>,
+              <span class="y">&quot;template&quot;</span>: {
+                <span class="y">&quot;$schema&quot;</span>: <span class="s">&quot;https://schema.management.azure.com/schemas/2019-04-01/deploymentTemplate.json#&quot;</span>,
+                <span class="y">&quot;contentVersion&quot;</span>: <span class="s">&quot;1.0.0.0&quot;</span>,
+                <span class="y">&quot;parameters&quot;</span>: {
+                  <span class="y">&quot;privateDnsZoneIds&quot;</span>: {
+                    <span class="y">&quot;type&quot;</span>: <span class="s">&quot;array&quot;</span>
+                  },
+                  <span class="y">&quot;privateEndpointName&quot;</span>: {
+                    <span class="y">&quot;type&quot;</span>: <span class="s">&quot;string&quot;</span>
+                  },
+                  <span class="y">&quot;location&quot;</span>: {
+                    <span class="y">&quot;type&quot;</span>: <span class="s">&quot;string&quot;</span>
+                  }
+                },
+                <span class="y">&quot;variables&quot;</span>: {
+                  <span class="y">&quot;copy&quot;</span>: [
+                    {
+                      <span class="y">&quot;name&quot;</span>: <span class="s">&quot;privateDnsZoneConfigs&quot;</span>,
+                      <span class="y">&quot;count&quot;</span>: <span class="s">&quot;[length(parameters(&#39;privateDnsZoneIds&#39;))]&quot;</span>,
+                      <span class="y">&quot;input&quot;</span>: {
+                        <span class="y">&quot;name&quot;</span>: <span class="s">&quot;[replace(last(split(parameters(&#39;privateDnsZoneIds&#39;)[copyIndex(&#39;privateDnsZoneConfigs&#39;)], &#39;/&#39;)), &#39;.&#39;, &#39;-&#39;)]&quot;</span>,
+                        <span class="y">&quot;properties&quot;</span>: {
+                          <span class="y">&quot;privateDnsZoneId&quot;</span>: <span class="s">&quot;[parameters(&#39;privateDnsZoneIds&#39;)[copyIndex(&#39;privateDnsZoneConfigs&#39;)]]&quot;</span>
+                        }
+                      }
+                    }
+                  ]
+                },
+                <span class="y">&quot;resources&quot;</span>: [
+                  {
+                    <span class="y">&quot;name&quot;</span>: <span class="s">&quot;[concat(parameters(&#39;privateEndpointName&#39;), &#39;/deployedByPolicy&#39;)]&quot;</span>,
+                    <span class="y">&quot;type&quot;</span>: <span class="s">&quot;Microsoft.Network/privateEndpoints/privateDnsZoneGroups&quot;</span>,
+                    <span class="y">&quot;apiVersion&quot;</span>: <span class="s">&quot;2023-04-01&quot;</span>,
+                    <span class="y">&quot;location&quot;</span>: <span class="s">&quot;[parameters(&#39;location&#39;)]&quot;</span>,
+                    <span class="y">&quot;properties&quot;</span>: {
+                      <span class="y">&quot;privateDnsZoneConfigs&quot;</span>: <span class="s">&quot;[variables(&#39;privateDnsZoneConfigs&#39;)]&quot;</span>
+                    }
+                  }
+                ],
+                <span class="y">&quot;outputs&quot;</span>: {}
+              },
+              <span class="y">&quot;parameters&quot;</span>: {
+                <span class="y">&quot;privateDnsZoneIds&quot;</span>: {
+                  <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[parameters(&#39;privateDnsZoneIds&#39;)]&quot;</span>
+                },
+                <span class="y">&quot;privateEndpointName&quot;</span>: {
+                  <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[field(&#39;name&#39;)]&quot;</span>
+                },
+                <span class="y">&quot;location&quot;</span>: {
+                  <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[field(&#39;location&#39;)]&quot;</span>
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+}</code></pre></div>
+<div class="panel"><div class="label"><strong>Bylaw</strong><span>pol-deploy-pe-dns-records-multiple-dns-zones-all-locations.bylaw.ps1 &middot; 79 lines</span></div><pre><code># Converted from pol-deploy-pe-dns-records-multiple-dns-zones-all-locations.json by ConvertTo-Bylaw.
+<span class="k">Policy</span> <span class="s">&#39;pol-deploy-pe-dns-records-multiple-dns-zones-all-locations&#39;</span> {
+
+    <span class="k">Properties</span> @{
+        DisplayName = <span class="s">&#39;Configure Private Endpoints to use Private DNS Zones (Multiple DNS Zones All Locations)&#39;</span>
+        Description = <span class="s">&#39;This policy creates a Private DNS Group link for a Azure PaaS Private Endpoint Resource that requires DNS records in multiple Private DNS zones.&#39;</span>
+        Category    = <span class="s">&#39;Private Endpoint&#39;</span>
+        Version     = <span class="s">&#39;1.0.0&#39;</span>
+        Preview     = $false
+        Deprecated  = $false
+        Mode        = <span class="s">&#39;All&#39;</span>
+    }
+
+    <span class="k">Parameter</span> EvaluationDelay @{
+        Type        = <span class="s">&#39;string&#39;</span>
+        Default     = <span class="s">&#39;AfterProvisioning&#39;</span>
+        DisplayName = <span class="s">&#39;Evaluation Delay&#39;</span>
+        Description = <span class="s">&#39;Specifies when the existence of the related resources should be evaluated. The delay is only used for evaluations that are a result of a create or update resource request. Allowed values are AfterProvisioning, AfterProvisioningSuccess, AfterProvisioningFailure, or an ISO 8601 duration between 0 and 360 minutes.&#39;</span>
+    }
+    <span class="k">Parameter</span> GroupId @{
+        Type        = <span class="s">&#39;String&#39;</span>
+        DisplayName = <span class="s">&#39;Group ID&#39;</span>
+        Description = <span class="s">&#39;Target group id (sub resource type) for the private endpoint.&#39;</span>
+    }
+    <span class="k">Parameter</span> Effect @{
+        Type          = <span class="s">&#39;string&#39;</span>
+        AllowedValues = @(<span class="s">&#39;DeployIfNotExists&#39;</span>, <span class="s">&#39;Disabled&#39;</span>)
+        Default       = <span class="s">&#39;DeployIfNotExists&#39;</span>
+        DisplayName   = <span class="s">&#39;Effect&#39;</span>
+        Description   = <span class="s">&#39;Enable or disable the execution of the policy&#39;</span>
+    }
+    <span class="k">Parameter</span> PrivateDnsZoneIds @{
+        Type        = <span class="s">&#39;Array&#39;</span>
+        DisplayName = <span class="s">&#39;Private DNS Zone Resource IDs&#39;</span>
+        Description = <span class="s">&#39;The resource IDs of the private DNS zones&#39;</span>
+    }
+    <span class="k">Parameter</span> PrivateLinkServiceResourceType @{
+        Type        = <span class="s">&#39;String&#39;</span>
+        DisplayName = <span class="s">&#39;Private Link Service Resource Type&#39;</span>
+        Description = <span class="s">&#39;The resource type of the private link service&#39;</span>
+    }
+
+    <span class="k">Resource</span> <span class="s">&#39;Microsoft.Network/privateEndpoints&#39;</span> {
+
+        <span class="k">Require</span> <span class="s">&#39;privateLinkServiceConnections, privateLinkServiceId and groupIds are as required&#39;</span> {
+            <span class="k">Count</span> <span class="s">&#39;privateLinkServiceConnections[*]&#39;</span> <span class="p">-Where</span> {
+                <span class="k">Field</span> privateLinkServiceId | <span class="k">Must</span> <span class="p">-ContainText</span> (<span class="k">Param</span> PrivateLinkServiceResourceType)
+                <span class="k">Field</span> groupIds | <span class="k">Must</span> <span class="p">-Exist</span>
+                <span class="k">Count</span> <span class="s">&#39;groupIds[*]&#39;</span> <span class="p">-Where</span> {
+                    <span class="k">Element</span> | <span class="k">Must</span> <span class="p">-Not</span> <span class="p">-Be</span> (<span class="k">Param</span> GroupId)
+                } | <span class="k">Must</span> <span class="p">-Be</span> <span class="l">0</span>
+            } | <span class="k">Must</span> <span class="p">-Be</span> <span class="l">0</span>
+        }
+
+        <span class="k">Require</span> <span class="s">&#39;manualPrivateLinkServiceConnections, privateLinkServiceId and groupIds are as required&#39;</span> {
+            <span class="k">Count</span> <span class="s">&#39;manualPrivateLinkServiceConnections[*]&#39;</span> <span class="p">-Where</span> {
+                <span class="k">Field</span> privateLinkServiceId | <span class="k">Must</span> <span class="p">-ContainText</span> (<span class="k">Param</span> PrivateLinkServiceResourceType)
+                <span class="k">Field</span> groupIds | <span class="k">Must</span> <span class="p">-Exist</span>
+                <span class="k">Count</span> <span class="s">&#39;groupIds[*]&#39;</span> <span class="p">-Where</span> {
+                    <span class="k">Element</span> | <span class="k">Must</span> <span class="p">-Not</span> <span class="p">-Be</span> (<span class="k">Param</span> GroupId)
+                } | <span class="k">Must</span> <span class="p">-Be</span> <span class="l">0</span>
+            } | <span class="k">Must</span> <span class="p">-Be</span> <span class="l">0</span>
+        }
+    }
+
+    <span class="k">DeployIfNotExists</span> <span class="s">&#39;Microsoft.Network/privateEndpoints/privateDnsZoneGroups&#39;</span> <span class="p">-Role</span> <span class="s">&#39;Network Contributor&#39;</span> <span class="p">-EvaluationDelay</span> (<span class="k">Param</span> EvaluationDelay) <span class="p">-Effect</span> (<span class="k">Param</span> Effect) {
+        <span class="k">Require</span> <span class="s">&#39;privateDnsZoneConfigs is as required&#39;</span> {
+            <span class="k">Count</span> <span class="s">&#39;privateDnsZoneConfigs[*]&#39;</span> | <span class="k">Must</span> <span class="p">-Be</span> (<span class="k">Param</span> PrivateDnsZoneIds <span class="p">-Length</span>)
+        }
+        <span class="k">Deployment</span> @{
+            TemplateFile = <span class="s">&#39;./templates/pol-deploy-pe-dns-records-multiple-dns-zones-all-locations.json&#39;</span>
+            Parameters   = [ordered]@{
+                privateDnsZoneIds   = (<span class="k">Param</span> PrivateDnsZoneIds)
+                privateEndpointName = (<span class="k">Arm</span> <span class="s">&#39;[field(&#39;&#39;name&#39;&#39;)]&#39;</span>)
+                location            = (<span class="k">Arm</span> <span class="s">&#39;[field(&#39;&#39;location&#39;&#39;)]&#39;</span>)
+            }
+        }
+    }
+}</code></pre></div>
+</div>
+<p>Its deployment templates are written beside it:</p><ul><li><code>templates/pol-deploy-pe-dns-records-multiple-dns-zones-all-locations.json</code></li></ul>
+<p class="source">Source: <a href="https://github.com/Azure/AzPolicyFactory/blob/12ca5a90a26cf667fa34ce9bb26252c1755e037b/policyDefinitions/private-endpoints-dns-registration/pol-deploy-pe-dns-records-multiple-dns-zones-all-locations.json">policyDefinitions/private-endpoints-dns-registration/pol-deploy-pe-dns-records-multiple-dns-zones-all-locations.json</a> in Azure/AzPolicyFactory, under the <a href="../../notices/">MIT licence</a>.</p>
+
+</main>
+<footer>
+  <div class="wrap">
+    <span>Converted by Bylaw 0.11.0-beta from AzPolicyFactory at <a href="https://github.com/Azure/AzPolicyFactory/tree/12ca5a90a26cf667fa34ce9bb26252c1755e037b">12ca5a9</a>.</span>
+    <span><a href="../../notices/">Notices</a> · Bylaw is free and open source under the MIT licence.</span>
+  </div>
+</footer>
+</body>
+</html>

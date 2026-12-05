@@ -1,0 +1,2450 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; connect-src 'self'; base-uri 'none'; form-action 'none'">
+<title>Azure Diagnostic Settings Policy Initiative · Bylaw conversion gallery</title>
+<meta name="description" content="This initiative configures application Azure resources to forward diagnostic logs and metrics to an Azure Log Analytics workspace.">
+<link rel="icon" type="image/png" href="../../bylaw-logo.png">
+<link rel="stylesheet" href="../../gallery.css">
+</head>
+<body>
+<header class="top">
+  <div class="wrap">
+    <a class="brand" href="../../../"><img src="../../bylaw-logo.png" alt="">Bylaw</a>
+    <nav class="links">
+      <a href="../../">Gallery</a>
+      <a href="../../coverage/">Coverage</a>
+      <a href="../../../latest/">Documentation</a>
+    </nav>
+  </div>
+</header>
+<main class="wrap">
+<p class="crumbs"><a href="../../">Gallery</a> &rsaquo; <a href="../../categories/logging-and-monitoring/">Logging and monitoring</a> &rsaquo; AzPolicyFactory</p>
+<h1>Azure Diagnostic Settings Policy Initiative</h1>
+<p class="badges"><span class="badge status-failed">Breaks a Bylaw check</span> <span class="badge">Initiative</span> <span class="badge">Version 1.0.0</span></p>
+<div class="description"><p>This initiative configures application Azure resources to forward diagnostic logs and metrics to an Azure Log Analytics workspace.</p></div>
+<section class="outcome">
+<p>This initiative breaks a Bylaw check, so <code>ConvertTo-Bylaw</code> can't convert it as it is:</p><ul class="reasons">
+<li><a href="https://bylaw.cloud/0.11/reference/Diagnostics-BYL6xxx/#byl6013">BYL6013</a> The definition breaks a Bylaw check, so ConvertTo-Bylaw can&#39;t convert it as it is: <a href="https://bylaw.cloud/0.11/reference/Diagnostics-BYL3xxx/#byl3111">BYL3111</a> at properties.policyDefinitions[0].policyDefinitionId: policyDefinitionId &#39;{policyLocationResourceId}/providers/Microsoft.Authorization/policyDefinitions/pol-deploy-diag-aa&#39; is not a policy definition ID. Azure needs /providers/Microsoft.Authorization/policyDefinitions/&lt;name&gt;, optionally after a management group or subscription scope. If {policyLocationResourceId} is a token your deployment replaces, replace it before converting. <a href="https://bylaw.cloud/0.11/reference/Diagnostics-BYL3xxx/#byl3111">BYL3111</a> at properties.policyDefinitions[1].policyDefinitionId: policyDefinitionId &#39;{policyLocationResourceId}/providers/Microsoft.Authorization/policyDefinitions/pol-deploy-diag-aci&#39; is not a policy definition ID. Azure needs /providers/Microsoft.Authorization/policyDefinitions/&lt;name&gt;, optionally after a management group or subscription scope. If {policyLocationResourceId} is a token your deployment replaces, replace it before converting. <a href="https://bylaw.cloud/0.11/reference/Diagnostics-BYL3xxx/#byl3111">BYL3111</a> at properties.policyDefinitions[2].policyDefinitionId: policyDefinitionId &#39;{policyLocationResourceId}/providers/Microsoft.Authorization/policyDefinitions/pol-deploy-diag-acr&#39; is not a policy definition ID. Azure needs /providers/Microsoft.Authorization/policyDefinitions/&lt;name&gt;, optionally after a management group or subscription scope. If {policyLocationResourceId} is a token your deployment replaces, replace it before converting.</li>
+</ul>
+</section>
+<div class="panels">
+<div class="panel"><div class="label"><strong>Azure Policy JSON</strong><span>polset-diag-settings.json &middot; 2340 lines</span></div><pre><code>{
+  <span class="y">&quot;name&quot;</span>: <span class="s">&quot;polset-diag-settings&quot;</span>,
+  <span class="y">&quot;properties&quot;</span>: {
+    <span class="y">&quot;displayName&quot;</span>: <span class="s">&quot;Azure Diagnostic Settings Policy Initiative&quot;</span>,
+    <span class="y">&quot;description&quot;</span>: <span class="s">&quot;This initiative configures application Azure resources to forward diagnostic logs and metrics to an Azure Log Analytics workspace.&quot;</span>,
+    <span class="y">&quot;metadata&quot;</span>: {
+      <span class="y">&quot;category&quot;</span>: <span class="s">&quot;Logging and monitoring&quot;</span>,
+      <span class="y">&quot;version&quot;</span>: <span class="s">&quot;1.0.0&quot;</span>,
+      <span class="y">&quot;preview&quot;</span>: <span class="l">false</span>,
+      <span class="y">&quot;deprecated&quot;</span>: <span class="l">false</span>
+    },
+    <span class="y">&quot;parameters&quot;</span>: {
+      <span class="y">&quot;profileName&quot;</span>: {
+        <span class="y">&quot;type&quot;</span>: <span class="s">&quot;string&quot;</span>,
+        <span class="y">&quot;metadata&quot;</span>: {
+          <span class="y">&quot;displayName&quot;</span>: <span class="s">&quot;Profile name&quot;</span>,
+          <span class="y">&quot;description&quot;</span>: <span class="s">&quot;The diagnostic settings profile name.&quot;</span>
+        },
+        <span class="y">&quot;defaultValue&quot;</span>: <span class="s">&quot;setByPolicy&quot;</span>
+      },
+      <span class="y">&quot;evaluationDelay&quot;</span>: {
+        <span class="y">&quot;type&quot;</span>: <span class="s">&quot;string&quot;</span>,
+        <span class="y">&quot;metadata&quot;</span>: {
+          <span class="y">&quot;displayName&quot;</span>: <span class="s">&quot;Evaluation Delay&quot;</span>,
+          <span class="y">&quot;description&quot;</span>: <span class="s">&quot;Specifies when the existence of the related resources should be evaluated. The delay is only used for evaluations that are a result of a create or update resource request. Allowed values are AfterProvisioning, AfterProvisioningSuccess, AfterProvisioningFailure, or an ISO 8601 duration between 0 and 360 minutes.&quot;</span>
+        },
+        <span class="y">&quot;defaultValue&quot;</span>: <span class="s">&quot;AfterProvisioning&quot;</span>
+      },
+      <span class="y">&quot;logAnalytics&quot;</span>: {
+        <span class="y">&quot;type&quot;</span>: <span class="s">&quot;string&quot;</span>,
+        <span class="y">&quot;metadata&quot;</span>: {
+          <span class="y">&quot;displayName&quot;</span>: <span class="s">&quot;Log Analytics workspace&quot;</span>,
+          <span class="y">&quot;description&quot;</span>: <span class="s">&quot;Select the Log Analytics workspace from dropdown list&quot;</span>,
+          <span class="y">&quot;strongType&quot;</span>: <span class="s">&quot;omsWorkspace&quot;</span>
+        }
+      },
+      <span class="y">&quot;DS-001_Effect&quot;</span>: {
+        <span class="y">&quot;type&quot;</span>: <span class="s">&quot;string&quot;</span>,
+        <span class="y">&quot;metadata&quot;</span>: {
+          <span class="y">&quot;displayName&quot;</span>: <span class="s">&quot;DS-001 Effect: Configure Diagnostic Setting for Azure Automation Account&quot;</span>,
+          <span class="y">&quot;description&quot;</span>: <span class="s">&quot;DEnable or disable the execution of the policy&quot;</span>
+        },
+        <span class="y">&quot;allowedValues&quot;</span>: [
+          <span class="s">&quot;DeployIfNotExists&quot;</span>,
+          <span class="s">&quot;Disabled&quot;</span>
+        ],
+        <span class="y">&quot;defaultValue&quot;</span>: <span class="s">&quot;DeployIfNotExists&quot;</span>
+      },
+      <span class="y">&quot;DS-002_Effect&quot;</span>: {
+        <span class="y">&quot;type&quot;</span>: <span class="s">&quot;string&quot;</span>,
+        <span class="y">&quot;metadata&quot;</span>: {
+          <span class="y">&quot;displayName&quot;</span>: <span class="s">&quot;DS-002 Effect: Configure Diagnostic Setting for Azure Container Instances&quot;</span>,
+          <span class="y">&quot;description&quot;</span>: <span class="s">&quot;Enable or disable the execution of the policy&quot;</span>
+        },
+        <span class="y">&quot;allowedValues&quot;</span>: [
+          <span class="s">&quot;DeployIfNotExists&quot;</span>,
+          <span class="s">&quot;Disabled&quot;</span>
+        ],
+        <span class="y">&quot;defaultValue&quot;</span>: <span class="s">&quot;DeployIfNotExists&quot;</span>
+      },
+      <span class="y">&quot;DS-003_Effect&quot;</span>: {
+        <span class="y">&quot;type&quot;</span>: <span class="s">&quot;string&quot;</span>,
+        <span class="y">&quot;metadata&quot;</span>: {
+          <span class="y">&quot;displayName&quot;</span>: <span class="s">&quot;DS-003 Effect: Configure Diagnostic Setting for Azure Container Registries&quot;</span>,
+          <span class="y">&quot;description&quot;</span>: <span class="s">&quot;Enable or disable the execution of the policy&quot;</span>
+        },
+        <span class="y">&quot;allowedValues&quot;</span>: [
+          <span class="s">&quot;DeployIfNotExists&quot;</span>,
+          <span class="s">&quot;Disabled&quot;</span>
+        ],
+        <span class="y">&quot;defaultValue&quot;</span>: <span class="s">&quot;DeployIfNotExists&quot;</span>
+      },
+      <span class="y">&quot;DS-004_Effect&quot;</span>: {
+        <span class="y">&quot;type&quot;</span>: <span class="s">&quot;string&quot;</span>,
+        <span class="y">&quot;metadata&quot;</span>: {
+          <span class="y">&quot;displayName&quot;</span>: <span class="s">&quot;DS-004 Effect: Configure Diagnostic Setting for Azure Kubernetes Service&quot;</span>,
+          <span class="y">&quot;description&quot;</span>: <span class="s">&quot;Enable or disable the execution of the policy&quot;</span>
+        },
+        <span class="y">&quot;allowedValues&quot;</span>: [
+          <span class="s">&quot;DeployIfNotExists&quot;</span>,
+          <span class="s">&quot;Disabled&quot;</span>
+        ],
+        <span class="y">&quot;defaultValue&quot;</span>: <span class="s">&quot;DeployIfNotExists&quot;</span>
+      },
+      <span class="y">&quot;DS-005_Effect&quot;</span>: {
+        <span class="y">&quot;type&quot;</span>: <span class="s">&quot;string&quot;</span>,
+        <span class="y">&quot;metadata&quot;</span>: {
+          <span class="y">&quot;displayName&quot;</span>: <span class="s">&quot;DS-005 Effect: Configure Diagnostic Setting for Azure Analysis Services&quot;</span>,
+          <span class="y">&quot;description&quot;</span>: <span class="s">&quot;Enable or disable the execution of the policy&quot;</span>
+        },
+        <span class="y">&quot;allowedValues&quot;</span>: [
+          <span class="s">&quot;DeployIfNotExists&quot;</span>,
+          <span class="s">&quot;Disabled&quot;</span>
+        ],
+        <span class="y">&quot;defaultValue&quot;</span>: <span class="s">&quot;DeployIfNotExists&quot;</span>
+      },
+      <span class="y">&quot;DS-006_Effect&quot;</span>: {
+        <span class="y">&quot;type&quot;</span>: <span class="s">&quot;string&quot;</span>,
+        <span class="y">&quot;metadata&quot;</span>: {
+          <span class="y">&quot;displayName&quot;</span>: <span class="s">&quot;DS-006 Effect: Configure Diagnostic Setting for API Management services&quot;</span>,
+          <span class="y">&quot;description&quot;</span>: <span class="s">&quot;Enable or disable the execution of the policy&quot;</span>
+        },
+        <span class="y">&quot;allowedValues&quot;</span>: [
+          <span class="s">&quot;DeployIfNotExists&quot;</span>,
+          <span class="s">&quot;Disabled&quot;</span>
+        ],
+        <span class="y">&quot;defaultValue&quot;</span>: <span class="s">&quot;DeployIfNotExists&quot;</span>
+      },
+      <span class="y">&quot;DS-007_Effect&quot;</span>: {
+        <span class="y">&quot;type&quot;</span>: <span class="s">&quot;string&quot;</span>,
+        <span class="y">&quot;metadata&quot;</span>: {
+          <span class="y">&quot;displayName&quot;</span>: <span class="s">&quot;DS-007 Effect: Configure Diagnostic Setting for Application Gateways&quot;</span>,
+          <span class="y">&quot;description&quot;</span>: <span class="s">&quot;Enable or disable the execution of the policy&quot;</span>
+        },
+        <span class="y">&quot;allowedValues&quot;</span>: [
+          <span class="s">&quot;DeployIfNotExists&quot;</span>,
+          <span class="s">&quot;Disabled&quot;</span>
+        ],
+        <span class="y">&quot;defaultValue&quot;</span>: <span class="s">&quot;DeployIfNotExists&quot;</span>
+      },
+      <span class="y">&quot;DS-008_Effect&quot;</span>: {
+        <span class="y">&quot;type&quot;</span>: <span class="s">&quot;string&quot;</span>,
+        <span class="y">&quot;metadata&quot;</span>: {
+          <span class="y">&quot;displayName&quot;</span>: <span class="s">&quot;DS-008 Effect: Configure Diagnostic Setting for Azure AppInsights&quot;</span>,
+          <span class="y">&quot;description&quot;</span>: <span class="s">&quot;Enable or disable the execution of the policy&quot;</span>
+        },
+        <span class="y">&quot;allowedValues&quot;</span>: [
+          <span class="s">&quot;DeployIfNotExists&quot;</span>,
+          <span class="s">&quot;Disabled&quot;</span>
+        ],
+        <span class="y">&quot;defaultValue&quot;</span>: <span class="s">&quot;DeployIfNotExists&quot;</span>
+      },
+      <span class="y">&quot;DS-008_LogsToEnable&quot;</span>: {
+        <span class="y">&quot;type&quot;</span>: <span class="s">&quot;array&quot;</span>,
+        <span class="y">&quot;metadata&quot;</span>: {
+          <span class="y">&quot;displayName&quot;</span>: <span class="s">&quot;DS-008 Logs to enable&quot;</span>,
+          <span class="y">&quot;description&quot;</span>: <span class="s">&quot;Diagnostic logs to be enabled.&quot;</span>
+        },
+        <span class="y">&quot;defaultValue&quot;</span>: [
+          <span class="s">&quot;AppSystemEvents&quot;</span>,
+          <span class="s">&quot;OTelResources&quot;</span>
+        ]
+      },
+      <span class="y">&quot;DS-009_Effect&quot;</span>: {
+        <span class="y">&quot;type&quot;</span>: <span class="s">&quot;string&quot;</span>,
+        <span class="y">&quot;metadata&quot;</span>: {
+          <span class="y">&quot;displayName&quot;</span>: <span class="s">&quot;DS-009 Effect: Configure Diagnostic Setting for App Service Environments&quot;</span>,
+          <span class="y">&quot;description&quot;</span>: <span class="s">&quot;Enable or disable the execution of the policy&quot;</span>
+        },
+        <span class="y">&quot;allowedValues&quot;</span>: [
+          <span class="s">&quot;DeployIfNotExists&quot;</span>,
+          <span class="s">&quot;Disabled&quot;</span>
+        ],
+        <span class="y">&quot;defaultValue&quot;</span>: <span class="s">&quot;DeployIfNotExists&quot;</span>
+      },
+      <span class="y">&quot;DS-010_Effect&quot;</span>: {
+        <span class="y">&quot;type&quot;</span>: <span class="s">&quot;string&quot;</span>,
+        <span class="y">&quot;metadata&quot;</span>: {
+          <span class="y">&quot;displayName&quot;</span>: <span class="s">&quot;DS-010 Effect: Configure Diagnostic Setting for Azure Batch accounts&quot;</span>,
+          <span class="y">&quot;description&quot;</span>: <span class="s">&quot;Enable or disable the execution of the policy&quot;</span>
+        },
+        <span class="y">&quot;allowedValues&quot;</span>: [
+          <span class="s">&quot;DeployIfNotExists&quot;</span>,
+          <span class="s">&quot;Disabled&quot;</span>
+        ],
+        <span class="y">&quot;defaultValue&quot;</span>: <span class="s">&quot;DeployIfNotExists&quot;</span>
+      },
+      <span class="y">&quot;DS-011_Effect&quot;</span>: {
+        <span class="y">&quot;type&quot;</span>: <span class="s">&quot;string&quot;</span>,
+        <span class="y">&quot;metadata&quot;</span>: {
+          <span class="y">&quot;displayName&quot;</span>: <span class="s">&quot;DS-011 Effect: Configure Diagnostic Setting for Azure CDN Endpoints&quot;</span>,
+          <span class="y">&quot;description&quot;</span>: <span class="s">&quot;Enable or disable the execution of the policy&quot;</span>
+        },
+        <span class="y">&quot;allowedValues&quot;</span>: [
+          <span class="s">&quot;DeployIfNotExists&quot;</span>,
+          <span class="s">&quot;Disabled&quot;</span>
+        ],
+        <span class="y">&quot;defaultValue&quot;</span>: <span class="s">&quot;DeployIfNotExists&quot;</span>
+      },
+      <span class="y">&quot;DS-012_Effect&quot;</span>: {
+        <span class="y">&quot;type&quot;</span>: <span class="s">&quot;string&quot;</span>,
+        <span class="y">&quot;metadata&quot;</span>: {
+          <span class="y">&quot;displayName&quot;</span>: <span class="s">&quot;DS-012 Effect: Configure Diagnostic Setting for Azure CDN Profiles&quot;</span>,
+          <span class="y">&quot;description&quot;</span>: <span class="s">&quot;Enable or disable the execution of the policy&quot;</span>
+        },
+        <span class="y">&quot;allowedValues&quot;</span>: [
+          <span class="s">&quot;DeployIfNotExists&quot;</span>,
+          <span class="s">&quot;Disabled&quot;</span>
+        ],
+        <span class="y">&quot;defaultValue&quot;</span>: <span class="s">&quot;DeployIfNotExists&quot;</span>
+      },
+      <span class="y">&quot;DS-013_Effect&quot;</span>: {
+        <span class="y">&quot;type&quot;</span>: <span class="s">&quot;string&quot;</span>,
+        <span class="y">&quot;metadata&quot;</span>: {
+          <span class="y">&quot;displayName&quot;</span>: <span class="s">&quot;DS-013 Effect: Configure Diagnostic Setting for Azure Cognitive Services&quot;</span>,
+          <span class="y">&quot;description&quot;</span>: <span class="s">&quot;Enable or disable the execution of the policy&quot;</span>
+        },
+        <span class="y">&quot;allowedValues&quot;</span>: [
+          <span class="s">&quot;DeployIfNotExists&quot;</span>,
+          <span class="s">&quot;Disabled&quot;</span>
+        ],
+        <span class="y">&quot;defaultValue&quot;</span>: <span class="s">&quot;DeployIfNotExists&quot;</span>
+      },
+      <span class="y">&quot;DS-014_Effect&quot;</span>: {
+        <span class="y">&quot;type&quot;</span>: <span class="s">&quot;string&quot;</span>,
+        <span class="y">&quot;metadata&quot;</span>: {
+          <span class="y">&quot;displayName&quot;</span>: <span class="s">&quot;DS-014 Effect: Configure Diagnostic Setting for Azure Cosmos DB&quot;</span>,
+          <span class="y">&quot;description&quot;</span>: <span class="s">&quot;Enable or disable the execution of the policy&quot;</span>
+        },
+        <span class="y">&quot;allowedValues&quot;</span>: [
+          <span class="s">&quot;DeployIfNotExists&quot;</span>,
+          <span class="s">&quot;Disabled&quot;</span>
+        ],
+        <span class="y">&quot;defaultValue&quot;</span>: <span class="s">&quot;DeployIfNotExists&quot;</span>
+      },
+      <span class="y">&quot;DS-015_Effect&quot;</span>: {
+        <span class="y">&quot;type&quot;</span>: <span class="s">&quot;string&quot;</span>,
+        <span class="y">&quot;metadata&quot;</span>: {
+          <span class="y">&quot;displayName&quot;</span>: <span class="s">&quot;DS-015 Effect: Configure Diagnostic Setting for Azure Databricks Premium&quot;</span>,
+          <span class="y">&quot;description&quot;</span>: <span class="s">&quot;Enable or disable the execution of the policy&quot;</span>
+        },
+        <span class="y">&quot;allowedValues&quot;</span>: [
+          <span class="s">&quot;DeployIfNotExists&quot;</span>,
+          <span class="s">&quot;Disabled&quot;</span>
+        ],
+        <span class="y">&quot;defaultValue&quot;</span>: <span class="s">&quot;DeployIfNotExists&quot;</span>
+      },
+      <span class="y">&quot;DS-016_Effect&quot;</span>: {
+        <span class="y">&quot;type&quot;</span>: <span class="s">&quot;string&quot;</span>,
+        <span class="y">&quot;metadata&quot;</span>: {
+          <span class="y">&quot;displayName&quot;</span>: <span class="s">&quot;DS-016 Effect: Configure Diagnostic Setting for Azure Data Factory V2&quot;</span>,
+          <span class="y">&quot;description&quot;</span>: <span class="s">&quot;Enable or disable the execution of the policy&quot;</span>
+        },
+        <span class="y">&quot;allowedValues&quot;</span>: [
+          <span class="s">&quot;DeployIfNotExists&quot;</span>,
+          <span class="s">&quot;Disabled&quot;</span>
+        ],
+        <span class="y">&quot;defaultValue&quot;</span>: <span class="s">&quot;DeployIfNotExists&quot;</span>
+      },
+      <span class="y">&quot;DS-017_Effect&quot;</span>: {
+        <span class="y">&quot;type&quot;</span>: <span class="s">&quot;string&quot;</span>,
+        <span class="y">&quot;metadata&quot;</span>: {
+          <span class="y">&quot;displayName&quot;</span>: <span class="s">&quot;DS-017 Effect: Configure Diagnostic Setting for Azure Data Lake Analytics&quot;</span>,
+          <span class="y">&quot;description&quot;</span>: <span class="s">&quot;Enable or disable the execution of the policy&quot;</span>
+        },
+        <span class="y">&quot;allowedValues&quot;</span>: [
+          <span class="s">&quot;DeployIfNotExists&quot;</span>,
+          <span class="s">&quot;Disabled&quot;</span>
+        ],
+        <span class="y">&quot;defaultValue&quot;</span>: <span class="s">&quot;DeployIfNotExists&quot;</span>
+      },
+      <span class="y">&quot;DS-018_Effect&quot;</span>: {
+        <span class="y">&quot;type&quot;</span>: <span class="s">&quot;string&quot;</span>,
+        <span class="y">&quot;metadata&quot;</span>: {
+          <span class="y">&quot;displayName&quot;</span>: <span class="s">&quot;DS-018 Effect: Configure Diagnostic Setting for Azure Data Lake Storage&quot;</span>,
+          <span class="y">&quot;description&quot;</span>: <span class="s">&quot;Enable or disable the execution of the policy&quot;</span>
+        },
+        <span class="y">&quot;allowedValues&quot;</span>: [
+          <span class="s">&quot;DeployIfNotExists&quot;</span>,
+          <span class="s">&quot;Disabled&quot;</span>
+        ],
+        <span class="y">&quot;defaultValue&quot;</span>: <span class="s">&quot;DeployIfNotExists&quot;</span>
+      },
+      <span class="y">&quot;DS-019_Effect&quot;</span>: {
+        <span class="y">&quot;type&quot;</span>: <span class="s">&quot;string&quot;</span>,
+        <span class="y">&quot;metadata&quot;</span>: {
+          <span class="y">&quot;displayName&quot;</span>: <span class="s">&quot;DS-019 Effect: Configure Diagnostic Setting for Event Grid Subscriptions&quot;</span>,
+          <span class="y">&quot;description&quot;</span>: <span class="s">&quot;Enable or disable the execution of the policy&quot;</span>
+        },
+        <span class="y">&quot;allowedValues&quot;</span>: [
+          <span class="s">&quot;DeployIfNotExists&quot;</span>,
+          <span class="s">&quot;Disabled&quot;</span>
+        ],
+        <span class="y">&quot;defaultValue&quot;</span>: <span class="s">&quot;DeployIfNotExists&quot;</span>
+      },
+      <span class="y">&quot;DS-020_Effect&quot;</span>: {
+        <span class="y">&quot;type&quot;</span>: <span class="s">&quot;string&quot;</span>,
+        <span class="y">&quot;metadata&quot;</span>: {
+          <span class="y">&quot;displayName&quot;</span>: <span class="s">&quot;DS-020 Effect: Configure Diagnostic Setting for Event Grid System Topics&quot;</span>,
+          <span class="y">&quot;description&quot;</span>: <span class="s">&quot;Enable or disable the execution of the policy&quot;</span>
+        },
+        <span class="y">&quot;allowedValues&quot;</span>: [
+          <span class="s">&quot;DeployIfNotExists&quot;</span>,
+          <span class="s">&quot;Disabled&quot;</span>
+        ],
+        <span class="y">&quot;defaultValue&quot;</span>: <span class="s">&quot;DeployIfNotExists&quot;</span>
+      },
+      <span class="y">&quot;DS-021_Effect&quot;</span>: {
+        <span class="y">&quot;type&quot;</span>: <span class="s">&quot;string&quot;</span>,
+        <span class="y">&quot;metadata&quot;</span>: {
+          <span class="y">&quot;displayName&quot;</span>: <span class="s">&quot;DS-021 Effect: Configure Diagnostic Setting for Event Grid Topics&quot;</span>,
+          <span class="y">&quot;description&quot;</span>: <span class="s">&quot;Enable or disable the execution of the policy&quot;</span>
+        },
+        <span class="y">&quot;allowedValues&quot;</span>: [
+          <span class="s">&quot;DeployIfNotExists&quot;</span>,
+          <span class="s">&quot;Disabled&quot;</span>
+        ],
+        <span class="y">&quot;defaultValue&quot;</span>: <span class="s">&quot;DeployIfNotExists&quot;</span>
+      },
+      <span class="y">&quot;DS-022_Effect&quot;</span>: {
+        <span class="y">&quot;type&quot;</span>: <span class="s">&quot;string&quot;</span>,
+        <span class="y">&quot;metadata&quot;</span>: {
+          <span class="y">&quot;displayName&quot;</span>: <span class="s">&quot;DS-022 Effect: Configure Diagnostic Setting for Event Hub Namespaces&quot;</span>,
+          <span class="y">&quot;description&quot;</span>: <span class="s">&quot;Enable or disable the execution of the policy&quot;</span>
+        },
+        <span class="y">&quot;allowedValues&quot;</span>: [
+          <span class="s">&quot;DeployIfNotExists&quot;</span>,
+          <span class="s">&quot;Disabled&quot;</span>
+        ],
+        <span class="y">&quot;defaultValue&quot;</span>: <span class="s">&quot;DeployIfNotExists&quot;</span>
+      },
+      <span class="y">&quot;DS-023_Effect&quot;</span>: {
+        <span class="y">&quot;type&quot;</span>: <span class="s">&quot;string&quot;</span>,
+        <span class="y">&quot;metadata&quot;</span>: {
+          <span class="y">&quot;displayName&quot;</span>: <span class="s">&quot;DS-023 Effect: Configure Diagnostic Setting for ExpressRoute Circuits&quot;</span>,
+          <span class="y">&quot;description&quot;</span>: <span class="s">&quot;Enable or disable the execution of the policy&quot;</span>
+        },
+        <span class="y">&quot;allowedValues&quot;</span>: [
+          <span class="s">&quot;DeployIfNotExists&quot;</span>,
+          <span class="s">&quot;Disabled&quot;</span>
+        ],
+        <span class="y">&quot;defaultValue&quot;</span>: <span class="s">&quot;DeployIfNotExists&quot;</span>
+      },
+      <span class="y">&quot;DS-024_Effect&quot;</span>: {
+        <span class="y">&quot;type&quot;</span>: <span class="s">&quot;string&quot;</span>,
+        <span class="y">&quot;metadata&quot;</span>: {
+          <span class="y">&quot;displayName&quot;</span>: <span class="s">&quot;DS-024 Effect: Configure Diagnostic Setting for Azure Firewalls&quot;</span>,
+          <span class="y">&quot;description&quot;</span>: <span class="s">&quot;Enable or disable the execution of the policy&quot;</span>
+        },
+        <span class="y">&quot;allowedValues&quot;</span>: [
+          <span class="s">&quot;DeployIfNotExists&quot;</span>,
+          <span class="s">&quot;Disabled&quot;</span>
+        ],
+        <span class="y">&quot;defaultValue&quot;</span>: <span class="s">&quot;DeployIfNotExists&quot;</span>
+      },
+      <span class="y">&quot;DS-025_Effect&quot;</span>: {
+        <span class="y">&quot;type&quot;</span>: <span class="s">&quot;string&quot;</span>,
+        <span class="y">&quot;metadata&quot;</span>: {
+          <span class="y">&quot;displayName&quot;</span>: <span class="s">&quot;DS-025 Effect: Configure Diagnostic Setting for Azure Front Door&quot;</span>,
+          <span class="y">&quot;description&quot;</span>: <span class="s">&quot;Enable or disable the execution of the policy&quot;</span>
+        },
+        <span class="y">&quot;allowedValues&quot;</span>: [
+          <span class="s">&quot;DeployIfNotExists&quot;</span>,
+          <span class="s">&quot;Disabled&quot;</span>
+        ],
+        <span class="y">&quot;defaultValue&quot;</span>: <span class="s">&quot;DeployIfNotExists&quot;</span>
+      },
+      <span class="y">&quot;DS-026_Effect&quot;</span>: {
+        <span class="y">&quot;type&quot;</span>: <span class="s">&quot;string&quot;</span>,
+        <span class="y">&quot;metadata&quot;</span>: {
+          <span class="y">&quot;displayName&quot;</span>: <span class="s">&quot;DS-026 Effect: Configure Diagnostic Setting for Azure Function Apps&quot;</span>,
+          <span class="y">&quot;description&quot;</span>: <span class="s">&quot;Enable or disable the execution of the policy&quot;</span>
+        },
+        <span class="y">&quot;allowedValues&quot;</span>: [
+          <span class="s">&quot;DeployIfNotExists&quot;</span>,
+          <span class="s">&quot;Disabled&quot;</span>
+        ],
+        <span class="y">&quot;defaultValue&quot;</span>: <span class="s">&quot;DeployIfNotExists&quot;</span>
+      },
+      <span class="y">&quot;DS-027_Effect&quot;</span>: {
+        <span class="y">&quot;type&quot;</span>: <span class="s">&quot;string&quot;</span>,
+        <span class="y">&quot;metadata&quot;</span>: {
+          <span class="y">&quot;displayName&quot;</span>: <span class="s">&quot;DS-027 Effect: Configure Diagnostic Setting for HDInsight Clusters&quot;</span>,
+          <span class="y">&quot;description&quot;</span>: <span class="s">&quot;Enable or disable the execution of the policy&quot;</span>
+        },
+        <span class="y">&quot;allowedValues&quot;</span>: [
+          <span class="s">&quot;DeployIfNotExists&quot;</span>,
+          <span class="s">&quot;Disabled&quot;</span>
+        ],
+        <span class="y">&quot;defaultValue&quot;</span>: <span class="s">&quot;DeployIfNotExists&quot;</span>
+      },
+      <span class="y">&quot;DS-028_Effect&quot;</span>: {
+        <span class="y">&quot;type&quot;</span>: <span class="s">&quot;string&quot;</span>,
+        <span class="y">&quot;metadata&quot;</span>: {
+          <span class="y">&quot;displayName&quot;</span>: <span class="s">&quot;DS-028 Effect: Configure Diagnostic Setting for IoT Hubs&quot;</span>,
+          <span class="y">&quot;description&quot;</span>: <span class="s">&quot;Enable or disable the execution of the policy&quot;</span>
+        },
+        <span class="y">&quot;allowedValues&quot;</span>: [
+          <span class="s">&quot;DeployIfNotExists&quot;</span>,
+          <span class="s">&quot;Disabled&quot;</span>
+        ],
+        <span class="y">&quot;defaultValue&quot;</span>: <span class="s">&quot;DeployIfNotExists&quot;</span>
+      },
+      <span class="y">&quot;DS-029_Effect&quot;</span>: {
+        <span class="y">&quot;type&quot;</span>: <span class="s">&quot;string&quot;</span>,
+        <span class="y">&quot;metadata&quot;</span>: {
+          <span class="y">&quot;displayName&quot;</span>: <span class="s">&quot;DS-029 Effect: Configure Diagnostic Setting for Azure Key Vaults&quot;</span>,
+          <span class="y">&quot;description&quot;</span>: <span class="s">&quot;Enable or disable the execution of the policy&quot;</span>
+        },
+        <span class="y">&quot;allowedValues&quot;</span>: [
+          <span class="s">&quot;DeployIfNotExists&quot;</span>,
+          <span class="s">&quot;Disabled&quot;</span>
+        ],
+        <span class="y">&quot;defaultValue&quot;</span>: <span class="s">&quot;DeployIfNotExists&quot;</span>
+      },
+      <span class="y">&quot;DS-030_Effect&quot;</span>: {
+        <span class="y">&quot;type&quot;</span>: <span class="s">&quot;string&quot;</span>,
+        <span class="y">&quot;metadata&quot;</span>: {
+          <span class="y">&quot;displayName&quot;</span>: <span class="s">&quot;DS-030 Effect: Configure Diagnostic Setting for Log Analytics Workspaces&quot;</span>,
+          <span class="y">&quot;description&quot;</span>: <span class="s">&quot;Enable or disable the execution of the policy&quot;</span>
+        },
+        <span class="y">&quot;allowedValues&quot;</span>: [
+          <span class="s">&quot;DeployIfNotExists&quot;</span>,
+          <span class="s">&quot;Disabled&quot;</span>
+        ],
+        <span class="y">&quot;defaultValue&quot;</span>: <span class="s">&quot;DeployIfNotExists&quot;</span>
+      },
+      <span class="y">&quot;DS-031_Effect&quot;</span>: {
+        <span class="y">&quot;type&quot;</span>: <span class="s">&quot;string&quot;</span>,
+        <span class="y">&quot;metadata&quot;</span>: {
+          <span class="y">&quot;displayName&quot;</span>: <span class="s">&quot;DS-031 Effect: Configure Diagnostic Setting for Azure Load Balancers&quot;</span>,
+          <span class="y">&quot;description&quot;</span>: <span class="s">&quot;Enable or disable the execution of the policy&quot;</span>
+        },
+        <span class="y">&quot;allowedValues&quot;</span>: [
+          <span class="s">&quot;DeployIfNotExists&quot;</span>,
+          <span class="s">&quot;Disabled&quot;</span>
+        ],
+        <span class="y">&quot;defaultValue&quot;</span>: <span class="s">&quot;DeployIfNotExists&quot;</span>
+      },
+      <span class="y">&quot;DS-032_Effect&quot;</span>: {
+        <span class="y">&quot;type&quot;</span>: <span class="s">&quot;string&quot;</span>,
+        <span class="y">&quot;metadata&quot;</span>: {
+          <span class="y">&quot;displayName&quot;</span>: <span class="s">&quot;DS-032 Effect: Configure Diagnostic Setting for Logic Apps Integration Accounts&quot;</span>,
+          <span class="y">&quot;description&quot;</span>: <span class="s">&quot;Enable or disable the execution of the policy&quot;</span>
+        },
+        <span class="y">&quot;allowedValues&quot;</span>: [
+          <span class="s">&quot;DeployIfNotExists&quot;</span>,
+          <span class="s">&quot;Disabled&quot;</span>
+        ],
+        <span class="y">&quot;defaultValue&quot;</span>: <span class="s">&quot;DeployIfNotExists&quot;</span>
+      },
+      <span class="y">&quot;DS-033_Effect&quot;</span>: {
+        <span class="y">&quot;type&quot;</span>: <span class="s">&quot;string&quot;</span>,
+        <span class="y">&quot;metadata&quot;</span>: {
+          <span class="y">&quot;displayName&quot;</span>: <span class="s">&quot;DS-033 Effect: Configure Diagnostic Setting for Logic Apps workflows&quot;</span>,
+          <span class="y">&quot;description&quot;</span>: <span class="s">&quot;Enable or disable the execution of the policy&quot;</span>
+        },
+        <span class="y">&quot;allowedValues&quot;</span>: [
+          <span class="s">&quot;DeployIfNotExists&quot;</span>,
+          <span class="s">&quot;Disabled&quot;</span>
+        ],
+        <span class="y">&quot;defaultValue&quot;</span>: <span class="s">&quot;DeployIfNotExists&quot;</span>
+      },
+      <span class="y">&quot;DS-034_Effect&quot;</span>: {
+        <span class="y">&quot;type&quot;</span>: <span class="s">&quot;string&quot;</span>,
+        <span class="y">&quot;metadata&quot;</span>: {
+          <span class="y">&quot;displayName&quot;</span>: <span class="s">&quot;DS-034 Effect: Configure Diagnostic Setting for Maria Databases&quot;</span>,
+          <span class="y">&quot;description&quot;</span>: <span class="s">&quot;Enable or disable the execution of the policy&quot;</span>
+        },
+        <span class="y">&quot;allowedValues&quot;</span>: [
+          <span class="s">&quot;DeployIfNotExists&quot;</span>,
+          <span class="s">&quot;Disabled&quot;</span>
+        ],
+        <span class="y">&quot;defaultValue&quot;</span>: <span class="s">&quot;DeployIfNotExists&quot;</span>
+      },
+      <span class="y">&quot;DS-035_Effect&quot;</span>: {
+        <span class="y">&quot;type&quot;</span>: <span class="s">&quot;string&quot;</span>,
+        <span class="y">&quot;metadata&quot;</span>: {
+          <span class="y">&quot;displayName&quot;</span>: <span class="s">&quot;DS-035 Effect: Configure Diagnostic Setting for Machine Learning Workspaces&quot;</span>,
+          <span class="y">&quot;description&quot;</span>: <span class="s">&quot;Enable or disable the execution of the policy&quot;</span>
+        },
+        <span class="y">&quot;allowedValues&quot;</span>: [
+          <span class="s">&quot;DeployIfNotExists&quot;</span>,
+          <span class="s">&quot;Disabled&quot;</span>
+        ],
+        <span class="y">&quot;defaultValue&quot;</span>: <span class="s">&quot;DeployIfNotExists&quot;</span>
+      },
+      <span class="y">&quot;DS-036_Effect&quot;</span>: {
+        <span class="y">&quot;type&quot;</span>: <span class="s">&quot;string&quot;</span>,
+        <span class="y">&quot;metadata&quot;</span>: {
+          <span class="y">&quot;displayName&quot;</span>: <span class="s">&quot;DS-036 Effect: Configure Diagnostic Setting for Azure Database for MySQL&quot;</span>,
+          <span class="y">&quot;description&quot;</span>: <span class="s">&quot;Enable or disable the execution of the policy&quot;</span>
+        },
+        <span class="y">&quot;allowedValues&quot;</span>: [
+          <span class="s">&quot;DeployIfNotExists&quot;</span>,
+          <span class="s">&quot;Disabled&quot;</span>
+        ],
+        <span class="y">&quot;defaultValue&quot;</span>: <span class="s">&quot;DeployIfNotExists&quot;</span>
+      },
+      <span class="y">&quot;DS-037_Effect&quot;</span>: {
+        <span class="y">&quot;type&quot;</span>: <span class="s">&quot;string&quot;</span>,
+        <span class="y">&quot;metadata&quot;</span>: {
+          <span class="y">&quot;displayName&quot;</span>: <span class="s">&quot;DS-037 Effect: Configure Diagnostic Setting for Network Interfaces&quot;</span>,
+          <span class="y">&quot;description&quot;</span>: <span class="s">&quot;Enable or disable the execution of the policy&quot;</span>
+        },
+        <span class="y">&quot;allowedValues&quot;</span>: [
+          <span class="s">&quot;DeployIfNotExists&quot;</span>,
+          <span class="s">&quot;Disabled&quot;</span>
+        ],
+        <span class="y">&quot;defaultValue&quot;</span>: <span class="s">&quot;DeployIfNotExists&quot;</span>
+      },
+      <span class="y">&quot;DS-038_Effect&quot;</span>: {
+        <span class="y">&quot;type&quot;</span>: <span class="s">&quot;string&quot;</span>,
+        <span class="y">&quot;metadata&quot;</span>: {
+          <span class="y">&quot;displayName&quot;</span>: <span class="s">&quot;DS-038 Effect: Configure Diagnostic Setting for Network Security Groups&quot;</span>,
+          <span class="y">&quot;description&quot;</span>: <span class="s">&quot;Enable or disable the execution of the policy&quot;</span>
+        },
+        <span class="y">&quot;allowedValues&quot;</span>: [
+          <span class="s">&quot;DeployIfNotExists&quot;</span>,
+          <span class="s">&quot;Disabled&quot;</span>
+        ],
+        <span class="y">&quot;defaultValue&quot;</span>: <span class="s">&quot;DeployIfNotExists&quot;</span>
+      },
+      <span class="y">&quot;DS-039_Effect&quot;</span>: {
+        <span class="y">&quot;type&quot;</span>: <span class="s">&quot;string&quot;</span>,
+        <span class="y">&quot;metadata&quot;</span>: {
+          <span class="y">&quot;displayName&quot;</span>: <span class="s">&quot;DS-039 Effect: Configure Diagnostic Setting for Public IPs&quot;</span>,
+          <span class="y">&quot;description&quot;</span>: <span class="s">&quot;Enable or disable the execution of the policy&quot;</span>
+        },
+        <span class="y">&quot;allowedValues&quot;</span>: [
+          <span class="s">&quot;DeployIfNotExists&quot;</span>,
+          <span class="s">&quot;Disabled&quot;</span>
+        ],
+        <span class="y">&quot;defaultValue&quot;</span>: <span class="s">&quot;DeployIfNotExists&quot;</span>
+      },
+      <span class="y">&quot;DS-040_Effect&quot;</span>: {
+        <span class="y">&quot;type&quot;</span>: <span class="s">&quot;string&quot;</span>,
+        <span class="y">&quot;metadata&quot;</span>: {
+          <span class="y">&quot;displayName&quot;</span>: <span class="s">&quot;DS-040 Effect: Configure Diagnostic Setting for Azure Database for PostgreSQL&quot;</span>,
+          <span class="y">&quot;description&quot;</span>: <span class="s">&quot;Enable or disable the execution of the policy&quot;</span>
+        },
+        <span class="y">&quot;allowedValues&quot;</span>: [
+          <span class="s">&quot;DeployIfNotExists&quot;</span>,
+          <span class="s">&quot;Disabled&quot;</span>
+        ],
+        <span class="y">&quot;defaultValue&quot;</span>: <span class="s">&quot;DeployIfNotExists&quot;</span>
+      },
+      <span class="y">&quot;DS-041_Effect&quot;</span>: {
+        <span class="y">&quot;type&quot;</span>: <span class="s">&quot;string&quot;</span>,
+        <span class="y">&quot;metadata&quot;</span>: {
+          <span class="y">&quot;displayName&quot;</span>: <span class="s">&quot;DS-041 Effect: Configure Diagnostic Setting for Power BI Embedded&quot;</span>,
+          <span class="y">&quot;description&quot;</span>: <span class="s">&quot;Enable or disable the execution of the policy&quot;</span>
+        },
+        <span class="y">&quot;allowedValues&quot;</span>: [
+          <span class="s">&quot;DeployIfNotExists&quot;</span>,
+          <span class="s">&quot;Disabled&quot;</span>
+        ],
+        <span class="y">&quot;defaultValue&quot;</span>: <span class="s">&quot;DeployIfNotExists&quot;</span>
+      },
+      <span class="y">&quot;DS-042_Effect&quot;</span>: {
+        <span class="y">&quot;type&quot;</span>: <span class="s">&quot;string&quot;</span>,
+        <span class="y">&quot;metadata&quot;</span>: {
+          <span class="y">&quot;displayName&quot;</span>: <span class="s">&quot;DS-042 Effect: Configure Diagnostic Setting for Azure Cache for Redis&quot;</span>,
+          <span class="y">&quot;description&quot;</span>: <span class="s">&quot;Enable or disable the execution of the policy&quot;</span>
+        },
+        <span class="y">&quot;allowedValues&quot;</span>: [
+          <span class="s">&quot;DeployIfNotExists&quot;</span>,
+          <span class="s">&quot;Disabled&quot;</span>
+        ],
+        <span class="y">&quot;defaultValue&quot;</span>: <span class="s">&quot;DeployIfNotExists&quot;</span>
+      },
+      <span class="y">&quot;DS-043_Effect&quot;</span>: {
+        <span class="y">&quot;type&quot;</span>: <span class="s">&quot;string&quot;</span>,
+        <span class="y">&quot;metadata&quot;</span>: {
+          <span class="y">&quot;displayName&quot;</span>: <span class="s">&quot;DS-043 Effect: Configure Diagnostic Setting for Azure Relay&quot;</span>,
+          <span class="y">&quot;description&quot;</span>: <span class="s">&quot;Enable or disable the execution of the policy&quot;</span>
+        },
+        <span class="y">&quot;allowedValues&quot;</span>: [
+          <span class="s">&quot;DeployIfNotExists&quot;</span>,
+          <span class="s">&quot;Disabled&quot;</span>
+        ],
+        <span class="y">&quot;defaultValue&quot;</span>: <span class="s">&quot;DeployIfNotExists&quot;</span>
+      },
+      <span class="y">&quot;DS-044_Effect&quot;</span>: {
+        <span class="y">&quot;type&quot;</span>: <span class="s">&quot;string&quot;</span>,
+        <span class="y">&quot;metadata&quot;</span>: {
+          <span class="y">&quot;displayName&quot;</span>: <span class="s">&quot;DS-044 Effect: Configure Diagnostic Setting for Recovery Services Vault&quot;</span>,
+          <span class="y">&quot;description&quot;</span>: <span class="s">&quot;Enable or disable the execution of the policy&quot;</span>
+        },
+        <span class="y">&quot;allowedValues&quot;</span>: [
+          <span class="s">&quot;DeployIfNotExists&quot;</span>,
+          <span class="s">&quot;Disabled&quot;</span>
+        ],
+        <span class="y">&quot;defaultValue&quot;</span>: <span class="s">&quot;DeployIfNotExists&quot;</span>
+      },
+      <span class="y">&quot;DS-045_Effect&quot;</span>: {
+        <span class="y">&quot;type&quot;</span>: <span class="s">&quot;string&quot;</span>,
+        <span class="y">&quot;metadata&quot;</span>: {
+          <span class="y">&quot;displayName&quot;</span>: <span class="s">&quot;DS-045 Effect: Configure Diagnostic Setting for Azure Search Services&quot;</span>,
+          <span class="y">&quot;description&quot;</span>: <span class="s">&quot;Enable or disable the execution of the policy&quot;</span>
+        },
+        <span class="y">&quot;allowedValues&quot;</span>: [
+          <span class="s">&quot;DeployIfNotExists&quot;</span>,
+          <span class="s">&quot;Disabled&quot;</span>
+        ],
+        <span class="y">&quot;defaultValue&quot;</span>: <span class="s">&quot;DeployIfNotExists&quot;</span>
+      },
+      <span class="y">&quot;DS-046_Effect&quot;</span>: {
+        <span class="y">&quot;type&quot;</span>: <span class="s">&quot;string&quot;</span>,
+        <span class="y">&quot;metadata&quot;</span>: {
+          <span class="y">&quot;displayName&quot;</span>: <span class="s">&quot;DS-046 Effect: Configure Diagnostic Setting for Azure Service Bus&quot;</span>,
+          <span class="y">&quot;description&quot;</span>: <span class="s">&quot;Enable or disable the execution of the policy&quot;</span>
+        },
+        <span class="y">&quot;allowedValues&quot;</span>: [
+          <span class="s">&quot;DeployIfNotExists&quot;</span>,
+          <span class="s">&quot;Disabled&quot;</span>
+        ],
+        <span class="y">&quot;defaultValue&quot;</span>: <span class="s">&quot;DeployIfNotExists&quot;</span>
+      },
+      <span class="y">&quot;DS-047_Effect&quot;</span>: {
+        <span class="y">&quot;type&quot;</span>: <span class="s">&quot;string&quot;</span>,
+        <span class="y">&quot;metadata&quot;</span>: {
+          <span class="y">&quot;displayName&quot;</span>: <span class="s">&quot;DS-047 Effect: Configure Diagnostic Setting for SignalR&quot;</span>,
+          <span class="y">&quot;description&quot;</span>: <span class="s">&quot;Enable or disable the execution of the policy&quot;</span>
+        },
+        <span class="y">&quot;allowedValues&quot;</span>: [
+          <span class="s">&quot;DeployIfNotExists&quot;</span>,
+          <span class="s">&quot;Disabled&quot;</span>
+        ],
+        <span class="y">&quot;defaultValue&quot;</span>: <span class="s">&quot;DeployIfNotExists&quot;</span>
+      },
+      <span class="y">&quot;DS-048_Effect&quot;</span>: {
+        <span class="y">&quot;type&quot;</span>: <span class="s">&quot;string&quot;</span>,
+        <span class="y">&quot;metadata&quot;</span>: {
+          <span class="y">&quot;displayName&quot;</span>: <span class="s">&quot;DS-048 Effect: Configure Diagnostic Setting for Azure SQL Databases&quot;</span>,
+          <span class="y">&quot;description&quot;</span>: <span class="s">&quot;Enable or disable the execution of the policy&quot;</span>
+        },
+        <span class="y">&quot;allowedValues&quot;</span>: [
+          <span class="s">&quot;DeployIfNotExists&quot;</span>,
+          <span class="s">&quot;Disabled&quot;</span>
+        ],
+        <span class="y">&quot;defaultValue&quot;</span>: <span class="s">&quot;DeployIfNotExists&quot;</span>
+      },
+      <span class="y">&quot;DS-049_Effect&quot;</span>: {
+        <span class="y">&quot;type&quot;</span>: <span class="s">&quot;string&quot;</span>,
+        <span class="y">&quot;metadata&quot;</span>: {
+          <span class="y">&quot;displayName&quot;</span>: <span class="s">&quot;DS-049 Effect: Configure Diagnostic Setting for Azure SQL Elastic Pools&quot;</span>,
+          <span class="y">&quot;description&quot;</span>: <span class="s">&quot;Enable or disable the execution of the policy&quot;</span>
+        },
+        <span class="y">&quot;allowedValues&quot;</span>: [
+          <span class="s">&quot;DeployIfNotExists&quot;</span>,
+          <span class="s">&quot;Disabled&quot;</span>
+        ],
+        <span class="y">&quot;defaultValue&quot;</span>: <span class="s">&quot;DeployIfNotExists&quot;</span>
+      },
+      <span class="y">&quot;DS-050_Effect&quot;</span>: {
+        <span class="y">&quot;type&quot;</span>: <span class="s">&quot;string&quot;</span>,
+        <span class="y">&quot;metadata&quot;</span>: {
+          <span class="y">&quot;displayName&quot;</span>: <span class="s">&quot;DS-050 Effect: Configure Diagnostic Setting for Azure SQL Managed Instances&quot;</span>,
+          <span class="y">&quot;description&quot;</span>: <span class="s">&quot;Enable or disable the execution of the policy&quot;</span>
+        },
+        <span class="y">&quot;allowedValues&quot;</span>: [
+          <span class="s">&quot;DeployIfNotExists&quot;</span>,
+          <span class="s">&quot;Disabled&quot;</span>
+        ],
+        <span class="y">&quot;defaultValue&quot;</span>: <span class="s">&quot;DeployIfNotExists&quot;</span>
+      },
+      <span class="y">&quot;DS-051_Effect&quot;</span>: {
+        <span class="y">&quot;type&quot;</span>: <span class="s">&quot;string&quot;</span>,
+        <span class="y">&quot;metadata&quot;</span>: {
+          <span class="y">&quot;displayName&quot;</span>: <span class="s">&quot;DS-051 Effect: Configure Diagnostic Setting for Azure SQL Managed Instance Databases&quot;</span>,
+          <span class="y">&quot;description&quot;</span>: <span class="s">&quot;Enable or disable the execution of the policy&quot;</span>
+        },
+        <span class="y">&quot;allowedValues&quot;</span>: [
+          <span class="s">&quot;DeployIfNotExists&quot;</span>,
+          <span class="s">&quot;Disabled&quot;</span>
+        ],
+        <span class="y">&quot;defaultValue&quot;</span>: <span class="s">&quot;DeployIfNotExists&quot;</span>
+      },
+      <span class="y">&quot;DS-052_Effect&quot;</span>: {
+        <span class="y">&quot;type&quot;</span>: <span class="s">&quot;string&quot;</span>,
+        <span class="y">&quot;metadata&quot;</span>: {
+          <span class="y">&quot;displayName&quot;</span>: <span class="s">&quot;DS-052 Effect: Configure Diagnostic Setting for Azure Storage Account&quot;</span>,
+          <span class="y">&quot;description&quot;</span>: <span class="s">&quot;Enable or disable the execution of the policy&quot;</span>
+        },
+        <span class="y">&quot;allowedValues&quot;</span>: [
+          <span class="s">&quot;DeployIfNotExists&quot;</span>,
+          <span class="s">&quot;Disabled&quot;</span>
+        ],
+        <span class="y">&quot;defaultValue&quot;</span>: <span class="s">&quot;DeployIfNotExists&quot;</span>
+      },
+      <span class="y">&quot;DS-053_Effect&quot;</span>: {
+        <span class="y">&quot;type&quot;</span>: <span class="s">&quot;string&quot;</span>,
+        <span class="y">&quot;metadata&quot;</span>: {
+          <span class="y">&quot;displayName&quot;</span>: <span class="s">&quot;DS-053 Effect: Configure Diagnostic Setting for Stream Analytics Jobs&quot;</span>,
+          <span class="y">&quot;description&quot;</span>: <span class="s">&quot;Enable or disable the execution of the policy&quot;</span>
+        },
+        <span class="y">&quot;allowedValues&quot;</span>: [
+          <span class="s">&quot;DeployIfNotExists&quot;</span>,
+          <span class="s">&quot;Disabled&quot;</span>
+        ],
+        <span class="y">&quot;defaultValue&quot;</span>: <span class="s">&quot;DeployIfNotExists&quot;</span>
+      },
+      <span class="y">&quot;DS-054_Effect&quot;</span>: {
+        <span class="y">&quot;type&quot;</span>: <span class="s">&quot;string&quot;</span>,
+        <span class="y">&quot;metadata&quot;</span>: {
+          <span class="y">&quot;displayName&quot;</span>: <span class="s">&quot;DS-054 Effect: Configure Diagnostic Setting for Azure Subscriptions&quot;</span>,
+          <span class="y">&quot;description&quot;</span>: <span class="s">&quot;Enable or disable the execution of the policy&quot;</span>
+        },
+        <span class="y">&quot;allowedValues&quot;</span>: [
+          <span class="s">&quot;DeployIfNotExists&quot;</span>,
+          <span class="s">&quot;Disabled&quot;</span>
+        ],
+        <span class="y">&quot;defaultValue&quot;</span>: <span class="s">&quot;DeployIfNotExists&quot;</span>
+      },
+      <span class="y">&quot;DS-055_Effect&quot;</span>: {
+        <span class="y">&quot;type&quot;</span>: <span class="s">&quot;string&quot;</span>,
+        <span class="y">&quot;metadata&quot;</span>: {
+          <span class="y">&quot;displayName&quot;</span>: <span class="s">&quot;DS-055 Effect: Configure Diagnostic Setting for Synapse Analytics&quot;</span>,
+          <span class="y">&quot;description&quot;</span>: <span class="s">&quot;Enable or disable the execution of the policy&quot;</span>
+        },
+        <span class="y">&quot;allowedValues&quot;</span>: [
+          <span class="s">&quot;DeployIfNotExists&quot;</span>,
+          <span class="s">&quot;Disabled&quot;</span>
+        ],
+        <span class="y">&quot;defaultValue&quot;</span>: <span class="s">&quot;DeployIfNotExists&quot;</span>
+      },
+      <span class="y">&quot;DS-056_Effect&quot;</span>: {
+        <span class="y">&quot;type&quot;</span>: <span class="s">&quot;string&quot;</span>,
+        <span class="y">&quot;metadata&quot;</span>: {
+          <span class="y">&quot;displayName&quot;</span>: <span class="s">&quot;DS-056 Effect: Configure Diagnostic Setting for Time Series Insights Environment&quot;</span>,
+          <span class="y">&quot;description&quot;</span>: <span class="s">&quot;Enable or disable the execution of the policy&quot;</span>
+        },
+        <span class="y">&quot;allowedValues&quot;</span>: [
+          <span class="s">&quot;DeployIfNotExists&quot;</span>,
+          <span class="s">&quot;Disabled&quot;</span>
+        ],
+        <span class="y">&quot;defaultValue&quot;</span>: <span class="s">&quot;DeployIfNotExists&quot;</span>
+      },
+      <span class="y">&quot;DS-057_Effect&quot;</span>: {
+        <span class="y">&quot;type&quot;</span>: <span class="s">&quot;string&quot;</span>,
+        <span class="y">&quot;metadata&quot;</span>: {
+          <span class="y">&quot;displayName&quot;</span>: <span class="s">&quot;DS-057 Effect: Configure Diagnostic Setting for Azure Traffic Manager Profiles&quot;</span>,
+          <span class="y">&quot;description&quot;</span>: <span class="s">&quot;Enable or disable the execution of the policy&quot;</span>
+        },
+        <span class="y">&quot;allowedValues&quot;</span>: [
+          <span class="s">&quot;DeployIfNotExists&quot;</span>,
+          <span class="s">&quot;Disabled&quot;</span>
+        ],
+        <span class="y">&quot;defaultValue&quot;</span>: <span class="s">&quot;DeployIfNotExists&quot;</span>
+      },
+      <span class="y">&quot;DS-058_Effect&quot;</span>: {
+        <span class="y">&quot;type&quot;</span>: <span class="s">&quot;string&quot;</span>,
+        <span class="y">&quot;metadata&quot;</span>: {
+          <span class="y">&quot;displayName&quot;</span>: <span class="s">&quot;DS-058 Effect: Configure Diagnostic Setting for Azure Virtual Networks&quot;</span>,
+          <span class="y">&quot;description&quot;</span>: <span class="s">&quot;Enable or disable the execution of the policy&quot;</span>
+        },
+        <span class="y">&quot;allowedValues&quot;</span>: [
+          <span class="s">&quot;DeployIfNotExists&quot;</span>,
+          <span class="s">&quot;Disabled&quot;</span>
+        ],
+        <span class="y">&quot;defaultValue&quot;</span>: <span class="s">&quot;DeployIfNotExists&quot;</span>
+      },
+      <span class="y">&quot;DS-059_Effect&quot;</span>: {
+        <span class="y">&quot;type&quot;</span>: <span class="s">&quot;string&quot;</span>,
+        <span class="y">&quot;metadata&quot;</span>: {
+          <span class="y">&quot;displayName&quot;</span>: <span class="s">&quot;DS-059 Effect: Configure Diagnostic Setting for Virtual Network Gateways&quot;</span>,
+          <span class="y">&quot;description&quot;</span>: <span class="s">&quot;Enable or disable the execution of the policy&quot;</span>
+        },
+        <span class="y">&quot;allowedValues&quot;</span>: [
+          <span class="s">&quot;DeployIfNotExists&quot;</span>,
+          <span class="s">&quot;Disabled&quot;</span>
+        ],
+        <span class="y">&quot;defaultValue&quot;</span>: <span class="s">&quot;DeployIfNotExists&quot;</span>
+      },
+      <span class="y">&quot;DS-060_Effect&quot;</span>: {
+        <span class="y">&quot;type&quot;</span>: <span class="s">&quot;string&quot;</span>,
+        <span class="y">&quot;metadata&quot;</span>: {
+          <span class="y">&quot;displayName&quot;</span>: <span class="s">&quot;DS-060 Effect: Configure Diagnostic Setting for VPN Gateways&quot;</span>,
+          <span class="y">&quot;description&quot;</span>: <span class="s">&quot;Enable or disable the execution of the policy&quot;</span>
+        },
+        <span class="y">&quot;allowedValues&quot;</span>: [
+          <span class="s">&quot;DeployIfNotExists&quot;</span>,
+          <span class="s">&quot;Disabled&quot;</span>
+        ],
+        <span class="y">&quot;defaultValue&quot;</span>: <span class="s">&quot;DeployIfNotExists&quot;</span>
+      },
+      <span class="y">&quot;DS-061_Effect&quot;</span>: {
+        <span class="y">&quot;type&quot;</span>: <span class="s">&quot;string&quot;</span>,
+        <span class="y">&quot;metadata&quot;</span>: {
+          <span class="y">&quot;displayName&quot;</span>: <span class="s">&quot;DS-061 Effect: Configure Diagnostic Setting for Azure App Service Plans&quot;</span>,
+          <span class="y">&quot;description&quot;</span>: <span class="s">&quot;Enable or disable the execution of the policy&quot;</span>
+        },
+        <span class="y">&quot;allowedValues&quot;</span>: [
+          <span class="s">&quot;DeployIfNotExists&quot;</span>,
+          <span class="s">&quot;Disabled&quot;</span>
+        ],
+        <span class="y">&quot;defaultValue&quot;</span>: <span class="s">&quot;DeployIfNotExists&quot;</span>
+      },
+      <span class="y">&quot;DS-062_Effect&quot;</span>: {
+        <span class="y">&quot;type&quot;</span>: <span class="s">&quot;string&quot;</span>,
+        <span class="y">&quot;metadata&quot;</span>: {
+          <span class="y">&quot;displayName&quot;</span>: <span class="s">&quot;DS-062 Effect: Configure Diagnostic Setting for Azure App Services&quot;</span>,
+          <span class="y">&quot;description&quot;</span>: <span class="s">&quot;Enable or disable the execution of the policy&quot;</span>
+        },
+        <span class="y">&quot;allowedValues&quot;</span>: [
+          <span class="s">&quot;DeployIfNotExists&quot;</span>,
+          <span class="s">&quot;Disabled&quot;</span>
+        ],
+        <span class="y">&quot;defaultValue&quot;</span>: <span class="s">&quot;DeployIfNotExists&quot;</span>
+      },
+      <span class="y">&quot;DS-063_Effect&quot;</span>: {
+        <span class="y">&quot;type&quot;</span>: <span class="s">&quot;string&quot;</span>,
+        <span class="y">&quot;metadata&quot;</span>: {
+          <span class="y">&quot;displayName&quot;</span>: <span class="s">&quot;DS-063 Effect: Configure Diagnostic Setting for Azure Cognitive Services Projects&quot;</span>,
+          <span class="y">&quot;description&quot;</span>: <span class="s">&quot;Enable or disable the execution of the policy&quot;</span>
+        },
+        <span class="y">&quot;allowedValues&quot;</span>: [
+          <span class="s">&quot;DeployIfNotExists&quot;</span>,
+          <span class="s">&quot;Disabled&quot;</span>
+        ],
+        <span class="y">&quot;defaultValue&quot;</span>: <span class="s">&quot;DeployIfNotExists&quot;</span>
+      }
+    },
+    <span class="y">&quot;policyDefinitionGroups&quot;</span>: [
+      {
+        <span class="y">&quot;name&quot;</span>: <span class="s">&quot;ISO27001-2013_A.12.4.1&quot;</span>,
+        <span class="y">&quot;additionalMetadataId&quot;</span>: <span class="s">&quot;/providers/Microsoft.PolicyInsights/policyMetadata/ISO27001-2013_A.12.4.1&quot;</span>
+      },
+      {
+        <span class="y">&quot;name&quot;</span>: <span class="s">&quot;ISO27001-2022_A.8.15&quot;</span>
+      },
+      {
+        <span class="y">&quot;name&quot;</span>: <span class="s">&quot;ISO_IEC_27002_2022_8.16&quot;</span>,
+        <span class="y">&quot;additionalMetadataId&quot;</span>: <span class="s">&quot;/providers/Microsoft.PolicyInsights/policyMetadata/ISO_IEC_27002_2022_8.16&quot;</span>
+      },
+      {
+        <span class="y">&quot;name&quot;</span>: <span class="s">&quot;AU_ISM_580&quot;</span>,
+        <span class="y">&quot;additionalMetadataId&quot;</span>: <span class="s">&quot;/providers/Microsoft.PolicyInsights/policyMetadata/AU_ISM_580&quot;</span>
+      },
+      {
+        <span class="y">&quot;name&quot;</span>: <span class="s">&quot;CB-AZ-021&quot;</span>
+      }
+    ],
+    <span class="y">&quot;policyDefinitions&quot;</span>: [
+      {
+        <span class="y">&quot;policyDefinitionReferenceId&quot;</span>: <span class="s">&quot;DS-001&quot;</span>,
+        <span class="y">&quot;policyDefinitionId&quot;</span>: <span class="s">&quot;{policyLocationResourceId}/providers/Microsoft.Authorization/policyDefinitions/pol-deploy-diag-aa&quot;</span>,
+        <span class="y">&quot;parameters&quot;</span>: {
+          <span class="y">&quot;profileName&quot;</span>: {
+            <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[parameters(&#39;profileName&#39;)]&quot;</span>
+          },
+          <span class="y">&quot;evaluationDelay&quot;</span>: {
+            <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[parameters(&#39;evaluationDelay&#39;)]&quot;</span>
+          },
+          <span class="y">&quot;effect&quot;</span>: {
+            <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[parameters(&#39;DS-001_Effect&#39;)]&quot;</span>
+          },
+          <span class="y">&quot;logAnalytics&quot;</span>: {
+            <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[parameters(&#39;logAnalytics&#39;)]&quot;</span>
+          }
+        },
+        <span class="y">&quot;groupNames&quot;</span>: [
+          <span class="s">&quot;ISO27001-2013_A.12.4.1&quot;</span>,
+          <span class="s">&quot;ISO27001-2022_A.8.15&quot;</span>,
+          <span class="s">&quot;AU_ISM_580&quot;</span>,
+          <span class="s">&quot;CB-AZ-021&quot;</span>
+        ]
+      },
+      {
+        <span class="y">&quot;policyDefinitionReferenceId&quot;</span>: <span class="s">&quot;DS-002&quot;</span>,
+        <span class="y">&quot;policyDefinitionId&quot;</span>: <span class="s">&quot;{policyLocationResourceId}/providers/Microsoft.Authorization/policyDefinitions/pol-deploy-diag-aci&quot;</span>,
+        <span class="y">&quot;parameters&quot;</span>: {
+          <span class="y">&quot;profileName&quot;</span>: {
+            <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[parameters(&#39;profileName&#39;)]&quot;</span>
+          },
+          <span class="y">&quot;evaluationDelay&quot;</span>: {
+            <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[parameters(&#39;evaluationDelay&#39;)]&quot;</span>
+          },
+          <span class="y">&quot;effect&quot;</span>: {
+            <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[parameters(&#39;DS-002_Effect&#39;)]&quot;</span>
+          },
+          <span class="y">&quot;logAnalytics&quot;</span>: {
+            <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[parameters(&#39;logAnalytics&#39;)]&quot;</span>
+          }
+        },
+        <span class="y">&quot;groupNames&quot;</span>: [
+          <span class="s">&quot;ISO27001-2013_A.12.4.1&quot;</span>,
+          <span class="s">&quot;ISO27001-2022_A.8.15&quot;</span>,
+          <span class="s">&quot;AU_ISM_580&quot;</span>,
+          <span class="s">&quot;CB-AZ-021&quot;</span>
+        ]
+      },
+      {
+        <span class="y">&quot;policyDefinitionReferenceId&quot;</span>: <span class="s">&quot;DS-003&quot;</span>,
+        <span class="y">&quot;policyDefinitionId&quot;</span>: <span class="s">&quot;{policyLocationResourceId}/providers/Microsoft.Authorization/policyDefinitions/pol-deploy-diag-acr&quot;</span>,
+        <span class="y">&quot;parameters&quot;</span>: {
+          <span class="y">&quot;profileName&quot;</span>: {
+            <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[parameters(&#39;profileName&#39;)]&quot;</span>
+          },
+          <span class="y">&quot;evaluationDelay&quot;</span>: {
+            <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[parameters(&#39;evaluationDelay&#39;)]&quot;</span>
+          },
+          <span class="y">&quot;effect&quot;</span>: {
+            <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[parameters(&#39;DS-003_Effect&#39;)]&quot;</span>
+          },
+          <span class="y">&quot;logAnalytics&quot;</span>: {
+            <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[parameters(&#39;logAnalytics&#39;)]&quot;</span>
+          }
+        },
+        <span class="y">&quot;groupNames&quot;</span>: [
+          <span class="s">&quot;ISO27001-2013_A.12.4.1&quot;</span>,
+          <span class="s">&quot;ISO27001-2022_A.8.15&quot;</span>,
+          <span class="s">&quot;AU_ISM_580&quot;</span>,
+          <span class="s">&quot;CB-AZ-021&quot;</span>
+        ]
+      },
+      {
+        <span class="y">&quot;policyDefinitionReferenceId&quot;</span>: <span class="s">&quot;DS-004&quot;</span>,
+        <span class="y">&quot;policyDefinitionId&quot;</span>: <span class="s">&quot;{policyLocationResourceId}/providers/Microsoft.Authorization/policyDefinitions/pol-deploy-diag-aks&quot;</span>,
+        <span class="y">&quot;parameters&quot;</span>: {
+          <span class="y">&quot;profileName&quot;</span>: {
+            <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[parameters(&#39;profileName&#39;)]&quot;</span>
+          },
+          <span class="y">&quot;evaluationDelay&quot;</span>: {
+            <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[parameters(&#39;evaluationDelay&#39;)]&quot;</span>
+          },
+          <span class="y">&quot;effect&quot;</span>: {
+            <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[parameters(&#39;DS-004_Effect&#39;)]&quot;</span>
+          },
+          <span class="y">&quot;logAnalytics&quot;</span>: {
+            <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[parameters(&#39;logAnalytics&#39;)]&quot;</span>
+          }
+        },
+        <span class="y">&quot;groupNames&quot;</span>: [
+          <span class="s">&quot;ISO27001-2013_A.12.4.1&quot;</span>,
+          <span class="s">&quot;ISO27001-2022_A.8.15&quot;</span>,
+          <span class="s">&quot;AU_ISM_580&quot;</span>,
+          <span class="s">&quot;CB-AZ-021&quot;</span>
+        ]
+      },
+      {
+        <span class="y">&quot;policyDefinitionReferenceId&quot;</span>: <span class="s">&quot;DS-005&quot;</span>,
+        <span class="y">&quot;policyDefinitionId&quot;</span>: <span class="s">&quot;{policyLocationResourceId}/providers/Microsoft.Authorization/policyDefinitions/pol-deploy-diag-analysisService&quot;</span>,
+        <span class="y">&quot;parameters&quot;</span>: {
+          <span class="y">&quot;profileName&quot;</span>: {
+            <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[parameters(&#39;profileName&#39;)]&quot;</span>
+          },
+          <span class="y">&quot;evaluationDelay&quot;</span>: {
+            <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[parameters(&#39;evaluationDelay&#39;)]&quot;</span>
+          },
+          <span class="y">&quot;effect&quot;</span>: {
+            <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[parameters(&#39;DS-005_Effect&#39;)]&quot;</span>
+          },
+          <span class="y">&quot;logAnalytics&quot;</span>: {
+            <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[parameters(&#39;logAnalytics&#39;)]&quot;</span>
+          }
+        },
+        <span class="y">&quot;groupNames&quot;</span>: [
+          <span class="s">&quot;ISO27001-2013_A.12.4.1&quot;</span>,
+          <span class="s">&quot;ISO27001-2022_A.8.15&quot;</span>,
+          <span class="s">&quot;AU_ISM_580&quot;</span>,
+          <span class="s">&quot;CB-AZ-021&quot;</span>
+        ]
+      },
+      {
+        <span class="y">&quot;policyDefinitionReferenceId&quot;</span>: <span class="s">&quot;DS-006&quot;</span>,
+        <span class="y">&quot;policyDefinitionId&quot;</span>: <span class="s">&quot;{policyLocationResourceId}/providers/Microsoft.Authorization/policyDefinitions/pol-deploy-diag-apim&quot;</span>,
+        <span class="y">&quot;parameters&quot;</span>: {
+          <span class="y">&quot;profileName&quot;</span>: {
+            <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[parameters(&#39;profileName&#39;)]&quot;</span>
+          },
+          <span class="y">&quot;evaluationDelay&quot;</span>: {
+            <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[parameters(&#39;evaluationDelay&#39;)]&quot;</span>
+          },
+          <span class="y">&quot;effect&quot;</span>: {
+            <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[parameters(&#39;DS-006_Effect&#39;)]&quot;</span>
+          },
+          <span class="y">&quot;logAnalytics&quot;</span>: {
+            <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[parameters(&#39;logAnalytics&#39;)]&quot;</span>
+          }
+        },
+        <span class="y">&quot;groupNames&quot;</span>: [
+          <span class="s">&quot;ISO27001-2013_A.12.4.1&quot;</span>,
+          <span class="s">&quot;ISO27001-2022_A.8.15&quot;</span>,
+          <span class="s">&quot;AU_ISM_580&quot;</span>,
+          <span class="s">&quot;CB-AZ-021&quot;</span>
+        ]
+      },
+      {
+        <span class="y">&quot;policyDefinitionReferenceId&quot;</span>: <span class="s">&quot;DS-007&quot;</span>,
+        <span class="y">&quot;policyDefinitionId&quot;</span>: <span class="s">&quot;{policyLocationResourceId}/providers/Microsoft.Authorization/policyDefinitions/pol-deploy-diag-appGW&quot;</span>,
+        <span class="y">&quot;parameters&quot;</span>: {
+          <span class="y">&quot;profileName&quot;</span>: {
+            <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[parameters(&#39;profileName&#39;)]&quot;</span>
+          },
+          <span class="y">&quot;evaluationDelay&quot;</span>: {
+            <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[parameters(&#39;evaluationDelay&#39;)]&quot;</span>
+          },
+          <span class="y">&quot;effect&quot;</span>: {
+            <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[parameters(&#39;DS-007_Effect&#39;)]&quot;</span>
+          },
+          <span class="y">&quot;logAnalytics&quot;</span>: {
+            <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[parameters(&#39;logAnalytics&#39;)]&quot;</span>
+          }
+        },
+        <span class="y">&quot;groupNames&quot;</span>: [
+          <span class="s">&quot;ISO27001-2013_A.12.4.1&quot;</span>,
+          <span class="s">&quot;ISO27001-2022_A.8.15&quot;</span>,
+          <span class="s">&quot;AU_ISM_580&quot;</span>,
+          <span class="s">&quot;CB-AZ-021&quot;</span>
+        ]
+      },
+      {
+        <span class="y">&quot;policyDefinitionReferenceId&quot;</span>: <span class="s">&quot;DS-008&quot;</span>,
+        <span class="y">&quot;policyDefinitionId&quot;</span>: <span class="s">&quot;{policyLocationResourceId}/providers/Microsoft.Authorization/policyDefinitions/pol-deploy-diag-appInsights&quot;</span>,
+        <span class="y">&quot;parameters&quot;</span>: {
+          <span class="y">&quot;profileName&quot;</span>: {
+            <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[parameters(&#39;profileName&#39;)]&quot;</span>
+          },
+          <span class="y">&quot;evaluationDelay&quot;</span>: {
+            <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[parameters(&#39;evaluationDelay&#39;)]&quot;</span>
+          },
+          <span class="y">&quot;effect&quot;</span>: {
+            <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[parameters(&#39;DS-008_Effect&#39;)]&quot;</span>
+          },
+          <span class="y">&quot;logsToEnable&quot;</span>: {
+            <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[parameters(&#39;DS-008_LogsToEnable&#39;)]&quot;</span>
+          }
+        },
+        <span class="y">&quot;groupNames&quot;</span>: [
+          <span class="s">&quot;ISO27001-2013_A.12.4.1&quot;</span>,
+          <span class="s">&quot;ISO27001-2022_A.8.15&quot;</span>,
+          <span class="s">&quot;AU_ISM_580&quot;</span>,
+          <span class="s">&quot;CB-AZ-021&quot;</span>
+        ]
+      },
+      {
+        <span class="y">&quot;policyDefinitionReferenceId&quot;</span>: <span class="s">&quot;DS-009&quot;</span>,
+        <span class="y">&quot;policyDefinitionId&quot;</span>: <span class="s">&quot;{policyLocationResourceId}/providers/Microsoft.Authorization/policyDefinitions/pol-deploy-diag-ase&quot;</span>,
+        <span class="y">&quot;parameters&quot;</span>: {
+          <span class="y">&quot;profileName&quot;</span>: {
+            <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[parameters(&#39;profileName&#39;)]&quot;</span>
+          },
+          <span class="y">&quot;evaluationDelay&quot;</span>: {
+            <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[parameters(&#39;evaluationDelay&#39;)]&quot;</span>
+          },
+          <span class="y">&quot;effect&quot;</span>: {
+            <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[parameters(&#39;DS-009_Effect&#39;)]&quot;</span>
+          },
+          <span class="y">&quot;logAnalytics&quot;</span>: {
+            <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[parameters(&#39;logAnalytics&#39;)]&quot;</span>
+          }
+        },
+        <span class="y">&quot;groupNames&quot;</span>: [
+          <span class="s">&quot;ISO27001-2013_A.12.4.1&quot;</span>,
+          <span class="s">&quot;ISO27001-2022_A.8.15&quot;</span>,
+          <span class="s">&quot;AU_ISM_580&quot;</span>,
+          <span class="s">&quot;CB-AZ-021&quot;</span>
+        ]
+      },
+      {
+        <span class="y">&quot;policyDefinitionReferenceId&quot;</span>: <span class="s">&quot;DS-010&quot;</span>,
+        <span class="y">&quot;policyDefinitionId&quot;</span>: <span class="s">&quot;{policyLocationResourceId}/providers/Microsoft.Authorization/policyDefinitions/pol-deploy-diag-batch&quot;</span>,
+        <span class="y">&quot;parameters&quot;</span>: {
+          <span class="y">&quot;profileName&quot;</span>: {
+            <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[parameters(&#39;profileName&#39;)]&quot;</span>
+          },
+          <span class="y">&quot;evaluationDelay&quot;</span>: {
+            <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[parameters(&#39;evaluationDelay&#39;)]&quot;</span>
+          },
+          <span class="y">&quot;effect&quot;</span>: {
+            <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[parameters(&#39;DS-010_Effect&#39;)]&quot;</span>
+          },
+          <span class="y">&quot;logAnalytics&quot;</span>: {
+            <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[parameters(&#39;logAnalytics&#39;)]&quot;</span>
+          }
+        },
+        <span class="y">&quot;groupNames&quot;</span>: [
+          <span class="s">&quot;ISO27001-2013_A.12.4.1&quot;</span>,
+          <span class="s">&quot;ISO27001-2022_A.8.15&quot;</span>,
+          <span class="s">&quot;AU_ISM_580&quot;</span>,
+          <span class="s">&quot;CB-AZ-021&quot;</span>
+        ]
+      },
+      {
+        <span class="y">&quot;policyDefinitionReferenceId&quot;</span>: <span class="s">&quot;DS-011&quot;</span>,
+        <span class="y">&quot;policyDefinitionId&quot;</span>: <span class="s">&quot;{policyLocationResourceId}/providers/Microsoft.Authorization/policyDefinitions/pol-deploy-diag-cdnEndpoints&quot;</span>,
+        <span class="y">&quot;parameters&quot;</span>: {
+          <span class="y">&quot;profileName&quot;</span>: {
+            <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[parameters(&#39;profileName&#39;)]&quot;</span>
+          },
+          <span class="y">&quot;evaluationDelay&quot;</span>: {
+            <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[parameters(&#39;evaluationDelay&#39;)]&quot;</span>
+          },
+          <span class="y">&quot;effect&quot;</span>: {
+            <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[parameters(&#39;DS-011_Effect&#39;)]&quot;</span>
+          },
+          <span class="y">&quot;logAnalytics&quot;</span>: {
+            <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[parameters(&#39;logAnalytics&#39;)]&quot;</span>
+          }
+        },
+        <span class="y">&quot;groupNames&quot;</span>: [
+          <span class="s">&quot;ISO27001-2013_A.12.4.1&quot;</span>,
+          <span class="s">&quot;ISO27001-2022_A.8.15&quot;</span>,
+          <span class="s">&quot;AU_ISM_580&quot;</span>,
+          <span class="s">&quot;CB-AZ-021&quot;</span>
+        ]
+      },
+      {
+        <span class="y">&quot;policyDefinitionReferenceId&quot;</span>: <span class="s">&quot;DS-012&quot;</span>,
+        <span class="y">&quot;policyDefinitionId&quot;</span>: <span class="s">&quot;{policyLocationResourceId}/providers/Microsoft.Authorization/policyDefinitions/pol-deploy-diag-cdnProfiles&quot;</span>,
+        <span class="y">&quot;parameters&quot;</span>: {
+          <span class="y">&quot;profileName&quot;</span>: {
+            <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[parameters(&#39;profileName&#39;)]&quot;</span>
+          },
+          <span class="y">&quot;evaluationDelay&quot;</span>: {
+            <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[parameters(&#39;evaluationDelay&#39;)]&quot;</span>
+          },
+          <span class="y">&quot;effect&quot;</span>: {
+            <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[parameters(&#39;DS-012_Effect&#39;)]&quot;</span>
+          },
+          <span class="y">&quot;logAnalytics&quot;</span>: {
+            <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[parameters(&#39;logAnalytics&#39;)]&quot;</span>
+          }
+        },
+        <span class="y">&quot;groupNames&quot;</span>: [
+          <span class="s">&quot;ISO27001-2013_A.12.4.1&quot;</span>,
+          <span class="s">&quot;ISO27001-2022_A.8.15&quot;</span>,
+          <span class="s">&quot;AU_ISM_580&quot;</span>,
+          <span class="s">&quot;CB-AZ-021&quot;</span>
+        ]
+      },
+      {
+        <span class="y">&quot;policyDefinitionReferenceId&quot;</span>: <span class="s">&quot;DS-013&quot;</span>,
+        <span class="y">&quot;policyDefinitionId&quot;</span>: <span class="s">&quot;{policyLocationResourceId}/providers/Microsoft.Authorization/policyDefinitions/pol-deploy-diag-cognitive&quot;</span>,
+        <span class="y">&quot;parameters&quot;</span>: {
+          <span class="y">&quot;profileName&quot;</span>: {
+            <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[parameters(&#39;profileName&#39;)]&quot;</span>
+          },
+          <span class="y">&quot;evaluationDelay&quot;</span>: {
+            <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[parameters(&#39;evaluationDelay&#39;)]&quot;</span>
+          },
+          <span class="y">&quot;effect&quot;</span>: {
+            <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[parameters(&#39;DS-013_Effect&#39;)]&quot;</span>
+          },
+          <span class="y">&quot;logAnalytics&quot;</span>: {
+            <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[parameters(&#39;logAnalytics&#39;)]&quot;</span>
+          }
+        },
+        <span class="y">&quot;groupNames&quot;</span>: [
+          <span class="s">&quot;ISO27001-2013_A.12.4.1&quot;</span>,
+          <span class="s">&quot;ISO27001-2022_A.8.15&quot;</span>,
+          <span class="s">&quot;AU_ISM_580&quot;</span>,
+          <span class="s">&quot;CB-AZ-021&quot;</span>
+        ]
+      },
+      {
+        <span class="y">&quot;policyDefinitionReferenceId&quot;</span>: <span class="s">&quot;DS-014&quot;</span>,
+        <span class="y">&quot;policyDefinitionId&quot;</span>: <span class="s">&quot;{policyLocationResourceId}/providers/Microsoft.Authorization/policyDefinitions/pol-deploy-diag-cosmosDB&quot;</span>,
+        <span class="y">&quot;parameters&quot;</span>: {
+          <span class="y">&quot;profileName&quot;</span>: {
+            <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[parameters(&#39;profileName&#39;)]&quot;</span>
+          },
+          <span class="y">&quot;evaluationDelay&quot;</span>: {
+            <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[parameters(&#39;evaluationDelay&#39;)]&quot;</span>
+          },
+          <span class="y">&quot;effect&quot;</span>: {
+            <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[parameters(&#39;DS-014_Effect&#39;)]&quot;</span>
+          },
+          <span class="y">&quot;logAnalytics&quot;</span>: {
+            <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[parameters(&#39;logAnalytics&#39;)]&quot;</span>
+          }
+        },
+        <span class="y">&quot;groupNames&quot;</span>: [
+          <span class="s">&quot;ISO27001-2013_A.12.4.1&quot;</span>,
+          <span class="s">&quot;ISO27001-2022_A.8.15&quot;</span>,
+          <span class="s">&quot;AU_ISM_580&quot;</span>,
+          <span class="s">&quot;CB-AZ-021&quot;</span>
+        ]
+      },
+      {
+        <span class="y">&quot;policyDefinitionReferenceId&quot;</span>: <span class="s">&quot;DS-015&quot;</span>,
+        <span class="y">&quot;policyDefinitionId&quot;</span>: <span class="s">&quot;{policyLocationResourceId}/providers/Microsoft.Authorization/policyDefinitions/pol-deploy-diag-databricks&quot;</span>,
+        <span class="y">&quot;parameters&quot;</span>: {
+          <span class="y">&quot;profileName&quot;</span>: {
+            <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[parameters(&#39;profileName&#39;)]&quot;</span>
+          },
+          <span class="y">&quot;evaluationDelay&quot;</span>: {
+            <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[parameters(&#39;evaluationDelay&#39;)]&quot;</span>
+          },
+          <span class="y">&quot;effect&quot;</span>: {
+            <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[parameters(&#39;DS-015_Effect&#39;)]&quot;</span>
+          },
+          <span class="y">&quot;logAnalytics&quot;</span>: {
+            <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[parameters(&#39;logAnalytics&#39;)]&quot;</span>
+          }
+        },
+        <span class="y">&quot;groupNames&quot;</span>: [
+          <span class="s">&quot;ISO27001-2013_A.12.4.1&quot;</span>,
+          <span class="s">&quot;ISO27001-2022_A.8.15&quot;</span>,
+          <span class="s">&quot;AU_ISM_580&quot;</span>,
+          <span class="s">&quot;CB-AZ-021&quot;</span>
+        ]
+      },
+      {
+        <span class="y">&quot;policyDefinitionReferenceId&quot;</span>: <span class="s">&quot;DS-016&quot;</span>,
+        <span class="y">&quot;policyDefinitionId&quot;</span>: <span class="s">&quot;{policyLocationResourceId}/providers/Microsoft.Authorization/policyDefinitions/pol-deploy-diag-dataFactory&quot;</span>,
+        <span class="y">&quot;parameters&quot;</span>: {
+          <span class="y">&quot;profileName&quot;</span>: {
+            <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[parameters(&#39;profileName&#39;)]&quot;</span>
+          },
+          <span class="y">&quot;evaluationDelay&quot;</span>: {
+            <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[parameters(&#39;evaluationDelay&#39;)]&quot;</span>
+          },
+          <span class="y">&quot;effect&quot;</span>: {
+            <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[parameters(&#39;DS-016_Effect&#39;)]&quot;</span>
+          },
+          <span class="y">&quot;logAnalytics&quot;</span>: {
+            <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[parameters(&#39;logAnalytics&#39;)]&quot;</span>
+          }
+        },
+        <span class="y">&quot;groupNames&quot;</span>: [
+          <span class="s">&quot;ISO27001-2013_A.12.4.1&quot;</span>,
+          <span class="s">&quot;ISO27001-2022_A.8.15&quot;</span>,
+          <span class="s">&quot;AU_ISM_580&quot;</span>,
+          <span class="s">&quot;CB-AZ-021&quot;</span>
+        ]
+      },
+      {
+        <span class="y">&quot;policyDefinitionReferenceId&quot;</span>: <span class="s">&quot;DS-017&quot;</span>,
+        <span class="y">&quot;policyDefinitionId&quot;</span>: <span class="s">&quot;{policyLocationResourceId}/providers/Microsoft.Authorization/policyDefinitions/pol-deploy-diag-dlanalytics&quot;</span>,
+        <span class="y">&quot;parameters&quot;</span>: {
+          <span class="y">&quot;profileName&quot;</span>: {
+            <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[parameters(&#39;profileName&#39;)]&quot;</span>
+          },
+          <span class="y">&quot;evaluationDelay&quot;</span>: {
+            <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[parameters(&#39;evaluationDelay&#39;)]&quot;</span>
+          },
+          <span class="y">&quot;effect&quot;</span>: {
+            <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[parameters(&#39;DS-017_Effect&#39;)]&quot;</span>
+          },
+          <span class="y">&quot;logAnalytics&quot;</span>: {
+            <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[parameters(&#39;logAnalytics&#39;)]&quot;</span>
+          }
+        },
+        <span class="y">&quot;groupNames&quot;</span>: [
+          <span class="s">&quot;ISO27001-2013_A.12.4.1&quot;</span>,
+          <span class="s">&quot;ISO27001-2022_A.8.15&quot;</span>,
+          <span class="s">&quot;AU_ISM_580&quot;</span>,
+          <span class="s">&quot;CB-AZ-021&quot;</span>
+        ]
+      },
+      {
+        <span class="y">&quot;policyDefinitionReferenceId&quot;</span>: <span class="s">&quot;DS-018&quot;</span>,
+        <span class="y">&quot;policyDefinitionId&quot;</span>: <span class="s">&quot;{policyLocationResourceId}/providers/Microsoft.Authorization/policyDefinitions/pol-deploy-diag-dlstore&quot;</span>,
+        <span class="y">&quot;parameters&quot;</span>: {
+          <span class="y">&quot;profileName&quot;</span>: {
+            <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[parameters(&#39;profileName&#39;)]&quot;</span>
+          },
+          <span class="y">&quot;evaluationDelay&quot;</span>: {
+            <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[parameters(&#39;evaluationDelay&#39;)]&quot;</span>
+          },
+          <span class="y">&quot;effect&quot;</span>: {
+            <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[parameters(&#39;DS-018_Effect&#39;)]&quot;</span>
+          },
+          <span class="y">&quot;logAnalytics&quot;</span>: {
+            <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[parameters(&#39;logAnalytics&#39;)]&quot;</span>
+          }
+        },
+        <span class="y">&quot;groupNames&quot;</span>: [
+          <span class="s">&quot;ISO27001-2013_A.12.4.1&quot;</span>,
+          <span class="s">&quot;ISO27001-2022_A.8.15&quot;</span>,
+          <span class="s">&quot;AU_ISM_580&quot;</span>,
+          <span class="s">&quot;CB-AZ-021&quot;</span>
+        ]
+      },
+      {
+        <span class="y">&quot;policyDefinitionReferenceId&quot;</span>: <span class="s">&quot;DS-019&quot;</span>,
+        <span class="y">&quot;policyDefinitionId&quot;</span>: <span class="s">&quot;{policyLocationResourceId}/providers/Microsoft.Authorization/policyDefinitions/pol-deploy-diag-eventGridSub&quot;</span>,
+        <span class="y">&quot;parameters&quot;</span>: {
+          <span class="y">&quot;profileName&quot;</span>: {
+            <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[parameters(&#39;profileName&#39;)]&quot;</span>
+          },
+          <span class="y">&quot;evaluationDelay&quot;</span>: {
+            <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[parameters(&#39;evaluationDelay&#39;)]&quot;</span>
+          },
+          <span class="y">&quot;effect&quot;</span>: {
+            <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[parameters(&#39;DS-019_Effect&#39;)]&quot;</span>
+          },
+          <span class="y">&quot;logAnalytics&quot;</span>: {
+            <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[parameters(&#39;logAnalytics&#39;)]&quot;</span>
+          }
+        },
+        <span class="y">&quot;groupNames&quot;</span>: [
+          <span class="s">&quot;ISO27001-2013_A.12.4.1&quot;</span>,
+          <span class="s">&quot;ISO27001-2022_A.8.15&quot;</span>,
+          <span class="s">&quot;AU_ISM_580&quot;</span>,
+          <span class="s">&quot;CB-AZ-021&quot;</span>
+        ]
+      },
+      {
+        <span class="y">&quot;policyDefinitionReferenceId&quot;</span>: <span class="s">&quot;DS-020&quot;</span>,
+        <span class="y">&quot;policyDefinitionId&quot;</span>: <span class="s">&quot;{policyLocationResourceId}/providers/Microsoft.Authorization/policyDefinitions/pol-deploy-diag-eventGridSystemTopic&quot;</span>,
+        <span class="y">&quot;parameters&quot;</span>: {
+          <span class="y">&quot;profileName&quot;</span>: {
+            <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[parameters(&#39;profileName&#39;)]&quot;</span>
+          },
+          <span class="y">&quot;evaluationDelay&quot;</span>: {
+            <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[parameters(&#39;evaluationDelay&#39;)]&quot;</span>
+          },
+          <span class="y">&quot;effect&quot;</span>: {
+            <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[parameters(&#39;DS-020_Effect&#39;)]&quot;</span>
+          },
+          <span class="y">&quot;logAnalytics&quot;</span>: {
+            <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[parameters(&#39;logAnalytics&#39;)]&quot;</span>
+          }
+        },
+        <span class="y">&quot;groupNames&quot;</span>: [
+          <span class="s">&quot;ISO27001-2013_A.12.4.1&quot;</span>,
+          <span class="s">&quot;ISO27001-2022_A.8.15&quot;</span>,
+          <span class="s">&quot;AU_ISM_580&quot;</span>,
+          <span class="s">&quot;CB-AZ-021&quot;</span>
+        ]
+      },
+      {
+        <span class="y">&quot;policyDefinitionReferenceId&quot;</span>: <span class="s">&quot;DS-021&quot;</span>,
+        <span class="y">&quot;policyDefinitionId&quot;</span>: <span class="s">&quot;{policyLocationResourceId}/providers/Microsoft.Authorization/policyDefinitions/pol-deploy-diag-eventGridTopic&quot;</span>,
+        <span class="y">&quot;parameters&quot;</span>: {
+          <span class="y">&quot;profileName&quot;</span>: {
+            <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[parameters(&#39;profileName&#39;)]&quot;</span>
+          },
+          <span class="y">&quot;evaluationDelay&quot;</span>: {
+            <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[parameters(&#39;evaluationDelay&#39;)]&quot;</span>
+          },
+          <span class="y">&quot;effect&quot;</span>: {
+            <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[parameters(&#39;DS-021_Effect&#39;)]&quot;</span>
+          },
+          <span class="y">&quot;logAnalytics&quot;</span>: {
+            <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[parameters(&#39;logAnalytics&#39;)]&quot;</span>
+          }
+        },
+        <span class="y">&quot;groupNames&quot;</span>: [
+          <span class="s">&quot;ISO27001-2013_A.12.4.1&quot;</span>,
+          <span class="s">&quot;ISO27001-2022_A.8.15&quot;</span>,
+          <span class="s">&quot;AU_ISM_580&quot;</span>,
+          <span class="s">&quot;CB-AZ-021&quot;</span>
+        ]
+      },
+      {
+        <span class="y">&quot;policyDefinitionReferenceId&quot;</span>: <span class="s">&quot;DS-022&quot;</span>,
+        <span class="y">&quot;policyDefinitionId&quot;</span>: <span class="s">&quot;{policyLocationResourceId}/providers/Microsoft.Authorization/policyDefinitions/pol-deploy-diag-eventhub&quot;</span>,
+        <span class="y">&quot;parameters&quot;</span>: {
+          <span class="y">&quot;profileName&quot;</span>: {
+            <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[parameters(&#39;profileName&#39;)]&quot;</span>
+          },
+          <span class="y">&quot;evaluationDelay&quot;</span>: {
+            <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[parameters(&#39;evaluationDelay&#39;)]&quot;</span>
+          },
+          <span class="y">&quot;effect&quot;</span>: {
+            <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[parameters(&#39;DS-022_Effect&#39;)]&quot;</span>
+          },
+          <span class="y">&quot;logAnalytics&quot;</span>: {
+            <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[parameters(&#39;logAnalytics&#39;)]&quot;</span>
+          }
+        },
+        <span class="y">&quot;groupNames&quot;</span>: [
+          <span class="s">&quot;ISO27001-2013_A.12.4.1&quot;</span>,
+          <span class="s">&quot;ISO27001-2022_A.8.15&quot;</span>,
+          <span class="s">&quot;AU_ISM_580&quot;</span>,
+          <span class="s">&quot;CB-AZ-021&quot;</span>
+        ]
+      },
+      {
+        <span class="y">&quot;policyDefinitionReferenceId&quot;</span>: <span class="s">&quot;DS-023&quot;</span>,
+        <span class="y">&quot;policyDefinitionId&quot;</span>: <span class="s">&quot;{policyLocationResourceId}/providers/Microsoft.Authorization/policyDefinitions/pol-deploy-diag-expressRoutes&quot;</span>,
+        <span class="y">&quot;parameters&quot;</span>: {
+          <span class="y">&quot;profileName&quot;</span>: {
+            <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[parameters(&#39;profileName&#39;)]&quot;</span>
+          },
+          <span class="y">&quot;evaluationDelay&quot;</span>: {
+            <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[parameters(&#39;evaluationDelay&#39;)]&quot;</span>
+          },
+          <span class="y">&quot;effect&quot;</span>: {
+            <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[parameters(&#39;DS-023_Effect&#39;)]&quot;</span>
+          },
+          <span class="y">&quot;logAnalytics&quot;</span>: {
+            <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[parameters(&#39;logAnalytics&#39;)]&quot;</span>
+          }
+        },
+        <span class="y">&quot;groupNames&quot;</span>: [
+          <span class="s">&quot;ISO27001-2013_A.12.4.1&quot;</span>,
+          <span class="s">&quot;ISO27001-2022_A.8.15&quot;</span>,
+          <span class="s">&quot;AU_ISM_580&quot;</span>,
+          <span class="s">&quot;CB-AZ-021&quot;</span>
+        ]
+      },
+      {
+        <span class="y">&quot;policyDefinitionReferenceId&quot;</span>: <span class="s">&quot;DS-024&quot;</span>,
+        <span class="y">&quot;policyDefinitionId&quot;</span>: <span class="s">&quot;{policyLocationResourceId}/providers/Microsoft.Authorization/policyDefinitions/pol-deploy-diag-firewall&quot;</span>,
+        <span class="y">&quot;parameters&quot;</span>: {
+          <span class="y">&quot;profileName&quot;</span>: {
+            <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[parameters(&#39;profileName&#39;)]&quot;</span>
+          },
+          <span class="y">&quot;evaluationDelay&quot;</span>: {
+            <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[parameters(&#39;evaluationDelay&#39;)]&quot;</span>
+          },
+          <span class="y">&quot;effect&quot;</span>: {
+            <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[parameters(&#39;DS-024_Effect&#39;)]&quot;</span>
+          },
+          <span class="y">&quot;logAnalytics&quot;</span>: {
+            <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[parameters(&#39;logAnalytics&#39;)]&quot;</span>
+          }
+        },
+        <span class="y">&quot;groupNames&quot;</span>: [
+          <span class="s">&quot;ISO27001-2013_A.12.4.1&quot;</span>,
+          <span class="s">&quot;ISO27001-2022_A.8.15&quot;</span>,
+          <span class="s">&quot;AU_ISM_580&quot;</span>,
+          <span class="s">&quot;CB-AZ-021&quot;</span>
+        ]
+      },
+      {
+        <span class="y">&quot;policyDefinitionReferenceId&quot;</span>: <span class="s">&quot;DS-025&quot;</span>,
+        <span class="y">&quot;policyDefinitionId&quot;</span>: <span class="s">&quot;{policyLocationResourceId}/providers/Microsoft.Authorization/policyDefinitions/pol-deploy-diag-frontDoor&quot;</span>,
+        <span class="y">&quot;parameters&quot;</span>: {
+          <span class="y">&quot;profileName&quot;</span>: {
+            <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[parameters(&#39;profileName&#39;)]&quot;</span>
+          },
+          <span class="y">&quot;evaluationDelay&quot;</span>: {
+            <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[parameters(&#39;evaluationDelay&#39;)]&quot;</span>
+          },
+          <span class="y">&quot;effect&quot;</span>: {
+            <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[parameters(&#39;DS-025_Effect&#39;)]&quot;</span>
+          },
+          <span class="y">&quot;logAnalytics&quot;</span>: {
+            <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[parameters(&#39;logAnalytics&#39;)]&quot;</span>
+          }
+        },
+        <span class="y">&quot;groupNames&quot;</span>: [
+          <span class="s">&quot;ISO27001-2013_A.12.4.1&quot;</span>,
+          <span class="s">&quot;ISO27001-2022_A.8.15&quot;</span>,
+          <span class="s">&quot;AU_ISM_580&quot;</span>,
+          <span class="s">&quot;CB-AZ-021&quot;</span>
+        ]
+      },
+      {
+        <span class="y">&quot;policyDefinitionReferenceId&quot;</span>: <span class="s">&quot;DS-026&quot;</span>,
+        <span class="y">&quot;policyDefinitionId&quot;</span>: <span class="s">&quot;{policyLocationResourceId}/providers/Microsoft.Authorization/policyDefinitions/pol-deploy-diag-function&quot;</span>,
+        <span class="y">&quot;parameters&quot;</span>: {
+          <span class="y">&quot;profileName&quot;</span>: {
+            <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[parameters(&#39;profileName&#39;)]&quot;</span>
+          },
+          <span class="y">&quot;evaluationDelay&quot;</span>: {
+            <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[parameters(&#39;evaluationDelay&#39;)]&quot;</span>
+          },
+          <span class="y">&quot;effect&quot;</span>: {
+            <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[parameters(&#39;DS-026_Effect&#39;)]&quot;</span>
+          },
+          <span class="y">&quot;logAnalytics&quot;</span>: {
+            <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[parameters(&#39;logAnalytics&#39;)]&quot;</span>
+          }
+        },
+        <span class="y">&quot;groupNames&quot;</span>: [
+          <span class="s">&quot;ISO27001-2013_A.12.4.1&quot;</span>,
+          <span class="s">&quot;ISO27001-2022_A.8.15&quot;</span>,
+          <span class="s">&quot;AU_ISM_580&quot;</span>,
+          <span class="s">&quot;CB-AZ-021&quot;</span>
+        ]
+      },
+      {
+        <span class="y">&quot;policyDefinitionReferenceId&quot;</span>: <span class="s">&quot;DS-027&quot;</span>,
+        <span class="y">&quot;policyDefinitionId&quot;</span>: <span class="s">&quot;{policyLocationResourceId}/providers/Microsoft.Authorization/policyDefinitions/pol-deploy-diag-hdInsight&quot;</span>,
+        <span class="y">&quot;parameters&quot;</span>: {
+          <span class="y">&quot;profileName&quot;</span>: {
+            <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[parameters(&#39;profileName&#39;)]&quot;</span>
+          },
+          <span class="y">&quot;evaluationDelay&quot;</span>: {
+            <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[parameters(&#39;evaluationDelay&#39;)]&quot;</span>
+          },
+          <span class="y">&quot;effect&quot;</span>: {
+            <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[parameters(&#39;DS-027_Effect&#39;)]&quot;</span>
+          },
+          <span class="y">&quot;logAnalytics&quot;</span>: {
+            <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[parameters(&#39;logAnalytics&#39;)]&quot;</span>
+          }
+        },
+        <span class="y">&quot;groupNames&quot;</span>: [
+          <span class="s">&quot;ISO27001-2013_A.12.4.1&quot;</span>,
+          <span class="s">&quot;ISO27001-2022_A.8.15&quot;</span>,
+          <span class="s">&quot;AU_ISM_580&quot;</span>,
+          <span class="s">&quot;CB-AZ-021&quot;</span>
+        ]
+      },
+      {
+        <span class="y">&quot;policyDefinitionReferenceId&quot;</span>: <span class="s">&quot;DS-028&quot;</span>,
+        <span class="y">&quot;policyDefinitionId&quot;</span>: <span class="s">&quot;{policyLocationResourceId}/providers/Microsoft.Authorization/policyDefinitions/pol-deploy-diag-iothub&quot;</span>,
+        <span class="y">&quot;parameters&quot;</span>: {
+          <span class="y">&quot;profileName&quot;</span>: {
+            <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[parameters(&#39;profileName&#39;)]&quot;</span>
+          },
+          <span class="y">&quot;evaluationDelay&quot;</span>: {
+            <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[parameters(&#39;evaluationDelay&#39;)]&quot;</span>
+          },
+          <span class="y">&quot;effect&quot;</span>: {
+            <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[parameters(&#39;DS-028_Effect&#39;)]&quot;</span>
+          },
+          <span class="y">&quot;logAnalytics&quot;</span>: {
+            <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[parameters(&#39;logAnalytics&#39;)]&quot;</span>
+          }
+        },
+        <span class="y">&quot;groupNames&quot;</span>: [
+          <span class="s">&quot;ISO27001-2013_A.12.4.1&quot;</span>,
+          <span class="s">&quot;ISO27001-2022_A.8.15&quot;</span>,
+          <span class="s">&quot;AU_ISM_580&quot;</span>,
+          <span class="s">&quot;CB-AZ-021&quot;</span>
+        ]
+      },
+      {
+        <span class="y">&quot;policyDefinitionReferenceId&quot;</span>: <span class="s">&quot;DS-029&quot;</span>,
+        <span class="y">&quot;policyDefinitionId&quot;</span>: <span class="s">&quot;{policyLocationResourceId}/providers/Microsoft.Authorization/policyDefinitions/pol-deploy-diag-kv&quot;</span>,
+        <span class="y">&quot;parameters&quot;</span>: {
+          <span class="y">&quot;profileName&quot;</span>: {
+            <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[parameters(&#39;profileName&#39;)]&quot;</span>
+          },
+          <span class="y">&quot;evaluationDelay&quot;</span>: {
+            <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[parameters(&#39;evaluationDelay&#39;)]&quot;</span>
+          },
+          <span class="y">&quot;effect&quot;</span>: {
+            <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[parameters(&#39;DS-029_Effect&#39;)]&quot;</span>
+          },
+          <span class="y">&quot;logAnalytics&quot;</span>: {
+            <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[parameters(&#39;logAnalytics&#39;)]&quot;</span>
+          }
+        },
+        <span class="y">&quot;groupNames&quot;</span>: [
+          <span class="s">&quot;ISO27001-2013_A.12.4.1&quot;</span>,
+          <span class="s">&quot;ISO27001-2022_A.8.15&quot;</span>,
+          <span class="s">&quot;AU_ISM_580&quot;</span>,
+          <span class="s">&quot;CB-AZ-021&quot;</span>
+        ]
+      },
+      {
+        <span class="y">&quot;policyDefinitionReferenceId&quot;</span>: <span class="s">&quot;DS-030&quot;</span>,
+        <span class="y">&quot;policyDefinitionId&quot;</span>: <span class="s">&quot;{policyLocationResourceId}/providers/Microsoft.Authorization/policyDefinitions/pol-deploy-diag-la&quot;</span>,
+        <span class="y">&quot;parameters&quot;</span>: {
+          <span class="y">&quot;profileName&quot;</span>: {
+            <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[parameters(&#39;profileName&#39;)]&quot;</span>
+          },
+          <span class="y">&quot;evaluationDelay&quot;</span>: {
+            <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[parameters(&#39;evaluationDelay&#39;)]&quot;</span>
+          },
+          <span class="y">&quot;effect&quot;</span>: {
+            <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[parameters(&#39;DS-030_Effect&#39;)]&quot;</span>
+          },
+          <span class="y">&quot;logAnalytics&quot;</span>: {
+            <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[parameters(&#39;logAnalytics&#39;)]&quot;</span>
+          }
+        },
+        <span class="y">&quot;groupNames&quot;</span>: [
+          <span class="s">&quot;ISO27001-2013_A.12.4.1&quot;</span>,
+          <span class="s">&quot;ISO27001-2022_A.8.15&quot;</span>,
+          <span class="s">&quot;AU_ISM_580&quot;</span>,
+          <span class="s">&quot;CB-AZ-021&quot;</span>
+        ]
+      },
+      {
+        <span class="y">&quot;policyDefinitionReferenceId&quot;</span>: <span class="s">&quot;DS-031&quot;</span>,
+        <span class="y">&quot;policyDefinitionId&quot;</span>: <span class="s">&quot;{policyLocationResourceId}/providers/Microsoft.Authorization/policyDefinitions/pol-deploy-diag-lb&quot;</span>,
+        <span class="y">&quot;parameters&quot;</span>: {
+          <span class="y">&quot;profileName&quot;</span>: {
+            <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[parameters(&#39;profileName&#39;)]&quot;</span>
+          },
+          <span class="y">&quot;evaluationDelay&quot;</span>: {
+            <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[parameters(&#39;evaluationDelay&#39;)]&quot;</span>
+          },
+          <span class="y">&quot;effect&quot;</span>: {
+            <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[parameters(&#39;DS-031_Effect&#39;)]&quot;</span>
+          },
+          <span class="y">&quot;logAnalytics&quot;</span>: {
+            <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[parameters(&#39;logAnalytics&#39;)]&quot;</span>
+          }
+        },
+        <span class="y">&quot;groupNames&quot;</span>: [
+          <span class="s">&quot;ISO27001-2013_A.12.4.1&quot;</span>,
+          <span class="s">&quot;ISO27001-2022_A.8.15&quot;</span>,
+          <span class="s">&quot;AU_ISM_580&quot;</span>,
+          <span class="s">&quot;CB-AZ-021&quot;</span>
+        ]
+      },
+      {
+        <span class="y">&quot;policyDefinitionReferenceId&quot;</span>: <span class="s">&quot;DS-032&quot;</span>,
+        <span class="y">&quot;policyDefinitionId&quot;</span>: <span class="s">&quot;{policyLocationResourceId}/providers/Microsoft.Authorization/policyDefinitions/pol-deploy-diag-logicAppsIntegrationAccounts&quot;</span>,
+        <span class="y">&quot;parameters&quot;</span>: {
+          <span class="y">&quot;profileName&quot;</span>: {
+            <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[parameters(&#39;profileName&#39;)]&quot;</span>
+          },
+          <span class="y">&quot;evaluationDelay&quot;</span>: {
+            <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[parameters(&#39;evaluationDelay&#39;)]&quot;</span>
+          },
+          <span class="y">&quot;effect&quot;</span>: {
+            <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[parameters(&#39;DS-032_Effect&#39;)]&quot;</span>
+          },
+          <span class="y">&quot;logAnalytics&quot;</span>: {
+            <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[parameters(&#39;logAnalytics&#39;)]&quot;</span>
+          }
+        },
+        <span class="y">&quot;groupNames&quot;</span>: [
+          <span class="s">&quot;ISO27001-2013_A.12.4.1&quot;</span>,
+          <span class="s">&quot;ISO27001-2022_A.8.15&quot;</span>,
+          <span class="s">&quot;AU_ISM_580&quot;</span>,
+          <span class="s">&quot;CB-AZ-021&quot;</span>
+        ]
+      },
+      {
+        <span class="y">&quot;policyDefinitionReferenceId&quot;</span>: <span class="s">&quot;DS-033&quot;</span>,
+        <span class="y">&quot;policyDefinitionId&quot;</span>: <span class="s">&quot;{policyLocationResourceId}/providers/Microsoft.Authorization/policyDefinitions/pol-deploy-diag-logicAppsWorkflow&quot;</span>,
+        <span class="y">&quot;parameters&quot;</span>: {
+          <span class="y">&quot;profileName&quot;</span>: {
+            <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[parameters(&#39;profileName&#39;)]&quot;</span>
+          },
+          <span class="y">&quot;evaluationDelay&quot;</span>: {
+            <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[parameters(&#39;evaluationDelay&#39;)]&quot;</span>
+          },
+          <span class="y">&quot;effect&quot;</span>: {
+            <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[parameters(&#39;DS-033_Effect&#39;)]&quot;</span>
+          },
+          <span class="y">&quot;logAnalytics&quot;</span>: {
+            <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[parameters(&#39;logAnalytics&#39;)]&quot;</span>
+          }
+        },
+        <span class="y">&quot;groupNames&quot;</span>: [
+          <span class="s">&quot;ISO27001-2013_A.12.4.1&quot;</span>,
+          <span class="s">&quot;ISO27001-2022_A.8.15&quot;</span>,
+          <span class="s">&quot;AU_ISM_580&quot;</span>,
+          <span class="s">&quot;CB-AZ-021&quot;</span>
+        ]
+      },
+      {
+        <span class="y">&quot;policyDefinitionReferenceId&quot;</span>: <span class="s">&quot;DS-034&quot;</span>,
+        <span class="y">&quot;policyDefinitionId&quot;</span>: <span class="s">&quot;{policyLocationResourceId}/providers/Microsoft.Authorization/policyDefinitions/pol-deploy-diag-mariaDB&quot;</span>,
+        <span class="y">&quot;parameters&quot;</span>: {
+          <span class="y">&quot;profileName&quot;</span>: {
+            <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[parameters(&#39;profileName&#39;)]&quot;</span>
+          },
+          <span class="y">&quot;evaluationDelay&quot;</span>: {
+            <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[parameters(&#39;evaluationDelay&#39;)]&quot;</span>
+          },
+          <span class="y">&quot;effect&quot;</span>: {
+            <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[parameters(&#39;DS-034_Effect&#39;)]&quot;</span>
+          },
+          <span class="y">&quot;logAnalytics&quot;</span>: {
+            <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[parameters(&#39;logAnalytics&#39;)]&quot;</span>
+          }
+        },
+        <span class="y">&quot;groupNames&quot;</span>: [
+          <span class="s">&quot;ISO27001-2013_A.12.4.1&quot;</span>,
+          <span class="s">&quot;ISO27001-2022_A.8.15&quot;</span>,
+          <span class="s">&quot;AU_ISM_580&quot;</span>,
+          <span class="s">&quot;CB-AZ-021&quot;</span>
+        ]
+      },
+      {
+        <span class="y">&quot;policyDefinitionReferenceId&quot;</span>: <span class="s">&quot;DS-035&quot;</span>,
+        <span class="y">&quot;policyDefinitionId&quot;</span>: <span class="s">&quot;{policyLocationResourceId}/providers/Microsoft.Authorization/policyDefinitions/pol-deploy-diag-mlworkspace&quot;</span>,
+        <span class="y">&quot;parameters&quot;</span>: {
+          <span class="y">&quot;profileName&quot;</span>: {
+            <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[parameters(&#39;profileName&#39;)]&quot;</span>
+          },
+          <span class="y">&quot;evaluationDelay&quot;</span>: {
+            <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[parameters(&#39;evaluationDelay&#39;)]&quot;</span>
+          },
+          <span class="y">&quot;effect&quot;</span>: {
+            <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[parameters(&#39;DS-035_Effect&#39;)]&quot;</span>
+          },
+          <span class="y">&quot;logAnalytics&quot;</span>: {
+            <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[parameters(&#39;logAnalytics&#39;)]&quot;</span>
+          }
+        },
+        <span class="y">&quot;groupNames&quot;</span>: [
+          <span class="s">&quot;ISO27001-2013_A.12.4.1&quot;</span>,
+          <span class="s">&quot;ISO27001-2022_A.8.15&quot;</span>,
+          <span class="s">&quot;AU_ISM_580&quot;</span>,
+          <span class="s">&quot;CB-AZ-021&quot;</span>
+        ]
+      },
+      {
+        <span class="y">&quot;policyDefinitionReferenceId&quot;</span>: <span class="s">&quot;DS-036&quot;</span>,
+        <span class="y">&quot;policyDefinitionId&quot;</span>: <span class="s">&quot;{policyLocationResourceId}/providers/Microsoft.Authorization/policyDefinitions/pol-deploy-diag-mySql&quot;</span>,
+        <span class="y">&quot;parameters&quot;</span>: {
+          <span class="y">&quot;profileName&quot;</span>: {
+            <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[parameters(&#39;profileName&#39;)]&quot;</span>
+          },
+          <span class="y">&quot;evaluationDelay&quot;</span>: {
+            <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[parameters(&#39;evaluationDelay&#39;)]&quot;</span>
+          },
+          <span class="y">&quot;effect&quot;</span>: {
+            <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[parameters(&#39;DS-036_Effect&#39;)]&quot;</span>
+          },
+          <span class="y">&quot;logAnalytics&quot;</span>: {
+            <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[parameters(&#39;logAnalytics&#39;)]&quot;</span>
+          }
+        },
+        <span class="y">&quot;groupNames&quot;</span>: [
+          <span class="s">&quot;ISO27001-2013_A.12.4.1&quot;</span>,
+          <span class="s">&quot;ISO27001-2022_A.8.15&quot;</span>,
+          <span class="s">&quot;AU_ISM_580&quot;</span>,
+          <span class="s">&quot;CB-AZ-021&quot;</span>
+        ]
+      },
+      {
+        <span class="y">&quot;policyDefinitionReferenceId&quot;</span>: <span class="s">&quot;DS-037&quot;</span>,
+        <span class="y">&quot;policyDefinitionId&quot;</span>: <span class="s">&quot;{policyLocationResourceId}/providers/Microsoft.Authorization/policyDefinitions/pol-deploy-diag-nic&quot;</span>,
+        <span class="y">&quot;parameters&quot;</span>: {
+          <span class="y">&quot;profileName&quot;</span>: {
+            <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[parameters(&#39;profileName&#39;)]&quot;</span>
+          },
+          <span class="y">&quot;evaluationDelay&quot;</span>: {
+            <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[parameters(&#39;evaluationDelay&#39;)]&quot;</span>
+          },
+          <span class="y">&quot;effect&quot;</span>: {
+            <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[parameters(&#39;DS-037_Effect&#39;)]&quot;</span>
+          },
+          <span class="y">&quot;logAnalytics&quot;</span>: {
+            <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[parameters(&#39;logAnalytics&#39;)]&quot;</span>
+          }
+        },
+        <span class="y">&quot;groupNames&quot;</span>: [
+          <span class="s">&quot;ISO27001-2013_A.12.4.1&quot;</span>,
+          <span class="s">&quot;ISO27001-2022_A.8.15&quot;</span>,
+          <span class="s">&quot;AU_ISM_580&quot;</span>,
+          <span class="s">&quot;CB-AZ-021&quot;</span>
+        ]
+      },
+      {
+        <span class="y">&quot;policyDefinitionReferenceId&quot;</span>: <span class="s">&quot;DS-038&quot;</span>,
+        <span class="y">&quot;policyDefinitionId&quot;</span>: <span class="s">&quot;{policyLocationResourceId}/providers/Microsoft.Authorization/policyDefinitions/pol-deploy-diag-nsg&quot;</span>,
+        <span class="y">&quot;parameters&quot;</span>: {
+          <span class="y">&quot;profileName&quot;</span>: {
+            <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[parameters(&#39;profileName&#39;)]&quot;</span>
+          },
+          <span class="y">&quot;evaluationDelay&quot;</span>: {
+            <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[parameters(&#39;evaluationDelay&#39;)]&quot;</span>
+          },
+          <span class="y">&quot;effect&quot;</span>: {
+            <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[parameters(&#39;DS-038_Effect&#39;)]&quot;</span>
+          },
+          <span class="y">&quot;logAnalytics&quot;</span>: {
+            <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[parameters(&#39;logAnalytics&#39;)]&quot;</span>
+          }
+        },
+        <span class="y">&quot;groupNames&quot;</span>: [
+          <span class="s">&quot;ISO27001-2013_A.12.4.1&quot;</span>,
+          <span class="s">&quot;ISO27001-2022_A.8.15&quot;</span>,
+          <span class="s">&quot;AU_ISM_580&quot;</span>,
+          <span class="s">&quot;CB-AZ-021&quot;</span>
+        ]
+      },
+      {
+        <span class="y">&quot;policyDefinitionReferenceId&quot;</span>: <span class="s">&quot;DS-039&quot;</span>,
+        <span class="y">&quot;policyDefinitionId&quot;</span>: <span class="s">&quot;{policyLocationResourceId}/providers/Microsoft.Authorization/policyDefinitions/pol-deploy-diag-pip&quot;</span>,
+        <span class="y">&quot;parameters&quot;</span>: {
+          <span class="y">&quot;profileName&quot;</span>: {
+            <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[parameters(&#39;profileName&#39;)]&quot;</span>
+          },
+          <span class="y">&quot;evaluationDelay&quot;</span>: {
+            <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[parameters(&#39;evaluationDelay&#39;)]&quot;</span>
+          },
+          <span class="y">&quot;effect&quot;</span>: {
+            <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[parameters(&#39;DS-039_Effect&#39;)]&quot;</span>
+          },
+          <span class="y">&quot;logAnalytics&quot;</span>: {
+            <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[parameters(&#39;logAnalytics&#39;)]&quot;</span>
+          }
+        },
+        <span class="y">&quot;groupNames&quot;</span>: [
+          <span class="s">&quot;ISO27001-2013_A.12.4.1&quot;</span>,
+          <span class="s">&quot;ISO27001-2022_A.8.15&quot;</span>,
+          <span class="s">&quot;AU_ISM_580&quot;</span>,
+          <span class="s">&quot;CB-AZ-021&quot;</span>
+        ]
+      },
+      {
+        <span class="y">&quot;policyDefinitionReferenceId&quot;</span>: <span class="s">&quot;DS-040&quot;</span>,
+        <span class="y">&quot;policyDefinitionId&quot;</span>: <span class="s">&quot;{policyLocationResourceId}/providers/Microsoft.Authorization/policyDefinitions/pol-deploy-diag-postgreSQL&quot;</span>,
+        <span class="y">&quot;parameters&quot;</span>: {
+          <span class="y">&quot;profileName&quot;</span>: {
+            <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[parameters(&#39;profileName&#39;)]&quot;</span>
+          },
+          <span class="y">&quot;evaluationDelay&quot;</span>: {
+            <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[parameters(&#39;evaluationDelay&#39;)]&quot;</span>
+          },
+          <span class="y">&quot;effect&quot;</span>: {
+            <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[parameters(&#39;DS-040_Effect&#39;)]&quot;</span>
+          },
+          <span class="y">&quot;logAnalytics&quot;</span>: {
+            <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[parameters(&#39;logAnalytics&#39;)]&quot;</span>
+          }
+        },
+        <span class="y">&quot;groupNames&quot;</span>: [
+          <span class="s">&quot;ISO27001-2013_A.12.4.1&quot;</span>,
+          <span class="s">&quot;ISO27001-2022_A.8.15&quot;</span>,
+          <span class="s">&quot;AU_ISM_580&quot;</span>,
+          <span class="s">&quot;CB-AZ-021&quot;</span>
+        ]
+      },
+      {
+        <span class="y">&quot;policyDefinitionReferenceId&quot;</span>: <span class="s">&quot;DS-041&quot;</span>,
+        <span class="y">&quot;policyDefinitionId&quot;</span>: <span class="s">&quot;{policyLocationResourceId}/providers/Microsoft.Authorization/policyDefinitions/pol-deploy-diag-powerBIEmbedded&quot;</span>,
+        <span class="y">&quot;parameters&quot;</span>: {
+          <span class="y">&quot;profileName&quot;</span>: {
+            <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[parameters(&#39;profileName&#39;)]&quot;</span>
+          },
+          <span class="y">&quot;evaluationDelay&quot;</span>: {
+            <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[parameters(&#39;evaluationDelay&#39;)]&quot;</span>
+          },
+          <span class="y">&quot;effect&quot;</span>: {
+            <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[parameters(&#39;DS-041_Effect&#39;)]&quot;</span>
+          },
+          <span class="y">&quot;logAnalytics&quot;</span>: {
+            <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[parameters(&#39;logAnalytics&#39;)]&quot;</span>
+          }
+        },
+        <span class="y">&quot;groupNames&quot;</span>: [
+          <span class="s">&quot;ISO27001-2013_A.12.4.1&quot;</span>,
+          <span class="s">&quot;ISO27001-2022_A.8.15&quot;</span>,
+          <span class="s">&quot;AU_ISM_580&quot;</span>,
+          <span class="s">&quot;CB-AZ-021&quot;</span>
+        ]
+      },
+      {
+        <span class="y">&quot;policyDefinitionReferenceId&quot;</span>: <span class="s">&quot;DS-042&quot;</span>,
+        <span class="y">&quot;policyDefinitionId&quot;</span>: <span class="s">&quot;{policyLocationResourceId}/providers/Microsoft.Authorization/policyDefinitions/pol-deploy-diag-redisCache&quot;</span>,
+        <span class="y">&quot;parameters&quot;</span>: {
+          <span class="y">&quot;profileName&quot;</span>: {
+            <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[parameters(&#39;profileName&#39;)]&quot;</span>
+          },
+          <span class="y">&quot;evaluationDelay&quot;</span>: {
+            <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[parameters(&#39;evaluationDelay&#39;)]&quot;</span>
+          },
+          <span class="y">&quot;effect&quot;</span>: {
+            <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[parameters(&#39;DS-042_Effect&#39;)]&quot;</span>
+          },
+          <span class="y">&quot;logAnalytics&quot;</span>: {
+            <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[parameters(&#39;logAnalytics&#39;)]&quot;</span>
+          }
+        },
+        <span class="y">&quot;groupNames&quot;</span>: [
+          <span class="s">&quot;ISO27001-2013_A.12.4.1&quot;</span>,
+          <span class="s">&quot;ISO27001-2022_A.8.15&quot;</span>,
+          <span class="s">&quot;AU_ISM_580&quot;</span>,
+          <span class="s">&quot;CB-AZ-021&quot;</span>
+        ]
+      },
+      {
+        <span class="y">&quot;policyDefinitionReferenceId&quot;</span>: <span class="s">&quot;DS-043&quot;</span>,
+        <span class="y">&quot;policyDefinitionId&quot;</span>: <span class="s">&quot;{policyLocationResourceId}/providers/Microsoft.Authorization/policyDefinitions/pol-deploy-diag-relay&quot;</span>,
+        <span class="y">&quot;parameters&quot;</span>: {
+          <span class="y">&quot;profileName&quot;</span>: {
+            <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[parameters(&#39;profileName&#39;)]&quot;</span>
+          },
+          <span class="y">&quot;evaluationDelay&quot;</span>: {
+            <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[parameters(&#39;evaluationDelay&#39;)]&quot;</span>
+          },
+          <span class="y">&quot;effect&quot;</span>: {
+            <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[parameters(&#39;DS-043_Effect&#39;)]&quot;</span>
+          },
+          <span class="y">&quot;logAnalytics&quot;</span>: {
+            <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[parameters(&#39;logAnalytics&#39;)]&quot;</span>
+          }
+        },
+        <span class="y">&quot;groupNames&quot;</span>: [
+          <span class="s">&quot;ISO27001-2013_A.12.4.1&quot;</span>,
+          <span class="s">&quot;ISO27001-2022_A.8.15&quot;</span>,
+          <span class="s">&quot;AU_ISM_580&quot;</span>,
+          <span class="s">&quot;CB-AZ-021&quot;</span>
+        ]
+      },
+      {
+        <span class="y">&quot;policyDefinitionReferenceId&quot;</span>: <span class="s">&quot;DS-044&quot;</span>,
+        <span class="y">&quot;policyDefinitionId&quot;</span>: <span class="s">&quot;{policyLocationResourceId}/providers/Microsoft.Authorization/policyDefinitions/pol-deploy-diag-rsv&quot;</span>,
+        <span class="y">&quot;parameters&quot;</span>: {
+          <span class="y">&quot;profileName&quot;</span>: {
+            <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[parameters(&#39;profileName&#39;)]&quot;</span>
+          },
+          <span class="y">&quot;evaluationDelay&quot;</span>: {
+            <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[parameters(&#39;evaluationDelay&#39;)]&quot;</span>
+          },
+          <span class="y">&quot;effect&quot;</span>: {
+            <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[parameters(&#39;DS-044_Effect&#39;)]&quot;</span>
+          },
+          <span class="y">&quot;logAnalytics&quot;</span>: {
+            <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[parameters(&#39;logAnalytics&#39;)]&quot;</span>
+          }
+        },
+        <span class="y">&quot;groupNames&quot;</span>: [
+          <span class="s">&quot;ISO27001-2013_A.12.4.1&quot;</span>,
+          <span class="s">&quot;ISO27001-2022_A.8.15&quot;</span>,
+          <span class="s">&quot;AU_ISM_580&quot;</span>,
+          <span class="s">&quot;CB-AZ-021&quot;</span>
+        ]
+      },
+      {
+        <span class="y">&quot;policyDefinitionReferenceId&quot;</span>: <span class="s">&quot;DS-045&quot;</span>,
+        <span class="y">&quot;policyDefinitionId&quot;</span>: <span class="s">&quot;{policyLocationResourceId}/providers/Microsoft.Authorization/policyDefinitions/pol-deploy-diag-searchService&quot;</span>,
+        <span class="y">&quot;parameters&quot;</span>: {
+          <span class="y">&quot;profileName&quot;</span>: {
+            <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[parameters(&#39;profileName&#39;)]&quot;</span>
+          },
+          <span class="y">&quot;evaluationDelay&quot;</span>: {
+            <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[parameters(&#39;evaluationDelay&#39;)]&quot;</span>
+          },
+          <span class="y">&quot;effect&quot;</span>: {
+            <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[parameters(&#39;DS-045_Effect&#39;)]&quot;</span>
+          },
+          <span class="y">&quot;logAnalytics&quot;</span>: {
+            <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[parameters(&#39;logAnalytics&#39;)]&quot;</span>
+          }
+        },
+        <span class="y">&quot;groupNames&quot;</span>: [
+          <span class="s">&quot;ISO27001-2013_A.12.4.1&quot;</span>,
+          <span class="s">&quot;ISO27001-2022_A.8.15&quot;</span>,
+          <span class="s">&quot;AU_ISM_580&quot;</span>,
+          <span class="s">&quot;CB-AZ-021&quot;</span>
+        ]
+      },
+      {
+        <span class="y">&quot;policyDefinitionReferenceId&quot;</span>: <span class="s">&quot;DS-046&quot;</span>,
+        <span class="y">&quot;policyDefinitionId&quot;</span>: <span class="s">&quot;{policyLocationResourceId}/providers/Microsoft.Authorization/policyDefinitions/pol-deploy-diag-serviceBus&quot;</span>,
+        <span class="y">&quot;parameters&quot;</span>: {
+          <span class="y">&quot;profileName&quot;</span>: {
+            <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[parameters(&#39;profileName&#39;)]&quot;</span>
+          },
+          <span class="y">&quot;evaluationDelay&quot;</span>: {
+            <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[parameters(&#39;evaluationDelay&#39;)]&quot;</span>
+          },
+          <span class="y">&quot;effect&quot;</span>: {
+            <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[parameters(&#39;DS-046_Effect&#39;)]&quot;</span>
+          },
+          <span class="y">&quot;logAnalytics&quot;</span>: {
+            <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[parameters(&#39;logAnalytics&#39;)]&quot;</span>
+          }
+        },
+        <span class="y">&quot;groupNames&quot;</span>: [
+          <span class="s">&quot;ISO27001-2013_A.12.4.1&quot;</span>,
+          <span class="s">&quot;ISO27001-2022_A.8.15&quot;</span>,
+          <span class="s">&quot;AU_ISM_580&quot;</span>,
+          <span class="s">&quot;CB-AZ-021&quot;</span>
+        ]
+      },
+      {
+        <span class="y">&quot;policyDefinitionReferenceId&quot;</span>: <span class="s">&quot;DS-047&quot;</span>,
+        <span class="y">&quot;policyDefinitionId&quot;</span>: <span class="s">&quot;{policyLocationResourceId}/providers/Microsoft.Authorization/policyDefinitions/pol-deploy-diag-signalR&quot;</span>,
+        <span class="y">&quot;parameters&quot;</span>: {
+          <span class="y">&quot;profileName&quot;</span>: {
+            <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[parameters(&#39;profileName&#39;)]&quot;</span>
+          },
+          <span class="y">&quot;evaluationDelay&quot;</span>: {
+            <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[parameters(&#39;evaluationDelay&#39;)]&quot;</span>
+          },
+          <span class="y">&quot;effect&quot;</span>: {
+            <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[parameters(&#39;DS-047_Effect&#39;)]&quot;</span>
+          },
+          <span class="y">&quot;logAnalytics&quot;</span>: {
+            <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[parameters(&#39;logAnalytics&#39;)]&quot;</span>
+          }
+        },
+        <span class="y">&quot;groupNames&quot;</span>: [
+          <span class="s">&quot;ISO27001-2013_A.12.4.1&quot;</span>,
+          <span class="s">&quot;ISO27001-2022_A.8.15&quot;</span>,
+          <span class="s">&quot;AU_ISM_580&quot;</span>,
+          <span class="s">&quot;CB-AZ-021&quot;</span>
+        ]
+      },
+      {
+        <span class="y">&quot;policyDefinitionReferenceId&quot;</span>: <span class="s">&quot;DS-048&quot;</span>,
+        <span class="y">&quot;policyDefinitionId&quot;</span>: <span class="s">&quot;{policyLocationResourceId}/providers/Microsoft.Authorization/policyDefinitions/pol-deploy-diag-sqlDBs&quot;</span>,
+        <span class="y">&quot;parameters&quot;</span>: {
+          <span class="y">&quot;profileName&quot;</span>: {
+            <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[parameters(&#39;profileName&#39;)]&quot;</span>
+          },
+          <span class="y">&quot;evaluationDelay&quot;</span>: {
+            <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[parameters(&#39;evaluationDelay&#39;)]&quot;</span>
+          },
+          <span class="y">&quot;effect&quot;</span>: {
+            <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[parameters(&#39;DS-048_Effect&#39;)]&quot;</span>
+          },
+          <span class="y">&quot;logAnalytics&quot;</span>: {
+            <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[parameters(&#39;logAnalytics&#39;)]&quot;</span>
+          }
+        },
+        <span class="y">&quot;groupNames&quot;</span>: [
+          <span class="s">&quot;ISO27001-2013_A.12.4.1&quot;</span>,
+          <span class="s">&quot;ISO27001-2022_A.8.15&quot;</span>,
+          <span class="s">&quot;AU_ISM_580&quot;</span>,
+          <span class="s">&quot;CB-AZ-021&quot;</span>
+        ]
+      },
+      {
+        <span class="y">&quot;policyDefinitionReferenceId&quot;</span>: <span class="s">&quot;DS-049&quot;</span>,
+        <span class="y">&quot;policyDefinitionId&quot;</span>: <span class="s">&quot;{policyLocationResourceId}/providers/Microsoft.Authorization/policyDefinitions/pol-deploy-diag-sqlElasticPools&quot;</span>,
+        <span class="y">&quot;parameters&quot;</span>: {
+          <span class="y">&quot;profileName&quot;</span>: {
+            <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[parameters(&#39;profileName&#39;)]&quot;</span>
+          },
+          <span class="y">&quot;evaluationDelay&quot;</span>: {
+            <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[parameters(&#39;evaluationDelay&#39;)]&quot;</span>
+          },
+          <span class="y">&quot;effect&quot;</span>: {
+            <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[parameters(&#39;DS-049_Effect&#39;)]&quot;</span>
+          },
+          <span class="y">&quot;logAnalytics&quot;</span>: {
+            <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[parameters(&#39;logAnalytics&#39;)]&quot;</span>
+          }
+        },
+        <span class="y">&quot;groupNames&quot;</span>: [
+          <span class="s">&quot;ISO27001-2013_A.12.4.1&quot;</span>,
+          <span class="s">&quot;ISO27001-2022_A.8.15&quot;</span>,
+          <span class="s">&quot;AU_ISM_580&quot;</span>,
+          <span class="s">&quot;CB-AZ-021&quot;</span>
+        ]
+      },
+      {
+        <span class="y">&quot;policyDefinitionReferenceId&quot;</span>: <span class="s">&quot;DS-050&quot;</span>,
+        <span class="y">&quot;policyDefinitionId&quot;</span>: <span class="s">&quot;{policyLocationResourceId}/providers/Microsoft.Authorization/policyDefinitions/pol-deploy-diag-sqlMi&quot;</span>,
+        <span class="y">&quot;parameters&quot;</span>: {
+          <span class="y">&quot;profileName&quot;</span>: {
+            <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[parameters(&#39;profileName&#39;)]&quot;</span>
+          },
+          <span class="y">&quot;evaluationDelay&quot;</span>: {
+            <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[parameters(&#39;evaluationDelay&#39;)]&quot;</span>
+          },
+          <span class="y">&quot;effect&quot;</span>: {
+            <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[parameters(&#39;DS-050_Effect&#39;)]&quot;</span>
+          },
+          <span class="y">&quot;logAnalytics&quot;</span>: {
+            <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[parameters(&#39;logAnalytics&#39;)]&quot;</span>
+          }
+        },
+        <span class="y">&quot;groupNames&quot;</span>: [
+          <span class="s">&quot;ISO27001-2013_A.12.4.1&quot;</span>,
+          <span class="s">&quot;ISO27001-2022_A.8.15&quot;</span>,
+          <span class="s">&quot;AU_ISM_580&quot;</span>,
+          <span class="s">&quot;CB-AZ-021&quot;</span>
+        ]
+      },
+      {
+        <span class="y">&quot;policyDefinitionReferenceId&quot;</span>: <span class="s">&quot;DS-051&quot;</span>,
+        <span class="y">&quot;policyDefinitionId&quot;</span>: <span class="s">&quot;{policyLocationResourceId}/providers/Microsoft.Authorization/policyDefinitions/pol-deploy-diag-sqlMiDBs&quot;</span>,
+        <span class="y">&quot;parameters&quot;</span>: {
+          <span class="y">&quot;profileName&quot;</span>: {
+            <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[parameters(&#39;profileName&#39;)]&quot;</span>
+          },
+          <span class="y">&quot;evaluationDelay&quot;</span>: {
+            <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[parameters(&#39;evaluationDelay&#39;)]&quot;</span>
+          },
+          <span class="y">&quot;effect&quot;</span>: {
+            <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[parameters(&#39;DS-051_Effect&#39;)]&quot;</span>
+          },
+          <span class="y">&quot;logAnalytics&quot;</span>: {
+            <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[parameters(&#39;logAnalytics&#39;)]&quot;</span>
+          }
+        },
+        <span class="y">&quot;groupNames&quot;</span>: [
+          <span class="s">&quot;ISO27001-2013_A.12.4.1&quot;</span>,
+          <span class="s">&quot;ISO27001-2022_A.8.15&quot;</span>,
+          <span class="s">&quot;AU_ISM_580&quot;</span>,
+          <span class="s">&quot;CB-AZ-021&quot;</span>
+        ]
+      },
+      {
+        <span class="y">&quot;policyDefinitionReferenceId&quot;</span>: <span class="s">&quot;DS-052&quot;</span>,
+        <span class="y">&quot;policyDefinitionId&quot;</span>: <span class="s">&quot;{policyLocationResourceId}/providers/Microsoft.Authorization/policyDefinitions/pol-deploy-diag-storageAccount&quot;</span>,
+        <span class="y">&quot;parameters&quot;</span>: {
+          <span class="y">&quot;profileName&quot;</span>: {
+            <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[parameters(&#39;profileName&#39;)]&quot;</span>
+          },
+          <span class="y">&quot;evaluationDelay&quot;</span>: {
+            <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[parameters(&#39;evaluationDelay&#39;)]&quot;</span>
+          },
+          <span class="y">&quot;effect&quot;</span>: {
+            <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[parameters(&#39;DS-052_Effect&#39;)]&quot;</span>
+          },
+          <span class="y">&quot;logAnalytics&quot;</span>: {
+            <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[parameters(&#39;logAnalytics&#39;)]&quot;</span>
+          }
+        },
+        <span class="y">&quot;groupNames&quot;</span>: [
+          <span class="s">&quot;ISO27001-2013_A.12.4.1&quot;</span>,
+          <span class="s">&quot;ISO27001-2022_A.8.15&quot;</span>,
+          <span class="s">&quot;AU_ISM_580&quot;</span>,
+          <span class="s">&quot;CB-AZ-021&quot;</span>
+        ]
+      },
+      {
+        <span class="y">&quot;policyDefinitionReferenceId&quot;</span>: <span class="s">&quot;DS-053&quot;</span>,
+        <span class="y">&quot;policyDefinitionId&quot;</span>: <span class="s">&quot;{policyLocationResourceId}/providers/Microsoft.Authorization/policyDefinitions/pol-deploy-diag-streamAnalyticsJobs&quot;</span>,
+        <span class="y">&quot;parameters&quot;</span>: {
+          <span class="y">&quot;profileName&quot;</span>: {
+            <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[parameters(&#39;profileName&#39;)]&quot;</span>
+          },
+          <span class="y">&quot;evaluationDelay&quot;</span>: {
+            <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[parameters(&#39;evaluationDelay&#39;)]&quot;</span>
+          },
+          <span class="y">&quot;effect&quot;</span>: {
+            <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[parameters(&#39;DS-053_Effect&#39;)]&quot;</span>
+          },
+          <span class="y">&quot;logAnalytics&quot;</span>: {
+            <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[parameters(&#39;logAnalytics&#39;)]&quot;</span>
+          }
+        },
+        <span class="y">&quot;groupNames&quot;</span>: [
+          <span class="s">&quot;ISO27001-2013_A.12.4.1&quot;</span>,
+          <span class="s">&quot;ISO27001-2022_A.8.15&quot;</span>,
+          <span class="s">&quot;AU_ISM_580&quot;</span>,
+          <span class="s">&quot;CB-AZ-021&quot;</span>
+        ]
+      },
+      {
+        <span class="y">&quot;policyDefinitionReferenceId&quot;</span>: <span class="s">&quot;DS-054&quot;</span>,
+        <span class="y">&quot;policyDefinitionId&quot;</span>: <span class="s">&quot;{policyLocationResourceId}/providers/Microsoft.Authorization/policyDefinitions/pol-deploy-diag-sub&quot;</span>,
+        <span class="y">&quot;parameters&quot;</span>: {
+          <span class="y">&quot;profileName&quot;</span>: {
+            <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[parameters(&#39;profileName&#39;)]&quot;</span>
+          },
+          <span class="y">&quot;evaluationDelay&quot;</span>: {
+            <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[parameters(&#39;evaluationDelay&#39;)]&quot;</span>
+          },
+          <span class="y">&quot;effect&quot;</span>: {
+            <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[parameters(&#39;DS-054_Effect&#39;)]&quot;</span>
+          },
+          <span class="y">&quot;logAnalytics&quot;</span>: {
+            <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[parameters(&#39;logAnalytics&#39;)]&quot;</span>
+          }
+        },
+        <span class="y">&quot;groupNames&quot;</span>: [
+          <span class="s">&quot;ISO27001-2013_A.12.4.1&quot;</span>,
+          <span class="s">&quot;ISO27001-2022_A.8.15&quot;</span>,
+          <span class="s">&quot;AU_ISM_580&quot;</span>,
+          <span class="s">&quot;CB-AZ-021&quot;</span>
+        ]
+      },
+      {
+        <span class="y">&quot;policyDefinitionReferenceId&quot;</span>: <span class="s">&quot;DS-055&quot;</span>,
+        <span class="y">&quot;policyDefinitionId&quot;</span>: <span class="s">&quot;{policyLocationResourceId}/providers/Microsoft.Authorization/policyDefinitions/pol-deploy-diag-synapseAnalytics&quot;</span>,
+        <span class="y">&quot;parameters&quot;</span>: {
+          <span class="y">&quot;profileName&quot;</span>: {
+            <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[parameters(&#39;profileName&#39;)]&quot;</span>
+          },
+          <span class="y">&quot;evaluationDelay&quot;</span>: {
+            <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[parameters(&#39;evaluationDelay&#39;)]&quot;</span>
+          },
+          <span class="y">&quot;effect&quot;</span>: {
+            <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[parameters(&#39;DS-055_Effect&#39;)]&quot;</span>
+          },
+          <span class="y">&quot;logAnalytics&quot;</span>: {
+            <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[parameters(&#39;logAnalytics&#39;)]&quot;</span>
+          }
+        },
+        <span class="y">&quot;groupNames&quot;</span>: [
+          <span class="s">&quot;ISO27001-2013_A.12.4.1&quot;</span>,
+          <span class="s">&quot;ISO27001-2022_A.8.15&quot;</span>,
+          <span class="s">&quot;AU_ISM_580&quot;</span>,
+          <span class="s">&quot;CB-AZ-021&quot;</span>
+        ]
+      },
+      {
+        <span class="y">&quot;policyDefinitionReferenceId&quot;</span>: <span class="s">&quot;DS-056&quot;</span>,
+        <span class="y">&quot;policyDefinitionId&quot;</span>: <span class="s">&quot;{policyLocationResourceId}/providers/Microsoft.Authorization/policyDefinitions/pol-deploy-diag-timeSeriesInsights&quot;</span>,
+        <span class="y">&quot;parameters&quot;</span>: {
+          <span class="y">&quot;profileName&quot;</span>: {
+            <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[parameters(&#39;profileName&#39;)]&quot;</span>
+          },
+          <span class="y">&quot;evaluationDelay&quot;</span>: {
+            <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[parameters(&#39;evaluationDelay&#39;)]&quot;</span>
+          },
+          <span class="y">&quot;effect&quot;</span>: {
+            <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[parameters(&#39;DS-056_Effect&#39;)]&quot;</span>
+          },
+          <span class="y">&quot;logAnalytics&quot;</span>: {
+            <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[parameters(&#39;logAnalytics&#39;)]&quot;</span>
+          }
+        },
+        <span class="y">&quot;groupNames&quot;</span>: [
+          <span class="s">&quot;ISO27001-2013_A.12.4.1&quot;</span>,
+          <span class="s">&quot;ISO27001-2022_A.8.15&quot;</span>,
+          <span class="s">&quot;AU_ISM_580&quot;</span>,
+          <span class="s">&quot;CB-AZ-021&quot;</span>
+        ]
+      },
+      {
+        <span class="y">&quot;policyDefinitionReferenceId&quot;</span>: <span class="s">&quot;DS-057&quot;</span>,
+        <span class="y">&quot;policyDefinitionId&quot;</span>: <span class="s">&quot;{policyLocationResourceId}/providers/Microsoft.Authorization/policyDefinitions/pol-deploy-diag-trafficManager&quot;</span>,
+        <span class="y">&quot;parameters&quot;</span>: {
+          <span class="y">&quot;profileName&quot;</span>: {
+            <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[parameters(&#39;profileName&#39;)]&quot;</span>
+          },
+          <span class="y">&quot;evaluationDelay&quot;</span>: {
+            <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[parameters(&#39;evaluationDelay&#39;)]&quot;</span>
+          },
+          <span class="y">&quot;effect&quot;</span>: {
+            <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[parameters(&#39;DS-057_Effect&#39;)]&quot;</span>
+          },
+          <span class="y">&quot;logAnalytics&quot;</span>: {
+            <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[parameters(&#39;logAnalytics&#39;)]&quot;</span>
+          }
+        },
+        <span class="y">&quot;groupNames&quot;</span>: [
+          <span class="s">&quot;ISO27001-2013_A.12.4.1&quot;</span>,
+          <span class="s">&quot;ISO27001-2022_A.8.15&quot;</span>,
+          <span class="s">&quot;AU_ISM_580&quot;</span>,
+          <span class="s">&quot;CB-AZ-021&quot;</span>
+        ]
+      },
+      {
+        <span class="y">&quot;policyDefinitionReferenceId&quot;</span>: <span class="s">&quot;DS-058&quot;</span>,
+        <span class="y">&quot;policyDefinitionId&quot;</span>: <span class="s">&quot;{policyLocationResourceId}/providers/Microsoft.Authorization/policyDefinitions/pol-deploy-diag-vnet&quot;</span>,
+        <span class="y">&quot;parameters&quot;</span>: {
+          <span class="y">&quot;profileName&quot;</span>: {
+            <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[parameters(&#39;profileName&#39;)]&quot;</span>
+          },
+          <span class="y">&quot;evaluationDelay&quot;</span>: {
+            <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[parameters(&#39;evaluationDelay&#39;)]&quot;</span>
+          },
+          <span class="y">&quot;effect&quot;</span>: {
+            <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[parameters(&#39;DS-058_Effect&#39;)]&quot;</span>
+          },
+          <span class="y">&quot;logAnalytics&quot;</span>: {
+            <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[parameters(&#39;logAnalytics&#39;)]&quot;</span>
+          }
+        },
+        <span class="y">&quot;groupNames&quot;</span>: [
+          <span class="s">&quot;ISO27001-2013_A.12.4.1&quot;</span>,
+          <span class="s">&quot;ISO27001-2022_A.8.15&quot;</span>,
+          <span class="s">&quot;AU_ISM_580&quot;</span>,
+          <span class="s">&quot;CB-AZ-021&quot;</span>
+        ]
+      },
+      {
+        <span class="y">&quot;policyDefinitionReferenceId&quot;</span>: <span class="s">&quot;DS-059&quot;</span>,
+        <span class="y">&quot;policyDefinitionId&quot;</span>: <span class="s">&quot;{policyLocationResourceId}/providers/Microsoft.Authorization/policyDefinitions/pol-deploy-diag-vnetGW&quot;</span>,
+        <span class="y">&quot;parameters&quot;</span>: {
+          <span class="y">&quot;profileName&quot;</span>: {
+            <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[parameters(&#39;profileName&#39;)]&quot;</span>
+          },
+          <span class="y">&quot;evaluationDelay&quot;</span>: {
+            <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[parameters(&#39;evaluationDelay&#39;)]&quot;</span>
+          },
+          <span class="y">&quot;effect&quot;</span>: {
+            <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[parameters(&#39;DS-059_Effect&#39;)]&quot;</span>
+          },
+          <span class="y">&quot;logAnalytics&quot;</span>: {
+            <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[parameters(&#39;logAnalytics&#39;)]&quot;</span>
+          }
+        },
+        <span class="y">&quot;groupNames&quot;</span>: [
+          <span class="s">&quot;ISO27001-2013_A.12.4.1&quot;</span>,
+          <span class="s">&quot;ISO27001-2022_A.8.15&quot;</span>,
+          <span class="s">&quot;AU_ISM_580&quot;</span>,
+          <span class="s">&quot;CB-AZ-021&quot;</span>
+        ]
+      },
+      {
+        <span class="y">&quot;policyDefinitionReferenceId&quot;</span>: <span class="s">&quot;DS-060&quot;</span>,
+        <span class="y">&quot;policyDefinitionId&quot;</span>: <span class="s">&quot;{policyLocationResourceId}/providers/Microsoft.Authorization/policyDefinitions/pol-deploy-diag-vpnGW&quot;</span>,
+        <span class="y">&quot;parameters&quot;</span>: {
+          <span class="y">&quot;profileName&quot;</span>: {
+            <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[parameters(&#39;profileName&#39;)]&quot;</span>
+          },
+          <span class="y">&quot;evaluationDelay&quot;</span>: {
+            <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[parameters(&#39;evaluationDelay&#39;)]&quot;</span>
+          },
+          <span class="y">&quot;effect&quot;</span>: {
+            <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[parameters(&#39;DS-060_Effect&#39;)]&quot;</span>
+          },
+          <span class="y">&quot;logAnalytics&quot;</span>: {
+            <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[parameters(&#39;logAnalytics&#39;)]&quot;</span>
+          }
+        },
+        <span class="y">&quot;groupNames&quot;</span>: [
+          <span class="s">&quot;ISO27001-2013_A.12.4.1&quot;</span>,
+          <span class="s">&quot;ISO27001-2022_A.8.15&quot;</span>,
+          <span class="s">&quot;AU_ISM_580&quot;</span>,
+          <span class="s">&quot;CB-AZ-021&quot;</span>
+        ]
+      },
+      {
+        <span class="y">&quot;policyDefinitionReferenceId&quot;</span>: <span class="s">&quot;DS-061&quot;</span>,
+        <span class="y">&quot;policyDefinitionId&quot;</span>: <span class="s">&quot;{policyLocationResourceId}/providers/Microsoft.Authorization/policyDefinitions/pol-deploy-diag-webServerFarm&quot;</span>,
+        <span class="y">&quot;parameters&quot;</span>: {
+          <span class="y">&quot;profileName&quot;</span>: {
+            <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[parameters(&#39;profileName&#39;)]&quot;</span>
+          },
+          <span class="y">&quot;evaluationDelay&quot;</span>: {
+            <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[parameters(&#39;evaluationDelay&#39;)]&quot;</span>
+          },
+          <span class="y">&quot;effect&quot;</span>: {
+            <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[parameters(&#39;DS-061_Effect&#39;)]&quot;</span>
+          },
+          <span class="y">&quot;logAnalytics&quot;</span>: {
+            <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[parameters(&#39;logAnalytics&#39;)]&quot;</span>
+          }
+        },
+        <span class="y">&quot;groupNames&quot;</span>: [
+          <span class="s">&quot;ISO27001-2013_A.12.4.1&quot;</span>,
+          <span class="s">&quot;ISO27001-2022_A.8.15&quot;</span>,
+          <span class="s">&quot;AU_ISM_580&quot;</span>,
+          <span class="s">&quot;CB-AZ-021&quot;</span>
+        ]
+      },
+      {
+        <span class="y">&quot;policyDefinitionReferenceId&quot;</span>: <span class="s">&quot;DS-062&quot;</span>,
+        <span class="y">&quot;policyDefinitionId&quot;</span>: <span class="s">&quot;{policyLocationResourceId}/providers/Microsoft.Authorization/policyDefinitions/pol-deploy-diag-website&quot;</span>,
+        <span class="y">&quot;parameters&quot;</span>: {
+          <span class="y">&quot;profileName&quot;</span>: {
+            <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[parameters(&#39;profileName&#39;)]&quot;</span>
+          },
+          <span class="y">&quot;evaluationDelay&quot;</span>: {
+            <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[parameters(&#39;evaluationDelay&#39;)]&quot;</span>
+          },
+          <span class="y">&quot;effect&quot;</span>: {
+            <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[parameters(&#39;DS-062_Effect&#39;)]&quot;</span>
+          },
+          <span class="y">&quot;logAnalytics&quot;</span>: {
+            <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[parameters(&#39;logAnalytics&#39;)]&quot;</span>
+          }
+        },
+        <span class="y">&quot;groupNames&quot;</span>: [
+          <span class="s">&quot;ISO27001-2013_A.12.4.1&quot;</span>,
+          <span class="s">&quot;ISO27001-2022_A.8.15&quot;</span>,
+          <span class="s">&quot;AU_ISM_580&quot;</span>,
+          <span class="s">&quot;CB-AZ-021&quot;</span>
+        ]
+      },
+      {
+        <span class="y">&quot;policyDefinitionReferenceId&quot;</span>: <span class="s">&quot;DS-063&quot;</span>,
+        <span class="y">&quot;policyDefinitionId&quot;</span>: <span class="s">&quot;{policyLocationResourceId}/providers/Microsoft.Authorization/policyDefinitions/pol-deploy-diag-cognitiveProjects&quot;</span>,
+        <span class="y">&quot;parameters&quot;</span>: {
+          <span class="y">&quot;profileName&quot;</span>: {
+            <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[parameters(&#39;profileName&#39;)]&quot;</span>
+          },
+          <span class="y">&quot;evaluationDelay&quot;</span>: {
+            <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[parameters(&#39;evaluationDelay&#39;)]&quot;</span>
+          },
+          <span class="y">&quot;effect&quot;</span>: {
+            <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[parameters(&#39;DS-063_Effect&#39;)]&quot;</span>
+          },
+          <span class="y">&quot;logAnalytics&quot;</span>: {
+            <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[parameters(&#39;logAnalytics&#39;)]&quot;</span>
+          }
+        },
+        <span class="y">&quot;groupNames&quot;</span>: [
+          <span class="s">&quot;ISO27001-2013_A.12.4.1&quot;</span>,
+          <span class="s">&quot;ISO27001-2022_A.8.15&quot;</span>,
+          <span class="s">&quot;AU_ISM_580&quot;</span>,
+          <span class="s">&quot;CB-AZ-021&quot;</span>
+        ]
+      }
+    ]
+  }
+}</code></pre></div>
+</div>
+<h2>Members (63)</h2><ul class="members">
+<li><a href="../../azpolicyfactory/pol-deploy-diag-aa/">Deploys the diagnostic settings for Azure Automation Accounts to Log Analytics workspace</a></li>
+<li><a href="../../azpolicyfactory/pol-deploy-diag-aci/">Deploys the diagnostic settings for Azure Container Instances to Log Analytics workspace</a></li>
+<li><a href="../../azpolicyfactory/pol-deploy-diag-acr/">Deploys the diagnostic settings for Azure Container Registries to Log Analytics workspace</a></li>
+<li><a href="../../azpolicyfactory/pol-deploy-diag-aks/">Deploys the diagnostic settings for Azure Kubernetes Service to Log Analytics workspace</a></li>
+<li><a href="../../azpolicyfactory/pol-deploy-diag-analysisservice/">Deploys the diagnostic settings for Azure Analysis Services to Log Analytics workspace</a></li>
+<li><a href="../../azpolicyfactory/pol-deploy-diag-apim/">Deploys the diagnostic settings for API Management services to Log Analytics workspace</a></li>
+<li><a href="../../azpolicyfactory/pol-deploy-diag-appgw/">Deploys the diagnostic settings for Application Gateways to Log Analytics workspace</a></li>
+<li><a href="../../azpolicyfactory/pol-deploy-diag-appinsights/">Deploy the diagnostic settings for AppInsights to Log Analytics workspace</a></li>
+<li><a href="../../azpolicyfactory/pol-deploy-diag-ase/">Deploy the diagnostic settings for App Service Environments to Log Analytics workspace</a></li>
+<li><a href="../../azpolicyfactory/pol-deploy-diag-batch/">Deploys the diagnostic settings for Azure Batch accounts to Log Analytics workspace</a></li>
+<li><a href="../../azpolicyfactory/pol-deploy-diag-cdnendpoints/">Deploys the diagnostic settings for CDN Endpoints to Log Analytics workspace</a></li>
+<li><a href="../../azpolicyfactory/pol-deploy-diag-cdnprofiles/">Deploys the diagnostic settings for CDN Profiles to Log Analytics workspace</a></li>
+<li><a href="../../azpolicyfactory/pol-deploy-diag-cognitive/">Deploys the diagnostic settings for Cognitive Services to Log Analytics workspace</a></li>
+<li><a href="../../azpolicyfactory/pol-deploy-diag-cosmosdb/">Deploys the diagnostic settings for Cosmos DB to Log Analytics workspace</a></li>
+<li><a href="../../azpolicyfactory/pol-deploy-diag-databricks/">Deploys the diagnostic settings for Azure Databricks Premium to Log Analytics workspace</a></li>
+<li><a href="../../azpolicyfactory/pol-deploy-diag-datafactory/">Deploys the diagnostic settings for Data Factory V2 to Log Analytics workspace</a></li>
+<li><a href="../../azpolicyfactory/pol-deploy-diag-dlanalytics/">Deploys the diagnostic settings for Data Lake Analytics to Log Analytics workspace</a></li>
+<li><a href="../../azpolicyfactory/pol-deploy-diag-dlstore/">Deploys the diagnostic settings for Data Lake Storage to Log Analytics workspace</a></li>
+<li><a href="../../azpolicyfactory/pol-deploy-diag-eventgridsub/">Deploys the diagnostic settings for Event Grid Subscriptions to Log Analytics workspace</a></li>
+<li><a href="../../azpolicyfactory/pol-deploy-diag-eventgridsystemtopic/">Deploys the diagnostic settings for Event Grid System Topics to Log Analytics workspace</a></li>
+<li><a href="../../azpolicyfactory/pol-deploy-diag-eventgridtopic/">Deploys the diagnostic settings for Event Grid Topics to Log Analytics workspace</a></li>
+<li><a href="../../azpolicyfactory/pol-deploy-diag-eventhub/">Deploys the diagnostic settings for Event Hub Namespaces to Log Analytics workspace</a></li>
+<li><a href="../../azpolicyfactory/pol-deploy-diag-expressroutes/">Deploys the diagnostic settings for ExpressRoute Circuits to Log Analytics workspace</a></li>
+<li><a href="../../azpolicyfactory/pol-deploy-diag-firewall/">Deploys the diagnostic settings for Azure Firewalls to Log Analytics workspace</a></li>
+<li><a href="../../azpolicyfactory/pol-deploy-diag-frontdoor/">Deploys the diagnostic settings for Azure Front Door to Log Analytics workspace</a></li>
+<li><a href="../../azpolicyfactory/pol-deploy-diag-function/">Deploys the diagnostic settings for Function App to Log Analytics workspace</a></li>
+<li><a href="../../azpolicyfactory/pol-deploy-diag-hdinsight/">Deploys the diagnostic settings for HDInsight Clusters to Log Analytics workspace</a></li>
+<li><a href="../../azpolicyfactory/pol-deploy-diag-iothub/">Deploys the diagnostic settings for IoT Hubs to Log Analytics workspace</a></li>
+<li><a href="../../azpolicyfactory/pol-deploy-diag-kv/">Deploys the diagnostic settings for Key Vaults to Log Analytics workspace</a></li>
+<li><a href="../../azpolicyfactory/pol-deploy-diag-la/">Deploys the diagnostic settings for Log Analytics Workspaces to Log Analytics workspace</a></li>
+<li><a href="../../azpolicyfactory/pol-deploy-diag-lb/">Deploys the diagnostic settings for Load Balancers to Log Analytics workspace</a></li>
+<li><a href="../../azpolicyfactory/pol-deploy-diag-logicappsintegrationaccounts/">Apply diagnostic settings for Logic Apps Integration Accounts to Log Analytics workspace</a></li>
+<li><a href="../../azpolicyfactory/pol-deploy-diag-logicappsworkflow/">Deploys the diagnostic settings for Logic Apps workflows to Log Analytics workspace</a></li>
+<li><a href="../../azpolicyfactory/pol-deploy-diag-mariadb/">Deploys the diagnostic settings for Maria Databases to Log Analytics workspace to Log Analytics workspace</a></li>
+<li><a href="../../azpolicyfactory/pol-deploy-diag-mlworkspace/">Deploys the diagnostic settings for Machine Learning Workspace to Log Analytics workspace to Log Analytics workspace</a></li>
+<li><a href="../../azpolicyfactory/pol-deploy-diag-mysql/">Deploys the diagnostic settings for Azure Database for MySQL to Log Analytics workspace to Log Analytics workspace</a></li>
+<li><a href="../../azpolicyfactory/pol-deploy-diag-nic/">Deploys the diagnostic settings for Network Interfaces to Log Analytics workspace</a></li>
+<li><a href="../../azpolicyfactory/pol-deploy-diag-nsg/">Deploys the diagnostic settings for Network Security Groups to Log Analytics workspace</a></li>
+<li><a href="../../azpolicyfactory/pol-deploy-diag-pip/">Deploys the diagnostic settings for Public IPs to Log Analytics workspace</a></li>
+<li><a href="../../azpolicyfactory/pol-deploy-diag-postgresql/">Deploys the diagnostic settings for Azure Database for PostgreSQL to Log Analytics workspace</a></li>
+<li><a href="../../azpolicyfactory/pol-deploy-diag-powerbiembedded/">Deploys the diagnostic settings for Power BI Embedded to Log Analytics workspace</a></li>
+<li><a href="../../azpolicyfactory/pol-deploy-diag-rediscache/">Deploys the diagnostic settings for Azure Cache for Redis to Log Analytics workspace</a></li>
+<li><a href="../../azpolicyfactory/pol-deploy-diag-relay/">Deploys the diagnostic settings for Azure Relay to Log Analytics workspace</a></li>
+<li><a href="../../azpolicyfactory/pol-deploy-diag-rsv/">Deploys the diagnostic settings for Recovery Services Vault to Log Analytics workspace</a></li>
+<li><a href="../../azpolicyfactory/pol-deploy-diag-searchservice/">Deploys the diagnostic settings for Azure Search Services to Log Analytics workspace</a></li>
+<li><a href="../../azpolicyfactory/pol-deploy-diag-servicebus/">Deploys the diagnostic settings for Azure Service Bus namespaces to Log Analytics workspace</a></li>
+<li><a href="../../azpolicyfactory/pol-deploy-diag-signalr/">Deploys the diagnostic settings for SignalR to Log Analytics workspace</a></li>
+<li><a href="../../azpolicyfactory/pol-deploy-diag-sqldbs/">Deploys the diagnostic settings for Azure SQL Databases to Log Analytics workspace</a></li>
+<li><a href="../../azpolicyfactory/pol-deploy-diag-sqlelasticpools/">Deploys the diagnostic settings for Azure SQL Elastic Pools to Log Analytics workspace</a></li>
+<li><a href="../../azpolicyfactory/pol-deploy-diag-sqlmi/">Deploys the diagnostic settings for Azure SQL Managed Instances to Log Analytics workspace</a></li>
+<li><a href="../../azpolicyfactory/pol-deploy-diag-sqlmidbs/">Deploys the diagnostic settings for Azure SQL Managed Instance Databases to Log Analytics workspace</a></li>
+<li><a href="../../azpolicyfactory/pol-deploy-diag-storageaccount/">Deploys the diagnostic settings for Azure Storage Account to Log Analytics workspace</a></li>
+<li><a href="../../azpolicyfactory/pol-deploy-diag-streamanalyticsjobs/">Deploys the diagnostic settings for Stream Analytics Jobs to Log Analytics workspace</a></li>
+<li><a href="../../azpolicyfactory/pol-deploy-diag-sub/">Deploys the diagnostic settings for Azure Subscriptions to Log Analytics workspace</a></li>
+<li><a href="../../azpolicyfactory/pol-deploy-diag-synapseanalytics/">Apply diagnostic settings for Synapse Analytics to Log Analytics workspace</a></li>
+<li><a href="../../azpolicyfactory/pol-deploy-diag-timeseriesinsights/">Deploys the diagnostic settings for Time Series Insights Environment to Log Analytics workspace</a></li>
+<li><a href="../../azpolicyfactory/pol-deploy-diag-trafficmanager/">Deploys the diagnostic settings for Azure Traffic Manager Profiles to Log Analytics workspace</a></li>
+<li><a href="../../azpolicyfactory/pol-deploy-diag-vnet/">Deploys the diagnostic settings for Azure Virtual Networks to Log Analytics workspace</a></li>
+<li><a href="../../azpolicyfactory/pol-deploy-diag-vnetgw/">Deploys the diagnostic settings for Virtual Network Gateways to Log Analytics workspace</a></li>
+<li><a href="../../azpolicyfactory/pol-deploy-diag-vpngw/">Deploys the diagnostic settings for VPN Gateways to Log Analytics workspace</a></li>
+<li><a href="../../azpolicyfactory/pol-deploy-diag-webserverfarm/">Deploys the diagnostic settings for Azure App Service Plans to Log Analytics workspace</a></li>
+<li><a href="../../azpolicyfactory/pol-deploy-diag-website/">Deploys the diagnostic settings for Azure App Services to Log Analytics workspace</a></li>
+<li><a href="../../azpolicyfactory/pol-deploy-diag-cognitiveprojects/">Deploys the diagnostic settings for Cognitive Services Projects to Log Analytics workspace</a></li>
+</ul>
+<p class="source">Source: <a href="https://github.com/Azure/AzPolicyFactory/blob/12ca5a90a26cf667fa34ce9bb26252c1755e037b/policyInitiatives/polset-diag-settings.json">policyInitiatives/polset-diag-settings.json</a> in Azure/AzPolicyFactory, under the <a href="../../notices/">MIT licence</a>.</p>
+
+</main>
+<footer>
+  <div class="wrap">
+    <span>Converted by Bylaw 0.11.0-beta from AzPolicyFactory at <a href="https://github.com/Azure/AzPolicyFactory/tree/12ca5a90a26cf667fa34ce9bb26252c1755e037b">12ca5a9</a>.</span>
+    <span><a href="../../notices/">Notices</a> · Bylaw is free and open source under the MIT licence.</span>
+  </div>
+</footer>
+</body>
+</html>

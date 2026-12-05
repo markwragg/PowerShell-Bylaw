@@ -1,0 +1,515 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; connect-src 'self'; base-uri 'none'; form-action 'none'">
+<title>Configure Microsoft Defender for Container plan · Bylaw conversion gallery</title>
+<meta name="description" content="Configure Microsoft Defender for Container plan with required add-on features. Set the pricing tier to Free to disable the plan.">
+<link rel="icon" type="image/png" href="../../bylaw-logo.png">
+<link rel="stylesheet" href="../../gallery.css">
+</head>
+<body>
+<header class="top">
+  <div class="wrap">
+    <a class="brand" href="../../../"><img src="../../bylaw-logo.png" alt="">Bylaw</a>
+    <nav class="links">
+      <a href="../../">Gallery</a>
+      <a href="../../coverage/">Coverage</a>
+      <a href="../../../latest/">Documentation</a>
+    </nav>
+  </div>
+</header>
+<main class="wrap">
+<p class="crumbs"><a href="../../">Gallery</a> &rsaquo; <a href="../../categories/defender-for-cloud/">Defender for Cloud</a> &rsaquo; AzPolicyFactory</p>
+<h1>Configure Microsoft Defender for Container plan</h1>
+<p class="badges"><span class="badge status-converted">Converted</span> <span class="badge">Policy</span> <span class="badge">DeployIfNotExists</span> <span class="badge">Disabled</span> <span class="badge">Mode All</span> <span class="badge">Version 1.1.0</span></p>
+<div class="description"><p>Configure Microsoft Defender for Container plan with required add-on features. Set the pricing tier to Free to disable the plan.</p></div>
+<section class="outcome">
+<p><code>ConvertTo-Bylaw</code> converted this policy, and proved that the file compiles back to the same definition.</p>
+</section>
+<div class="panels">
+<div class="panel"><div class="label"><strong>Azure Policy JSON</strong><span>pol-deploy-defender-container.json &middot; 339 lines</span></div><pre><code>{
+  <span class="y">&quot;name&quot;</span>: <span class="s">&quot;pol-deploy-defender-container&quot;</span>,
+  <span class="y">&quot;properties&quot;</span>: {
+    <span class="y">&quot;displayName&quot;</span>: <span class="s">&quot;Configure Microsoft Defender for Container plan&quot;</span>,
+    <span class="y">&quot;mode&quot;</span>: <span class="s">&quot;All&quot;</span>,
+    <span class="y">&quot;description&quot;</span>: <span class="s">&quot;Configure Microsoft Defender for Container plan with required add-on features. Set the pricing tier to Free to disable the plan.&quot;</span>,
+    <span class="y">&quot;metadata&quot;</span>: {
+      <span class="y">&quot;version&quot;</span>: <span class="s">&quot;1.1.0&quot;</span>,
+      <span class="y">&quot;category&quot;</span>: <span class="s">&quot;Defender for Cloud&quot;</span>,
+      <span class="y">&quot;preview&quot;</span>: <span class="l">false</span>,
+      <span class="y">&quot;deprecated&quot;</span>: <span class="l">false</span>
+    },
+    <span class="y">&quot;parameters&quot;</span>: {
+      <span class="y">&quot;effect&quot;</span>: {
+        <span class="y">&quot;type&quot;</span>: <span class="s">&quot;string&quot;</span>,
+        <span class="y">&quot;defaultValue&quot;</span>: <span class="s">&quot;DeployIfNotExists&quot;</span>,
+        <span class="y">&quot;metadata&quot;</span>: {
+          <span class="y">&quot;displayName&quot;</span>: <span class="s">&quot;Effect&quot;</span>,
+          <span class="y">&quot;description&quot;</span>: <span class="s">&quot;Enable or disable the execution of the policy&quot;</span>
+        },
+        <span class="y">&quot;allowedValues&quot;</span>: [
+          <span class="s">&quot;DeployIfNotExists&quot;</span>,
+          <span class="s">&quot;Disabled&quot;</span>
+        ]
+      },
+      <span class="y">&quot;evaluationDelay&quot;</span>: {
+        <span class="y">&quot;type&quot;</span>: <span class="s">&quot;string&quot;</span>,
+        <span class="y">&quot;metadata&quot;</span>: {
+          <span class="y">&quot;displayName&quot;</span>: <span class="s">&quot;Evaluation Delay&quot;</span>,
+          <span class="y">&quot;description&quot;</span>: <span class="s">&quot;Specifies when the existence of the related resources should be evaluated. The delay is only used for evaluations that are a result of a create or update resource request. Allowed values are AfterProvisioning, AfterProvisioningSuccess, AfterProvisioningFailure, or an ISO 8601 duration between 0 and 360 minutes.&quot;</span>
+        },
+        <span class="y">&quot;defaultValue&quot;</span>: <span class="s">&quot;AfterProvisioning&quot;</span>
+      },
+      <span class="y">&quot;pricingTier&quot;</span>: {
+        <span class="y">&quot;type&quot;</span>: <span class="s">&quot;string&quot;</span>,
+        <span class="y">&quot;metadata&quot;</span>: {
+          <span class="y">&quot;displayName&quot;</span>: <span class="s">&quot;Pricing Tier&quot;</span>,
+          <span class="y">&quot;description&quot;</span>: <span class="s">&quot;Pricing tier of the Defender for Container plan. Standard enables the plan, Free disables it. Add-on feature parameters are ignored when set to Free.&quot;</span>
+        },
+        <span class="y">&quot;allowedValues&quot;</span>: [
+          <span class="s">&quot;Standard&quot;</span>,
+          <span class="s">&quot;Free&quot;</span>
+        ],
+        <span class="y">&quot;defaultValue&quot;</span>: <span class="s">&quot;Standard&quot;</span>
+      },
+      <span class="y">&quot;isContainerRegistriesVulnerabilityAssessmentsEnabled&quot;</span>: {
+        <span class="y">&quot;type&quot;</span>: <span class="s">&quot;string&quot;</span>,
+        <span class="y">&quot;metadata&quot;</span>: {
+          <span class="y">&quot;displayName&quot;</span>: <span class="s">&quot;Container Registries Vulnerability Assessments Enabled&quot;</span>,
+          <span class="y">&quot;description&quot;</span>: <span class="s">&quot;Controls the container registries vulnerability assessments extension&quot;</span>
+        },
+        <span class="y">&quot;allowedValues&quot;</span>: [
+          <span class="s">&quot;true&quot;</span>,
+          <span class="s">&quot;false&quot;</span>
+        ],
+        <span class="y">&quot;defaultValue&quot;</span>: <span class="s">&quot;true&quot;</span>
+      },
+      <span class="y">&quot;isAgentlessDiscoveryForKubernetesEnabled&quot;</span>: {
+        <span class="y">&quot;type&quot;</span>: <span class="s">&quot;string&quot;</span>,
+        <span class="y">&quot;metadata&quot;</span>: {
+          <span class="y">&quot;displayName&quot;</span>: <span class="s">&quot;Agentless Discovery For Kubernetes Enabled&quot;</span>,
+          <span class="y">&quot;description&quot;</span>: <span class="s">&quot;Controls the agentless discovery for Kubernetes extension&quot;</span>
+        },
+        <span class="y">&quot;allowedValues&quot;</span>: [
+          <span class="s">&quot;true&quot;</span>,
+          <span class="s">&quot;false&quot;</span>
+        ],
+        <span class="y">&quot;defaultValue&quot;</span>: <span class="s">&quot;true&quot;</span>
+      },
+      <span class="y">&quot;isAgentlessVmScanningEnabled&quot;</span>: {
+        <span class="y">&quot;type&quot;</span>: <span class="s">&quot;string&quot;</span>,
+        <span class="y">&quot;metadata&quot;</span>: {
+          <span class="y">&quot;displayName&quot;</span>: <span class="s">&quot;Agentless VM Scanning Enabled&quot;</span>,
+          <span class="y">&quot;description&quot;</span>: <span class="s">&quot;Controls the agentless VM scanning extension&quot;</span>
+        },
+        <span class="y">&quot;allowedValues&quot;</span>: [
+          <span class="s">&quot;true&quot;</span>,
+          <span class="s">&quot;false&quot;</span>
+        ],
+        <span class="y">&quot;defaultValue&quot;</span>: <span class="s">&quot;true&quot;</span>
+      },
+      <span class="y">&quot;isContainerSensorEnabled&quot;</span>: {
+        <span class="y">&quot;type&quot;</span>: <span class="s">&quot;string&quot;</span>,
+        <span class="y">&quot;metadata&quot;</span>: {
+          <span class="y">&quot;displayName&quot;</span>: <span class="s">&quot;Container Sensor Enabled&quot;</span>,
+          <span class="y">&quot;description&quot;</span>: <span class="s">&quot;Controls the container sensor extension&quot;</span>
+        },
+        <span class="y">&quot;allowedValues&quot;</span>: [
+          <span class="s">&quot;true&quot;</span>,
+          <span class="s">&quot;false&quot;</span>
+        ],
+        <span class="y">&quot;defaultValue&quot;</span>: <span class="s">&quot;true&quot;</span>
+      },
+      <span class="y">&quot;isSecurityGatingEnabled&quot;</span>: {
+        <span class="y">&quot;type&quot;</span>: <span class="s">&quot;string&quot;</span>,
+        <span class="y">&quot;metadata&quot;</span>: {
+          <span class="y">&quot;displayName&quot;</span>: <span class="s">&quot;Container Security Gating Enabled&quot;</span>,
+          <span class="y">&quot;description&quot;</span>: <span class="s">&quot;Controls the container Security Gating&quot;</span>
+        },
+        <span class="y">&quot;allowedValues&quot;</span>: [
+          <span class="s">&quot;true&quot;</span>,
+          <span class="s">&quot;false&quot;</span>
+        ],
+        <span class="y">&quot;defaultValue&quot;</span>: <span class="s">&quot;true&quot;</span>
+      },
+      <span class="y">&quot;isContainerIntegrityContributionEnabled&quot;</span>: {
+        <span class="y">&quot;type&quot;</span>: <span class="s">&quot;string&quot;</span>,
+        <span class="y">&quot;metadata&quot;</span>: {
+          <span class="y">&quot;displayName&quot;</span>: <span class="s">&quot;Container Integrity Contribution (Security Findings) Enabled&quot;</span>,
+          <span class="y">&quot;description&quot;</span>: <span class="s">&quot;Controls the containers integrity contribution extension&quot;</span>
+        },
+        <span class="y">&quot;allowedValues&quot;</span>: [
+          <span class="s">&quot;true&quot;</span>,
+          <span class="s">&quot;false&quot;</span>
+        ],
+        <span class="y">&quot;defaultValue&quot;</span>: <span class="s">&quot;true&quot;</span>
+      }
+    },
+    <span class="y">&quot;policyRule&quot;</span>: {
+      <span class="y">&quot;if&quot;</span>: {
+        <span class="y">&quot;field&quot;</span>: <span class="s">&quot;type&quot;</span>,
+        <span class="y">&quot;equals&quot;</span>: <span class="s">&quot;Microsoft.Resources/subscriptions&quot;</span>
+      },
+      <span class="y">&quot;then&quot;</span>: {
+        <span class="y">&quot;effect&quot;</span>: <span class="s">&quot;[parameters(&#39;effect&#39;)]&quot;</span>,
+        <span class="y">&quot;details&quot;</span>: {
+          <span class="y">&quot;type&quot;</span>: <span class="s">&quot;Microsoft.Security/pricings&quot;</span>,
+          <span class="y">&quot;evaluationDelay&quot;</span>: <span class="s">&quot;[parameters(&#39;evaluationDelay&#39;)]&quot;</span>,
+          <span class="y">&quot;name&quot;</span>: <span class="s">&quot;Containers&quot;</span>,
+          <span class="y">&quot;deploymentScope&quot;</span>: <span class="s">&quot;subscription&quot;</span>,
+          <span class="y">&quot;existenceScope&quot;</span>: <span class="s">&quot;subscription&quot;</span>,
+          <span class="y">&quot;roleDefinitionIds&quot;</span>: [
+            <span class="s">&quot;/providers/Microsoft.Authorization/roleDefinitions/8e3af657-a8ff-443c-a75c-2fe8c4bcb635&quot;</span>
+          ],
+          <span class="y">&quot;existenceCondition&quot;</span>: {
+            <span class="y">&quot;anyOf&quot;</span>: [
+              {
+                <span class="y">&quot;allOf&quot;</span>: [
+                  {
+                    <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[parameters(&#39;pricingTier&#39;)]&quot;</span>,
+                    <span class="y">&quot;equals&quot;</span>: <span class="s">&quot;Free&quot;</span>
+                  },
+                  {
+                    <span class="y">&quot;field&quot;</span>: <span class="s">&quot;Microsoft.Security/pricings/pricingTier&quot;</span>,
+                    <span class="y">&quot;equals&quot;</span>: <span class="s">&quot;Free&quot;</span>
+                  }
+                ]
+              },
+              {
+                <span class="y">&quot;allOf&quot;</span>: [
+                  {
+                    <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[parameters(&#39;pricingTier&#39;)]&quot;</span>,
+                    <span class="y">&quot;equals&quot;</span>: <span class="s">&quot;Standard&quot;</span>
+                  },
+                  {
+                    <span class="y">&quot;field&quot;</span>: <span class="s">&quot;Microsoft.Security/pricings/pricingTier&quot;</span>,
+                    <span class="y">&quot;equals&quot;</span>: <span class="s">&quot;Standard&quot;</span>
+                  },
+                  {
+                    <span class="y">&quot;count&quot;</span>: {
+                      <span class="y">&quot;field&quot;</span>: <span class="s">&quot;Microsoft.Security/pricings/extensions[*]&quot;</span>,
+                      <span class="y">&quot;where&quot;</span>: {
+                        <span class="y">&quot;anyOf&quot;</span>: [
+                          {
+                            <span class="y">&quot;allOf&quot;</span>: [
+                              {
+                                <span class="y">&quot;field&quot;</span>: <span class="s">&quot;Microsoft.Security/pricings/extensions[*].name&quot;</span>,
+                                <span class="y">&quot;equals&quot;</span>: <span class="s">&quot;ContainerRegistriesVulnerabilityAssessments&quot;</span>
+                              },
+                              {
+                                <span class="y">&quot;field&quot;</span>: <span class="s">&quot;Microsoft.Security/pricings/extensions[*].isEnabled&quot;</span>,
+                                <span class="y">&quot;equals&quot;</span>: <span class="s">&quot;[parameters(&#39;isContainerRegistriesVulnerabilityAssessmentsEnabled&#39;)]&quot;</span>
+                              }
+                            ]
+                          },
+                          {
+                            <span class="y">&quot;allOf&quot;</span>: [
+                              {
+                                <span class="y">&quot;field&quot;</span>: <span class="s">&quot;Microsoft.Security/pricings/extensions[*].name&quot;</span>,
+                                <span class="y">&quot;equals&quot;</span>: <span class="s">&quot;AgentlessDiscoveryForKubernetes&quot;</span>
+                              },
+                              {
+                                <span class="y">&quot;field&quot;</span>: <span class="s">&quot;Microsoft.Security/pricings/extensions[*].isEnabled&quot;</span>,
+                                <span class="y">&quot;equals&quot;</span>: <span class="s">&quot;[parameters(&#39;isAgentlessDiscoveryForKubernetesEnabled&#39;)]&quot;</span>
+                              }
+                            ]
+                          },
+                          {
+                            <span class="y">&quot;allOf&quot;</span>: [
+                              {
+                                <span class="y">&quot;field&quot;</span>: <span class="s">&quot;Microsoft.Security/pricings/extensions[*].name&quot;</span>,
+                                <span class="y">&quot;equals&quot;</span>: <span class="s">&quot;AgentlessVmScanning&quot;</span>
+                              },
+                              {
+                                <span class="y">&quot;field&quot;</span>: <span class="s">&quot;Microsoft.Security/pricings/extensions[*].isEnabled&quot;</span>,
+                                <span class="y">&quot;equals&quot;</span>: <span class="s">&quot;[parameters(&#39;isAgentlessVmScanningEnabled&#39;)]&quot;</span>
+                              }
+                            ]
+                          },
+                          {
+                            <span class="y">&quot;allOf&quot;</span>: [
+                              {
+                                <span class="y">&quot;field&quot;</span>: <span class="s">&quot;Microsoft.Security/pricings/extensions[*].name&quot;</span>,
+                                <span class="y">&quot;equals&quot;</span>: <span class="s">&quot;ContainerSensor&quot;</span>
+                              },
+                              {
+                                <span class="y">&quot;field&quot;</span>: <span class="s">&quot;Microsoft.Security/pricings/extensions[*].isEnabled&quot;</span>,
+                                <span class="y">&quot;equals&quot;</span>: <span class="s">&quot;[parameters(&#39;isContainerSensorEnabled&#39;)]&quot;</span>
+                              },
+                              {
+                                <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[coalesce(tryGet(current(&#39;Microsoft.Security/pricings/extensions[*].additionalExtensionProperties&#39;), &#39;SecurityGatingEnabled&#39;), &#39;&#39;)]&quot;</span>,
+                                <span class="y">&quot;equals&quot;</span>: <span class="s">&quot;[parameters(&#39;isSecurityGatingEnabled&#39;)]&quot;</span>
+                              }
+                            ]
+                          },
+                          {
+                            <span class="y">&quot;allOf&quot;</span>: [
+                              {
+                                <span class="y">&quot;field&quot;</span>: <span class="s">&quot;Microsoft.Security/pricings/extensions[*].name&quot;</span>,
+                                <span class="y">&quot;equals&quot;</span>: <span class="s">&quot;ContainerIntegrityContribution&quot;</span>
+                              },
+                              {
+                                <span class="y">&quot;field&quot;</span>: <span class="s">&quot;Microsoft.Security/pricings/extensions[*].isEnabled&quot;</span>,
+                                <span class="y">&quot;equals&quot;</span>: <span class="s">&quot;[parameters(&#39;isContainerIntegrityContributionEnabled&#39;)]&quot;</span>
+                              }
+                            ]
+                          }
+                        ]
+                      }
+                    },
+                    <span class="y">&quot;equals&quot;</span>: <span class="l">5</span>
+                  }
+                ]
+              }
+            ]
+          },
+          <span class="y">&quot;deployment&quot;</span>: {
+            <span class="y">&quot;location&quot;</span>: <span class="s">&quot;australiaeast&quot;</span>,
+            <span class="y">&quot;properties&quot;</span>: {
+              <span class="y">&quot;mode&quot;</span>: <span class="s">&quot;incremental&quot;</span>,
+              <span class="y">&quot;parameters&quot;</span>: {
+                <span class="y">&quot;pricingTier&quot;</span>: {
+                  <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[parameters(&#39;pricingTier&#39;)]&quot;</span>
+                },
+                <span class="y">&quot;isContainerRegistriesVulnerabilityAssessmentsEnabled&quot;</span>: {
+                  <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[parameters(&#39;isContainerRegistriesVulnerabilityAssessmentsEnabled&#39;)]&quot;</span>
+                },
+                <span class="y">&quot;isAgentlessDiscoveryForKubernetesEnabled&quot;</span>: {
+                  <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[parameters(&#39;isAgentlessDiscoveryForKubernetesEnabled&#39;)]&quot;</span>
+                },
+                <span class="y">&quot;isAgentlessVmScanningEnabled&quot;</span>: {
+                  <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[parameters(&#39;isAgentlessVmScanningEnabled&#39;)]&quot;</span>
+                },
+                <span class="y">&quot;isContainerSensorEnabled&quot;</span>: {
+                  <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[parameters(&#39;isContainerSensorEnabled&#39;)]&quot;</span>
+                },
+                <span class="y">&quot;isSecurityGatingEnabled&quot;</span>: {
+                  <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[parameters(&#39;isSecurityGatingEnabled&#39;)]&quot;</span>
+                },
+                <span class="y">&quot;isContainerIntegrityContributionEnabled&quot;</span>: {
+                  <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[parameters(&#39;isContainerIntegrityContributionEnabled&#39;)]&quot;</span>
+                }
+              },
+              <span class="y">&quot;template&quot;</span>: {
+                <span class="y">&quot;$schema&quot;</span>: <span class="s">&quot;https://schema.management.azure.com/schemas/2018-05-01/subscriptionDeploymentTemplate.json#&quot;</span>,
+                <span class="y">&quot;contentVersion&quot;</span>: <span class="s">&quot;1.0.0.0&quot;</span>,
+                <span class="y">&quot;parameters&quot;</span>: {
+                  <span class="y">&quot;pricingTier&quot;</span>: {
+                    <span class="y">&quot;type&quot;</span>: <span class="s">&quot;string&quot;</span>
+                  },
+                  <span class="y">&quot;isContainerRegistriesVulnerabilityAssessmentsEnabled&quot;</span>: {
+                    <span class="y">&quot;type&quot;</span>: <span class="s">&quot;string&quot;</span>
+                  },
+                  <span class="y">&quot;isAgentlessDiscoveryForKubernetesEnabled&quot;</span>: {
+                    <span class="y">&quot;type&quot;</span>: <span class="s">&quot;string&quot;</span>
+                  },
+                  <span class="y">&quot;isAgentlessVmScanningEnabled&quot;</span>: {
+                    <span class="y">&quot;type&quot;</span>: <span class="s">&quot;string&quot;</span>
+                  },
+                  <span class="y">&quot;isContainerSensorEnabled&quot;</span>: {
+                    <span class="y">&quot;type&quot;</span>: <span class="s">&quot;string&quot;</span>
+                  },
+                  <span class="y">&quot;isSecurityGatingEnabled&quot;</span>: {
+                    <span class="y">&quot;type&quot;</span>: <span class="s">&quot;string&quot;</span>
+                  },
+                  <span class="y">&quot;isContainerIntegrityContributionEnabled&quot;</span>: {
+                    <span class="y">&quot;type&quot;</span>: <span class="s">&quot;string&quot;</span>
+                  }
+                },
+                <span class="y">&quot;variables&quot;</span>: {
+                  <span class="y">&quot;standardProperties&quot;</span>: {
+                    <span class="y">&quot;pricingTier&quot;</span>: <span class="s">&quot;Standard&quot;</span>,
+                    <span class="y">&quot;extensions&quot;</span>: [
+                      {
+                        <span class="y">&quot;name&quot;</span>: <span class="s">&quot;ContainerRegistriesVulnerabilityAssessments&quot;</span>,
+                        <span class="y">&quot;isEnabled&quot;</span>: <span class="s">&quot;[parameters(&#39;isContainerRegistriesVulnerabilityAssessmentsEnabled&#39;)]&quot;</span>
+                      },
+                      {
+                        <span class="y">&quot;name&quot;</span>: <span class="s">&quot;AgentlessDiscoveryForKubernetes&quot;</span>,
+                        <span class="y">&quot;isEnabled&quot;</span>: <span class="s">&quot;[parameters(&#39;isAgentlessDiscoveryForKubernetesEnabled&#39;)]&quot;</span>
+                      },
+                      {
+                        <span class="y">&quot;name&quot;</span>: <span class="s">&quot;AgentlessVmScanning&quot;</span>,
+                        <span class="y">&quot;isEnabled&quot;</span>: <span class="s">&quot;[parameters(&#39;isAgentlessVmScanningEnabled&#39;)]&quot;</span>
+                      },
+                      {
+                        <span class="y">&quot;name&quot;</span>: <span class="s">&quot;ContainerSensor&quot;</span>,
+                        <span class="y">&quot;isEnabled&quot;</span>: <span class="s">&quot;[parameters(&#39;isContainerSensorEnabled&#39;)]&quot;</span>,
+                        <span class="y">&quot;additionalExtensionProperties&quot;</span>: {
+                          <span class="y">&quot;SecurityGatingEnabled&quot;</span>: <span class="s">&quot;[parameters(&#39;isSecurityGatingEnabled&#39;)]&quot;</span>
+                        }
+                      },
+                      {
+                        <span class="y">&quot;name&quot;</span>: <span class="s">&quot;ContainerIntegrityContribution&quot;</span>,
+                        <span class="y">&quot;isEnabled&quot;</span>: <span class="s">&quot;[parameters(&#39;isContainerIntegrityContributionEnabled&#39;)]&quot;</span>
+                      }
+                    ]
+                  },
+                  <span class="y">&quot;freeProperties&quot;</span>: {
+                    <span class="y">&quot;pricingTier&quot;</span>: <span class="s">&quot;Free&quot;</span>
+                  }
+                },
+                <span class="y">&quot;resources&quot;</span>: [
+                  {
+                    <span class="y">&quot;type&quot;</span>: <span class="s">&quot;Microsoft.Security/pricings&quot;</span>,
+                    <span class="y">&quot;apiVersion&quot;</span>: <span class="s">&quot;2025-10-01-preview&quot;</span>,
+                    <span class="y">&quot;name&quot;</span>: <span class="s">&quot;Containers&quot;</span>,
+                    <span class="y">&quot;properties&quot;</span>: <span class="s">&quot;[if(equals(parameters(&#39;pricingTier&#39;), &#39;Free&#39;), variables(&#39;freeProperties&#39;), variables(&#39;standardProperties&#39;))]&quot;</span>
+                  }
+                ],
+                <span class="y">&quot;outputs&quot;</span>: {}
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+}</code></pre></div>
+<div class="panel"><div class="label"><strong>Bylaw</strong><span>pol-deploy-defender-container.bylaw.ps1 &middot; 132 lines</span></div><pre><code># Converted from pol-deploy-defender-container.json by ConvertTo-Bylaw.
+<span class="k">Policy</span> <span class="s">&#39;pol-deploy-defender-container&#39;</span> {
+
+    <span class="k">Properties</span> @{
+        DisplayName = <span class="s">&#39;Configure Microsoft Defender for Container plan&#39;</span>
+        Description = <span class="s">&#39;Configure Microsoft Defender for Container plan with required add-on features. Set the pricing tier to Free to disable the plan.&#39;</span>
+        Version     = <span class="s">&#39;1.1.0&#39;</span>
+        Category    = <span class="s">&#39;Defender for Cloud&#39;</span>
+        Preview     = $false
+        Deprecated  = $false
+        Mode        = <span class="s">&#39;All&#39;</span>
+    }
+
+    <span class="k">Parameter</span> Effect @{
+        Type          = <span class="s">&#39;string&#39;</span>
+        AllowedValues = @(<span class="s">&#39;DeployIfNotExists&#39;</span>, <span class="s">&#39;Disabled&#39;</span>)
+        Default       = <span class="s">&#39;DeployIfNotExists&#39;</span>
+        DisplayName   = <span class="s">&#39;Effect&#39;</span>
+        Description   = <span class="s">&#39;Enable or disable the execution of the policy&#39;</span>
+    }
+    <span class="k">Parameter</span> EvaluationDelay @{
+        Type        = <span class="s">&#39;string&#39;</span>
+        Default     = <span class="s">&#39;AfterProvisioning&#39;</span>
+        DisplayName = <span class="s">&#39;Evaluation Delay&#39;</span>
+        Description = <span class="s">&#39;Specifies when the existence of the related resources should be evaluated. The delay is only used for evaluations that are a result of a create or update resource request. Allowed values are AfterProvisioning, AfterProvisioningSuccess, AfterProvisioningFailure, or an ISO 8601 duration between 0 and 360 minutes.&#39;</span>
+    }
+    <span class="k">Parameter</span> PricingTier @{
+        Type          = <span class="s">&#39;string&#39;</span>
+        AllowedValues = @(<span class="s">&#39;Standard&#39;</span>, <span class="s">&#39;Free&#39;</span>)
+        Default       = <span class="s">&#39;Standard&#39;</span>
+        DisplayName   = <span class="s">&#39;Pricing Tier&#39;</span>
+        Description   = <span class="s">&#39;Pricing tier of the Defender for Container plan. Standard enables the plan, Free disables it. Add-on feature parameters are ignored when set to Free.&#39;</span>
+    }
+    <span class="k">Parameter</span> IsContainerRegistriesVulnerabilityAssessmentsEnabled @{
+        Type          = <span class="s">&#39;string&#39;</span>
+        AllowedValues = @(<span class="s">&#39;true&#39;</span>, <span class="s">&#39;false&#39;</span>)
+        Default       = <span class="s">&#39;true&#39;</span>
+        DisplayName   = <span class="s">&#39;Container Registries Vulnerability Assessments Enabled&#39;</span>
+        Description   = <span class="s">&#39;Controls the container registries vulnerability assessments extension&#39;</span>
+    }
+    <span class="k">Parameter</span> IsAgentlessDiscoveryForKubernetesEnabled @{
+        Type          = <span class="s">&#39;string&#39;</span>
+        AllowedValues = @(<span class="s">&#39;true&#39;</span>, <span class="s">&#39;false&#39;</span>)
+        Default       = <span class="s">&#39;true&#39;</span>
+        DisplayName   = <span class="s">&#39;Agentless Discovery For Kubernetes Enabled&#39;</span>
+        Description   = <span class="s">&#39;Controls the agentless discovery for Kubernetes extension&#39;</span>
+    }
+    <span class="k">Parameter</span> IsAgentlessVmScanningEnabled @{
+        Type          = <span class="s">&#39;string&#39;</span>
+        AllowedValues = @(<span class="s">&#39;true&#39;</span>, <span class="s">&#39;false&#39;</span>)
+        Default       = <span class="s">&#39;true&#39;</span>
+        DisplayName   = <span class="s">&#39;Agentless VM Scanning Enabled&#39;</span>
+        Description   = <span class="s">&#39;Controls the agentless VM scanning extension&#39;</span>
+    }
+    <span class="k">Parameter</span> IsContainerSensorEnabled @{
+        Type          = <span class="s">&#39;string&#39;</span>
+        AllowedValues = @(<span class="s">&#39;true&#39;</span>, <span class="s">&#39;false&#39;</span>)
+        Default       = <span class="s">&#39;true&#39;</span>
+        DisplayName   = <span class="s">&#39;Container Sensor Enabled&#39;</span>
+        Description   = <span class="s">&#39;Controls the container sensor extension&#39;</span>
+    }
+    <span class="k">Parameter</span> IsSecurityGatingEnabled @{
+        Type          = <span class="s">&#39;string&#39;</span>
+        AllowedValues = @(<span class="s">&#39;true&#39;</span>, <span class="s">&#39;false&#39;</span>)
+        Default       = <span class="s">&#39;true&#39;</span>
+        DisplayName   = <span class="s">&#39;Container Security Gating Enabled&#39;</span>
+        Description   = <span class="s">&#39;Controls the container Security Gating&#39;</span>
+    }
+    <span class="k">Parameter</span> IsContainerIntegrityContributionEnabled @{
+        Type          = <span class="s">&#39;string&#39;</span>
+        AllowedValues = @(<span class="s">&#39;true&#39;</span>, <span class="s">&#39;false&#39;</span>)
+        Default       = <span class="s">&#39;true&#39;</span>
+        DisplayName   = <span class="s">&#39;Container Integrity Contribution (Security Findings) Enabled&#39;</span>
+        Description   = <span class="s">&#39;Controls the containers integrity contribution extension&#39;</span>
+    }
+
+    <span class="k">Resource</span> <span class="s">&#39;Microsoft.Resources/subscriptions&#39;</span>
+
+    <span class="k">DeployIfNotExists</span> <span class="s">&#39;Microsoft.Security/pricings&#39;</span> <span class="p">-Role</span> <span class="s">&#39;Owner&#39;</span> <span class="p">-Name</span> <span class="s">&#39;Containers&#39;</span> <span class="p">-ExistenceScope</span> Subscription <span class="p">-EvaluationDelay</span> (<span class="k">Param</span> EvaluationDelay) <span class="p">-Effect</span> (<span class="k">Param</span> Effect) {
+        <span class="k">Require</span> <span class="s">&#39;pricingTier, extensions, name and 1 more are as required&#39;</span> {
+            <span class="k">AnyOf</span> {
+                <span class="k">AllOf</span> {
+                    <span class="k">Param</span> PricingTier | <span class="k">Must</span> <span class="p">-Be</span> <span class="s">&#39;Free&#39;</span>
+                    <span class="k">Field</span> pricingTier | <span class="k">Must</span> <span class="p">-Be</span> <span class="s">&#39;Free&#39;</span>
+                }
+                <span class="k">AllOf</span> {
+                    <span class="k">Param</span> PricingTier | <span class="k">Must</span> <span class="p">-Be</span> <span class="s">&#39;Standard&#39;</span>
+                    <span class="k">Field</span> pricingTier | <span class="k">Must</span> <span class="p">-Be</span> <span class="s">&#39;Standard&#39;</span>
+                    <span class="k">Count</span> <span class="s">&#39;extensions[*]&#39;</span> <span class="p">-Where</span> {
+                        <span class="k">AnyOf</span> {
+                            <span class="k">AllOf</span> {
+                                <span class="k">Field</span> name | <span class="k">Must</span> <span class="p">-Be</span> <span class="s">&#39;ContainerRegistriesVulnerabilityAssessments&#39;</span>
+                                <span class="k">Field</span> isEnabled | <span class="k">Must</span> <span class="p">-Be</span> (<span class="k">Param</span> IsContainerRegistriesVulnerabilityAssessmentsEnabled)
+                            }
+                            <span class="k">AllOf</span> {
+                                <span class="k">Field</span> name | <span class="k">Must</span> <span class="p">-Be</span> <span class="s">&#39;AgentlessDiscoveryForKubernetes&#39;</span>
+                                <span class="k">Field</span> isEnabled | <span class="k">Must</span> <span class="p">-Be</span> (<span class="k">Param</span> IsAgentlessDiscoveryForKubernetesEnabled)
+                            }
+                            <span class="k">AllOf</span> {
+                                <span class="k">Field</span> name | <span class="k">Must</span> <span class="p">-Be</span> <span class="s">&#39;AgentlessVmScanning&#39;</span>
+                                <span class="k">Field</span> isEnabled | <span class="k">Must</span> <span class="p">-Be</span> (<span class="k">Param</span> IsAgentlessVmScanningEnabled)
+                            }
+                            <span class="k">AllOf</span> {
+                                <span class="k">Field</span> name | <span class="k">Must</span> <span class="p">-Be</span> <span class="s">&#39;ContainerSensor&#39;</span>
+                                <span class="k">Field</span> isEnabled | <span class="k">Must</span> <span class="p">-Be</span> (<span class="k">Param</span> IsContainerSensorEnabled)
+                                <span class="k">Arm</span> <span class="s">&#39;[coalesce(tryGet(current(&#39;&#39;Microsoft.Security/pricings/extensions[*].additionalExtensionProperties&#39;&#39;), &#39;&#39;SecurityGatingEnabled&#39;&#39;), &#39;&#39;&#39;&#39;)]&#39;</span> | <span class="k">Must</span> <span class="p">-Be</span> (<span class="k">Param</span> IsSecurityGatingEnabled)
+                            }
+                            <span class="k">AllOf</span> {
+                                <span class="k">Field</span> name | <span class="k">Must</span> <span class="p">-Be</span> <span class="s">&#39;ContainerIntegrityContribution&#39;</span>
+                                <span class="k">Field</span> isEnabled | <span class="k">Must</span> <span class="p">-Be</span> (<span class="k">Param</span> IsContainerIntegrityContributionEnabled)
+                            }
+                        }
+                    } | <span class="k">Must</span> <span class="p">-Be</span> <span class="l">5</span>
+                }
+            }
+        }
+        <span class="k">Deployment</span> @{
+            TemplateFile = <span class="s">&#39;./templates/pol-deploy-defender-container.json&#39;</span>
+            Scope        = <span class="s">&#39;Subscription&#39;</span>
+            Location     = <span class="s">&#39;australiaeast&#39;</span>
+            Parameters   = [ordered]@{
+                pricingTier                                          = (<span class="k">Param</span> PricingTier)
+                isContainerRegistriesVulnerabilityAssessmentsEnabled = (<span class="k">Param</span> IsContainerRegistriesVulnerabilityAssessmentsEnabled)
+                isAgentlessDiscoveryForKubernetesEnabled             = (<span class="k">Param</span> IsAgentlessDiscoveryForKubernetesEnabled)
+                isAgentlessVmScanningEnabled                         = (<span class="k">Param</span> IsAgentlessVmScanningEnabled)
+                isContainerSensorEnabled                             = (<span class="k">Param</span> IsContainerSensorEnabled)
+                isSecurityGatingEnabled                              = (<span class="k">Param</span> IsSecurityGatingEnabled)
+                isContainerIntegrityContributionEnabled              = (<span class="k">Param</span> IsContainerIntegrityContributionEnabled)
+            }
+        }
+    }
+}</code></pre></div>
+</div>
+<p>Its deployment templates are written beside it:</p><ul><li><code>templates/pol-deploy-defender-container.json</code></li></ul>
+<p class="source">Source: <a href="https://github.com/Azure/AzPolicyFactory/blob/12ca5a90a26cf667fa34ce9bb26252c1755e037b/policyDefinitions/mdc/pol-deploy-defender-container.json">policyDefinitions/mdc/pol-deploy-defender-container.json</a> in Azure/AzPolicyFactory, under the <a href="../../notices/">MIT licence</a>.</p>
+
+</main>
+<footer>
+  <div class="wrap">
+    <span>Converted by Bylaw 0.11.0-beta from AzPolicyFactory at <a href="https://github.com/Azure/AzPolicyFactory/tree/12ca5a90a26cf667fa34ce9bb26252c1755e037b">12ca5a9</a>.</span>
+    <span><a href="../../notices/">Notices</a> · Bylaw is free and open source under the MIT licence.</span>
+  </div>
+</footer>
+</body>
+</html>

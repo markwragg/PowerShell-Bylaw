@@ -1,0 +1,232 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; connect-src 'self'; base-uri 'none'; form-action 'none'">
+<title>Azure Data Factory Policy Initiative · Bylaw conversion gallery</title>
+<meta name="description" content="This policy initiative defines the foundation security requirements for Azure Data Factories">
+<link rel="icon" type="image/png" href="../../bylaw-logo.png">
+<link rel="stylesheet" href="../../gallery.css">
+</head>
+<body>
+<header class="top">
+  <div class="wrap">
+    <a class="brand" href="../../../"><img src="../../bylaw-logo.png" alt="">Bylaw</a>
+    <nav class="links">
+      <a href="../../">Gallery</a>
+      <a href="../../coverage/">Coverage</a>
+      <a href="../../../latest/">Documentation</a>
+    </nav>
+  </div>
+</header>
+<main class="wrap">
+<p class="crumbs"><a href="../../">Gallery</a> &rsaquo; <a href="../../categories/data-factory/">Data Factory</a> &rsaquo; AzPolicyFactory</p>
+<h1>Azure Data Factory Policy Initiative</h1>
+<p class="badges"><span class="badge status-failed">Breaks a Bylaw check</span> <span class="badge">Initiative</span> <span class="badge">Version 1.0.0</span></p>
+<div class="description"><p>This policy initiative defines the foundation security requirements for Azure Data Factories</p></div>
+<section class="outcome">
+<p>This initiative breaks a Bylaw check, so <code>ConvertTo-Bylaw</code> can't convert it as it is:</p><ul class="reasons">
+<li><a href="https://bylaw.cloud/0.11/reference/Diagnostics-BYL6xxx/#byl6013">BYL6013</a> The definition breaks a Bylaw check, so ConvertTo-Bylaw can&#39;t convert it as it is: <a href="https://bylaw.cloud/0.11/reference/Diagnostics-BYL3xxx/#byl3111">BYL3111</a> at properties.policyDefinitions[0].policyDefinitionId: policyDefinitionId &#39;{policyLocationResourceId}/providers/Microsoft.Authorization/policyDefinitions/pol-audit-adf-private-endpoints&#39; is not a policy definition ID. Azure needs /providers/Microsoft.Authorization/policyDefinitions/&lt;name&gt;, optionally after a management group or subscription scope. If {policyLocationResourceId} is a token your deployment replaces, replace it before converting. <a href="https://bylaw.cloud/0.11/reference/Diagnostics-BYL3xxx/#byl3111">BYL3111</a> at properties.policyDefinitions[1].policyDefinitionId: policyDefinitionId &#39;{policyLocationResourceId}/providers/Microsoft.Authorization/policyDefinitions/pol-audit-adf-use-git-for-source-control&#39; is not a policy definition ID. Azure needs /providers/Microsoft.Authorization/policyDefinitions/&lt;name&gt;, optionally after a management group or subscription scope. If {policyLocationResourceId} is a token your deployment replaces, replace it before converting. <a href="https://bylaw.cloud/0.11/reference/Diagnostics-BYL3xxx/#byl3111">BYL3111</a> at properties.policyDefinitions[2].policyDefinitionId: policyDefinitionId &#39;{policyLocationResourceId}/providers/Microsoft.Authorization/policyDefinitions/pol-deny-adf-ir-limit-number-of-cores&#39; is not a policy definition ID. Azure needs /providers/Microsoft.Authorization/policyDefinitions/&lt;name&gt;, optionally after a management group or subscription scope. If {policyLocationResourceId} is a token your deployment replaces, replace it before converting.</li>
+</ul>
+</section>
+<div class="panels">
+<div class="panel"><div class="label"><strong>Azure Policy JSON</strong><span>polset-adf.json &middot; 180 lines</span></div><pre><code>{
+  <span class="y">&quot;name&quot;</span>: <span class="s">&quot;polset-adf&quot;</span>,
+  <span class="y">&quot;properties&quot;</span>: {
+    <span class="y">&quot;displayName&quot;</span>: <span class="s">&quot;Azure Data Factory Policy Initiative&quot;</span>,
+    <span class="y">&quot;description&quot;</span>: <span class="s">&quot;This policy initiative defines the foundation security requirements for Azure Data Factories&quot;</span>,
+    <span class="y">&quot;metadata&quot;</span>: {
+      <span class="y">&quot;category&quot;</span>: <span class="s">&quot;Data Factory&quot;</span>,
+      <span class="y">&quot;version&quot;</span>: <span class="s">&quot;1.0.0&quot;</span>,
+      <span class="y">&quot;preview&quot;</span>: <span class="l">false</span>,
+      <span class="y">&quot;deprecated&quot;</span>: <span class="l">false</span>
+    },
+    <span class="y">&quot;parameters&quot;</span>: {
+      <span class="y">&quot;ADF-001_Effect&quot;</span>: {
+        <span class="y">&quot;type&quot;</span>: <span class="s">&quot;String&quot;</span>,
+        <span class="y">&quot;metadata&quot;</span>: {
+          <span class="y">&quot;displayName&quot;</span>: <span class="s">&quot;ADF-001 Effect: Audit ADF Use Private Link&quot;</span>,
+          <span class="y">&quot;description&quot;</span>: <span class="s">&quot;Enable or disable the execution of the policy&quot;</span>
+        },
+        <span class="y">&quot;allowedValues&quot;</span>: [
+          <span class="s">&quot;AuditIfNotExists&quot;</span>,
+          <span class="s">&quot;Disabled&quot;</span>
+        ],
+        <span class="y">&quot;defaultValue&quot;</span>: <span class="s">&quot;AuditIfNotExists&quot;</span>
+      },
+      <span class="y">&quot;ADF-002_Effect&quot;</span>: {
+        <span class="y">&quot;type&quot;</span>: <span class="s">&quot;String&quot;</span>,
+        <span class="y">&quot;metadata&quot;</span>: {
+          <span class="y">&quot;displayName&quot;</span>: <span class="s">&quot;ADF-002 Effect: Audit ADF Use Git For Source Control&quot;</span>,
+          <span class="y">&quot;description&quot;</span>: <span class="s">&quot;Enable or disable the execution of the policy&quot;</span>
+        },
+        <span class="y">&quot;allowedValues&quot;</span>: [
+          <span class="s">&quot;Audit&quot;</span>,
+          <span class="s">&quot;Deny&quot;</span>,
+          <span class="s">&quot;Disabled&quot;</span>
+        ],
+        <span class="y">&quot;defaultValue&quot;</span>: <span class="s">&quot;Audit&quot;</span>
+      },
+      <span class="y">&quot;ADF-003_Effect&quot;</span>: {
+        <span class="y">&quot;type&quot;</span>: <span class="s">&quot;String&quot;</span>,
+        <span class="y">&quot;metadata&quot;</span>: {
+          <span class="y">&quot;displayName&quot;</span>: <span class="s">&quot;ADF-003 Effect: Deny ADF IR Limit Number Of Cores&quot;</span>,
+          <span class="y">&quot;description&quot;</span>: <span class="s">&quot;Enable or disable the execution of the policy&quot;</span>
+        },
+        <span class="y">&quot;allowedValues&quot;</span>: [
+          <span class="s">&quot;Audit&quot;</span>,
+          <span class="s">&quot;Deny&quot;</span>,
+          <span class="s">&quot;Disabled&quot;</span>
+        ],
+        <span class="y">&quot;defaultValue&quot;</span>: <span class="s">&quot;Audit&quot;</span>
+      },
+      <span class="y">&quot;ADF-003_MaxCores&quot;</span>: {
+        <span class="y">&quot;type&quot;</span>: <span class="s">&quot;Integer&quot;</span>,
+        <span class="y">&quot;metadata&quot;</span>: {
+          <span class="y">&quot;displayName&quot;</span>: <span class="s">&quot;ADF-003: Allowed max number of cores&quot;</span>,
+          <span class="y">&quot;description&quot;</span>: <span class="s">&quot;The max number of cores allowed for dataflow.&quot;</span>
+        },
+        <span class="y">&quot;defaultValue&quot;</span>: <span class="l">32</span>
+      },
+      <span class="y">&quot;ADF-004_Effect&quot;</span>: {
+        <span class="y">&quot;type&quot;</span>: <span class="s">&quot;String&quot;</span>,
+        <span class="y">&quot;metadata&quot;</span>: {
+          <span class="y">&quot;displayName&quot;</span>: <span class="s">&quot;ADF-004 Effect: Restrict ADF Linked Services Should Use Key Vault&quot;</span>,
+          <span class="y">&quot;description&quot;</span>: <span class="s">&quot;Enable or disable the execution of the policy&quot;</span>
+        },
+        <span class="y">&quot;allowedValues&quot;</span>: [
+          <span class="s">&quot;Audit&quot;</span>,
+          <span class="s">&quot;Deny&quot;</span>,
+          <span class="s">&quot;Disabled&quot;</span>
+        ],
+        <span class="y">&quot;defaultValue&quot;</span>: <span class="s">&quot;Deny&quot;</span>
+      },
+      <span class="y">&quot;ADF-005_Effect&quot;</span>: {
+        <span class="y">&quot;type&quot;</span>: <span class="s">&quot;String&quot;</span>,
+        <span class="y">&quot;metadata&quot;</span>: {
+          <span class="y">&quot;displayName&quot;</span>: <span class="s">&quot;ADF-005 Effect: Modify ADF Disable Public Network Access&quot;</span>,
+          <span class="y">&quot;description&quot;</span>: <span class="s">&quot;Enable or disable the execution of the policy&quot;</span>
+        },
+        <span class="y">&quot;allowedValues&quot;</span>: [
+          <span class="s">&quot;Modify&quot;</span>,
+          <span class="s">&quot;Disabled&quot;</span>
+        ],
+        <span class="y">&quot;defaultValue&quot;</span>: <span class="s">&quot;Modify&quot;</span>
+      }
+    },
+    <span class="y">&quot;policyDefinitionGroups&quot;</span>: [
+      {
+        <span class="y">&quot;name&quot;</span>: <span class="s">&quot;ISO27001-2013_A.8.1.3&quot;</span>,
+        <span class="y">&quot;additionalMetadataId&quot;</span>: <span class="s">&quot;/providers/Microsoft.PolicyInsights/policyMetadata/ISO27001-2013_A.8.1.3&quot;</span>
+      },
+      {
+        <span class="y">&quot;name&quot;</span>: <span class="s">&quot;ISO27001-2013_A.10.1.1&quot;</span>,
+        <span class="y">&quot;additionalMetadataId&quot;</span>: <span class="s">&quot;/providers/Microsoft.PolicyInsights/policyMetadata/ISO27001-2013_A.10.1.1&quot;</span>
+      },
+      {
+        <span class="y">&quot;name&quot;</span>: <span class="s">&quot;ISO27001-2013_A.12.3.1&quot;</span>,
+        <span class="y">&quot;additionalMetadataId&quot;</span>: <span class="s">&quot;/providers/Microsoft.PolicyInsights/policyMetadata/ISO27001-2013_A.12.3.1&quot;</span>
+      },
+      {
+        <span class="y">&quot;name&quot;</span>: <span class="s">&quot;ISO27001-2013_A.14.1.2&quot;</span>,
+        <span class="y">&quot;additionalMetadataId&quot;</span>: <span class="s">&quot;/providers/Microsoft.PolicyInsights/policyMetadata/ISO27001-2013_A.14.1.2&quot;</span>
+      },
+      {
+        <span class="y">&quot;name&quot;</span>: <span class="s">&quot;ISO27001-2013_A.14.2.1&quot;</span>,
+        <span class="y">&quot;additionalMetadataId&quot;</span>: <span class="s">&quot;/providers/Microsoft.PolicyInsights/policyMetadata/ISO27001-2013_A.14.2.1&quot;</span>
+      },
+      {
+        <span class="y">&quot;name&quot;</span>: <span class="s">&quot;CB-AZ-011&quot;</span>
+      }
+    ],
+    <span class="y">&quot;policyDefinitions&quot;</span>: [
+      {
+        <span class="y">&quot;policyDefinitionReferenceId&quot;</span>: <span class="s">&quot;ADF-001&quot;</span>,
+        <span class="y">&quot;policyDefinitionId&quot;</span>: <span class="s">&quot;{policyLocationResourceId}/providers/Microsoft.Authorization/policyDefinitions/pol-audit-adf-private-endpoints&quot;</span>,
+        <span class="y">&quot;parameters&quot;</span>: {
+          <span class="y">&quot;effect&quot;</span>: {
+            <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[parameters(&#39;ADF-001_Effect&#39;)]&quot;</span>
+          }
+        },
+        <span class="y">&quot;groupNames&quot;</span>: [
+          <span class="s">&quot;ISO27001-2013_A.10.1.1&quot;</span>,
+          <span class="s">&quot;ISO27001-2013_A.14.1.2&quot;</span>,
+          <span class="s">&quot;CB-AZ-011&quot;</span>
+        ]
+      },
+      {
+        <span class="y">&quot;policyDefinitionReferenceId&quot;</span>: <span class="s">&quot;ADF-002&quot;</span>,
+        <span class="y">&quot;policyDefinitionId&quot;</span>: <span class="s">&quot;{policyLocationResourceId}/providers/Microsoft.Authorization/policyDefinitions/pol-audit-adf-use-git-for-source-control&quot;</span>,
+        <span class="y">&quot;parameters&quot;</span>: {
+          <span class="y">&quot;effect&quot;</span>: {
+            <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[parameters(&#39;ADF-002_Effect&#39;)]&quot;</span>
+          }
+        },
+        <span class="y">&quot;groupNames&quot;</span>: [
+          <span class="s">&quot;ISO27001-2013_A.10.1.1&quot;</span>,
+          <span class="s">&quot;ISO27001-2013_A.14.2.1&quot;</span>
+        ]
+      },
+      {
+        <span class="y">&quot;policyDefinitionReferenceId&quot;</span>: <span class="s">&quot;ADF-003&quot;</span>,
+        <span class="y">&quot;policyDefinitionId&quot;</span>: <span class="s">&quot;{policyLocationResourceId}/providers/Microsoft.Authorization/policyDefinitions/pol-deny-adf-ir-limit-number-of-cores&quot;</span>,
+        <span class="y">&quot;parameters&quot;</span>: {
+          <span class="y">&quot;effect&quot;</span>: {
+            <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[parameters(&#39;ADF-003_Effect&#39;)]&quot;</span>
+          },
+          <span class="y">&quot;maxCores&quot;</span>: {
+            <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[parameters(&#39;ADF-003_MaxCores&#39;)]&quot;</span>
+          }
+        },
+        <span class="y">&quot;groupNames&quot;</span>: [
+          <span class="s">&quot;ISO27001-2013_A.8.1.3&quot;</span>
+        ]
+      },
+      {
+        <span class="y">&quot;policyDefinitionReferenceId&quot;</span>: <span class="s">&quot;ADF-004&quot;</span>,
+        <span class="y">&quot;policyDefinitionId&quot;</span>: <span class="s">&quot;{policyLocationResourceId}/providers/Microsoft.Authorization/policyDefinitions/pol-audit-deny-adf-linked-services-should-use-key-vault&quot;</span>,
+        <span class="y">&quot;parameters&quot;</span>: {
+          <span class="y">&quot;effect&quot;</span>: {
+            <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[parameters(&#39;ADF-004_Effect&#39;)]&quot;</span>
+          }
+        },
+        <span class="y">&quot;groupNames&quot;</span>: [
+          <span class="s">&quot;ISO27001-2013_A.12.3.1&quot;</span>
+        ]
+      },
+      {
+        <span class="y">&quot;policyDefinitionReferenceId&quot;</span>: <span class="s">&quot;ADF-005&quot;</span>,
+        <span class="y">&quot;policyDefinitionId&quot;</span>: <span class="s">&quot;{policyLocationResourceId}/providers/Microsoft.Authorization/policyDefinitions/pol-modify-adf-disable-public-network-access&quot;</span>,
+        <span class="y">&quot;parameters&quot;</span>: {
+          <span class="y">&quot;effect&quot;</span>: {
+            <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[parameters(&#39;ADF-005_Effect&#39;)]&quot;</span>
+          }
+        },
+        <span class="y">&quot;groupNames&quot;</span>: [
+          <span class="s">&quot;ISO27001-2013_A.10.1.1&quot;</span>,
+          <span class="s">&quot;ISO27001-2013_A.14.1.2&quot;</span>
+        ]
+      }
+    ]
+  }
+}</code></pre></div>
+</div>
+<h2>Members (5)</h2><ul class="members">
+<li><a href="../../azpolicyfactory/pol-audit-adf-private-endpoints/">Azure Data Factory should use private link</a></li>
+<li><a href="../../azpolicyfactory/pol-audit-adf-use-git-for-source-control/">Azure Data Factory should use a Git repository for source control</a></li>
+<li><a href="../../azpolicyfactory/pol-deny-adf-ir-limit-number-of-cores/">Azure Data Factory integration runtime should have a limit for number of cores</a></li>
+<li><a href="../../azpolicyfactory/pol-audit-deny-adf-linked-services-should-use-key-vault/">Azure Data Factory linked services should use Key Vault for storing secrets</a></li>
+<li><a href="../../azpolicyfactory/pol-modify-adf-disable-public-network-access/">Configure Data Factories to disable public network access</a></li>
+</ul>
+<p class="source">Source: <a href="https://github.com/Azure/AzPolicyFactory/blob/12ca5a90a26cf667fa34ce9bb26252c1755e037b/policyInitiatives/polset-adf.json">policyInitiatives/polset-adf.json</a> in Azure/AzPolicyFactory, under the <a href="../../notices/">MIT licence</a>.</p>
+
+</main>
+<footer>
+  <div class="wrap">
+    <span>Converted by Bylaw 0.11.0-beta from AzPolicyFactory at <a href="https://github.com/Azure/AzPolicyFactory/tree/12ca5a90a26cf667fa34ce9bb26252c1755e037b">12ca5a9</a>.</span>
+    <span><a href="../../notices/">Notices</a> · Bylaw is free and open source under the MIT licence.</span>
+  </div>
+</footer>
+</body>
+</html>

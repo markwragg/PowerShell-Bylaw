@@ -1,0 +1,505 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; connect-src 'self'; base-uri 'none'; form-action 'none'">
+<title>Azure Storage Accounts Policy Initiative · Bylaw conversion gallery</title>
+<meta name="description" content="This policy initiative defines the security requirements for Storage accounts">
+<link rel="icon" type="image/png" href="../../bylaw-logo.png">
+<link rel="stylesheet" href="../../gallery.css">
+</head>
+<body>
+<header class="top">
+  <div class="wrap">
+    <a class="brand" href="../../../"><img src="../../bylaw-logo.png" alt="">Bylaw</a>
+    <nav class="links">
+      <a href="../../">Gallery</a>
+      <a href="../../coverage/">Coverage</a>
+      <a href="../../../latest/">Documentation</a>
+    </nav>
+  </div>
+</header>
+<main class="wrap">
+<p class="crumbs"><a href="../../">Gallery</a> &rsaquo; <a href="../../categories/storage-account/">Storage Account</a> &rsaquo; AzPolicyFactory</p>
+<h1>Azure Storage Accounts Policy Initiative</h1>
+<p class="badges"><span class="badge status-failed">Breaks a Bylaw check</span> <span class="badge">Initiative</span> <span class="badge">Version 1.0.0</span></p>
+<div class="description"><p>This policy initiative defines the security requirements for Storage accounts</p></div>
+<section class="outcome">
+<p>This initiative breaks a Bylaw check, so <code>ConvertTo-Bylaw</code> can't convert it as it is:</p><ul class="reasons">
+<li><a href="https://bylaw.cloud/0.11/reference/Diagnostics-BYL6xxx/#byl6013">BYL6013</a> The definition breaks a Bylaw check, so ConvertTo-Bylaw can&#39;t convert it as it is: <a href="https://bylaw.cloud/0.11/reference/Diagnostics-BYL3xxx/#byl3111">BYL3111</a> at properties.policyDefinitions[0].policyDefinitionId: policyDefinitionId &#39;{policyLocationResourceId}/providers/Microsoft.Authorization/policyDefinitions/pol-audit-storage-account-cmk-encryption&#39; is not a policy definition ID. Azure needs /providers/Microsoft.Authorization/policyDefinitions/&lt;name&gt;, optionally after a management group or subscription scope. If {policyLocationResourceId} is a token your deployment replaces, replace it before converting. <a href="https://bylaw.cloud/0.11/reference/Diagnostics-BYL3xxx/#byl3111">BYL3111</a> at properties.policyDefinitions[1].policyDefinitionId: policyDefinitionId &#39;{policyLocationResourceId}/providers/Microsoft.Authorization/policyDefinitions/pol-audit-storage-account-use-double-encryption&#39; is not a policy definition ID. Azure needs /providers/Microsoft.Authorization/policyDefinitions/&lt;name&gt;, optionally after a management group or subscription scope. If {policyLocationResourceId} is a token your deployment replaces, replace it before converting. <a href="https://bylaw.cloud/0.11/reference/Diagnostics-BYL3xxx/#byl3111">BYL3111</a> at properties.policyDefinitions[2].policyDefinitionId: policyDefinitionId &#39;{policyLocationResourceId}/providers/Microsoft.Authorization/policyDefinitions/pol-deploy-storage-account-blob-soft-delete&#39; is not a policy definition ID. Azure needs /providers/Microsoft.Authorization/policyDefinitions/&lt;name&gt;, optionally after a management group or subscription scope. If {policyLocationResourceId} is a token your deployment replaces, replace it before converting.</li>
+</ul>
+</section>
+<div class="panels">
+<div class="panel"><div class="label"><strong>Azure Policy JSON</strong><span>polset-storage-account.json &middot; 446 lines</span></div><pre><code>{
+  <span class="y">&quot;name&quot;</span>: <span class="s">&quot;polset-storage-account&quot;</span>,
+  <span class="y">&quot;properties&quot;</span>: {
+    <span class="y">&quot;displayName&quot;</span>: <span class="s">&quot;Azure Storage Accounts Policy Initiative&quot;</span>,
+    <span class="y">&quot;description&quot;</span>: <span class="s">&quot;This policy initiative defines the security requirements for Storage accounts&quot;</span>,
+    <span class="y">&quot;metadata&quot;</span>: {
+      <span class="y">&quot;category&quot;</span>: <span class="s">&quot;Storage Account&quot;</span>,
+      <span class="y">&quot;version&quot;</span>: <span class="s">&quot;1.0.0&quot;</span>,
+      <span class="y">&quot;preview&quot;</span>: <span class="l">false</span>,
+      <span class="y">&quot;deprecated&quot;</span>: <span class="l">false</span>
+    },
+    <span class="y">&quot;parameters&quot;</span>: {
+      <span class="y">&quot;STG-001_Effect&quot;</span>: {
+        <span class="y">&quot;type&quot;</span>: <span class="s">&quot;String&quot;</span>,
+        <span class="y">&quot;metadata&quot;</span>: {
+          <span class="y">&quot;displayName&quot;</span>: <span class="s">&quot;STG-001 Effect: Storage accounts should use customer-managed key for encryption&quot;</span>,
+          <span class="y">&quot;description&quot;</span>: <span class="s">&quot;Enable or disable the execution of the policy.&quot;</span>
+        },
+        <span class="y">&quot;allowedValues&quot;</span>: [
+          <span class="s">&quot;Audit&quot;</span>,
+          <span class="s">&quot;Deny&quot;</span>,
+          <span class="s">&quot;Disabled&quot;</span>
+        ],
+        <span class="y">&quot;defaultValue&quot;</span>: <span class="s">&quot;Audit&quot;</span>
+      },
+      <span class="y">&quot;STG-002_Effect&quot;</span>: {
+        <span class="y">&quot;type&quot;</span>: <span class="s">&quot;String&quot;</span>,
+        <span class="y">&quot;metadata&quot;</span>: {
+          <span class="y">&quot;displayName&quot;</span>: <span class="s">&quot;STG-002 Effect: Storage account encryption scopes should use double encryption for data at rest&quot;</span>,
+          <span class="y">&quot;description&quot;</span>: <span class="s">&quot;Enable or disable the execution of the policy.&quot;</span>
+        },
+        <span class="y">&quot;allowedValues&quot;</span>: [
+          <span class="s">&quot;Audit&quot;</span>,
+          <span class="s">&quot;Deny&quot;</span>,
+          <span class="s">&quot;Disabled&quot;</span>
+        ],
+        <span class="y">&quot;defaultValue&quot;</span>: <span class="s">&quot;Audit&quot;</span>
+      },
+      <span class="y">&quot;STG-003_Effect&quot;</span>: {
+        <span class="y">&quot;type&quot;</span>: <span class="s">&quot;string&quot;</span>,
+        <span class="y">&quot;metadata&quot;</span>: {
+          <span class="y">&quot;displayName&quot;</span>: <span class="s">&quot;STG-003 Effect: Deploy Storage Account Blob Service Soft Delete&quot;</span>,
+          <span class="y">&quot;description&quot;</span>: <span class="s">&quot;Enable or disable the execution of the policy.&quot;</span>
+        },
+        <span class="y">&quot;allowedValues&quot;</span>: [
+          <span class="s">&quot;DeployIfNotExists&quot;</span>,
+          <span class="s">&quot;Disabled&quot;</span>
+        ],
+        <span class="y">&quot;defaultValue&quot;</span>: <span class="s">&quot;DeployIfNotExists&quot;</span>
+      },
+      <span class="y">&quot;STG-003_EvaluationDelay&quot;</span>: {
+        <span class="y">&quot;type&quot;</span>: <span class="s">&quot;string&quot;</span>,
+        <span class="y">&quot;metadata&quot;</span>: {
+          <span class="y">&quot;displayName&quot;</span>: <span class="s">&quot;STG-003: Evaluation Delay&quot;</span>,
+          <span class="y">&quot;description&quot;</span>: <span class="s">&quot;Specifies when the existence of the related resources should be evaluated. The delay is only used for evaluations that are a result of a create or update resource request. Allowed values are AfterProvisioning, AfterProvisioningSuccess, AfterProvisioningFailure, or an ISO 8601 duration between 0 and 360 minutes.&quot;</span>
+        },
+        <span class="y">&quot;defaultValue&quot;</span>: <span class="s">&quot;AfterProvisioning&quot;</span>
+      },
+      <span class="y">&quot;STG-003_MinimumRetentionInDays&quot;</span>: {
+        <span class="y">&quot;type&quot;</span>: <span class="s">&quot;Integer&quot;</span>,
+        <span class="y">&quot;metadata&quot;</span>: {
+          <span class="y">&quot;displayName&quot;</span>: <span class="s">&quot;STG-003: Minimum Retention in days&quot;</span>,
+          <span class="y">&quot;description&quot;</span>: <span class="s">&quot;The minimum retention in days for the soft deleted blob. Allowed Value: 1-30&quot;</span>
+        },
+        <span class="y">&quot;defaultValue&quot;</span>: <span class="l">7</span>
+      },
+      <span class="y">&quot;STG-003_AllowPermanentDelete&quot;</span>: {
+        <span class="y">&quot;type&quot;</span>: <span class="s">&quot;Boolean&quot;</span>,
+        <span class="y">&quot;metadata&quot;</span>: {
+          <span class="y">&quot;displayName&quot;</span>: <span class="s">&quot;STG-003: Allow Permanent Delete&quot;</span>,
+          <span class="y">&quot;description&quot;</span>: <span class="s">&quot;Allows deletion of the soft deleted blob versions and snapshots&quot;</span>
+        },
+        <span class="y">&quot;defaultValue&quot;</span>: <span class="l">true</span>
+      },
+      <span class="y">&quot;STG-004_Effect&quot;</span>: {
+        <span class="y">&quot;type&quot;</span>: <span class="s">&quot;string&quot;</span>,
+        <span class="y">&quot;metadata&quot;</span>: {
+          <span class="y">&quot;displayName&quot;</span>: <span class="s">&quot;STG-004 Effect: Storage accounts should restrict network access&quot;</span>,
+          <span class="y">&quot;description&quot;</span>: <span class="s">&quot;Enable or disable the execution of the policy.&quot;</span>
+        },
+        <span class="y">&quot;allowedValues&quot;</span>: [
+          <span class="s">&quot;Audit&quot;</span>,
+          <span class="s">&quot;Deny&quot;</span>,
+          <span class="s">&quot;Disabled&quot;</span>
+        ],
+        <span class="y">&quot;defaultValue&quot;</span>: <span class="s">&quot;Deny&quot;</span>
+      },
+      <span class="y">&quot;STG-005_Effect&quot;</span>: {
+        <span class="y">&quot;type&quot;</span>: <span class="s">&quot;String&quot;</span>,
+        <span class="y">&quot;metadata&quot;</span>: {
+          <span class="y">&quot;displayName&quot;</span>: <span class="s">&quot;STG-005 Effect: Storage accounts should restrict network access using virtual network rules&quot;</span>,
+          <span class="y">&quot;description&quot;</span>: <span class="s">&quot;Enable or disable the execution of the policy.&quot;</span>
+        },
+        <span class="y">&quot;allowedValues&quot;</span>: [
+          <span class="s">&quot;Audit&quot;</span>,
+          <span class="s">&quot;Deny&quot;</span>,
+          <span class="s">&quot;Disabled&quot;</span>
+        ],
+        <span class="y">&quot;defaultValue&quot;</span>: <span class="s">&quot;Deny&quot;</span>
+      },
+      <span class="y">&quot;STG-006_Effect&quot;</span>: {
+        <span class="y">&quot;type&quot;</span>: <span class="s">&quot;string&quot;</span>,
+        <span class="y">&quot;metadata&quot;</span>: {
+          <span class="y">&quot;displayName&quot;</span>: <span class="s">&quot;STG-006 Effect: Storage accounts should prevent cross tenant object replication&quot;</span>,
+          <span class="y">&quot;description&quot;</span>: <span class="s">&quot;Enable or disable the execution of the policy.&quot;</span>
+        },
+        <span class="y">&quot;allowedValues&quot;</span>: [
+          <span class="s">&quot;Audit&quot;</span>,
+          <span class="s">&quot;Deny&quot;</span>,
+          <span class="s">&quot;Disabled&quot;</span>
+        ],
+        <span class="y">&quot;defaultValue&quot;</span>: <span class="s">&quot;Deny&quot;</span>
+      },
+      <span class="y">&quot;STG-007_Effect&quot;</span>: {
+        <span class="y">&quot;type&quot;</span>: <span class="s">&quot;string&quot;</span>,
+        <span class="y">&quot;metadata&quot;</span>: {
+          <span class="y">&quot;displayName&quot;</span>: <span class="s">&quot;STG-007 Effect: Storage accounts should prevent shared key access&quot;</span>,
+          <span class="y">&quot;description&quot;</span>: <span class="s">&quot;Enable or disable the execution of the policy.&quot;</span>
+        },
+        <span class="y">&quot;allowedValues&quot;</span>: [
+          <span class="s">&quot;Audit&quot;</span>,
+          <span class="s">&quot;Deny&quot;</span>,
+          <span class="s">&quot;Disabled&quot;</span>
+        ],
+        <span class="y">&quot;defaultValue&quot;</span>: <span class="s">&quot;Deny&quot;</span>
+      },
+      <span class="y">&quot;STG-008_Effect&quot;</span>: {
+        <span class="y">&quot;type&quot;</span>: <span class="s">&quot;string&quot;</span>,
+        <span class="y">&quot;metadata&quot;</span>: {
+          <span class="y">&quot;displayName&quot;</span>: <span class="s">&quot;STG-008 Effect: Secure transfer to storage accounts should be enabled&quot;</span>,
+          <span class="y">&quot;description&quot;</span>: <span class="s">&quot;Enable or disable the execution of the policy.&quot;</span>
+        },
+        <span class="y">&quot;allowedValues&quot;</span>: [
+          <span class="s">&quot;Deny&quot;</span>,
+          <span class="s">&quot;Audit&quot;</span>,
+          <span class="s">&quot;Disabled&quot;</span>
+        ],
+        <span class="y">&quot;defaultValue&quot;</span>: <span class="s">&quot;Deny&quot;</span>
+      },
+      <span class="y">&quot;STG-009_Effect&quot;</span>: {
+        <span class="y">&quot;type&quot;</span>: <span class="s">&quot;string&quot;</span>,
+        <span class="y">&quot;metadata&quot;</span>: {
+          <span class="y">&quot;displayName&quot;</span>: <span class="s">&quot;STG-009 Effect: Restrict Storage Account with public network access&quot;</span>,
+          <span class="y">&quot;description&quot;</span>: <span class="s">&quot;Enable or disable the execution of the policy.&quot;</span>
+        },
+        <span class="y">&quot;allowedValues&quot;</span>: [
+          <span class="s">&quot;Deny&quot;</span>,
+          <span class="s">&quot;Audit&quot;</span>,
+          <span class="s">&quot;Disabled&quot;</span>
+        ],
+        <span class="y">&quot;defaultValue&quot;</span>: <span class="s">&quot;Deny&quot;</span>
+      },
+      <span class="y">&quot;STG-010_Effect&quot;</span>: {
+        <span class="y">&quot;type&quot;</span>: <span class="s">&quot;string&quot;</span>,
+        <span class="y">&quot;metadata&quot;</span>: {
+          <span class="y">&quot;displayName&quot;</span>: <span class="s">&quot;STG-010 Effect: Storage accounts should have the specified minimum TLS version&quot;</span>,
+          <span class="y">&quot;description&quot;</span>: <span class="s">&quot;Enable or disable the execution of the policy.&quot;</span>
+        },
+        <span class="y">&quot;allowedValues&quot;</span>: [
+          <span class="s">&quot;Deny&quot;</span>,
+          <span class="s">&quot;Audit&quot;</span>,
+          <span class="s">&quot;Disabled&quot;</span>
+        ],
+        <span class="y">&quot;defaultValue&quot;</span>: <span class="s">&quot;Deny&quot;</span>
+      },
+      <span class="y">&quot;STG-010_MinTlsVersion&quot;</span>: {
+        <span class="y">&quot;type&quot;</span>: <span class="s">&quot;String&quot;</span>,
+        <span class="y">&quot;metadata&quot;</span>: {
+          <span class="y">&quot;displayName&quot;</span>: <span class="s">&quot;STG-010: Storage Account Minimum TLS Version&quot;</span>,
+          <span class="y">&quot;description&quot;</span>: <span class="s">&quot;Minimum version of TLS required to access data in the storage account&quot;</span>
+        },
+        <span class="y">&quot;allowedValues&quot;</span>: [
+          <span class="s">&quot;TLS1_0&quot;</span>,
+          <span class="s">&quot;TLS1_1&quot;</span>,
+          <span class="s">&quot;TLS1_2&quot;</span>
+        ],
+        <span class="y">&quot;defaultValue&quot;</span>: <span class="s">&quot;TLS1_2&quot;</span>
+      },
+      <span class="y">&quot;STG-011_Effect&quot;</span>: {
+        <span class="y">&quot;type&quot;</span>: <span class="s">&quot;string&quot;</span>,
+        <span class="y">&quot;metadata&quot;</span>: {
+          <span class="y">&quot;displayName&quot;</span>: <span class="s">&quot;STG-011 Effect: Deploy Advanced Threat Protection on storage accounts&quot;</span>,
+          <span class="y">&quot;description&quot;</span>: <span class="s">&quot;Enable or disable the execution of the policy.&quot;</span>
+        },
+        <span class="y">&quot;allowedValues&quot;</span>: [
+          <span class="s">&quot;DeployIfNotExists&quot;</span>,
+          <span class="s">&quot;Disabled&quot;</span>
+        ],
+        <span class="y">&quot;defaultValue&quot;</span>: <span class="s">&quot;Disabled&quot;</span>
+      },
+      <span class="y">&quot;STG-011_EvaluationDelay&quot;</span>: {
+        <span class="y">&quot;type&quot;</span>: <span class="s">&quot;string&quot;</span>,
+        <span class="y">&quot;metadata&quot;</span>: {
+          <span class="y">&quot;displayName&quot;</span>: <span class="s">&quot;STG-011: Evaluation Delay&quot;</span>,
+          <span class="y">&quot;description&quot;</span>: <span class="s">&quot;Specifies when the existence of the related resources should be evaluated. The delay is only used for evaluations that are a result of a create or update resource request. Allowed values are AfterProvisioning, AfterProvisioningSuccess, AfterProvisioningFailure, or an ISO 8601 duration between 0 and 360 minutes.&quot;</span>
+        },
+        <span class="y">&quot;defaultValue&quot;</span>: <span class="s">&quot;AfterProvisioning&quot;</span>
+      },
+      <span class="y">&quot;STG-012_Effect&quot;</span>: {
+        <span class="y">&quot;type&quot;</span>: <span class="s">&quot;string&quot;</span>,
+        <span class="y">&quot;metadata&quot;</span>: {
+          <span class="y">&quot;displayName&quot;</span>: <span class="s">&quot;STG-012 Effect: Storage accounts should prevent permitted copy scopes from any storage accounts&quot;</span>,
+          <span class="y">&quot;description&quot;</span>: <span class="s">&quot;Enable or disable the execution of the policy.&quot;</span>
+        },
+        <span class="y">&quot;allowedValues&quot;</span>: [
+          <span class="s">&quot;Deny&quot;</span>,
+          <span class="s">&quot;Audit&quot;</span>,
+          <span class="s">&quot;Disabled&quot;</span>
+        ],
+        <span class="y">&quot;defaultValue&quot;</span>: <span class="s">&quot;Deny&quot;</span>
+      }
+    },
+    <span class="y">&quot;policyDefinitionGroups&quot;</span>: [
+      {
+        <span class="y">&quot;name&quot;</span>: <span class="s">&quot;ISO27001-2013_A.8.2.3&quot;</span>,
+        <span class="y">&quot;additionalMetadataId&quot;</span>: <span class="s">&quot;/providers/Microsoft.PolicyInsights/policyMetadata/ISO27001-2013_A.8.2.3&quot;</span>
+      },
+      {
+        <span class="y">&quot;name&quot;</span>: <span class="s">&quot;ISO27001-2013_A.10.1.1&quot;</span>,
+        <span class="y">&quot;additionalMetadataId&quot;</span>: <span class="s">&quot;/providers/Microsoft.PolicyInsights/policyMetadata/ISO27001-2013_A.10.1.1&quot;</span>
+      },
+      {
+        <span class="y">&quot;name&quot;</span>: <span class="s">&quot;ISO27001-2013_A.12.2.1&quot;</span>,
+        <span class="y">&quot;additionalMetadataId&quot;</span>: <span class="s">&quot;/providers/Microsoft.PolicyInsights/policyMetadata/ISO27001-2013_A.12.2.1&quot;</span>
+      },
+      {
+        <span class="y">&quot;name&quot;</span>: <span class="s">&quot;ISO27001-2013_A.12.3.1&quot;</span>,
+        <span class="y">&quot;additionalMetadataId&quot;</span>: <span class="s">&quot;/providers/Microsoft.PolicyInsights/policyMetadata/ISO27001-2013_A.12.3.1&quot;</span>
+      },
+      {
+        <span class="y">&quot;name&quot;</span>: <span class="s">&quot;ISO27001-2013_A.12.6.1&quot;</span>,
+        <span class="y">&quot;additionalMetadataId&quot;</span>: <span class="s">&quot;/providers/Microsoft.PolicyInsights/policyMetadata/ISO27001-2013_A.12.6.1&quot;</span>
+      },
+      {
+        <span class="y">&quot;name&quot;</span>: <span class="s">&quot;ISO27001-2013_A.13.1.2&quot;</span>,
+        <span class="y">&quot;additionalMetadataId&quot;</span>: <span class="s">&quot;/providers/Microsoft.PolicyInsights/policyMetadata/ISO27001-2013_A.13.1.2&quot;</span>
+      },
+      {
+        <span class="y">&quot;name&quot;</span>: <span class="s">&quot;ISO27001-2013_A.13.2.2&quot;</span>,
+        <span class="y">&quot;additionalMetadataId&quot;</span>: <span class="s">&quot;/providers/Microsoft.PolicyInsights/policyMetadata/ISO27001-2013_A.13.1.2&quot;</span>
+      },
+      {
+        <span class="y">&quot;name&quot;</span>: <span class="s">&quot;ISO27001-2013_A.14.1.2&quot;</span>,
+        <span class="y">&quot;additionalMetadataId&quot;</span>: <span class="s">&quot;/providers/Microsoft.PolicyInsights/policyMetadata/ISO27001-2013_A.14.1.2&quot;</span>
+      },
+      {
+        <span class="y">&quot;name&quot;</span>: <span class="s">&quot;ISO27001-2013_A.17.1.1&quot;</span>,
+        <span class="y">&quot;additionalMetadataId&quot;</span>: <span class="s">&quot;/providers/Microsoft.PolicyInsights/policyMetadata/ISO27001-2013_A.17.1.1&quot;</span>
+      },
+      {
+        <span class="y">&quot;name&quot;</span>: <span class="s">&quot;ISO27001-2013_A.17.1.2&quot;</span>,
+        <span class="y">&quot;additionalMetadataId&quot;</span>: <span class="s">&quot;/providers/Microsoft.PolicyInsights/policyMetadata/ISO27001-2013_A.17.1.2&quot;</span>
+      },
+      {
+        <span class="y">&quot;name&quot;</span>: <span class="s">&quot;CB-AZ-011&quot;</span>
+      },
+      {
+        <span class="y">&quot;name&quot;</span>: <span class="s">&quot;CB-AZ-015&quot;</span>
+      },
+      {
+        <span class="y">&quot;name&quot;</span>: <span class="s">&quot;CB-AZ-016&quot;</span>
+      }
+    ],
+    <span class="y">&quot;policyDefinitions&quot;</span>: [
+      {
+        <span class="y">&quot;policyDefinitionReferenceId&quot;</span>: <span class="s">&quot;STG-001&quot;</span>,
+        <span class="y">&quot;policyDefinitionId&quot;</span>: <span class="s">&quot;{policyLocationResourceId}/providers/Microsoft.Authorization/policyDefinitions/pol-audit-storage-account-cmk-encryption&quot;</span>,
+        <span class="y">&quot;parameters&quot;</span>: {
+          <span class="y">&quot;effect&quot;</span>: {
+            <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[parameters(&#39;STG-001_Effect&#39;)]&quot;</span>
+          }
+        },
+        <span class="y">&quot;groupNames&quot;</span>: [
+          <span class="s">&quot;ISO27001-2013_A.10.1.1&quot;</span>,
+          <span class="s">&quot;ISO27001-2013_A.14.1.2&quot;</span>,
+          <span class="s">&quot;ISO27001-2013_A.8.2.3&quot;</span>,
+          <span class="s">&quot;CB-AZ-015&quot;</span>
+        ]
+      },
+      {
+        <span class="y">&quot;policyDefinitionReferenceId&quot;</span>: <span class="s">&quot;STG-002&quot;</span>,
+        <span class="y">&quot;policyDefinitionId&quot;</span>: <span class="s">&quot;{policyLocationResourceId}/providers/Microsoft.Authorization/policyDefinitions/pol-audit-storage-account-use-double-encryption&quot;</span>,
+        <span class="y">&quot;parameters&quot;</span>: {
+          <span class="y">&quot;effect&quot;</span>: {
+            <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[parameters(&#39;STG-002_Effect&#39;)]&quot;</span>
+          }
+        },
+        <span class="y">&quot;groupNames&quot;</span>: [
+          <span class="s">&quot;ISO27001-2013_A.10.1.1&quot;</span>,
+          <span class="s">&quot;CB-AZ-015&quot;</span>
+        ]
+      },
+      {
+        <span class="y">&quot;policyDefinitionReferenceId&quot;</span>: <span class="s">&quot;STG-003&quot;</span>,
+        <span class="y">&quot;policyDefinitionId&quot;</span>: <span class="s">&quot;{policyLocationResourceId}/providers/Microsoft.Authorization/policyDefinitions/pol-deploy-storage-account-blob-soft-delete&quot;</span>,
+        <span class="y">&quot;parameters&quot;</span>: {
+          <span class="y">&quot;effect&quot;</span>: {
+            <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[parameters(&#39;STG-003_Effect&#39;)]&quot;</span>
+          },
+          <span class="y">&quot;evaluationDelay&quot;</span>: {
+            <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[parameters(&#39;STG-003_EvaluationDelay&#39;)]&quot;</span>
+          },
+          <span class="y">&quot;minimumRetentionInDays&quot;</span>: {
+            <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[parameters(&#39;STG-003_MinimumRetentionInDays&#39;)]&quot;</span>
+          },
+          <span class="y">&quot;allowPermanentDelete&quot;</span>: {
+            <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[parameters(&#39;STG-003_AllowPermanentDelete&#39;)]&quot;</span>
+          }
+        },
+        <span class="y">&quot;groupNames&quot;</span>: [
+          <span class="s">&quot;ISO27001-2013_A.12.3.1&quot;</span>,
+          <span class="s">&quot;ISO27001-2013_A.17.1.1&quot;</span>,
+          <span class="s">&quot;ISO27001-2013_A.17.1.2&quot;</span>
+        ]
+      },
+      {
+        <span class="y">&quot;policyDefinitionReferenceId&quot;</span>: <span class="s">&quot;STG-004&quot;</span>,
+        <span class="y">&quot;policyDefinitionId&quot;</span>: <span class="s">&quot;{policyLocationResourceId}/providers/Microsoft.Authorization/policyDefinitions/pol-deny-storage-accounts-should-restrict-network-access&quot;</span>,
+        <span class="y">&quot;parameters&quot;</span>: {
+          <span class="y">&quot;effect&quot;</span>: {
+            <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[parameters(&#39;STG-004_Effect&#39;)]&quot;</span>
+          }
+        },
+        <span class="y">&quot;groupNames&quot;</span>: [
+          <span class="s">&quot;ISO27001-2013_A.12.3.1&quot;</span>,
+          <span class="s">&quot;ISO27001-2013_A.17.1.1&quot;</span>,
+          <span class="s">&quot;ISO27001-2013_A.17.1.2&quot;</span>,
+          <span class="s">&quot;CB-AZ-011&quot;</span>
+        ]
+      },
+      {
+        <span class="y">&quot;policyDefinitionReferenceId&quot;</span>: <span class="s">&quot;STG-005&quot;</span>,
+        <span class="y">&quot;policyDefinitionId&quot;</span>: <span class="s">&quot;{policyLocationResourceId}/providers/Microsoft.Authorization/policyDefinitions/pol-deny-storage-account-restrict-virtual-network-rules&quot;</span>,
+        <span class="y">&quot;parameters&quot;</span>: {
+          <span class="y">&quot;effect&quot;</span>: {
+            <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[parameters(&#39;STG-005_Effect&#39;)]&quot;</span>
+          }
+        },
+        <span class="y">&quot;groupNames&quot;</span>: [
+          <span class="s">&quot;ISO27001-2013_A.12.3.1&quot;</span>,
+          <span class="s">&quot;ISO27001-2013_A.17.1.1&quot;</span>,
+          <span class="s">&quot;ISO27001-2013_A.17.1.2&quot;</span>
+        ]
+      },
+      {
+        <span class="y">&quot;policyDefinitionReferenceId&quot;</span>: <span class="s">&quot;STG-006&quot;</span>,
+        <span class="y">&quot;policyDefinitionId&quot;</span>: <span class="s">&quot;{policyLocationResourceId}/providers/Microsoft.Authorization/policyDefinitions/pol-deny-storage-account-prevent-cross-tenant-repl&quot;</span>,
+        <span class="y">&quot;parameters&quot;</span>: {
+          <span class="y">&quot;effect&quot;</span>: {
+            <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[parameters(&#39;STG-006_Effect&#39;)]&quot;</span>
+          }
+        },
+        <span class="y">&quot;groupNames&quot;</span>: [
+          <span class="s">&quot;ISO27001-2013_A.12.3.1&quot;</span>,
+          <span class="s">&quot;ISO27001-2013_A.17.1.1&quot;</span>,
+          <span class="s">&quot;ISO27001-2013_A.17.1.2&quot;</span>
+        ]
+      },
+      {
+        <span class="y">&quot;policyDefinitionReferenceId&quot;</span>: <span class="s">&quot;STG-007&quot;</span>,
+        <span class="y">&quot;policyDefinitionId&quot;</span>: <span class="s">&quot;{policyLocationResourceId}/providers/Microsoft.Authorization/policyDefinitions/pol-audit-storage-account-should-prevent-shared-key-access&quot;</span>,
+        <span class="y">&quot;parameters&quot;</span>: {
+          <span class="y">&quot;effect&quot;</span>: {
+            <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[parameters(&#39;STG-007_Effect&#39;)]&quot;</span>
+          }
+        },
+        <span class="y">&quot;groupNames&quot;</span>: [
+          <span class="s">&quot;ISO27001-2013_A.12.3.1&quot;</span>,
+          <span class="s">&quot;ISO27001-2013_A.17.1.1&quot;</span>,
+          <span class="s">&quot;ISO27001-2013_A.17.1.2&quot;</span>
+        ]
+      },
+      {
+        <span class="y">&quot;policyDefinitionReferenceId&quot;</span>: <span class="s">&quot;STG-008&quot;</span>,
+        <span class="y">&quot;policyDefinitionId&quot;</span>: <span class="s">&quot;{policyLocationResourceId}/providers/Microsoft.Authorization/policyDefinitions/pol-deny-storage-account-secure-transfer&quot;</span>,
+        <span class="y">&quot;parameters&quot;</span>: {
+          <span class="y">&quot;effect&quot;</span>: {
+            <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[parameters(&#39;STG-008_Effect&#39;)]&quot;</span>
+          }
+        },
+        <span class="y">&quot;groupNames&quot;</span>: [
+          <span class="s">&quot;ISO27001-2013_A.10.1.1&quot;</span>,
+          <span class="s">&quot;ISO27001-2013_A.14.1.2&quot;</span>,
+          <span class="s">&quot;CB-AZ-016&quot;</span>
+        ]
+      },
+      {
+        <span class="y">&quot;policyDefinitionReferenceId&quot;</span>: <span class="s">&quot;STG-009&quot;</span>,
+        <span class="y">&quot;policyDefinitionId&quot;</span>: <span class="s">&quot;{policyLocationResourceId}/providers/Microsoft.Authorization/policyDefinitions/pol-deny-storage-account-public-endpoint&quot;</span>,
+        <span class="y">&quot;parameters&quot;</span>: {
+          <span class="y">&quot;effect&quot;</span>: {
+            <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[parameters(&#39;STG-009_Effect&#39;)]&quot;</span>
+          }
+        },
+        <span class="y">&quot;groupNames&quot;</span>: [
+          <span class="s">&quot;ISO27001-2013_A.13.1.2&quot;</span>
+        ]
+      },
+      {
+        <span class="y">&quot;policyDefinitionReferenceId&quot;</span>: <span class="s">&quot;STG-010&quot;</span>,
+        <span class="y">&quot;policyDefinitionId&quot;</span>: <span class="s">&quot;{policyLocationResourceId}/providers/Microsoft.Authorization/policyDefinitions/pol-deny-storage-account-minimum-tls-version&quot;</span>,
+        <span class="y">&quot;parameters&quot;</span>: {
+          <span class="y">&quot;effect&quot;</span>: {
+            <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[parameters(&#39;STG-010_Effect&#39;)]&quot;</span>
+          },
+          <span class="y">&quot;minimumTlsVersion&quot;</span>: {
+            <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[parameters(&#39;STG-010_MinTlsVersion&#39;)]&quot;</span>
+          }
+        },
+        <span class="y">&quot;groupNames&quot;</span>: [
+          <span class="s">&quot;ISO27001-2013_A.14.1.2&quot;</span>,
+          <span class="s">&quot;ISO27001-2013_A.10.1.1&quot;</span>,
+          <span class="s">&quot;ISO27001-2013_A.8.2.3&quot;</span>
+        ]
+      },
+      {
+        <span class="y">&quot;policyDefinitionReferenceId&quot;</span>: <span class="s">&quot;STG-011&quot;</span>,
+        <span class="y">&quot;policyDefinitionId&quot;</span>: <span class="s">&quot;{policyLocationResourceId}/providers/Microsoft.Authorization/policyDefinitions/pol-deploy-storage-account-advanced-threat-protection&quot;</span>,
+        <span class="y">&quot;parameters&quot;</span>: {
+          <span class="y">&quot;effect&quot;</span>: {
+            <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[parameters(&#39;STG-011_Effect&#39;)]&quot;</span>
+          },
+          <span class="y">&quot;evaluationDelay&quot;</span>: {
+            <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[parameters(&#39;STG-011_EvaluationDelay&#39;)]&quot;</span>
+          }
+        },
+        <span class="y">&quot;groupNames&quot;</span>: [
+          <span class="s">&quot;ISO27001-2013_A.12.2.1&quot;</span>,
+          <span class="s">&quot;ISO27001-2013_A.12.6.1&quot;</span>
+        ]
+      },
+      {
+        <span class="y">&quot;policyDefinitionReferenceId&quot;</span>: <span class="s">&quot;STG-012&quot;</span>,
+        <span class="y">&quot;policyDefinitionId&quot;</span>: <span class="s">&quot;{policyLocationResourceId}/providers/Microsoft.Authorization/policyDefinitions/pol-deny-storage-account-restrict-allowed-copy-scopes&quot;</span>,
+        <span class="y">&quot;parameters&quot;</span>: {
+          <span class="y">&quot;effect&quot;</span>: {
+            <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[parameters(&#39;STG-012_Effect&#39;)]&quot;</span>
+          }
+        },
+        <span class="y">&quot;groupNames&quot;</span>: [
+          <span class="s">&quot;ISO27001-2013_A.13.2.2&quot;</span>
+        ]
+      }
+    ]
+  }
+}</code></pre></div>
+</div>
+<h2>Members (12)</h2><ul class="members">
+<li><a href="../../azpolicyfactory/pol-audit-storage-account-cmk-encryption/">Storage accounts should use customer-managed key for encryption</a></li>
+<li><a href="../../azpolicyfactory/pol-audit-storage-account-use-double-encryption/">Storage account encryption scopes should use double encryption for data at rest</a></li>
+<li><a href="../../azpolicyfactory/pol-deploy-storage-account-blob-soft-delete/">Deploy Storage Account Blob Service Soft Delete</a></li>
+<li><a href="../../azpolicyfactory/pol-deny-storage-accounts-should-restrict-network-access/">Storage accounts should restrict network access</a></li>
+<li><a href="../../azpolicyfactory/pol-deny-storage-account-restrict-virtual-network-rules/">Storage accounts should restrict network access using virtual network rules</a></li>
+<li><a href="../../azpolicyfactory/pol-deny-storage-account-prevent-cross-tenant-repl/">Storage accounts should prevent cross tenant object replication</a></li>
+<li><a href="../../azpolicyfactory/pol-audit-storage-account-should-prevent-shared-key-access/">Storage accounts should prevent shared key access</a></li>
+<li><a href="../../azpolicyfactory/pol-deny-storage-account-secure-transfer/">Secure transfer to storage accounts should be enabled</a></li>
+<li><a href="../../azpolicyfactory/pol-deny-storage-account-public-endpoint/">Restrict Storage Account with public network access</a></li>
+<li><a href="../../azpolicyfactory/pol-deny-storage-account-minimum-tls-version/">Storage accounts should have the specified minimum TLS version</a></li>
+<li><a href="../../azpolicyfactory/pol-deploy-storage-account-advanced-threat-protection/">Deploy Advanced Threat Protection on storage accounts</a></li>
+<li><a href="../../azpolicyfactory/pol-deny-storage-account-restrict-allowed-copy-scopes/">Storage accounts should prevent permitted copy scopes from any storage accounts</a></li>
+</ul>
+<p class="source">Source: <a href="https://github.com/Azure/AzPolicyFactory/blob/12ca5a90a26cf667fa34ce9bb26252c1755e037b/policyInitiatives/polset-storage-account.json">policyInitiatives/polset-storage-account.json</a> in Azure/AzPolicyFactory, under the <a href="../../notices/">MIT licence</a>.</p>
+
+</main>
+<footer>
+  <div class="wrap">
+    <span>Converted by Bylaw 0.11.0-beta from AzPolicyFactory at <a href="https://github.com/Azure/AzPolicyFactory/tree/12ca5a90a26cf667fa34ce9bb26252c1755e037b">12ca5a9</a>.</span>
+    <span><a href="../../notices/">Notices</a> · Bylaw is free and open source under the MIT licence.</span>
+  </div>
+</footer>
+</body>
+</html>

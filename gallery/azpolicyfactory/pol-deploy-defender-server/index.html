@@ -1,0 +1,557 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; connect-src 'self'; base-uri 'none'; form-action 'none'">
+<title>Configure Microsoft Defender for Server plan · Bylaw conversion gallery</title>
+<meta name="description" content="Configure Microsoft Defender for Server plan with required add-on features. Set the pricing tier to Free to disable the plan.">
+<link rel="icon" type="image/png" href="../../bylaw-logo.png">
+<link rel="stylesheet" href="../../gallery.css">
+</head>
+<body>
+<header class="top">
+  <div class="wrap">
+    <a class="brand" href="../../../"><img src="../../bylaw-logo.png" alt="">Bylaw</a>
+    <nav class="links">
+      <a href="../../">Gallery</a>
+      <a href="../../coverage/">Coverage</a>
+      <a href="../../../latest/">Documentation</a>
+    </nav>
+  </div>
+</header>
+<main class="wrap">
+<p class="crumbs"><a href="../../">Gallery</a> &rsaquo; <a href="../../categories/defender-for-cloud/">Defender for Cloud</a> &rsaquo; AzPolicyFactory</p>
+<h1>Configure Microsoft Defender for Server plan</h1>
+<p class="badges"><span class="badge status-converted">Converted</span> <span class="badge">Policy</span> <span class="badge">DeployIfNotExists</span> <span class="badge">Disabled</span> <span class="badge">Mode All</span> <span class="badge">Version 1.1.0</span></p>
+<div class="description"><p>Configure Microsoft Defender for Server plan with required add-on features. Set the pricing tier to Free to disable the plan.</p></div>
+<section class="outcome">
+<p><code>ConvertTo-Bylaw</code> converted this policy, and proved that the file compiles back to the same definition.</p>
+</section>
+<div class="panels">
+<div class="panel"><div class="label"><strong>Azure Policy JSON</strong><span>pol-deploy-defender-server.json &middot; 394 lines</span></div><pre><code>{
+  <span class="y">&quot;name&quot;</span>: <span class="s">&quot;pol-deploy-defender-server&quot;</span>,
+  <span class="y">&quot;properties&quot;</span>: {
+    <span class="y">&quot;displayName&quot;</span>: <span class="s">&quot;Configure Microsoft Defender for Server plan&quot;</span>,
+    <span class="y">&quot;mode&quot;</span>: <span class="s">&quot;All&quot;</span>,
+    <span class="y">&quot;description&quot;</span>: <span class="s">&quot;Configure Microsoft Defender for Server plan with required add-on features. Set the pricing tier to Free to disable the plan.&quot;</span>,
+    <span class="y">&quot;metadata&quot;</span>: {
+      <span class="y">&quot;version&quot;</span>: <span class="s">&quot;1.1.0&quot;</span>,
+      <span class="y">&quot;category&quot;</span>: <span class="s">&quot;Defender for Cloud&quot;</span>,
+      <span class="y">&quot;preview&quot;</span>: <span class="l">false</span>,
+      <span class="y">&quot;deprecated&quot;</span>: <span class="l">false</span>
+    },
+    <span class="y">&quot;parameters&quot;</span>: {
+      <span class="y">&quot;effect&quot;</span>: {
+        <span class="y">&quot;type&quot;</span>: <span class="s">&quot;string&quot;</span>,
+        <span class="y">&quot;defaultValue&quot;</span>: <span class="s">&quot;DeployIfNotExists&quot;</span>,
+        <span class="y">&quot;metadata&quot;</span>: {
+          <span class="y">&quot;displayName&quot;</span>: <span class="s">&quot;Effect&quot;</span>,
+          <span class="y">&quot;description&quot;</span>: <span class="s">&quot;Enable or disable the execution of the policy&quot;</span>
+        },
+        <span class="y">&quot;allowedValues&quot;</span>: [
+          <span class="s">&quot;DeployIfNotExists&quot;</span>,
+          <span class="s">&quot;Disabled&quot;</span>
+        ]
+      },
+      <span class="y">&quot;evaluationDelay&quot;</span>: {
+        <span class="y">&quot;type&quot;</span>: <span class="s">&quot;string&quot;</span>,
+        <span class="y">&quot;metadata&quot;</span>: {
+          <span class="y">&quot;displayName&quot;</span>: <span class="s">&quot;Evaluation Delay&quot;</span>,
+          <span class="y">&quot;description&quot;</span>: <span class="s">&quot;Specifies when the existence of the related resources should be evaluated. The delay is only used for evaluations that are a result of a create or update resource request. Allowed values are AfterProvisioning, AfterProvisioningSuccess, AfterProvisioningFailure, or an ISO 8601 duration between 0 and 360 minutes.&quot;</span>
+        },
+        <span class="y">&quot;defaultValue&quot;</span>: <span class="s">&quot;AfterProvisioning&quot;</span>
+      },
+      <span class="y">&quot;pricingTier&quot;</span>: {
+        <span class="y">&quot;type&quot;</span>: <span class="s">&quot;string&quot;</span>,
+        <span class="y">&quot;metadata&quot;</span>: {
+          <span class="y">&quot;displayName&quot;</span>: <span class="s">&quot;Pricing Tier&quot;</span>,
+          <span class="y">&quot;description&quot;</span>: <span class="s">&quot;Pricing tier of the Defender for Server plan. Standard enables the plan, Free disables it. Sub plan and add-on feature parameters are ignored when set to Free.&quot;</span>
+        },
+        <span class="y">&quot;allowedValues&quot;</span>: [
+          <span class="s">&quot;Standard&quot;</span>,
+          <span class="s">&quot;Free&quot;</span>
+        ],
+        <span class="y">&quot;defaultValue&quot;</span>: <span class="s">&quot;Standard&quot;</span>
+      },
+      <span class="y">&quot;subPlan&quot;</span>: {
+        <span class="y">&quot;type&quot;</span>: <span class="s">&quot;string&quot;</span>,
+        <span class="y">&quot;metadata&quot;</span>: {
+          <span class="y">&quot;displayName&quot;</span>: <span class="s">&quot;Defender for Server plans&quot;</span>,
+          <span class="y">&quot;description&quot;</span>: <span class="s">&quot;Select a Defender for Server plan&quot;</span>
+        },
+        <span class="y">&quot;allowedValues&quot;</span>: [
+          <span class="s">&quot;P1&quot;</span>,
+          <span class="s">&quot;P2&quot;</span>
+        ],
+        <span class="y">&quot;defaultValue&quot;</span>: <span class="s">&quot;P2&quot;</span>
+      },
+       <span class="y">&quot;isAgentlessVmScanningEnabled&quot;</span>: {
+        <span class="y">&quot;type&quot;</span>: <span class="s">&quot;string&quot;</span>,
+        <span class="y">&quot;metadata&quot;</span>: {
+          <span class="y">&quot;displayName&quot;</span>: <span class="s">&quot;Agentless VM Scanning Enabled&quot;</span>,
+          <span class="y">&quot;description&quot;</span>: <span class="s">&quot;Enable or disable the Agentless VM Scanning add-on feature&quot;</span>
+        },
+        <span class="y">&quot;allowedValues&quot;</span>: [
+          <span class="s">&quot;true&quot;</span>,
+          <span class="s">&quot;false&quot;</span>
+        ],
+        <span class="y">&quot;defaultValue&quot;</span>: <span class="s">&quot;true&quot;</span>
+      },
+      <span class="y">&quot;isMdeDesignatedSubscriptionEnabled&quot;</span>: {
+        <span class="y">&quot;type&quot;</span>: <span class="s">&quot;string&quot;</span>,
+        <span class="y">&quot;metadata&quot;</span>: {
+          <span class="y">&quot;displayName&quot;</span>: <span class="s">&quot;MDE Designated Subscription Enabled&quot;</span>,
+          <span class="y">&quot;description&quot;</span>: <span class="s">&quot;Enable or disable the MDE Designated Subscription add-on feature&quot;</span>
+        },
+        <span class="y">&quot;allowedValues&quot;</span>: [
+          <span class="s">&quot;true&quot;</span>,
+          <span class="s">&quot;false&quot;</span>
+        ],
+        <span class="y">&quot;defaultValue&quot;</span>: <span class="s">&quot;false&quot;</span>
+      },
+      <span class="y">&quot;isFileIntegrityMonitoringEnabled&quot;</span>: {
+        <span class="y">&quot;type&quot;</span>: <span class="s">&quot;string&quot;</span>,
+        <span class="y">&quot;metadata&quot;</span>: {
+          <span class="y">&quot;displayName&quot;</span>: <span class="s">&quot;File Integrity Monitoring Enabled&quot;</span>,
+          <span class="y">&quot;description&quot;</span>: <span class="s">&quot;Enable or disable the File Integrity Monitoring add-on feature&quot;</span>
+        },
+        <span class="y">&quot;allowedValues&quot;</span>: [
+          <span class="s">&quot;true&quot;</span>,
+          <span class="s">&quot;false&quot;</span>
+        ],
+        <span class="y">&quot;defaultValue&quot;</span>: <span class="s">&quot;false&quot;</span>
+      },
+      <span class="y">&quot;fileIntegrityMonitoringDefaultWorkspaceId&quot;</span>: {
+        <span class="y">&quot;type&quot;</span>: <span class="s">&quot;string&quot;</span>,
+        <span class="y">&quot;metadata&quot;</span>: {
+          <span class="y">&quot;displayName&quot;</span>: <span class="s">&quot;File Integrity Monitoring Default Workspace ID&quot;</span>,
+          <span class="y">&quot;description&quot;</span>: <span class="s">&quot;Conditional: Default Workspace ID for the File Integrity Monitoring add-on feature. Required if File Integrity Monitoring is enabled and subPlan is P2.&quot;</span>,
+          <span class="y">&quot;strongType&quot;</span>: <span class="s">&quot;omsWorkspace&quot;</span>,
+          <span class="y">&quot;assignPermissions&quot;</span>: <span class="l">true</span>
+        },
+        <span class="y">&quot;defaultValue&quot;</span>: <span class="s">&quot;&quot;</span>
+      },
+      <span class="y">&quot;fileIntegrityMonitoringRules&quot;</span>: {
+        <span class="y">&quot;type&quot;</span>: <span class="s">&quot;Array&quot;</span>,
+        <span class="y">&quot;metadata&quot;</span>: {
+          <span class="y">&quot;displayName&quot;</span>: <span class="s">&quot;File Integrity Monitoring Rules&quot;</span>,
+          <span class="y">&quot;description&quot;</span>: <span class="s">&quot;Conditional: Rules for the File Integrity Monitoring add-on feature. Required if File Integrity Monitoring is enabled and subPlan is P2. Rules are provided as an array of rule objects. Serialised by string() into the single escaped JSON string the FIM &#39;Rules&#39; property stores. Each deployment fully REPLACES the rule set.&quot;</span>
+        },
+        <span class="y">&quot;defaultValue&quot;</span>: [
+          {
+            <span class="y">&quot;RuleName&quot;</span>: <span class="s">&quot;Sample Rule&quot;</span>,
+            <span class="y">&quot;RuleDescription&quot;</span>: <span class="s">&quot;This is a sample File Integrity Monitoring rule.&quot;</span>,
+            <span class="y">&quot;ChangeType&quot;</span>: <span class="s">&quot;CDMR&quot;</span>,
+            <span class="y">&quot;IsEnabled&quot;</span>: <span class="l">true</span>,
+            <span class="y">&quot;MonitoredEntities&quot;</span>: {
+              <span class="y">&quot;WindowsFiles&quot;</span>: [
+                {
+                  <span class="y">&quot;Path&quot;</span>: <span class="s">&quot;C:\\Windows\\System32\\drivers\\etc\\hosts&quot;</span>,
+                  <span class="y">&quot;IncludeSubPaths&quot;</span>: <span class="l">false</span>
+                }
+              ],
+              <span class="y">&quot;LinuxFiles&quot;</span>: [
+                {
+                  <span class="y">&quot;Path&quot;</span>: <span class="s">&quot;/etc/passwd&quot;</span>,
+                  <span class="y">&quot;IncludeSubPaths&quot;</span>: <span class="l">false</span>
+                }
+              ],
+              <span class="y">&quot;Registries&quot;</span>: [
+                {
+                  <span class="y">&quot;Path&quot;</span>: <span class="s">&quot;HKLM\\SOFTWARE\\Microsoft\\Windows NT\\CurrentVersion\\Windows\\loadappinit_dlls&quot;</span>,
+                  <span class="y">&quot;IncludeSubPaths&quot;</span>: <span class="l">false</span>
+                },
+                {
+                  <span class="y">&quot;Path&quot;</span>: <span class="s">&quot;HKLM\\SOFTWARE\\Microsoft\\Windows NT\\CurrentVersion\\Windows\\appinit_dlls&quot;</span>,
+                  <span class="y">&quot;IncludeSubPaths&quot;</span>: <span class="l">false</span>
+                },
+                {
+                  <span class="y">&quot;Path&quot;</span>: <span class="s">&quot;HKLM\\SOFTWARE\\Microsoft\\Windows NT\\CurrentVersion\\Windows\\iconservicelib&quot;</span>,
+                  <span class="y">&quot;IncludeSubPaths&quot;</span>: <span class="l">false</span>
+                }
+              ]
+            }
+          }
+        ]
+      }
+    },
+    <span class="y">&quot;policyRule&quot;</span>: {
+      <span class="y">&quot;if&quot;</span>: {
+        <span class="y">&quot;field&quot;</span>: <span class="s">&quot;type&quot;</span>,
+        <span class="y">&quot;equals&quot;</span>: <span class="s">&quot;Microsoft.Resources/subscriptions&quot;</span>
+      },
+      <span class="y">&quot;then&quot;</span>: {
+        <span class="y">&quot;effect&quot;</span>: <span class="s">&quot;[parameters(&#39;effect&#39;)]&quot;</span>,
+        <span class="y">&quot;details&quot;</span>: {
+          <span class="y">&quot;type&quot;</span>: <span class="s">&quot;Microsoft.Security/pricings&quot;</span>,
+          <span class="y">&quot;evaluationDelay&quot;</span>: <span class="s">&quot;[parameters(&#39;evaluationDelay&#39;)]&quot;</span>,
+          <span class="y">&quot;name&quot;</span>: <span class="s">&quot;VirtualMachines&quot;</span>,
+          <span class="y">&quot;deploymentScope&quot;</span>: <span class="s">&quot;subscription&quot;</span>,
+          <span class="y">&quot;existenceScope&quot;</span>: <span class="s">&quot;subscription&quot;</span>,
+          <span class="y">&quot;roleDefinitionIds&quot;</span>: [
+            <span class="s">&quot;/providers/Microsoft.Authorization/roleDefinitions/8e3af657-a8ff-443c-a75c-2fe8c4bcb635&quot;</span>,
+            <span class="s">&quot;/providers/microsoft.authorization/roleDefinitions/92aaf0da-9dab-42b6-94a3-d43ce8d16293&quot;</span>
+          ],
+          <span class="y">&quot;existenceCondition&quot;</span>: {
+            <span class="y">&quot;anyOf&quot;</span>: [
+              {
+                <span class="y">&quot;allOf&quot;</span>: [
+                  {
+                    <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[parameters(&#39;pricingTier&#39;)]&quot;</span>,
+                    <span class="y">&quot;equals&quot;</span>: <span class="s">&quot;Free&quot;</span>
+                  },
+                  {
+                    <span class="y">&quot;field&quot;</span>: <span class="s">&quot;Microsoft.Security/pricings/pricingTier&quot;</span>,
+                    <span class="y">&quot;equals&quot;</span>: <span class="s">&quot;Free&quot;</span>
+                  }
+                ]
+              },
+              {
+                <span class="y">&quot;allOf&quot;</span>: [
+                  {
+                    <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[parameters(&#39;pricingTier&#39;)]&quot;</span>,
+                    <span class="y">&quot;equals&quot;</span>: <span class="s">&quot;Standard&quot;</span>
+                  },
+                  {
+                    <span class="y">&quot;field&quot;</span>: <span class="s">&quot;Microsoft.Security/pricings/pricingTier&quot;</span>,
+                    <span class="y">&quot;equals&quot;</span>: <span class="s">&quot;Standard&quot;</span>
+                  },
+                  {
+                    <span class="y">&quot;field&quot;</span>: <span class="s">&quot;Microsoft.Security/pricings/subPlan&quot;</span>,
+                    <span class="y">&quot;equals&quot;</span>: <span class="s">&quot;[parameters(&#39;subPlan&#39;)]&quot;</span>
+                  },
+                  {
+                    <span class="y">&quot;count&quot;</span>: {
+                      <span class="y">&quot;field&quot;</span>: <span class="s">&quot;Microsoft.Security/pricings/extensions[*]&quot;</span>,
+                      <span class="y">&quot;where&quot;</span>: {
+                        <span class="y">&quot;allOf&quot;</span>: [
+                          {
+                            <span class="y">&quot;field&quot;</span>: <span class="s">&quot;Microsoft.Security/pricings/extensions[*].name&quot;</span>,
+                            <span class="y">&quot;equals&quot;</span>: <span class="s">&quot;AgentlessVmScanning&quot;</span>
+                          },
+                          {
+                            <span class="y">&quot;field&quot;</span>: <span class="s">&quot;Microsoft.Security/pricings/extensions[*].isEnabled&quot;</span>,
+                            <span class="y">&quot;equals&quot;</span>: <span class="s">&quot;[if(equals(parameters(&#39;subPlan&#39;), &#39;P2&#39;), parameters(&#39;isAgentlessVmScanningEnabled&#39;), &#39;false&#39;)]&quot;</span>
+                          }
+                        ]
+                      }
+                    },
+                    <span class="y">&quot;equals&quot;</span>: <span class="l">1</span>
+                  },
+                  {
+                    <span class="y">&quot;count&quot;</span>: {
+                      <span class="y">&quot;field&quot;</span>: <span class="s">&quot;Microsoft.Security/pricings/extensions[*]&quot;</span>,
+                      <span class="y">&quot;where&quot;</span>: {
+                        <span class="y">&quot;allOf&quot;</span>: [
+                          {
+                            <span class="y">&quot;field&quot;</span>: <span class="s">&quot;Microsoft.Security/pricings/extensions[*].name&quot;</span>,
+                            <span class="y">&quot;equals&quot;</span>: <span class="s">&quot;MdeDesignatedSubscription&quot;</span>
+                          },
+                          {
+                            <span class="y">&quot;field&quot;</span>: <span class="s">&quot;Microsoft.Security/pricings/extensions[*].isEnabled&quot;</span>,
+                            <span class="y">&quot;equals&quot;</span>: <span class="s">&quot;[parameters(&#39;isMdeDesignatedSubscriptionEnabled&#39;)]&quot;</span>
+                          }
+                        ]
+                      }
+                    },
+                    <span class="y">&quot;equals&quot;</span>: <span class="l">1</span>
+                  },
+                  {
+                    <span class="y">&quot;count&quot;</span>: {
+                      <span class="y">&quot;field&quot;</span>: <span class="s">&quot;Microsoft.Security/pricings/extensions[*]&quot;</span>,
+                      <span class="y">&quot;where&quot;</span>: {
+                        <span class="y">&quot;allOf&quot;</span>: [
+                          {
+                            <span class="y">&quot;field&quot;</span>: <span class="s">&quot;Microsoft.Security/pricings/extensions[*].name&quot;</span>,
+                            <span class="y">&quot;equals&quot;</span>: <span class="s">&quot;FileIntegrityMonitoring&quot;</span>
+                          },
+                          {
+                            <span class="y">&quot;field&quot;</span>: <span class="s">&quot;Microsoft.Security/pricings/extensions[*].isEnabled&quot;</span>,
+                            <span class="y">&quot;equals&quot;</span>: <span class="s">&quot;[if(equals(parameters(&#39;subPlan&#39;), &#39;P2&#39;), parameters(&#39;isFileIntegrityMonitoringEnabled&#39;), &#39;false&#39;)]&quot;</span>
+                          }
+                        ]
+                      }
+                    },
+                    <span class="y">&quot;equals&quot;</span>: <span class="l">1</span>
+                  }
+                ]
+              }
+            ]
+          },
+          <span class="y">&quot;deployment&quot;</span>: {
+            <span class="y">&quot;location&quot;</span>: <span class="s">&quot;australiaeast&quot;</span>,
+            <span class="y">&quot;properties&quot;</span>: {
+              <span class="y">&quot;mode&quot;</span>: <span class="s">&quot;incremental&quot;</span>,
+              <span class="y">&quot;parameters&quot;</span>: {
+                <span class="y">&quot;pricingTier&quot;</span>: {
+                  <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[parameters(&#39;pricingTier&#39;)]&quot;</span>
+                },
+                <span class="y">&quot;subPlan&quot;</span>: {
+                  <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[parameters(&#39;subPlan&#39;)]&quot;</span>
+                },
+                <span class="y">&quot;isAgentlessVmScanningEnabled&quot;</span>: {
+                  <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[parameters(&#39;isAgentlessVmScanningEnabled&#39;)]&quot;</span>
+                },
+                <span class="y">&quot;isMdeDesignatedSubscriptionEnabled&quot;</span>: {
+                  <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[parameters(&#39;isMdeDesignatedSubscriptionEnabled&#39;)]&quot;</span>
+                },
+                <span class="y">&quot;isFileIntegrityMonitoringEnabled&quot;</span>: {
+                  <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[parameters(&#39;isFileIntegrityMonitoringEnabled&#39;)]&quot;</span>
+                },
+                <span class="y">&quot;fileIntegrityMonitoringDefaultWorkspaceId&quot;</span>: {
+                  <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[parameters(&#39;fileIntegrityMonitoringDefaultWorkspaceId&#39;)]&quot;</span>
+                },
+                <span class="y">&quot;fileIntegrityMonitoringRules&quot;</span>: {
+                  <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[parameters(&#39;fileIntegrityMonitoringRules&#39;)]&quot;</span>
+                }
+              },
+              <span class="y">&quot;template&quot;</span>: {
+                <span class="y">&quot;$schema&quot;</span>: <span class="s">&quot;https://schema.management.azure.com/schemas/2018-05-01/subscriptionDeploymentTemplate.json#&quot;</span>,
+                <span class="y">&quot;contentVersion&quot;</span>: <span class="s">&quot;1.0.0.0&quot;</span>,
+                <span class="y">&quot;parameters&quot;</span>: {
+                  <span class="y">&quot;pricingTier&quot;</span>: {
+                    <span class="y">&quot;type&quot;</span>: <span class="s">&quot;string&quot;</span>
+                  },
+                  <span class="y">&quot;subPlan&quot;</span>: {
+                    <span class="y">&quot;type&quot;</span>: <span class="s">&quot;string&quot;</span>
+                  },
+                  <span class="y">&quot;isAgentlessVmScanningEnabled&quot;</span>: {
+                    <span class="y">&quot;type&quot;</span>: <span class="s">&quot;string&quot;</span>
+                  },
+                  <span class="y">&quot;isMdeDesignatedSubscriptionEnabled&quot;</span>: {
+                    <span class="y">&quot;type&quot;</span>: <span class="s">&quot;string&quot;</span>
+                  },
+                  <span class="y">&quot;isFileIntegrityMonitoringEnabled&quot;</span>: {
+                    <span class="y">&quot;type&quot;</span>: <span class="s">&quot;string&quot;</span>
+                  },
+                  <span class="y">&quot;fileIntegrityMonitoringDefaultWorkspaceId&quot;</span>: {
+                    <span class="y">&quot;type&quot;</span>: <span class="s">&quot;string&quot;</span>
+                  },
+                  <span class="y">&quot;fileIntegrityMonitoringRules&quot;</span>: {
+                    <span class="y">&quot;type&quot;</span>: <span class="s">&quot;array&quot;</span>
+                  }
+                },
+                <span class="y">&quot;variables&quot;</span>: {
+                  <span class="y">&quot;isAgentlessVmScanningEnabled&quot;</span>: <span class="s">&quot;[if(equals(parameters(&#39;subPlan&#39;), &#39;P2&#39;), parameters(&#39;isAgentlessVmScanningEnabled&#39;), &#39;false&#39;)]&quot;</span>,
+                  <span class="y">&quot;isFileIntegrityMonitoringEnabled&quot;</span>: <span class="s">&quot;[if(equals(parameters(&#39;subPlan&#39;), &#39;P2&#39;), parameters(&#39;isFileIntegrityMonitoringEnabled&#39;), &#39;false&#39;)]&quot;</span>,
+                  <span class="y">&quot;copy&quot;</span>: [
+                    {
+                      <span class="y">&quot;name&quot;</span>: <span class="s">&quot;FIMRules&quot;</span>,
+                      <span class="y">&quot;count&quot;</span>: <span class="s">&quot;[length(parameters(&#39;fileIntegrityMonitoringRules&#39;))]&quot;</span>,
+                      <span class="y">&quot;input&quot;</span>: {
+                        <span class="y">&quot;RuleId&quot;</span>: <span class="s">&quot;[guid(parameters(&#39;fileIntegrityMonitoringRules&#39;)[copyIndex(&#39;FIMRules&#39;)].RuleName)]&quot;</span>,
+                        <span class="y">&quot;RuleName&quot;</span>: <span class="s">&quot;[parameters(&#39;fileIntegrityMonitoringRules&#39;)[copyIndex(&#39;FIMRules&#39;)].RuleName]&quot;</span>,
+                        <span class="y">&quot;RuleDescription&quot;</span>: <span class="s">&quot;[if(contains(parameters(&#39;fileIntegrityMonitoringRules&#39;)[copyIndex(&#39;FIMRules&#39;)], &#39;RuleDescription&#39;), parameters(&#39;fileIntegrityMonitoringRules&#39;)[copyIndex(&#39;FIMRules&#39;)].RuleDescription, &#39;&#39;)]&quot;</span>,
+                        <span class="y">&quot;IsCustomRule&quot;</span>: <span class="s">&quot;true&quot;</span>,
+                        <span class="y">&quot;ChangeType&quot;</span>: <span class="s">&quot;[if(contains(parameters(&#39;fileIntegrityMonitoringRules&#39;)[copyIndex(&#39;FIMRules&#39;)], &#39;ChangeType&#39;), parameters(&#39;fileIntegrityMonitoringRules&#39;)[copyIndex(&#39;FIMRules&#39;)].ChangeType, &#39;CDMR&#39;)]&quot;</span>,
+                        <span class="y">&quot;IsEnabled&quot;</span>: <span class="s">&quot;[if(contains(parameters(&#39;fileIntegrityMonitoringRules&#39;)[copyIndex(&#39;FIMRules&#39;)], &#39;IsEnabled&#39;), parameters(&#39;fileIntegrityMonitoringRules&#39;)[copyIndex(&#39;FIMRules&#39;)].IsEnabled, bool(&#39;true&#39;))]&quot;</span>,
+                        <span class="y">&quot;MonitoredEntities&quot;</span>: <span class="s">&quot;[parameters(&#39;fileIntegrityMonitoringRules&#39;)[copyIndex(&#39;FIMRules&#39;)].MonitoredEntities]&quot;</span>
+                      }
+                    }
+                  ],
+                  <span class="y">&quot;FIMDefaultRule&quot;</span>: {
+                    <span class="y">&quot;RuleId&quot;</span>: <span class="s">&quot;[guid(&#39;FIMDefaultRule&#39;)]&quot;</span>,
+                    <span class="y">&quot;RuleName&quot;</span>: <span class="s">&quot;Recommended to monitor&quot;</span>,
+                    <span class="y">&quot;RuleDescription&quot;</span>: <span class="s">&quot;Recommended critical entities for monitoring&quot;</span>,
+                    <span class="y">&quot;IsCustomRule&quot;</span>: <span class="l">false</span>,
+                    <span class="y">&quot;ChangeType&quot;</span>: <span class="s">&quot;CDMR&quot;</span>,
+                    <span class="y">&quot;IsEnabled&quot;</span>: <span class="l">true</span>,
+                    <span class="y">&quot;MonitoredEntities&quot;</span>: {
+                      <span class="y">&quot;WindowsFiles&quot;</span>: [
+                        { <span class="y">&quot;Path&quot;</span>: <span class="s">&quot;\\Windows\\regedit.exe&quot;</span> },
+                        { <span class="y">&quot;Path&quot;</span>: <span class="s">&quot;\\Windows\\explorer.exe&quot;</span> },
+                        { <span class="y">&quot;Path&quot;</span>: <span class="s">&quot;\\Windows\\System32\\userinit.exe&quot;</span> }
+                      ],
+                      <span class="y">&quot;LinuxFiles&quot;</span>: [
+                        { <span class="y">&quot;Path&quot;</span>: <span class="s">&quot;/bin/login&quot;</span> },
+                        { <span class="y">&quot;Path&quot;</span>: <span class="s">&quot;/bin/passwd&quot;</span> }
+                      ],
+                      <span class="y">&quot;Registries&quot;</span>: [
+                        { <span class="y">&quot;Path&quot;</span>: <span class="s">&quot;hklm\\SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\Run\\&quot;</span> },
+                        { <span class="y">&quot;Path&quot;</span>: <span class="s">&quot;hklm\\SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\RunOnce\\&quot;</span> },
+                        { <span class="y">&quot;Path&quot;</span>: <span class="s">&quot;hklm\\SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\RunServicesOnce\\&quot;</span> },
+                        { <span class="y">&quot;Path&quot;</span>: <span class="s">&quot;hklm\\SOFTWARE\\Microsoft\\Cryptography\\OID\\&quot;</span> },
+                        { <span class="y">&quot;Path&quot;</span>: <span class="s">&quot;hklm\\SECURITY\\POLICY\\SECRETS\\&quot;</span> }
+                      ]
+                    }
+                  },
+                  <span class="y">&quot;FIMAllRules&quot;</span>: <span class="s">&quot;[concat(array(variables(&#39;FIMDefaultRule&#39;)), variables(&#39;FIMRules&#39;))]&quot;</span>,
+                  <span class="y">&quot;FIMRulesString&quot;</span>: <span class="s">&quot;[if(equals(variables(&#39;isFileIntegrityMonitoringEnabled&#39;), &#39;true&#39;), string(variables(&#39;FIMAllRules&#39;)), string(array(variables(&#39;FIMDefaultRule&#39;))))]&quot;</span>,
+                  <span class="y">&quot;FIMAdditionalExtensionProperties&quot;</span>: {
+                    <span class="y">&quot;FIMDetectionType&quot;</span>: <span class="s">&quot;Both&quot;</span>,
+                    <span class="y">&quot;DefinedWorkspaceId&quot;</span>: <span class="s">&quot;[parameters(&#39;fileIntegrityMonitoringDefaultWorkspaceId&#39;)]&quot;</span>,
+                    <span class="y">&quot;Rules&quot;</span>: <span class="s">&quot;[variables(&#39;FIMRulesString&#39;)]&quot;</span>
+                  },
+                  <span class="y">&quot;standardProperties&quot;</span>: {
+                    <span class="y">&quot;pricingTier&quot;</span>: <span class="s">&quot;Standard&quot;</span>,
+                    <span class="y">&quot;subPlan&quot;</span>: <span class="s">&quot;[parameters(&#39;subPlan&#39;)]&quot;</span>,
+                    <span class="y">&quot;extensions&quot;</span>: [
+                      {
+                        <span class="y">&quot;name&quot;</span>: <span class="s">&quot;AgentlessVmScanning&quot;</span>,
+                        <span class="y">&quot;isEnabled&quot;</span>: <span class="s">&quot;[variables(&#39;isAgentlessVmScanningEnabled&#39;)]&quot;</span>
+                      },
+                      {
+                        <span class="y">&quot;name&quot;</span>: <span class="s">&quot;MdeDesignatedSubscription&quot;</span>,
+                        <span class="y">&quot;isEnabled&quot;</span>: <span class="s">&quot;[parameters(&#39;isMdeDesignatedSubscriptionEnabled&#39;)]&quot;</span>
+                      },
+                      {
+                        <span class="y">&quot;name&quot;</span>: <span class="s">&quot;FileIntegrityMonitoring&quot;</span>,
+                        <span class="y">&quot;isEnabled&quot;</span>: <span class="s">&quot;[variables(&#39;isFileIntegrityMonitoringEnabled&#39;)]&quot;</span>,
+                        <span class="y">&quot;additionalExtensionProperties&quot;</span>: <span class="s">&quot;[if(equals(variables(&#39;isFileIntegrityMonitoringEnabled&#39;), &#39;false&#39;), json(&#39;null&#39;), variables(&#39;FIMAdditionalExtensionProperties&#39;))]&quot;</span>
+                      }
+                    ]
+                  },
+                  <span class="y">&quot;freeProperties&quot;</span>: {
+                    <span class="y">&quot;pricingTier&quot;</span>: <span class="s">&quot;Free&quot;</span>
+                  }
+                },
+                <span class="y">&quot;resources&quot;</span>: [
+                  {
+                    <span class="y">&quot;type&quot;</span>: <span class="s">&quot;Microsoft.Security/pricings&quot;</span>,
+                    <span class="y">&quot;apiVersion&quot;</span>: <span class="s">&quot;2025-10-01-preview&quot;</span>,
+                    <span class="y">&quot;name&quot;</span>: <span class="s">&quot;VirtualMachines&quot;</span>,
+                    <span class="y">&quot;properties&quot;</span>: <span class="s">&quot;[if(equals(parameters(&#39;pricingTier&#39;), &#39;Free&#39;), variables(&#39;freeProperties&#39;), variables(&#39;standardProperties&#39;))]&quot;</span>
+                  }
+                ],
+                <span class="y">&quot;outputs&quot;</span>: {}
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+}</code></pre></div>
+<div class="panel"><div class="label"><strong>Bylaw</strong><span>pol-deploy-defender-server.bylaw.ps1 &middot; 119 lines</span></div><pre><code># Converted from pol-deploy-defender-server.json by ConvertTo-Bylaw.
+<span class="k">Policy</span> <span class="s">&#39;pol-deploy-defender-server&#39;</span> {
+
+    <span class="k">Properties</span> @{
+        DisplayName = <span class="s">&#39;Configure Microsoft Defender for Server plan&#39;</span>
+        Description = <span class="s">&#39;Configure Microsoft Defender for Server plan with required add-on features. Set the pricing tier to Free to disable the plan.&#39;</span>
+        Version     = <span class="s">&#39;1.1.0&#39;</span>
+        Category    = <span class="s">&#39;Defender for Cloud&#39;</span>
+        Preview     = $false
+        Deprecated  = $false
+        Mode        = <span class="s">&#39;All&#39;</span>
+    }
+
+    <span class="k">Parameter</span> Effect @{
+        Type          = <span class="s">&#39;string&#39;</span>
+        AllowedValues = @(<span class="s">&#39;DeployIfNotExists&#39;</span>, <span class="s">&#39;Disabled&#39;</span>)
+        Default       = <span class="s">&#39;DeployIfNotExists&#39;</span>
+        DisplayName   = <span class="s">&#39;Effect&#39;</span>
+        Description   = <span class="s">&#39;Enable or disable the execution of the policy&#39;</span>
+    }
+    <span class="k">Parameter</span> EvaluationDelay @{
+        Type        = <span class="s">&#39;string&#39;</span>
+        Default     = <span class="s">&#39;AfterProvisioning&#39;</span>
+        DisplayName = <span class="s">&#39;Evaluation Delay&#39;</span>
+        Description = <span class="s">&#39;Specifies when the existence of the related resources should be evaluated. The delay is only used for evaluations that are a result of a create or update resource request. Allowed values are AfterProvisioning, AfterProvisioningSuccess, AfterProvisioningFailure, or an ISO 8601 duration between 0 and 360 minutes.&#39;</span>
+    }
+    <span class="k">Parameter</span> PricingTier @{
+        Type          = <span class="s">&#39;string&#39;</span>
+        AllowedValues = @(<span class="s">&#39;Standard&#39;</span>, <span class="s">&#39;Free&#39;</span>)
+        Default       = <span class="s">&#39;Standard&#39;</span>
+        DisplayName   = <span class="s">&#39;Pricing Tier&#39;</span>
+        Description   = <span class="s">&#39;Pricing tier of the Defender for Server plan. Standard enables the plan, Free disables it. Sub plan and add-on feature parameters are ignored when set to Free.&#39;</span>
+    }
+    <span class="k">Parameter</span> SubPlan @{
+        Type          = <span class="s">&#39;string&#39;</span>
+        AllowedValues = @(<span class="s">&#39;P1&#39;</span>, <span class="s">&#39;P2&#39;</span>)
+        Default       = <span class="s">&#39;P2&#39;</span>
+        DisplayName   = <span class="s">&#39;Defender for Server plans&#39;</span>
+        Description   = <span class="s">&#39;Select a Defender for Server plan&#39;</span>
+    }
+    <span class="k">Parameter</span> IsAgentlessVmScanningEnabled @{
+        Type          = <span class="s">&#39;string&#39;</span>
+        AllowedValues = @(<span class="s">&#39;true&#39;</span>, <span class="s">&#39;false&#39;</span>)
+        Default       = <span class="s">&#39;true&#39;</span>
+        DisplayName   = <span class="s">&#39;Agentless VM Scanning Enabled&#39;</span>
+        Description   = <span class="s">&#39;Enable or disable the Agentless VM Scanning add-on feature&#39;</span>
+    }
+    <span class="k">Parameter</span> IsMdeDesignatedSubscriptionEnabled @{
+        Type          = <span class="s">&#39;string&#39;</span>
+        AllowedValues = @(<span class="s">&#39;true&#39;</span>, <span class="s">&#39;false&#39;</span>)
+        Default       = <span class="s">&#39;false&#39;</span>
+        DisplayName   = <span class="s">&#39;MDE Designated Subscription Enabled&#39;</span>
+        Description   = <span class="s">&#39;Enable or disable the MDE Designated Subscription add-on feature&#39;</span>
+    }
+    <span class="k">Parameter</span> IsFileIntegrityMonitoringEnabled @{
+        Type          = <span class="s">&#39;string&#39;</span>
+        AllowedValues = @(<span class="s">&#39;true&#39;</span>, <span class="s">&#39;false&#39;</span>)
+        Default       = <span class="s">&#39;false&#39;</span>
+        DisplayName   = <span class="s">&#39;File Integrity Monitoring Enabled&#39;</span>
+        Description   = <span class="s">&#39;Enable or disable the File Integrity Monitoring add-on feature&#39;</span>
+    }
+    <span class="k">Parameter</span> FileIntegrityMonitoringDefaultWorkspaceId @{
+        Type        = <span class="s">&#39;string&#39;</span>
+        Default     = <span class="s">&#39;&#39;</span>
+        DisplayName = <span class="s">&#39;File Integrity Monitoring Default Workspace ID&#39;</span>
+        Description = <span class="s">&#39;Conditional: Default Workspace ID for the File Integrity Monitoring add-on feature. Required if File Integrity Monitoring is enabled and subPlan is P2.&#39;</span>
+        Metadata    = [ordered]@{ strongType = <span class="s">&#39;omsWorkspace&#39;</span>; assignPermissions = $true }
+    }
+    <span class="k">Parameter</span> FileIntegrityMonitoringRules @{
+        Type        = <span class="s">&#39;Array&#39;</span>
+        Default     = @([ordered]@{ RuleName = <span class="s">&#39;Sample Rule&#39;</span>; RuleDescription = <span class="s">&#39;This is a sample File Integrity Monitoring rule.&#39;</span>; ChangeType = <span class="s">&#39;CDMR&#39;</span>; IsEnabled = $true; MonitoredEntities = [ordered]@{ WindowsFiles = @([ordered]@{ Path = <span class="s">&#39;C:\Windows\System32\drivers\etc\hosts&#39;</span>; IncludeSubPaths = $false }); LinuxFiles = @([ordered]@{ Path = <span class="s">&#39;/etc/passwd&#39;</span>; IncludeSubPaths = $false }); Registries = @([ordered]@{ Path = <span class="s">&#39;HKLM\SOFTWARE\Microsoft\Windows NT\CurrentVersion\Windows\loadappinit_dlls&#39;</span>; IncludeSubPaths = $false }, [ordered]@{ Path = <span class="s">&#39;HKLM\SOFTWARE\Microsoft\Windows NT\CurrentVersion\Windows\appinit_dlls&#39;</span>; IncludeSubPaths = $false }, [ordered]@{ Path = <span class="s">&#39;HKLM\SOFTWARE\Microsoft\Windows NT\CurrentVersion\Windows\iconservicelib&#39;</span>; IncludeSubPaths = $false }) } })
+        DisplayName = <span class="s">&#39;File Integrity Monitoring Rules&#39;</span>
+        Description = <span class="s">&#39;Conditional: Rules for the File Integrity Monitoring add-on feature. Required if File Integrity Monitoring is enabled and subPlan is P2. Rules are provided as an array of rule objects. Serialised by string() into the single escaped JSON string the FIM &#39;&#39;Rules&#39;&#39; property stores. Each deployment fully REPLACES the rule set.&#39;</span>
+    }
+
+    <span class="k">Resource</span> <span class="s">&#39;Microsoft.Resources/subscriptions&#39;</span>
+
+    <span class="k">DeployIfNotExists</span> <span class="s">&#39;Microsoft.Security/pricings&#39;</span> <span class="p">-Role</span> <span class="s">&#39;Owner&#39;</span>, <span class="s">&#39;Log Analytics Contributor&#39;</span> <span class="p">-Name</span> <span class="s">&#39;VirtualMachines&#39;</span> <span class="p">-ExistenceScope</span> Subscription <span class="p">-EvaluationDelay</span> (<span class="k">Param</span> EvaluationDelay) <span class="p">-Effect</span> (<span class="k">Param</span> Effect) {
+        <span class="k">Require</span> <span class="s">&#39;pricingTier, subPlan, extensions and 2 more are as required&#39;</span> {
+            <span class="k">AnyOf</span> {
+                <span class="k">AllOf</span> {
+                    <span class="k">Param</span> PricingTier | <span class="k">Must</span> <span class="p">-Be</span> <span class="s">&#39;Free&#39;</span>
+                    <span class="k">Field</span> pricingTier | <span class="k">Must</span> <span class="p">-Be</span> <span class="s">&#39;Free&#39;</span>
+                }
+                <span class="k">AllOf</span> {
+                    <span class="k">Param</span> PricingTier | <span class="k">Must</span> <span class="p">-Be</span> <span class="s">&#39;Standard&#39;</span>
+                    <span class="k">Field</span> pricingTier | <span class="k">Must</span> <span class="p">-Be</span> <span class="s">&#39;Standard&#39;</span>
+                    <span class="k">Field</span> subPlan | <span class="k">Must</span> <span class="p">-Be</span> (<span class="k">Param</span> SubPlan)
+                    <span class="k">Count</span> <span class="s">&#39;extensions[*]&#39;</span> <span class="p">-Where</span> {
+                        <span class="k">Field</span> name | <span class="k">Must</span> <span class="p">-Be</span> <span class="s">&#39;AgentlessVmScanning&#39;</span>
+                        <span class="k">Field</span> isEnabled | <span class="k">Must</span> <span class="p">-Be</span> (<span class="k">Arm</span> <span class="s">&#39;[if(equals(parameters(&#39;&#39;subPlan&#39;&#39;), &#39;&#39;P2&#39;&#39;), parameters(&#39;&#39;isAgentlessVmScanningEnabled&#39;&#39;), &#39;&#39;false&#39;&#39;)]&#39;</span>)
+                    } | <span class="k">Must</span> <span class="p">-Be</span> <span class="l">1</span>
+                    <span class="k">Count</span> <span class="s">&#39;extensions[*]&#39;</span> <span class="p">-Where</span> {
+                        <span class="k">Field</span> name | <span class="k">Must</span> <span class="p">-Be</span> <span class="s">&#39;MdeDesignatedSubscription&#39;</span>
+                        <span class="k">Field</span> isEnabled | <span class="k">Must</span> <span class="p">-Be</span> (<span class="k">Param</span> IsMdeDesignatedSubscriptionEnabled)
+                    } | <span class="k">Must</span> <span class="p">-Be</span> <span class="l">1</span>
+                    <span class="k">Count</span> <span class="s">&#39;extensions[*]&#39;</span> <span class="p">-Where</span> {
+                        <span class="k">Field</span> name | <span class="k">Must</span> <span class="p">-Be</span> <span class="s">&#39;FileIntegrityMonitoring&#39;</span>
+                        <span class="k">Field</span> isEnabled | <span class="k">Must</span> <span class="p">-Be</span> (<span class="k">Arm</span> <span class="s">&#39;[if(equals(parameters(&#39;&#39;subPlan&#39;&#39;), &#39;&#39;P2&#39;&#39;), parameters(&#39;&#39;isFileIntegrityMonitoringEnabled&#39;&#39;), &#39;&#39;false&#39;&#39;)]&#39;</span>)
+                    } | <span class="k">Must</span> <span class="p">-Be</span> <span class="l">1</span>
+                }
+            }
+        }
+        <span class="k">Deployment</span> @{
+            TemplateFile = <span class="s">&#39;./templates/pol-deploy-defender-server.json&#39;</span>
+            Scope        = <span class="s">&#39;Subscription&#39;</span>
+            Location     = <span class="s">&#39;australiaeast&#39;</span>
+            Parameters   = [ordered]@{
+                pricingTier                               = (<span class="k">Param</span> PricingTier)
+                subPlan                                   = (<span class="k">Param</span> SubPlan)
+                isAgentlessVmScanningEnabled              = (<span class="k">Param</span> IsAgentlessVmScanningEnabled)
+                isMdeDesignatedSubscriptionEnabled        = (<span class="k">Param</span> IsMdeDesignatedSubscriptionEnabled)
+                isFileIntegrityMonitoringEnabled          = (<span class="k">Param</span> IsFileIntegrityMonitoringEnabled)
+                fileIntegrityMonitoringDefaultWorkspaceId = (<span class="k">Param</span> FileIntegrityMonitoringDefaultWorkspaceId)
+                fileIntegrityMonitoringRules              = (<span class="k">Param</span> FileIntegrityMonitoringRules)
+            }
+        }
+    }
+}</code></pre></div>
+</div>
+<p>Its deployment templates are written beside it:</p><ul><li><code>templates/pol-deploy-defender-server.json</code></li></ul>
+<p class="source">Source: <a href="https://github.com/Azure/AzPolicyFactory/blob/12ca5a90a26cf667fa34ce9bb26252c1755e037b/policyDefinitions/mdc/pol-deploy-defender-server.json">policyDefinitions/mdc/pol-deploy-defender-server.json</a> in Azure/AzPolicyFactory, under the <a href="../../notices/">MIT licence</a>.</p>
+
+</main>
+<footer>
+  <div class="wrap">
+    <span>Converted by Bylaw 0.11.0-beta from AzPolicyFactory at <a href="https://github.com/Azure/AzPolicyFactory/tree/12ca5a90a26cf667fa34ce9bb26252c1755e037b">12ca5a9</a>.</span>
+    <span><a href="../../notices/">Notices</a> · Bylaw is free and open source under the MIT licence.</span>
+  </div>
+</footer>
+</body>
+</html>

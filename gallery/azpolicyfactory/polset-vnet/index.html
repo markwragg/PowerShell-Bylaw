@@ -1,0 +1,327 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; connect-src 'self'; base-uri 'none'; form-action 'none'">
+<title>Azure Virtual Network Policy Initiative · Bylaw conversion gallery</title>
+<meta name="description" content="This initiative includes policies that address the security controls for Azure Virtual Network.">
+<link rel="icon" type="image/png" href="../../bylaw-logo.png">
+<link rel="stylesheet" href="../../gallery.css">
+</head>
+<body>
+<header class="top">
+  <div class="wrap">
+    <a class="brand" href="../../../"><img src="../../bylaw-logo.png" alt="">Bylaw</a>
+    <nav class="links">
+      <a href="../../">Gallery</a>
+      <a href="../../coverage/">Coverage</a>
+      <a href="../../../latest/">Documentation</a>
+    </nav>
+  </div>
+</header>
+<main class="wrap">
+<p class="crumbs"><a href="../../">Gallery</a> &rsaquo; <a href="../../categories/network/">Network</a> &rsaquo; AzPolicyFactory</p>
+<h1>Azure Virtual Network Policy Initiative</h1>
+<p class="badges"><span class="badge status-failed">Breaks a Bylaw check</span> <span class="badge">Initiative</span> <span class="badge">Version 1.0.0</span></p>
+<div class="description"><p>This initiative includes policies that address the security controls for Azure Virtual Network.</p></div>
+<section class="outcome">
+<p>This initiative breaks a Bylaw check, so <code>ConvertTo-Bylaw</code> can't convert it as it is:</p><ul class="reasons">
+<li><a href="https://bylaw.cloud/0.11/reference/Diagnostics-BYL6xxx/#byl6013">BYL6013</a> The definition breaks a Bylaw check, so ConvertTo-Bylaw can&#39;t convert it as it is: <a href="https://bylaw.cloud/0.11/reference/Diagnostics-BYL3xxx/#byl3111">BYL3111</a> at properties.policyDefinitions[0].policyDefinitionId: policyDefinitionId &#39;{policyLocationResourceId}/providers/Microsoft.Authorization/policyDefinitions/pol-deny-gateway-subnet-with-nsg&#39; is not a policy definition ID. Azure needs /providers/Microsoft.Authorization/policyDefinitions/&lt;name&gt;, optionally after a management group or subscription scope. If {policyLocationResourceId} is a token your deployment replaces, replace it before converting. <a href="https://bylaw.cloud/0.11/reference/Diagnostics-BYL3xxx/#byl3111">BYL3111</a> at properties.policyDefinitions[1].policyDefinitionId: policyDefinitionId &#39;{policyLocationResourceId}/providers/Microsoft.Authorization/policyDefinitions/pol-deny-subnet-without-nsg&#39; is not a policy definition ID. Azure needs /providers/Microsoft.Authorization/policyDefinitions/&lt;name&gt;, optionally after a management group or subscription scope. If {policyLocationResourceId} is a token your deployment replaces, replace it before converting. <a href="https://bylaw.cloud/0.11/reference/Diagnostics-BYL3xxx/#byl3111">BYL3111</a> at properties.policyDefinitions[2].policyDefinitionId: policyDefinitionId &#39;{policyLocationResourceId}/providers/Microsoft.Authorization/policyDefinitions/pol-deploy-vnet-flow-logs&#39; is not a policy definition ID. Azure needs /providers/Microsoft.Authorization/policyDefinitions/&lt;name&gt;, optionally after a management group or subscription scope. If {policyLocationResourceId} is a token your deployment replaces, replace it before converting.</li>
+</ul>
+</section>
+<div class="panels">
+<div class="panel"><div class="label"><strong>Azure Policy JSON</strong><span>polset-vnet.json &middot; 276 lines</span></div><pre><code>{
+  <span class="y">&quot;name&quot;</span>: <span class="s">&quot;polset-vnet&quot;</span>,
+  <span class="y">&quot;properties&quot;</span>: {
+    <span class="y">&quot;displayName&quot;</span>: <span class="s">&quot;Azure Virtual Network Policy Initiative&quot;</span>,
+    <span class="y">&quot;description&quot;</span>: <span class="s">&quot;This initiative includes policies that address the security controls for Azure Virtual Network.&quot;</span>,
+    <span class="y">&quot;metadata&quot;</span>: {
+      <span class="y">&quot;category&quot;</span>: <span class="s">&quot;Network&quot;</span>,
+      <span class="y">&quot;version&quot;</span>: <span class="s">&quot;1.0.0&quot;</span>,
+      <span class="y">&quot;preview&quot;</span>: <span class="l">false</span>,
+      <span class="y">&quot;deprecated&quot;</span>: <span class="l">false</span>
+    },
+    <span class="y">&quot;parameters&quot;</span>: {
+      <span class="y">&quot;VNET-001_effect&quot;</span>: {
+        <span class="y">&quot;type&quot;</span>: <span class="s">&quot;string&quot;</span>,
+        <span class="y">&quot;metadata&quot;</span>: {
+          <span class="y">&quot;displayName&quot;</span>: <span class="s">&quot;VNET-001 Effect: Gateway Subnet should not have Network Security Group associated&quot;</span>,
+          <span class="y">&quot;description&quot;</span>: <span class="s">&quot;Enable or disable the execution of the policy&quot;</span>
+        },
+        <span class="y">&quot;allowedValues&quot;</span>: [
+          <span class="s">&quot;Deny&quot;</span>,
+          <span class="s">&quot;Audit&quot;</span>,
+          <span class="s">&quot;Disabled&quot;</span>
+        ],
+        <span class="y">&quot;defaultValue&quot;</span>: <span class="s">&quot;Deny&quot;</span>
+      },
+      <span class="y">&quot;VNET-002_effect&quot;</span>: {
+        <span class="y">&quot;type&quot;</span>: <span class="s">&quot;string&quot;</span>,
+        <span class="y">&quot;metadata&quot;</span>: {
+          <span class="y">&quot;displayName&quot;</span>: <span class="s">&quot;VNET-002 Effect: Subnets should be associated with a Network Security Group&quot;</span>,
+          <span class="y">&quot;description&quot;</span>: <span class="s">&quot;Enable or disable the execution of the policy&quot;</span>
+        },
+        <span class="y">&quot;allowedValues&quot;</span>: [
+          <span class="s">&quot;Deny&quot;</span>,
+          <span class="s">&quot;Audit&quot;</span>,
+          <span class="s">&quot;Disabled&quot;</span>
+        ],
+        <span class="y">&quot;defaultValue&quot;</span>: <span class="s">&quot;Deny&quot;</span>
+      },
+      <span class="y">&quot;VNET-002_excludedSubnets&quot;</span>: {
+        <span class="y">&quot;type&quot;</span>: <span class="s">&quot;Array&quot;</span>,
+        <span class="y">&quot;metadata&quot;</span>: {
+          <span class="y">&quot;displayName&quot;</span>: <span class="s">&quot;VNET-002: Excluded Subnets&quot;</span>,
+          <span class="y">&quot;description&quot;</span>: <span class="s">&quot;Array of subnet names that are excluded from this policy&quot;</span>
+        },
+        <span class="y">&quot;defaultValue&quot;</span>: [
+          <span class="s">&quot;GatewaySubnet&quot;</span>,
+          <span class="s">&quot;AzureFirewallSubnet&quot;</span>,
+          <span class="s">&quot;AzureFirewallManagementSubnet&quot;</span>,
+          <span class="s">&quot;AzureBastionSubnet&quot;</span>
+        ]
+      },
+      <span class="y">&quot;VNET-003_Effect&quot;</span>: {
+        <span class="y">&quot;type&quot;</span>: <span class="s">&quot;string&quot;</span>,
+        <span class="y">&quot;metadata&quot;</span>: {
+          <span class="y">&quot;displayName&quot;</span>: <span class="s">&quot;VNET-003 Effect: Configure virtual networks to enable vnet flow log and traffic analytics (Australia East)&quot;</span>,
+          <span class="y">&quot;description&quot;</span>: <span class="s">&quot;Enable or disable the execution of the policy&quot;</span>
+        },
+        <span class="y">&quot;allowedValues&quot;</span>: [
+          <span class="s">&quot;DeployIfNotExists&quot;</span>,
+          <span class="s">&quot;Disabled&quot;</span>
+        ],
+        <span class="y">&quot;defaultValue&quot;</span>: <span class="s">&quot;DeployIfNotExists&quot;</span>
+      },
+      <span class="y">&quot;VNET-003_storageId&quot;</span>: {
+        <span class="y">&quot;type&quot;</span>: <span class="s">&quot;String&quot;</span>,
+        <span class="y">&quot;metadata&quot;</span>: {
+          <span class="y">&quot;displayName&quot;</span>: <span class="s">&quot;VNET-003: Storage Resource ID (Australia East)&quot;</span>,
+          <span class="y">&quot;description&quot;</span>: <span class="s">&quot;Resource ID of the storage account where the flow logs are written. Make sure this storage account is located in the same region as the virtual network. The format must be: &#39;/subscriptions/{subscription id}/resourceGroups/{resourceGroup name}/providers/Microsoft.Storage/storageAccounts/{storage account name}&quot;</span>,
+          <span class="y">&quot;strongType&quot;</span>: <span class="s">&quot;Microsoft.Storage/storageAccounts&quot;</span>,
+          <span class="y">&quot;assignPermissions&quot;</span>: <span class="l">true</span>
+        }
+      },
+      <span class="y">&quot;VNET-003_userAssignedManagedIdentityResourceId&quot;</span>: {
+        <span class="y">&quot;type&quot;</span>: <span class="s">&quot;String&quot;</span>,
+        <span class="y">&quot;metadata&quot;</span>: {
+          <span class="y">&quot;displayName&quot;</span>: <span class="s">&quot;VNET-003: User Assigned Managed Identity Resource ID (Australia East)&quot;</span>,
+          <span class="y">&quot;description&quot;</span>: <span class="s">&quot;Optional user assigned managed identity resource ID for flow logs. Leave empty to deploy without an identity.&quot;</span>,
+          <span class="y">&quot;strongType&quot;</span>: <span class="s">&quot;Microsoft.ManagedIdentity/userAssignedIdentities&quot;</span>,
+          <span class="y">&quot;assignPermissions&quot;</span>: <span class="l">false</span>
+        },
+        <span class="y">&quot;defaultValue&quot;</span>: <span class="s">&quot;&quot;</span>
+      },
+      <span class="y">&quot;VNET-004_Effect&quot;</span>: {
+        <span class="y">&quot;type&quot;</span>: <span class="s">&quot;string&quot;</span>,
+        <span class="y">&quot;metadata&quot;</span>: {
+          <span class="y">&quot;displayName&quot;</span>: <span class="s">&quot;VNET-004 Effect: Configure virtual networks to enable vnet flow log and traffic analytics (Australia Southeast)&quot;</span>,
+          <span class="y">&quot;description&quot;</span>: <span class="s">&quot;Enable or disable the execution of the policy&quot;</span>
+        },
+        <span class="y">&quot;allowedValues&quot;</span>: [
+          <span class="s">&quot;DeployIfNotExists&quot;</span>,
+          <span class="s">&quot;Disabled&quot;</span>
+        ],
+        <span class="y">&quot;defaultValue&quot;</span>: <span class="s">&quot;DeployIfNotExists&quot;</span>
+      },
+      <span class="y">&quot;VNET-004_storageId&quot;</span>: {
+        <span class="y">&quot;type&quot;</span>: <span class="s">&quot;String&quot;</span>,
+        <span class="y">&quot;metadata&quot;</span>: {
+          <span class="y">&quot;displayName&quot;</span>: <span class="s">&quot;VNET-004: Storage Resource ID (Australia Southeast)&quot;</span>,
+          <span class="y">&quot;description&quot;</span>: <span class="s">&quot;Resource ID of the storage account where the flow logs are written. Make sure this storage account is located in the same region as the virtual network. The format must be: &#39;/subscriptions/{subscription id}/resourceGroups/{resourceGroup name}/providers/Microsoft.Storage/storageAccounts/{storage account name}&quot;</span>,
+          <span class="y">&quot;strongType&quot;</span>: <span class="s">&quot;Microsoft.Storage/storageAccounts&quot;</span>,
+          <span class="y">&quot;assignPermissions&quot;</span>: <span class="l">true</span>
+        }
+      },
+      <span class="y">&quot;VNET-004_userAssignedManagedIdentityResourceId&quot;</span>: {
+        <span class="y">&quot;type&quot;</span>: <span class="s">&quot;String&quot;</span>,
+        <span class="y">&quot;metadata&quot;</span>: {
+          <span class="y">&quot;displayName&quot;</span>: <span class="s">&quot;VNET-004: User Assigned Managed Identity Resource ID (Australia Southeast)&quot;</span>,
+          <span class="y">&quot;description&quot;</span>: <span class="s">&quot;Optional user assigned managed identity resource ID for flow logs. Leave empty to deploy without an identity.&quot;</span>,
+          <span class="y">&quot;strongType&quot;</span>: <span class="s">&quot;Microsoft.ManagedIdentity/userAssignedIdentities&quot;</span>,
+          <span class="y">&quot;assignPermissions&quot;</span>: <span class="l">false</span>
+        },
+        <span class="y">&quot;defaultValue&quot;</span>: <span class="s">&quot;&quot;</span>
+      },
+      <span class="y">&quot;evaluationDelay&quot;</span>: {
+        <span class="y">&quot;type&quot;</span>: <span class="s">&quot;string&quot;</span>,
+        <span class="y">&quot;metadata&quot;</span>: {
+          <span class="y">&quot;displayName&quot;</span>: <span class="s">&quot;Evaluation Delay&quot;</span>,
+          <span class="y">&quot;description&quot;</span>: <span class="s">&quot;Specifies when the existence of the related resources should be evaluated. The delay is only used for evaluations that are a result of a create or update resource request. Allowed values are AfterProvisioning, AfterProvisioningSuccess, AfterProvisioningFailure, or an ISO 8601 duration between 0 and 360 minutes.&quot;</span>
+        },
+        <span class="y">&quot;defaultValue&quot;</span>: <span class="s">&quot;AfterProvisioning&quot;</span>
+      },
+      <span class="y">&quot;vnetFlowLogWorkspaceResourceId&quot;</span>: {
+        <span class="y">&quot;type&quot;</span>: <span class="s">&quot;String&quot;</span>,
+        <span class="y">&quot;metadata&quot;</span>: {
+          <span class="y">&quot;displayName&quot;</span>: <span class="s">&quot;Log Analytics workspace for VNet Flow Logs&quot;</span>,
+          <span class="y">&quot;description&quot;</span>: <span class="s">&quot;Select the Log Analytics workspace from dropdown list&quot;</span>,
+          <span class="y">&quot;strongType&quot;</span>: <span class="s">&quot;omsWorkspace&quot;</span>,
+          <span class="y">&quot;assignPermissions&quot;</span>: <span class="l">true</span>
+        }
+      },
+      <span class="y">&quot;vnetFlowLogTimeInterval&quot;</span>: {
+        <span class="y">&quot;type&quot;</span>: <span class="s">&quot;String&quot;</span>,
+        <span class="y">&quot;metadata&quot;</span>: {
+          <span class="y">&quot;displayName&quot;</span>: <span class="s">&quot;Traffic analytics processing interval in minutes&quot;</span>,
+          <span class="y">&quot;description&quot;</span>: <span class="s">&quot;Traffic analytics processes blobs at the selected frequency.&quot;</span>
+        },
+        <span class="y">&quot;defaultValue&quot;</span>: <span class="s">&quot;10&quot;</span>,
+        <span class="y">&quot;allowedValues&quot;</span>: [
+          <span class="s">&quot;10&quot;</span>,
+          <span class="s">&quot;60&quot;</span>
+        ]
+      },
+      <span class="y">&quot;vnetFlowLogRetentionInDays&quot;</span>: {
+        <span class="y">&quot;type&quot;</span>: <span class="s">&quot;String&quot;</span>,
+        <span class="y">&quot;metadata&quot;</span>: {
+          <span class="y">&quot;displayName&quot;</span>: <span class="s">&quot;Flow Log Retention in Days&quot;</span>,
+          <span class="y">&quot;description&quot;</span>: <span class="s">&quot;Flow Log Retention in Days. Set it to 0 if you do not want to apply retention policy&quot;</span>
+        },
+        <span class="y">&quot;defaultValue&quot;</span>: <span class="s">&quot;90&quot;</span>
+      }
+    },
+    <span class="y">&quot;policyDefinitionGroups&quot;</span>: [
+      {
+        <span class="y">&quot;name&quot;</span>: <span class="s">&quot;ISO27001-2013_A.13.1.1&quot;</span>,
+        <span class="y">&quot;additionalMetadataId&quot;</span>: <span class="s">&quot;/providers/Microsoft.PolicyInsights/policyMetadata/ISO27001-2013_A.13.1.1&quot;</span>
+      },
+      {
+        <span class="y">&quot;name&quot;</span>: <span class="s">&quot;ISO27001-2013_A.12.4.1&quot;</span>,
+        <span class="y">&quot;additionalMetadataId&quot;</span>: <span class="s">&quot;/providers/Microsoft.PolicyInsights/policyMetadata/ISO27001-2013_A.12.4.1&quot;</span>
+      },
+      {
+        <span class="y">&quot;name&quot;</span>: <span class="s">&quot;ISO27001-2013_A.12.4.3&quot;</span>,
+        <span class="y">&quot;additionalMetadataId&quot;</span>: <span class="s">&quot;/providers/Microsoft.PolicyInsights/policyMetadata/ISO27001-2013_A.12.4.3&quot;</span>
+      }
+    ],
+    <span class="y">&quot;policyDefinitions&quot;</span>: [
+      {
+        <span class="y">&quot;policyDefinitionReferenceId&quot;</span>: <span class="s">&quot;VNET-001&quot;</span>,
+        <span class="y">&quot;policyDefinitionId&quot;</span>: <span class="s">&quot;{policyLocationResourceId}/providers/Microsoft.Authorization/policyDefinitions/pol-deny-gateway-subnet-with-nsg&quot;</span>,
+        <span class="y">&quot;parameters&quot;</span>: {
+          <span class="y">&quot;effect&quot;</span>: {
+            <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[parameters(&#39;VNET-001_effect&#39;)]&quot;</span>
+          }
+        },
+        <span class="y">&quot;groupNames&quot;</span>: [
+          <span class="s">&quot;ISO27001-2013_A.13.1.1&quot;</span>
+        ]
+      },
+      {
+        <span class="y">&quot;policyDefinitionReferenceId&quot;</span>: <span class="s">&quot;VNET-002&quot;</span>,
+        <span class="y">&quot;policyDefinitionId&quot;</span>: <span class="s">&quot;{policyLocationResourceId}/providers/Microsoft.Authorization/policyDefinitions/pol-deny-subnet-without-nsg&quot;</span>,
+        <span class="y">&quot;parameters&quot;</span>: {
+          <span class="y">&quot;effect&quot;</span>: {
+            <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[parameters(&#39;VNET-002_effect&#39;)]&quot;</span>
+          },
+          <span class="y">&quot;excludedSubnets&quot;</span>: {
+            <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[parameters(&#39;VNET-002_excludedSubnets&#39;)]&quot;</span>
+          }
+        },
+        <span class="y">&quot;groupNames&quot;</span>: [
+          <span class="s">&quot;ISO27001-2013_A.13.1.1&quot;</span>
+        ]
+      },
+      {
+        <span class="y">&quot;policyDefinitionReferenceId&quot;</span>: <span class="s">&quot;VNET-003&quot;</span>,
+        <span class="y">&quot;policyDefinitionId&quot;</span>: <span class="s">&quot;{policyLocationResourceId}/providers/Microsoft.Authorization/policyDefinitions/pol-deploy-vnet-flow-logs&quot;</span>,
+        <span class="y">&quot;parameters&quot;</span>: {
+          <span class="y">&quot;effect&quot;</span>: {
+            <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[parameters(&#39;VNET-003_effect&#39;)]&quot;</span>
+          },
+          <span class="y">&quot;evaluationDelay&quot;</span>: {
+            <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[parameters(&#39;evaluationDelay&#39;)]&quot;</span>
+          },
+          <span class="y">&quot;vnetRegion&quot;</span>: {
+            <span class="y">&quot;value&quot;</span>: <span class="s">&quot;australiaeast&quot;</span>
+          },
+          <span class="y">&quot;storageId&quot;</span>: {
+            <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[parameters(&#39;VNET-003_storageId&#39;)]&quot;</span>
+          },
+          <span class="y">&quot;timeInterval&quot;</span>: {
+            <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[parameters(&#39;vnetFlowLogTimeInterval&#39;)]&quot;</span>
+          },
+          <span class="y">&quot;retentionInDays&quot;</span>: {
+            <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[parameters(&#39;vnetFlowLogRetentionInDays&#39;)]&quot;</span>
+          },
+          <span class="y">&quot;networkWatcherRG&quot;</span>: {
+            <span class="y">&quot;value&quot;</span>: <span class="s">&quot;NetworkWatcherRG&quot;</span>
+          },
+          <span class="y">&quot;networkWatcherName&quot;</span>: {
+            <span class="y">&quot;value&quot;</span>: <span class="s">&quot;NetworkWatcher_australiaeast&quot;</span>
+          },
+          <span class="y">&quot;workspaceResourceId&quot;</span>: {
+            <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[parameters(&#39;vnetFlowLogWorkspaceResourceId&#39;)]&quot;</span>
+          },
+          <span class="y">&quot;userAssignedManagedIdentityResourceId&quot;</span>: {
+            <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[parameters(&#39;VNET-003_userAssignedManagedIdentityResourceId&#39;)]&quot;</span>
+          }
+        },
+        <span class="y">&quot;groupNames&quot;</span>: [
+          <span class="s">&quot;ISO27001-2013_A.12.4.1&quot;</span>,
+          <span class="s">&quot;ISO27001-2013_A.12.4.3&quot;</span>
+        ]
+      },
+      {
+        <span class="y">&quot;policyDefinitionReferenceId&quot;</span>: <span class="s">&quot;VNET-004&quot;</span>,
+        <span class="y">&quot;policyDefinitionId&quot;</span>: <span class="s">&quot;{policyLocationResourceId}/providers/Microsoft.Authorization/policyDefinitions/pol-deploy-vnet-flow-logs&quot;</span>,
+        <span class="y">&quot;parameters&quot;</span>: {
+          <span class="y">&quot;effect&quot;</span>: {
+            <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[parameters(&#39;VNET-004_effect&#39;)]&quot;</span>
+          },
+          <span class="y">&quot;evaluationDelay&quot;</span>: {
+            <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[parameters(&#39;evaluationDelay&#39;)]&quot;</span>
+          },
+          <span class="y">&quot;vnetRegion&quot;</span>: {
+            <span class="y">&quot;value&quot;</span>: <span class="s">&quot;australiasoutheast&quot;</span>
+          },
+          <span class="y">&quot;storageId&quot;</span>: {
+            <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[parameters(&#39;VNET-004_storageId&#39;)]&quot;</span>
+          },
+          <span class="y">&quot;timeInterval&quot;</span>: {
+            <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[parameters(&#39;vnetFlowLogTimeInterval&#39;)]&quot;</span>
+          },
+          <span class="y">&quot;retentionInDays&quot;</span>: {
+            <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[parameters(&#39;vnetFlowLogRetentionInDays&#39;)]&quot;</span>
+          },
+          <span class="y">&quot;networkWatcherRG&quot;</span>: {
+            <span class="y">&quot;value&quot;</span>: <span class="s">&quot;NetworkWatcherRG&quot;</span>
+          },
+          <span class="y">&quot;networkWatcherName&quot;</span>: {
+            <span class="y">&quot;value&quot;</span>: <span class="s">&quot;NetworkWatcher_australiasoutheast&quot;</span>
+          },
+          <span class="y">&quot;workspaceResourceId&quot;</span>: {
+            <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[parameters(&#39;vnetFlowLogWorkspaceResourceId&#39;)]&quot;</span>
+          },
+          <span class="y">&quot;userAssignedManagedIdentityResourceId&quot;</span>: {
+            <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[parameters(&#39;VNET-004_userAssignedManagedIdentityResourceId&#39;)]&quot;</span>
+          }
+        },
+        <span class="y">&quot;groupNames&quot;</span>: [
+          <span class="s">&quot;ISO27001-2013_A.12.4.1&quot;</span>,
+          <span class="s">&quot;ISO27001-2013_A.12.4.3&quot;</span>
+        ]
+      }
+    ]
+  }
+}</code></pre></div>
+</div>
+<h2>Members (4)</h2><ul class="members">
+<li><a href="../../azpolicyfactory/pol-deny-gateway-subnet-with-nsg/">Gateway Subnet should not have Network Security Group associated</a></li>
+<li><a href="../../azpolicyfactory/pol-deny-subnet-without-nsg/">Subnets should be associated with a Network Security Group</a></li>
+<li><a href="../../azpolicyfactory/pol-deploy-vnet-flow-logs/">Configure virtual networks to enable Virtual Network flow log and traffic analytics</a></li>
+<li><a href="../../azpolicyfactory/pol-deploy-vnet-flow-logs/">Configure virtual networks to enable Virtual Network flow log and traffic analytics</a></li>
+</ul>
+<p class="source">Source: <a href="https://github.com/Azure/AzPolicyFactory/blob/12ca5a90a26cf667fa34ce9bb26252c1755e037b/policyInitiatives/polset-vnet.json">policyInitiatives/polset-vnet.json</a> in Azure/AzPolicyFactory, under the <a href="../../notices/">MIT licence</a>.</p>
+
+</main>
+<footer>
+  <div class="wrap">
+    <span>Converted by Bylaw 0.11.0-beta from AzPolicyFactory at <a href="https://github.com/Azure/AzPolicyFactory/tree/12ca5a90a26cf667fa34ce9bb26252c1755e037b">12ca5a9</a>.</span>
+    <span><a href="../../notices/">Notices</a> · Bylaw is free and open source under the MIT licence.</span>
+  </div>
+</footer>
+</body>
+</html>

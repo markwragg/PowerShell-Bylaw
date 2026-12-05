@@ -1,0 +1,423 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; connect-src 'self'; base-uri 'none'; form-action 'none'">
+<title>Azure Data Factory linked services should use Key Vault for storing secrets · Bylaw conversion gallery</title>
+<meta name="description" content="To ensure secrets (such as connection strings) are managed securely, require users to provide secrets using an Azure Key Vault instead of specifying them inline in linked services.">
+<link rel="icon" type="image/png" href="../../bylaw-logo.png">
+<link rel="stylesheet" href="../../gallery.css">
+</head>
+<body>
+<header class="top">
+  <div class="wrap">
+    <a class="brand" href="../../../"><img src="../../bylaw-logo.png" alt="">Bylaw</a>
+    <nav class="links">
+      <a href="../../">Gallery</a>
+      <a href="../../coverage/">Coverage</a>
+      <a href="../../../latest/">Documentation</a>
+    </nav>
+  </div>
+</header>
+<main class="wrap">
+<p class="crumbs"><a href="../../">Gallery</a> &rsaquo; <a href="../../categories/data-factory/">Data Factory</a> &rsaquo; AzPolicyFactory</p>
+<h1>Azure Data Factory linked services should use Key Vault for storing secrets</h1>
+<p class="badges"><span class="badge status-converted">Converted</span> <span class="badge">Policy</span> <span class="badge">Audit</span> <span class="badge">Deny</span> <span class="badge">Disabled</span> <span class="badge">Mode All</span> <span class="badge">Version 1.0.0</span></p>
+<div class="description"><p>To ensure secrets (such as connection strings) are managed securely, require users to provide secrets using an Azure Key Vault instead of specifying them inline in linked services.</p></div>
+<section class="outcome">
+<p><code>ConvertTo-Bylaw</code> converted this policy, and proved that the file compiles back to the same definition.</p>
+</section>
+<div class="panels">
+<div class="panel"><div class="label"><strong>Azure Policy JSON</strong><span>pol-audit-deny-adf-linked-services-should-use-key-vault.json &middot; 229 lines</span></div><pre><code>{
+  <span class="y">&quot;name&quot;</span>: <span class="s">&quot;pol-audit-deny-adf-linked-services-should-use-key-vault&quot;</span>,
+  <span class="y">&quot;properties&quot;</span>: {
+    <span class="y">&quot;displayName&quot;</span>: <span class="s">&quot;Azure Data Factory linked services should use Key Vault for storing secrets&quot;</span>,
+    <span class="y">&quot;description&quot;</span>: <span class="s">&quot;To ensure secrets (such as connection strings) are managed securely, require users to provide secrets using an Azure Key Vault instead of specifying them inline in linked services.&quot;</span>,
+    <span class="y">&quot;metadata&quot;</span>: {
+      <span class="y">&quot;category&quot;</span>: <span class="s">&quot;Data Factory&quot;</span>,
+      <span class="y">&quot;version&quot;</span>: <span class="s">&quot;1.0.0&quot;</span>,
+      <span class="y">&quot;preview&quot;</span>: <span class="l">false</span>,
+      <span class="y">&quot;deprecated&quot;</span>: <span class="l">false</span>
+    },
+    <span class="y">&quot;mode&quot;</span>: <span class="s">&quot;All&quot;</span>,
+    <span class="y">&quot;parameters&quot;</span>: {
+      <span class="y">&quot;effect&quot;</span>: {
+        <span class="y">&quot;type&quot;</span>: <span class="s">&quot;String&quot;</span>,
+        <span class="y">&quot;metadata&quot;</span>: {
+          <span class="y">&quot;displayName&quot;</span>: <span class="s">&quot;Effect&quot;</span>,
+          <span class="y">&quot;description&quot;</span>: <span class="s">&quot;Enable or disable the execution of the policy&quot;</span>
+        },
+        <span class="y">&quot;allowedValues&quot;</span>: [
+          <span class="s">&quot;Audit&quot;</span>,
+          <span class="s">&quot;Deny&quot;</span>,
+          <span class="s">&quot;Disabled&quot;</span>
+        ],
+        <span class="y">&quot;defaultValue&quot;</span>: <span class="s">&quot;Audit&quot;</span>
+      }
+    },
+    <span class="y">&quot;policyRule&quot;</span>: {
+      <span class="y">&quot;if&quot;</span>: {
+        <span class="y">&quot;allOf&quot;</span>: [
+          {
+            <span class="y">&quot;field&quot;</span>: <span class="s">&quot;type&quot;</span>,
+            <span class="y">&quot;equals&quot;</span>: <span class="s">&quot;Microsoft.DataFactory/factories/linkedservices&quot;</span>
+          },
+          {
+            <span class="y">&quot;anyOf&quot;</span>: [
+              {
+                <span class="y">&quot;allOf&quot;</span>: [
+                  {
+                    <span class="y">&quot;field&quot;</span>: <span class="s">&quot;Microsoft.DataFactory/factories/linkedservices/typeProperties.connectionString&quot;</span>,
+                    <span class="y">&quot;exists&quot;</span>: <span class="s">&quot;true&quot;</span>
+                  },
+                  {
+                    <span class="y">&quot;anyOf&quot;</span>: [
+                      {
+                        <span class="y">&quot;field&quot;</span>: <span class="s">&quot;Microsoft.DataFactory/factories/linkedservices/typeProperties.connectionString&quot;</span>,
+                        <span class="y">&quot;contains&quot;</span>: <span class="s">&quot;AccountKey=&quot;</span>
+                      },
+                      {
+                        <span class="y">&quot;field&quot;</span>: <span class="s">&quot;Microsoft.DataFactory/factories/linkedservices/typeProperties.connectionString&quot;</span>,
+                        <span class="y">&quot;contains&quot;</span>: <span class="s">&quot;PWD=&quot;</span>
+                      },
+                      {
+                        <span class="y">&quot;field&quot;</span>: <span class="s">&quot;Microsoft.DataFactory/factories/linkedservices/typeProperties.connectionString&quot;</span>,
+                        <span class="y">&quot;contains&quot;</span>: <span class="s">&quot;Password=&quot;</span>
+                      },
+                      {
+                        <span class="y">&quot;field&quot;</span>: <span class="s">&quot;Microsoft.DataFactory/factories/linkedservices/typeProperties.connectionString&quot;</span>,
+                        <span class="y">&quot;contains&quot;</span>: <span class="s">&quot;CredString=&quot;</span>
+                      },
+                      {
+                        <span class="y">&quot;field&quot;</span>: <span class="s">&quot;Microsoft.DataFactory/factories/linkedservices/typeProperties.connectionString&quot;</span>,
+                        <span class="y">&quot;contains&quot;</span>: <span class="s">&quot;pwd=&quot;</span>
+                      }
+                    ]
+                  }
+                ]
+              },
+              {
+                <span class="y">&quot;field&quot;</span>: <span class="s">&quot;Microsoft.DataFactory/factories/linkedservices/SqlServer.typeProperties.password.type&quot;</span>,
+                <span class="y">&quot;equals&quot;</span>: <span class="s">&quot;SecureString&quot;</span>
+              },
+              {
+                <span class="y">&quot;allOf&quot;</span>: [
+                  {
+                    <span class="y">&quot;field&quot;</span>: <span class="s">&quot;Microsoft.DataFactory/factories/linkedservices/SqlServer.typeProperties.password&quot;</span>,
+                    <span class="y">&quot;exists&quot;</span>: <span class="s">&quot;true&quot;</span>
+                  },
+                  {
+                    <span class="y">&quot;field&quot;</span>: <span class="s">&quot;Microsoft.DataFactory/factories/linkedservices/SqlServer.typeProperties.password.type&quot;</span>,
+                    <span class="y">&quot;exists&quot;</span>: <span class="s">&quot;false&quot;</span>
+                  }
+                ]
+              },
+              {
+                <span class="y">&quot;field&quot;</span>: <span class="s">&quot;Microsoft.DataFactory/factories/linkedservices/AzureSqlDW.typeProperties.servicePrincipalKey.type&quot;</span>,
+                <span class="y">&quot;equals&quot;</span>: <span class="s">&quot;SecureString&quot;</span>
+              },
+              {
+                <span class="y">&quot;field&quot;</span>: <span class="s">&quot;Microsoft.DataFactory/factories/linkedservices/AzureSearch.typeProperties.key.type&quot;</span>,
+                <span class="y">&quot;equals&quot;</span>: <span class="s">&quot;SecureString&quot;</span>
+              },
+              {
+                <span class="y">&quot;allOf&quot;</span>: [
+                  {
+                    <span class="y">&quot;field&quot;</span>: <span class="s">&quot;Microsoft.DataFactory/factories/linkedservices/AzureStorage.typeProperties.sasUri&quot;</span>,
+                    <span class="y">&quot;exists&quot;</span>: <span class="s">&quot;true&quot;</span>
+                  },
+                  {
+                    <span class="y">&quot;field&quot;</span>: <span class="s">&quot;Microsoft.DataFactory/factories/linkedservices/AzureStorage.typeProperties.sasUri.type&quot;</span>,
+                    <span class="y">&quot;notEquals&quot;</span>: <span class="s">&quot;AzureKeyVaultSecret&quot;</span>
+                  }
+                ]
+              },
+              {
+                <span class="y">&quot;allOf&quot;</span>: [
+                  {
+                    <span class="y">&quot;field&quot;</span>: <span class="s">&quot;Microsoft.DataFactory/factories/linkedservices/AzureBlobStorage.typeProperties.servicePrincipalKey&quot;</span>,
+                    <span class="y">&quot;exists&quot;</span>: <span class="s">&quot;true&quot;</span>
+                  },
+                  {
+                    <span class="y">&quot;field&quot;</span>: <span class="s">&quot;Microsoft.DataFactory/factories/linkedservices/AzureBlobStorage.typeProperties.servicePrincipalKey.type&quot;</span>,
+                    <span class="y">&quot;notEquals&quot;</span>: <span class="s">&quot;AzureKeyVaultSecret&quot;</span>
+                  }
+                ]
+              },
+              {
+                <span class="y">&quot;allOf&quot;</span>: [
+                  {
+                    <span class="y">&quot;field&quot;</span>: <span class="s">&quot;Microsoft.DataFactory/factories/linkedservices/AzureStorage.typeProperties.accountKey&quot;</span>,
+                    <span class="y">&quot;exists&quot;</span>: <span class="s">&quot;true&quot;</span>
+                  },
+                  {
+                    <span class="y">&quot;field&quot;</span>: <span class="s">&quot;Microsoft.DataFactory/factories/linkedservices/CosmosDb.typeProperties.accountKey.type&quot;</span>,
+                    <span class="y">&quot;notEquals&quot;</span>: <span class="s">&quot;AzureKeyVaultSecret&quot;</span>
+                  }
+                ]
+              },
+              {
+                <span class="y">&quot;field&quot;</span>: <span class="s">&quot;Microsoft.DataFactory/factories/linkedservices/typeProperties.encryptedCredential&quot;</span>,
+                <span class="y">&quot;exists&quot;</span>: <span class="s">&quot;true&quot;</span>
+              },
+              {
+                <span class="y">&quot;field&quot;</span>: <span class="s">&quot;Microsoft.DataFactory/factories/linkedservices/AmazonMWS.typeProperties.mwsAuthToken.type&quot;</span>,
+                <span class="y">&quot;equals&quot;</span>: <span class="s">&quot;SecureString&quot;</span>
+              },
+              {
+                <span class="y">&quot;field&quot;</span>: <span class="s">&quot;Microsoft.DataFactory/factories/linkedservices/AmazonMWS.typeProperties.secretKey.type&quot;</span>,
+                <span class="y">&quot;equals&quot;</span>: <span class="s">&quot;SecureString&quot;</span>
+              },
+              {
+                <span class="y">&quot;field&quot;</span>: <span class="s">&quot;Microsoft.DataFactory/factories/linkedservices/AmazonS3.typeProperties.secretAccessKey.type&quot;</span>,
+                <span class="y">&quot;equals&quot;</span>: <span class="s">&quot;SecureString&quot;</span>
+              },
+              {
+                <span class="y">&quot;allOf&quot;</span>: [
+                  {
+                    <span class="y">&quot;field&quot;</span>: <span class="s">&quot;Microsoft.DataFactory/factories/linkedservices/Dynamics.typeProperties.servicePrincipalCredential&quot;</span>,
+                    <span class="y">&quot;exists&quot;</span>: <span class="s">&quot;true&quot;</span>
+                  },
+                  {
+                    <span class="y">&quot;field&quot;</span>: <span class="s">&quot;Microsoft.DataFactory/factories/linkedservices/Dynamics.typeProperties.servicePrincipalCredential.type&quot;</span>,
+                    <span class="y">&quot;equals&quot;</span>: <span class="s">&quot;SecureString&quot;</span>
+                  }
+                ]
+              },
+              {
+                <span class="y">&quot;allOf&quot;</span>: [
+                  {
+                    <span class="y">&quot;field&quot;</span>: <span class="s">&quot;Microsoft.DataFactory/factories/linkedservices/Hubspot.typeProperties.accessToken&quot;</span>,
+                    <span class="y">&quot;exists&quot;</span>: <span class="s">&quot;true&quot;</span>
+                  },
+                  {
+                    <span class="y">&quot;field&quot;</span>: <span class="s">&quot;Microsoft.DataFactory/factories/linkedservices/Hubspot.typeProperties.accessToken.type&quot;</span>,
+                    <span class="y">&quot;equals&quot;</span>: <span class="s">&quot;SecureString&quot;</span>
+                  }
+                ]
+              },
+              {
+                <span class="y">&quot;field&quot;</span>: <span class="s">&quot;Microsoft.DataFactory/factories/linkedservices/Odbc.typeProperties.credential.type&quot;</span>,
+                <span class="y">&quot;equals&quot;</span>: <span class="s">&quot;SecureString&quot;</span>
+              },
+              {
+                <span class="y">&quot;field&quot;</span>: <span class="s">&quot;Microsoft.DataFactory/factories/linkedservices/GoogleAdWords.typeProperties.developerToken.type&quot;</span>,
+                <span class="y">&quot;equals&quot;</span>: <span class="s">&quot;SecureString&quot;</span>
+              },
+              {
+                <span class="y">&quot;field&quot;</span>: <span class="s">&quot;Microsoft.DataFactory/factories/linkedservices/GoogleBigQuery.typeProperties.clientSecret.type&quot;</span>,
+                <span class="y">&quot;equals&quot;</span>: <span class="s">&quot;SecureString&quot;</span>
+              },
+              {
+                <span class="y">&quot;field&quot;</span>: <span class="s">&quot;Microsoft.DataFactory/factories/linkedservices/GoogleBigQuery.typeProperties.refreshToken.type&quot;</span>,
+                <span class="y">&quot;equals&quot;</span>: <span class="s">&quot;SecureString&quot;</span>
+              },
+              {
+                <span class="y">&quot;allOf&quot;</span>: [
+                  {
+                    <span class="y">&quot;field&quot;</span>: <span class="s">&quot;Microsoft.DataFactory/factories/linkedservices/type&quot;</span>,
+                    <span class="y">&quot;in&quot;</span>: [
+                      <span class="s">&quot;MongoDbAtlas&quot;</span>,
+                      <span class="s">&quot;MongoDbV2&quot;</span>
+                    ]
+                  },
+                  {
+                    <span class="y">&quot;field&quot;</span>: <span class="s">&quot;Microsoft.DataFactory/factories/linkedservices/typeProperties.connectionString.type&quot;</span>,
+                    <span class="y">&quot;notEquals&quot;</span>: <span class="s">&quot;AzureKeyVaultSecret&quot;</span>
+                  }
+                ]
+              },
+              {
+                <span class="y">&quot;field&quot;</span>: <span class="s">&quot;Microsoft.DataFactory/factories/linkedservices/OData.typeProperties.servicePrincipalEmbeddedCert.type&quot;</span>,
+                <span class="y">&quot;equals&quot;</span>: <span class="s">&quot;SecureString&quot;</span>
+              },
+              {
+                <span class="y">&quot;field&quot;</span>: <span class="s">&quot;Microsoft.DataFactory/factories/linkedservices/OData.typeProperties.servicePrincipalEmbeddedCertPassword.type&quot;</span>,
+                <span class="y">&quot;equals&quot;</span>: <span class="s">&quot;SecureString&quot;</span>
+              },
+              {
+                <span class="y">&quot;field&quot;</span>: <span class="s">&quot;Microsoft.DataFactory/factories/linkedservices/Sftp.typeProperties.privateKeyContent.type&quot;</span>,
+                <span class="y">&quot;equals&quot;</span>: <span class="s">&quot;SecureString&quot;</span>
+              },
+              {
+                <span class="y">&quot;field&quot;</span>: <span class="s">&quot;Microsoft.DataFactory/factories/linkedservices/Sftp.typeProperties.passPhrase.type&quot;</span>,
+                <span class="y">&quot;equals&quot;</span>: <span class="s">&quot;SecureString&quot;</span>
+              },
+              {
+                <span class="y">&quot;field&quot;</span>: <span class="s">&quot;Microsoft.DataFactory/factories/linkedservices/Salesforce.typeProperties.securityToken.type&quot;</span>,
+                <span class="y">&quot;equals&quot;</span>: <span class="s">&quot;SecureString&quot;</span>
+              }
+            ]
+          }
+        ]
+      },
+      <span class="y">&quot;then&quot;</span>: {
+        <span class="y">&quot;effect&quot;</span>: <span class="s">&quot;[parameters(&#39;effect&#39;)]&quot;</span>
+      }
+    }
+  }
+}</code></pre></div>
+<div class="panel"><div class="label"><strong>Bylaw</strong><span>pol-audit-deny-adf-linked-services-should-use-key-vault.bylaw.ps1 &middot; 151 lines</span></div><pre><code># Converted from pol-audit-deny-adf-linked-services-should-use-key-vault.json by ConvertTo-Bylaw.
+<span class="k">Policy</span> <span class="s">&#39;pol-audit-deny-adf-linked-services-should-use-key-vault&#39;</span> {
+
+    <span class="k">Properties</span> @{
+        DisplayName = <span class="s">&#39;Azure Data Factory linked services should use Key Vault for storing secrets&#39;</span>
+        Description = <span class="s">&#39;To ensure secrets (such as connection strings) are managed securely, require users to provide secrets using an Azure Key Vault instead of specifying them inline in linked services.&#39;</span>
+        Category    = <span class="s">&#39;Data Factory&#39;</span>
+        Version     = <span class="s">&#39;1.0.0&#39;</span>
+        Preview     = $false
+        Deprecated  = $false
+        Mode        = <span class="s">&#39;All&#39;</span>
+    }
+
+    <span class="k">Parameter</span> Effect @{
+        AllowedValues = @(<span class="s">&#39;Audit&#39;</span>, <span class="s">&#39;Deny&#39;</span>, <span class="s">&#39;Disabled&#39;</span>)
+        Default       = <span class="s">&#39;Audit&#39;</span>
+        DisplayName   = <span class="s">&#39;Effect&#39;</span>
+        Description   = <span class="s">&#39;Enable or disable the execution of the policy&#39;</span>
+    }
+
+    <span class="k">Resource</span> <span class="s">&#39;Microsoft.DataFactory/factories/linkedservices&#39;</span> {
+
+        <span class="k">Require</span> <span class="s">&#39;typeProperties.connectionString is as required&#39;</span> {
+            <span class="k">AnyOf</span> {
+                <span class="k">Field</span> typeProperties.connectionString | <span class="k">Must</span> <span class="p">-Not</span> <span class="p">-Exist</span>
+                <span class="k">AllOf</span> {
+                    <span class="k">Field</span> typeProperties.connectionString | <span class="k">Must</span> <span class="p">-Not</span> <span class="p">-ContainText</span> <span class="s">&#39;AccountKey=&#39;</span> <span class="p">-IfPresent</span>
+                    <span class="k">Field</span> typeProperties.connectionString | <span class="k">Must</span> <span class="p">-Not</span> <span class="p">-ContainText</span> <span class="s">&#39;PWD=&#39;</span> <span class="p">-IfPresent</span>
+                    <span class="k">Field</span> typeProperties.connectionString | <span class="k">Must</span> <span class="p">-Not</span> <span class="p">-ContainText</span> <span class="s">&#39;Password=&#39;</span> <span class="p">-IfPresent</span>
+                    <span class="k">Field</span> typeProperties.connectionString | <span class="k">Must</span> <span class="p">-Not</span> <span class="p">-ContainText</span> <span class="s">&#39;CredString=&#39;</span> <span class="p">-IfPresent</span>
+                    <span class="k">Field</span> typeProperties.connectionString | <span class="k">Must</span> <span class="p">-Not</span> <span class="p">-ContainText</span> <span class="s">&#39;pwd=&#39;</span> <span class="p">-IfPresent</span>
+                }
+            }
+        }
+
+        <span class="k">Require</span> <span class="s">&#39;SqlServer.typeProperties.password.type is not SecureString&#39;</span> {
+            <span class="k">Field</span> SqlServer.typeProperties.password.type | <span class="k">Must</span> <span class="p">-Not</span> <span class="p">-Be</span> <span class="s">&#39;SecureString&#39;</span> <span class="p">-IfPresent</span>
+        }
+
+        <span class="k">Require</span> <span class="s">&#39;SqlServer.typeProperties.password and SqlServer.typeProperties.password.type are as required&#39;</span> {
+            <span class="k">AnyOf</span> {
+                <span class="k">Field</span> SqlServer.typeProperties.password | <span class="k">Must</span> <span class="p">-Not</span> <span class="p">-Exist</span>
+                <span class="k">Field</span> SqlServer.typeProperties.password.type | <span class="k">Must</span> <span class="p">-Exist</span>
+            }
+        }
+
+        <span class="k">Require</span> <span class="s">&#39;AzureSqlDW.typeProperties.servicePrincipalKey.type is not SecureString&#39;</span> {
+            <span class="k">Field</span> AzureSqlDW.typeProperties.servicePrincipalKey.type | <span class="k">Must</span> <span class="p">-Not</span> <span class="p">-Be</span> <span class="s">&#39;SecureString&#39;</span> <span class="p">-IfPresent</span>
+        }
+
+        <span class="k">Require</span> <span class="s">&#39;AzureSearch.typeProperties.key.type is not SecureString&#39;</span> {
+            <span class="k">Field</span> AzureSearch.typeProperties.key.type | <span class="k">Must</span> <span class="p">-Not</span> <span class="p">-Be</span> <span class="s">&#39;SecureString&#39;</span> <span class="p">-IfPresent</span>
+        }
+
+        <span class="k">Require</span> <span class="s">&#39;AzureStorage.typeProperties.sasUri and AzureStorage.typeProperties.sasUri.type are as required&#39;</span> {
+            <span class="k">AnyOf</span> {
+                <span class="k">Field</span> AzureStorage.typeProperties.sasUri | <span class="k">Must</span> <span class="p">-Not</span> <span class="p">-Exist</span>
+                <span class="k">Field</span> AzureStorage.typeProperties.sasUri.type | <span class="k">Must</span> <span class="p">-Be</span> <span class="s">&#39;AzureKeyVaultSecret&#39;</span>
+            }
+        }
+
+        <span class="k">Require</span> <span class="s">&#39;AzureBlobStorage.typeProperties.servicePrincipalKey and AzureBlobStorage.typeProperties.servicePrincipalKey.type are as required&#39;</span> {
+            <span class="k">AnyOf</span> {
+                <span class="k">Field</span> AzureBlobStorage.typeProperties.servicePrincipalKey | <span class="k">Must</span> <span class="p">-Not</span> <span class="p">-Exist</span>
+                <span class="k">Field</span> AzureBlobStorage.typeProperties.servicePrincipalKey.type | <span class="k">Must</span> <span class="p">-Be</span> <span class="s">&#39;AzureKeyVaultSecret&#39;</span>
+            }
+        }
+
+        <span class="k">Require</span> <span class="s">&#39;AzureStorage.typeProperties.accountKey and CosmosDb.typeProperties.accountKey.type are as required&#39;</span> {
+            <span class="k">AnyOf</span> {
+                <span class="k">Field</span> AzureStorage.typeProperties.accountKey | <span class="k">Must</span> <span class="p">-Not</span> <span class="p">-Exist</span>
+                <span class="k">Field</span> CosmosDb.typeProperties.accountKey.type | <span class="k">Must</span> <span class="p">-Be</span> <span class="s">&#39;AzureKeyVaultSecret&#39;</span>
+            }
+        }
+
+        <span class="k">Require</span> <span class="s">&#39;typeProperties.encryptedCredential does not exist&#39;</span> {
+            <span class="k">Field</span> typeProperties.encryptedCredential | <span class="k">Must</span> <span class="p">-Not</span> <span class="p">-Exist</span>
+        }
+
+        <span class="k">Require</span> <span class="s">&#39;AmazonMWS.typeProperties.mwsAuthToken.type is not SecureString&#39;</span> {
+            <span class="k">Field</span> AmazonMWS.typeProperties.mwsAuthToken.type | <span class="k">Must</span> <span class="p">-Not</span> <span class="p">-Be</span> <span class="s">&#39;SecureString&#39;</span> <span class="p">-IfPresent</span>
+        }
+
+        <span class="k">Require</span> <span class="s">&#39;AmazonMWS.typeProperties.secretKey.type is not SecureString&#39;</span> {
+            <span class="k">Field</span> AmazonMWS.typeProperties.secretKey.type | <span class="k">Must</span> <span class="p">-Not</span> <span class="p">-Be</span> <span class="s">&#39;SecureString&#39;</span> <span class="p">-IfPresent</span>
+        }
+
+        <span class="k">Require</span> <span class="s">&#39;AmazonS3.typeProperties.secretAccessKey.type is not SecureString&#39;</span> {
+            <span class="k">Field</span> AmazonS3.typeProperties.secretAccessKey.type | <span class="k">Must</span> <span class="p">-Not</span> <span class="p">-Be</span> <span class="s">&#39;SecureString&#39;</span> <span class="p">-IfPresent</span>
+        }
+
+        <span class="k">Require</span> <span class="s">&#39;Dynamics.typeProperties.servicePrincipalCredential and Dynamics.typeProperties.servicePrincipalCredential.type are as required&#39;</span> {
+            <span class="k">AnyOf</span> {
+                <span class="k">Field</span> Dynamics.typeProperties.servicePrincipalCredential | <span class="k">Must</span> <span class="p">-Not</span> <span class="p">-Exist</span>
+                <span class="k">Field</span> Dynamics.typeProperties.servicePrincipalCredential.type | <span class="k">Must</span> <span class="p">-Not</span> <span class="p">-Be</span> <span class="s">&#39;SecureString&#39;</span> <span class="p">-IfPresent</span>
+            }
+        }
+
+        <span class="k">Require</span> <span class="s">&#39;Hubspot.typeProperties.accessToken and Hubspot.typeProperties.accessToken.type are as required&#39;</span> {
+            <span class="k">AnyOf</span> {
+                <span class="k">Field</span> Hubspot.typeProperties.accessToken | <span class="k">Must</span> <span class="p">-Not</span> <span class="p">-Exist</span>
+                <span class="k">Field</span> Hubspot.typeProperties.accessToken.type | <span class="k">Must</span> <span class="p">-Not</span> <span class="p">-Be</span> <span class="s">&#39;SecureString&#39;</span> <span class="p">-IfPresent</span>
+            }
+        }
+
+        <span class="k">Require</span> <span class="s">&#39;Odbc.typeProperties.credential.type is not SecureString&#39;</span> {
+            <span class="k">Field</span> Odbc.typeProperties.credential.type | <span class="k">Must</span> <span class="p">-Not</span> <span class="p">-Be</span> <span class="s">&#39;SecureString&#39;</span> <span class="p">-IfPresent</span>
+        }
+
+        <span class="k">Require</span> <span class="s">&#39;GoogleAdWords.typeProperties.developerToken.type is not SecureString&#39;</span> {
+            <span class="k">Field</span> GoogleAdWords.typeProperties.developerToken.type | <span class="k">Must</span> <span class="p">-Not</span> <span class="p">-Be</span> <span class="s">&#39;SecureString&#39;</span> <span class="p">-IfPresent</span>
+        }
+
+        <span class="k">Require</span> <span class="s">&#39;GoogleBigQuery.typeProperties.clientSecret.type is not SecureString&#39;</span> {
+            <span class="k">Field</span> GoogleBigQuery.typeProperties.clientSecret.type | <span class="k">Must</span> <span class="p">-Not</span> <span class="p">-Be</span> <span class="s">&#39;SecureString&#39;</span> <span class="p">-IfPresent</span>
+        }
+
+        <span class="k">Require</span> <span class="s">&#39;GoogleBigQuery.typeProperties.refreshToken.type is not SecureString&#39;</span> {
+            <span class="k">Field</span> GoogleBigQuery.typeProperties.refreshToken.type | <span class="k">Must</span> <span class="p">-Not</span> <span class="p">-Be</span> <span class="s">&#39;SecureString&#39;</span> <span class="p">-IfPresent</span>
+        }
+
+        <span class="k">Require</span> <span class="s">&#39;type and typeProperties.connectionString.type are as required&#39;</span> {
+            <span class="k">AnyOf</span> {
+                <span class="k">Field</span> <span class="s">&#39;Microsoft.DataFactory/factories/linkedservices/type&#39;</span> | <span class="k">Must</span> <span class="p">-Not</span> <span class="p">-BeIn</span> @(<span class="s">&#39;MongoDbAtlas&#39;</span>, <span class="s">&#39;MongoDbV2&#39;</span>) <span class="p">-IfPresent</span>
+                <span class="k">Field</span> typeProperties.connectionString.type | <span class="k">Must</span> <span class="p">-Be</span> <span class="s">&#39;AzureKeyVaultSecret&#39;</span>
+            }
+        }
+
+        <span class="k">Require</span> <span class="s">&#39;OData.typeProperties.servicePrincipalEmbeddedCert.type is not SecureString&#39;</span> {
+            <span class="k">Field</span> OData.typeProperties.servicePrincipalEmbeddedCert.type | <span class="k">Must</span> <span class="p">-Not</span> <span class="p">-Be</span> <span class="s">&#39;SecureString&#39;</span> <span class="p">-IfPresent</span>
+        }
+
+        <span class="k">Require</span> <span class="s">&#39;OData.typeProperties.servicePrincipalEmbeddedCertPassword.type is not SecureString&#39;</span> {
+            <span class="k">Field</span> OData.typeProperties.servicePrincipalEmbeddedCertPassword.type | <span class="k">Must</span> <span class="p">-Not</span> <span class="p">-Be</span> <span class="s">&#39;SecureString&#39;</span> <span class="p">-IfPresent</span>
+        }
+
+        <span class="k">Require</span> <span class="s">&#39;Sftp.typeProperties.privateKeyContent.type is not SecureString&#39;</span> {
+            <span class="k">Field</span> Sftp.typeProperties.privateKeyContent.type | <span class="k">Must</span> <span class="p">-Not</span> <span class="p">-Be</span> <span class="s">&#39;SecureString&#39;</span> <span class="p">-IfPresent</span>
+        }
+
+        <span class="k">Require</span> <span class="s">&#39;Sftp.typeProperties.passPhrase.type is not SecureString&#39;</span> {
+            <span class="k">Field</span> Sftp.typeProperties.passPhrase.type | <span class="k">Must</span> <span class="p">-Not</span> <span class="p">-Be</span> <span class="s">&#39;SecureString&#39;</span> <span class="p">-IfPresent</span>
+        }
+
+        <span class="k">Require</span> <span class="s">&#39;Salesforce.typeProperties.securityToken.type is not SecureString&#39;</span> {
+            <span class="k">Field</span> Salesforce.typeProperties.securityToken.type | <span class="k">Must</span> <span class="p">-Not</span> <span class="p">-Be</span> <span class="s">&#39;SecureString&#39;</span> <span class="p">-IfPresent</span>
+        }
+    }
+
+    <span class="k">Effect</span> (<span class="k">Param</span> Effect)
+}</code></pre></div>
+</div>
+<p class="source">Source: <a href="https://github.com/Azure/AzPolicyFactory/blob/12ca5a90a26cf667fa34ce9bb26252c1755e037b/policyDefinitions/data-factory/pol-audit-deny-adf-linked-services-should-use-key-vault.json">policyDefinitions/data-factory/pol-audit-deny-adf-linked-services-should-use-key-vault.json</a> in Azure/AzPolicyFactory, under the <a href="../../notices/">MIT licence</a>.</p>
+
+</main>
+<footer>
+  <div class="wrap">
+    <span>Converted by Bylaw 0.11.0-beta from AzPolicyFactory at <a href="https://github.com/Azure/AzPolicyFactory/tree/12ca5a90a26cf667fa34ce9bb26252c1755e037b">12ca5a9</a>.</span>
+    <span><a href="../../notices/">Notices</a> · Bylaw is free and open source under the MIT licence.</span>
+  </div>
+</footer>
+</body>
+</html>

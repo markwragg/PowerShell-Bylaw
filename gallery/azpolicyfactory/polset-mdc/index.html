@@ -1,0 +1,1307 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; connect-src 'self'; base-uri 'none'; form-action 'none'">
+<title>Microsoft Defender for Cloud Policy Initiative · Bylaw conversion gallery</title>
+<meta name="description" content="This initiative includes policies that address the security controls for Microsoft Defender for Cloud.">
+<link rel="icon" type="image/png" href="../../bylaw-logo.png">
+<link rel="stylesheet" href="../../gallery.css">
+</head>
+<body>
+<header class="top">
+  <div class="wrap">
+    <a class="brand" href="../../../"><img src="../../bylaw-logo.png" alt="">Bylaw</a>
+    <nav class="links">
+      <a href="../../">Gallery</a>
+      <a href="../../coverage/">Coverage</a>
+      <a href="../../../latest/">Documentation</a>
+    </nav>
+  </div>
+</header>
+<main class="wrap">
+<p class="crumbs"><a href="../../">Gallery</a> &rsaquo; <a href="../../categories/defender-for-cloud/">Defender for Cloud</a> &rsaquo; AzPolicyFactory</p>
+<h1>Microsoft Defender for Cloud Policy Initiative</h1>
+<p class="badges"><span class="badge status-failed">Breaks a Bylaw check</span> <span class="badge">Initiative</span> <span class="badge">Version 1.1.0</span></p>
+<div class="description"><p>This initiative includes policies that address the security controls for Microsoft Defender for Cloud.</p></div>
+<section class="outcome">
+<p>This initiative breaks a Bylaw check, so <code>ConvertTo-Bylaw</code> can't convert it as it is:</p><ul class="reasons">
+<li><a href="https://bylaw.cloud/0.11/reference/Diagnostics-BYL6xxx/#byl6013">BYL6013</a> The definition breaks a Bylaw check, so ConvertTo-Bylaw can&#39;t convert it as it is: <a href="https://bylaw.cloud/0.11/reference/Diagnostics-BYL3xxx/#byl3111">BYL3111</a> at properties.policyDefinitions[0].policyDefinitionId: policyDefinitionId &#39;{policyLocationResourceId}/providers/Microsoft.Authorization/policyDefinitions/pol-deploy-defender-cspm&#39; is not a policy definition ID. Azure needs /providers/Microsoft.Authorization/policyDefinitions/&lt;name&gt;, optionally after a management group or subscription scope. If {policyLocationResourceId} is a token your deployment replaces, replace it before converting. <a href="https://bylaw.cloud/0.11/reference/Diagnostics-BYL3xxx/#byl3111">BYL3111</a> at properties.policyDefinitions[1].policyDefinitionId: policyDefinitionId &#39;{policyLocationResourceId}/providers/Microsoft.Authorization/policyDefinitions/pol-deploy-defender-server&#39; is not a policy definition ID. Azure needs /providers/Microsoft.Authorization/policyDefinitions/&lt;name&gt;, optionally after a management group or subscription scope. If {policyLocationResourceId} is a token your deployment replaces, replace it before converting. <a href="https://bylaw.cloud/0.11/reference/Diagnostics-BYL3xxx/#byl3111">BYL3111</a> at properties.policyDefinitions[2].policyDefinitionId: policyDefinitionId &#39;{policyLocationResourceId}/providers/Microsoft.Authorization/policyDefinitions/pol-deploy-defender-container&#39; is not a policy definition ID. Azure needs /providers/Microsoft.Authorization/policyDefinitions/&lt;name&gt;, optionally after a management group or subscription scope. If {policyLocationResourceId} is a token your deployment replaces, replace it before converting.</li>
+</ul>
+</section>
+<div class="panels">
+<div class="panel"><div class="label"><strong>Azure Policy JSON</strong><span>polset-mdc.json &middot; 1246 lines</span></div><pre><code>{
+  <span class="y">&quot;name&quot;</span>: <span class="s">&quot;polset-mdc&quot;</span>,
+  <span class="y">&quot;properties&quot;</span>: {
+    <span class="y">&quot;displayName&quot;</span>: <span class="s">&quot;Microsoft Defender for Cloud Policy Initiative&quot;</span>,
+    <span class="y">&quot;description&quot;</span>: <span class="s">&quot;This initiative includes policies that address the security controls for Microsoft Defender for Cloud.&quot;</span>,
+    <span class="y">&quot;metadata&quot;</span>: {
+      <span class="y">&quot;category&quot;</span>: <span class="s">&quot;Defender for Cloud&quot;</span>,
+      <span class="y">&quot;version&quot;</span>: <span class="s">&quot;1.1.0&quot;</span>,
+      <span class="y">&quot;preview&quot;</span>: <span class="l">false</span>,
+      <span class="y">&quot;deprecated&quot;</span>: <span class="l">false</span>
+    },
+    <span class="y">&quot;parameters&quot;</span>: {
+      <span class="y">&quot;MDC-001_effect&quot;</span>: {
+        <span class="y">&quot;type&quot;</span>: <span class="s">&quot;string&quot;</span>,
+        <span class="y">&quot;metadata&quot;</span>: {
+          <span class="y">&quot;displayName&quot;</span>: <span class="s">&quot;MDC-001 Effect: Enable Defender CSPM plan&quot;</span>,
+          <span class="y">&quot;description&quot;</span>: <span class="s">&quot;MDC-001 Effect: Enable or disable the execution of the policy&quot;</span>
+        },
+        <span class="y">&quot;allowedValues&quot;</span>: [
+          <span class="s">&quot;DeployIfNotExists&quot;</span>,
+          <span class="s">&quot;Disabled&quot;</span>
+        ],
+        <span class="y">&quot;defaultValue&quot;</span>: <span class="s">&quot;DeployIfNotExists&quot;</span>
+      },
+      <span class="y">&quot;MDC-001_pricingTier&quot;</span>: {
+        <span class="y">&quot;type&quot;</span>: <span class="s">&quot;string&quot;</span>,
+        <span class="y">&quot;metadata&quot;</span>: {
+          <span class="y">&quot;displayName&quot;</span>: <span class="s">&quot;MDC-001: Defender CSPM pricing tier&quot;</span>,
+          <span class="y">&quot;description&quot;</span>: <span class="s">&quot;MDC-001: Standard enables Defender CSPM, Free disables it&quot;</span>
+        },
+        <span class="y">&quot;allowedValues&quot;</span>: [
+          <span class="s">&quot;Standard&quot;</span>,
+          <span class="s">&quot;Free&quot;</span>
+        ],
+        <span class="y">&quot;defaultValue&quot;</span>: <span class="s">&quot;Standard&quot;</span>
+      },
+      <span class="y">&quot;MDC-002_effect&quot;</span>: {
+        <span class="y">&quot;type&quot;</span>: <span class="s">&quot;string&quot;</span>,
+        <span class="y">&quot;metadata&quot;</span>: {
+          <span class="y">&quot;displayName&quot;</span>: <span class="s">&quot;MDC-002 Effect: Enable Defender for Servers&quot;</span>,
+          <span class="y">&quot;description&quot;</span>: <span class="s">&quot;MDC-002 Effect: Enable or disable the execution of the policy&quot;</span>
+        },
+        <span class="y">&quot;allowedValues&quot;</span>: [
+          <span class="s">&quot;DeployIfNotExists&quot;</span>,
+          <span class="s">&quot;Disabled&quot;</span>
+        ],
+        <span class="y">&quot;defaultValue&quot;</span>: <span class="s">&quot;DeployIfNotExists&quot;</span>
+      },
+      <span class="y">&quot;MDC-002_subPlan&quot;</span>: {
+        <span class="y">&quot;type&quot;</span>: <span class="s">&quot;String&quot;</span>,
+        <span class="y">&quot;metadata&quot;</span>: {
+          <span class="y">&quot;displayName&quot;</span>: <span class="s">&quot;MDC-002: Defender for Servers plan&quot;</span>,
+          <span class="y">&quot;description&quot;</span>: <span class="s">&quot;MDC-002: Select a Defender for Servers plan&quot;</span>
+        },
+        <span class="y">&quot;allowedValues&quot;</span>: [
+          <span class="s">&quot;P1&quot;</span>,
+          <span class="s">&quot;P2&quot;</span>
+        ],
+        <span class="y">&quot;defaultValue&quot;</span>: <span class="s">&quot;P2&quot;</span>
+      },
+      <span class="y">&quot;MDC-002_pricingTier&quot;</span>: {
+        <span class="y">&quot;type&quot;</span>: <span class="s">&quot;string&quot;</span>,
+        <span class="y">&quot;metadata&quot;</span>: {
+          <span class="y">&quot;displayName&quot;</span>: <span class="s">&quot;MDC-002: Defender for Servers pricing tier&quot;</span>,
+          <span class="y">&quot;description&quot;</span>: <span class="s">&quot;MDC-002: Standard enables Defender for Servers, Free disables it&quot;</span>
+        },
+        <span class="y">&quot;allowedValues&quot;</span>: [
+          <span class="s">&quot;Standard&quot;</span>,
+          <span class="s">&quot;Free&quot;</span>
+        ],
+        <span class="y">&quot;defaultValue&quot;</span>: <span class="s">&quot;Standard&quot;</span>
+      },
+      <span class="y">&quot;MDC-003_effect&quot;</span>: {
+        <span class="y">&quot;type&quot;</span>: <span class="s">&quot;string&quot;</span>,
+        <span class="y">&quot;metadata&quot;</span>: {
+          <span class="y">&quot;displayName&quot;</span>: <span class="s">&quot;MDC-003 Effect: Enable Defender for Containers&quot;</span>,
+          <span class="y">&quot;description&quot;</span>: <span class="s">&quot;MDC-003 Effect: Enable or disable the execution of the policy&quot;</span>
+        },
+        <span class="y">&quot;allowedValues&quot;</span>: [
+          <span class="s">&quot;DeployIfNotExists&quot;</span>,
+          <span class="s">&quot;Disabled&quot;</span>
+        ],
+        <span class="y">&quot;defaultValue&quot;</span>: <span class="s">&quot;DeployIfNotExists&quot;</span>
+      },
+      <span class="y">&quot;MDC-003_pricingTier&quot;</span>: {
+        <span class="y">&quot;type&quot;</span>: <span class="s">&quot;string&quot;</span>,
+        <span class="y">&quot;metadata&quot;</span>: {
+          <span class="y">&quot;displayName&quot;</span>: <span class="s">&quot;MDC-003: Defender for Containers pricing tier&quot;</span>,
+          <span class="y">&quot;description&quot;</span>: <span class="s">&quot;MDC-003: Standard enables Defender for Containers, Free disables it&quot;</span>
+        },
+        <span class="y">&quot;allowedValues&quot;</span>: [
+          <span class="s">&quot;Standard&quot;</span>,
+          <span class="s">&quot;Free&quot;</span>
+        ],
+        <span class="y">&quot;defaultValue&quot;</span>: <span class="s">&quot;Standard&quot;</span>
+      },
+      <span class="y">&quot;MDC-004_effect&quot;</span>: {
+        <span class="y">&quot;type&quot;</span>: <span class="s">&quot;string&quot;</span>,
+        <span class="y">&quot;defaultValue&quot;</span>: <span class="s">&quot;DeployIfNotExists&quot;</span>,
+        <span class="y">&quot;metadata&quot;</span>: {
+          <span class="y">&quot;displayName&quot;</span>: <span class="s">&quot;MDC-004 Effect: Enable Defender for Key Vault&quot;</span>,
+          <span class="y">&quot;description&quot;</span>: <span class="s">&quot;MDC-004 Effect: Enable or disable the execution of the policy&quot;</span>
+        },
+        <span class="y">&quot;allowedValues&quot;</span>: [
+          <span class="s">&quot;DeployIfNotExists&quot;</span>,
+          <span class="s">&quot;Disabled&quot;</span>
+        ]
+      },
+      <span class="y">&quot;MDC-004_subPlan&quot;</span>: {
+        <span class="y">&quot;type&quot;</span>: <span class="s">&quot;String&quot;</span>,
+        <span class="y">&quot;metadata&quot;</span>: {
+          <span class="y">&quot;displayName&quot;</span>: <span class="s">&quot;MDC-004: Defender for Key Vault plan&quot;</span>,
+          <span class="y">&quot;description&quot;</span>: <span class="s">&quot;MDC-004: Select a Defender for Key Vault plan. PerTransaction plan is deprecated, use PerKeyVault instead.&quot;</span>
+        },
+        <span class="y">&quot;allowedValues&quot;</span>: [
+          <span class="s">&quot;PerTransaction&quot;</span>,
+          <span class="s">&quot;PerKeyVault&quot;</span>
+        ],
+        <span class="y">&quot;defaultValue&quot;</span>: <span class="s">&quot;PerKeyVault&quot;</span>
+      },
+      <span class="y">&quot;MDC-004_pricingTier&quot;</span>: {
+        <span class="y">&quot;type&quot;</span>: <span class="s">&quot;string&quot;</span>,
+        <span class="y">&quot;metadata&quot;</span>: {
+          <span class="y">&quot;displayName&quot;</span>: <span class="s">&quot;MDC-004: Defender for Key Vault pricing tier&quot;</span>,
+          <span class="y">&quot;description&quot;</span>: <span class="s">&quot;MDC-004: Standard enables Defender for Key Vault, Free disables it&quot;</span>
+        },
+        <span class="y">&quot;allowedValues&quot;</span>: [
+          <span class="s">&quot;Standard&quot;</span>,
+          <span class="s">&quot;Free&quot;</span>
+        ],
+        <span class="y">&quot;defaultValue&quot;</span>: <span class="s">&quot;Standard&quot;</span>
+      },
+      <span class="y">&quot;MDC-005_effect&quot;</span>: {
+        <span class="y">&quot;type&quot;</span>: <span class="s">&quot;string&quot;</span>,
+        <span class="y">&quot;defaultValue&quot;</span>: <span class="s">&quot;DeployIfNotExists&quot;</span>,
+        <span class="y">&quot;metadata&quot;</span>: {
+          <span class="y">&quot;displayName&quot;</span>: <span class="s">&quot;MDC-005 Effect: Enable Defender for Azure Resource Manager&quot;</span>,
+          <span class="y">&quot;description&quot;</span>: <span class="s">&quot;MDC-005 Effect: Enable or disable the execution of the policy&quot;</span>
+        },
+        <span class="y">&quot;allowedValues&quot;</span>: [
+          <span class="s">&quot;DeployIfNotExists&quot;</span>,
+          <span class="s">&quot;Disabled&quot;</span>
+        ]
+      },
+      <span class="y">&quot;MDC-005_subPlan&quot;</span>: {
+        <span class="y">&quot;type&quot;</span>: <span class="s">&quot;String&quot;</span>,
+        <span class="y">&quot;metadata&quot;</span>: {
+          <span class="y">&quot;displayName&quot;</span>: <span class="s">&quot;MDC-005: Defender for Azure Resource Manager plan&quot;</span>,
+          <span class="y">&quot;description&quot;</span>: <span class="s">&quot;MDC-005: Select a Defender for Azure Resource Manager plan.  PerApiCall plan is deprecated, use PerSubscription instead.&quot;</span>
+        },
+        <span class="y">&quot;allowedValues&quot;</span>: [
+          <span class="s">&quot;PerApiCall&quot;</span>,
+          <span class="s">&quot;PerSubscription&quot;</span>
+        ],
+        <span class="y">&quot;defaultValue&quot;</span>: <span class="s">&quot;PerSubscription&quot;</span>
+      },
+      <span class="y">&quot;MDC-005_pricingTier&quot;</span>: {
+        <span class="y">&quot;type&quot;</span>: <span class="s">&quot;string&quot;</span>,
+        <span class="y">&quot;metadata&quot;</span>: {
+          <span class="y">&quot;displayName&quot;</span>: <span class="s">&quot;MDC-005: Defender for Azure Resource Manager pricing tier&quot;</span>,
+          <span class="y">&quot;description&quot;</span>: <span class="s">&quot;MDC-005: Standard enables Defender for Azure Resource Manager, Free disables it&quot;</span>
+        },
+        <span class="y">&quot;allowedValues&quot;</span>: [
+          <span class="s">&quot;Standard&quot;</span>,
+          <span class="s">&quot;Free&quot;</span>
+        ],
+        <span class="y">&quot;defaultValue&quot;</span>: <span class="s">&quot;Standard&quot;</span>
+      },
+      <span class="y">&quot;MDC-006_effect&quot;</span>: {
+        <span class="y">&quot;type&quot;</span>: <span class="s">&quot;string&quot;</span>,
+        <span class="y">&quot;defaultValue&quot;</span>: <span class="s">&quot;DeployIfNotExists&quot;</span>,
+        <span class="y">&quot;metadata&quot;</span>: {
+          <span class="y">&quot;displayName&quot;</span>: <span class="s">&quot;MDC-006 Effect: Enable Defender for Storage&quot;</span>,
+          <span class="y">&quot;description&quot;</span>: <span class="s">&quot;MDC-006 Effect: Enable or disable the execution of the policy&quot;</span>
+        },
+        <span class="y">&quot;allowedValues&quot;</span>: [
+          <span class="s">&quot;DeployIfNotExists&quot;</span>,
+          <span class="s">&quot;Disabled&quot;</span>
+        ]
+      },
+      <span class="y">&quot;MDC-006_pricingTier&quot;</span>: {
+        <span class="y">&quot;type&quot;</span>: <span class="s">&quot;string&quot;</span>,
+        <span class="y">&quot;metadata&quot;</span>: {
+          <span class="y">&quot;displayName&quot;</span>: <span class="s">&quot;MDC-006: Defender for Storage pricing tier&quot;</span>,
+          <span class="y">&quot;description&quot;</span>: <span class="s">&quot;MDC-006: Standard enables Defender for Storage, Free disables it&quot;</span>
+        },
+        <span class="y">&quot;allowedValues&quot;</span>: [
+          <span class="s">&quot;Standard&quot;</span>,
+          <span class="s">&quot;Free&quot;</span>
+        ],
+        <span class="y">&quot;defaultValue&quot;</span>: <span class="s">&quot;Standard&quot;</span>
+      },
+      <span class="y">&quot;MDC-007_effect&quot;</span>: {
+        <span class="y">&quot;type&quot;</span>: <span class="s">&quot;string&quot;</span>,
+        <span class="y">&quot;defaultValue&quot;</span>: <span class="s">&quot;DeployIfNotExists&quot;</span>,
+        <span class="y">&quot;metadata&quot;</span>: {
+          <span class="y">&quot;displayName&quot;</span>: <span class="s">&quot;MDC-007 Effect: Enable Defender for Azure SQL Database&quot;</span>,
+          <span class="y">&quot;description&quot;</span>: <span class="s">&quot;MDC-007 Effect: Enable or disable the execution of the policy&quot;</span>
+        },
+        <span class="y">&quot;allowedValues&quot;</span>: [
+          <span class="s">&quot;DeployIfNotExists&quot;</span>,
+          <span class="s">&quot;Disabled&quot;</span>
+        ]
+      },
+      <span class="y">&quot;MDC-007_pricingTier&quot;</span>: {
+        <span class="y">&quot;type&quot;</span>: <span class="s">&quot;string&quot;</span>,
+        <span class="y">&quot;metadata&quot;</span>: {
+          <span class="y">&quot;displayName&quot;</span>: <span class="s">&quot;MDC-007: Defender for Azure SQL Database pricing tier&quot;</span>,
+          <span class="y">&quot;description&quot;</span>: <span class="s">&quot;MDC-007: Standard enables Defender for Azure SQL Database, Free disables it&quot;</span>
+        },
+        <span class="y">&quot;allowedValues&quot;</span>: [
+          <span class="s">&quot;Standard&quot;</span>,
+          <span class="s">&quot;Free&quot;</span>
+        ],
+        <span class="y">&quot;defaultValue&quot;</span>: <span class="s">&quot;Standard&quot;</span>
+      },
+      <span class="y">&quot;MDC-008_effect&quot;</span>: {
+        <span class="y">&quot;type&quot;</span>: <span class="s">&quot;string&quot;</span>,
+        <span class="y">&quot;defaultValue&quot;</span>: <span class="s">&quot;DeployIfNotExists&quot;</span>,
+        <span class="y">&quot;metadata&quot;</span>: {
+          <span class="y">&quot;displayName&quot;</span>: <span class="s">&quot;MDC-008 Effect: Enable Defender for SQL servers on machines&quot;</span>,
+          <span class="y">&quot;description&quot;</span>: <span class="s">&quot;MDC-008 Effect: Enable or disable the execution of the policy&quot;</span>
+        },
+        <span class="y">&quot;allowedValues&quot;</span>: [
+          <span class="s">&quot;DeployIfNotExists&quot;</span>,
+          <span class="s">&quot;Disabled&quot;</span>
+        ]
+      },
+      <span class="y">&quot;MDC-008_pricingTier&quot;</span>: {
+        <span class="y">&quot;type&quot;</span>: <span class="s">&quot;string&quot;</span>,
+        <span class="y">&quot;metadata&quot;</span>: {
+          <span class="y">&quot;displayName&quot;</span>: <span class="s">&quot;MDC-008: Defender for SQL servers on machines pricing tier&quot;</span>,
+          <span class="y">&quot;description&quot;</span>: <span class="s">&quot;MDC-008: Standard enables Defender for SQL servers on machines, Free disables it&quot;</span>
+        },
+        <span class="y">&quot;allowedValues&quot;</span>: [
+          <span class="s">&quot;Standard&quot;</span>,
+          <span class="s">&quot;Free&quot;</span>
+        ],
+        <span class="y">&quot;defaultValue&quot;</span>: <span class="s">&quot;Standard&quot;</span>
+      },
+      <span class="y">&quot;MDC-009_effect&quot;</span>: {
+        <span class="y">&quot;type&quot;</span>: <span class="s">&quot;string&quot;</span>,
+        <span class="y">&quot;defaultValue&quot;</span>: <span class="s">&quot;DeployIfNotExists&quot;</span>,
+        <span class="y">&quot;metadata&quot;</span>: {
+          <span class="y">&quot;displayName&quot;</span>: <span class="s">&quot;MDC-009 Effect: Enable Defender for Open Source relational database&quot;</span>,
+          <span class="y">&quot;description&quot;</span>: <span class="s">&quot;MDC-009 Effect: Enable or disable the execution of the policy&quot;</span>
+        },
+        <span class="y">&quot;allowedValues&quot;</span>: [
+          <span class="s">&quot;DeployIfNotExists&quot;</span>,
+          <span class="s">&quot;Disabled&quot;</span>
+        ]
+      },
+      <span class="y">&quot;MDC-009_pricingTier&quot;</span>: {
+        <span class="y">&quot;type&quot;</span>: <span class="s">&quot;string&quot;</span>,
+        <span class="y">&quot;metadata&quot;</span>: {
+          <span class="y">&quot;displayName&quot;</span>: <span class="s">&quot;MDC-009: Defender for Open Source relational database pricing tier&quot;</span>,
+          <span class="y">&quot;description&quot;</span>: <span class="s">&quot;MDC-009: Standard enables Defender for Open Source relational database, Free disables it&quot;</span>
+        },
+        <span class="y">&quot;allowedValues&quot;</span>: [
+          <span class="s">&quot;Standard&quot;</span>,
+          <span class="s">&quot;Free&quot;</span>
+        ],
+        <span class="y">&quot;defaultValue&quot;</span>: <span class="s">&quot;Standard&quot;</span>
+      },
+      <span class="y">&quot;MDC-010_effect&quot;</span>: {
+        <span class="y">&quot;type&quot;</span>: <span class="s">&quot;string&quot;</span>,
+        <span class="y">&quot;defaultValue&quot;</span>: <span class="s">&quot;DeployIfNotExists&quot;</span>,
+        <span class="y">&quot;metadata&quot;</span>: {
+          <span class="y">&quot;displayName&quot;</span>: <span class="s">&quot;MDC-010 Effect: Enable Defender for Azure Cosmos DB&quot;</span>,
+          <span class="y">&quot;description&quot;</span>: <span class="s">&quot;MDC-010 Effect: Enable or disable the execution of the policy&quot;</span>
+        },
+        <span class="y">&quot;allowedValues&quot;</span>: [
+          <span class="s">&quot;DeployIfNotExists&quot;</span>,
+          <span class="s">&quot;Disabled&quot;</span>
+        ]
+      },
+      <span class="y">&quot;MDC-010_pricingTier&quot;</span>: {
+        <span class="y">&quot;type&quot;</span>: <span class="s">&quot;string&quot;</span>,
+        <span class="y">&quot;metadata&quot;</span>: {
+          <span class="y">&quot;displayName&quot;</span>: <span class="s">&quot;MDC-010: Defender for Azure Cosmos DB pricing tier&quot;</span>,
+          <span class="y">&quot;description&quot;</span>: <span class="s">&quot;MDC-010: Standard enables Defender for Azure Cosmos DB, Free disables it&quot;</span>
+        },
+        <span class="y">&quot;allowedValues&quot;</span>: [
+          <span class="s">&quot;Standard&quot;</span>,
+          <span class="s">&quot;Free&quot;</span>
+        ],
+        <span class="y">&quot;defaultValue&quot;</span>: <span class="s">&quot;Standard&quot;</span>
+      },
+      <span class="y">&quot;MDC-011_effect&quot;</span>: {
+        <span class="y">&quot;type&quot;</span>: <span class="s">&quot;string&quot;</span>,
+        <span class="y">&quot;defaultValue&quot;</span>: <span class="s">&quot;DeployIfNotExists&quot;</span>,
+        <span class="y">&quot;metadata&quot;</span>: {
+          <span class="y">&quot;displayName&quot;</span>: <span class="s">&quot;MDC-011 Effect: Enable Defender for Azure App Service&quot;</span>,
+          <span class="y">&quot;description&quot;</span>: <span class="s">&quot;MDC-011 Effect: Enable or disable the execution of the policy&quot;</span>
+        },
+        <span class="y">&quot;allowedValues&quot;</span>: [
+          <span class="s">&quot;DeployIfNotExists&quot;</span>,
+          <span class="s">&quot;Disabled&quot;</span>
+        ]
+      },
+      <span class="y">&quot;MDC-011_pricingTier&quot;</span>: {
+        <span class="y">&quot;type&quot;</span>: <span class="s">&quot;string&quot;</span>,
+        <span class="y">&quot;metadata&quot;</span>: {
+          <span class="y">&quot;displayName&quot;</span>: <span class="s">&quot;MDC-011: Defender for Azure App Service pricing tier&quot;</span>,
+          <span class="y">&quot;description&quot;</span>: <span class="s">&quot;MDC-011: Standard enables Defender for Azure App Service, Free disables it&quot;</span>
+        },
+        <span class="y">&quot;allowedValues&quot;</span>: [
+          <span class="s">&quot;Standard&quot;</span>,
+          <span class="s">&quot;Free&quot;</span>
+        ],
+        <span class="y">&quot;defaultValue&quot;</span>: <span class="s">&quot;Standard&quot;</span>
+      },
+      <span class="y">&quot;MDC-012_effect&quot;</span>: {
+        <span class="y">&quot;type&quot;</span>: <span class="s">&quot;string&quot;</span>,
+        <span class="y">&quot;defaultValue&quot;</span>: <span class="s">&quot;DeployIfNotExists&quot;</span>,
+        <span class="y">&quot;metadata&quot;</span>: {
+          <span class="y">&quot;displayName&quot;</span>: <span class="s">&quot;MDC-012 Effect: Enable Defender for Azure AI Service&quot;</span>,
+          <span class="y">&quot;description&quot;</span>: <span class="s">&quot;MDC-012 Effect: Enable or disable the execution of the policy&quot;</span>
+        },
+        <span class="y">&quot;allowedValues&quot;</span>: [
+          <span class="s">&quot;DeployIfNotExists&quot;</span>,
+          <span class="s">&quot;Disabled&quot;</span>
+        ]
+      },
+      <span class="y">&quot;MDC-012_pricingTier&quot;</span>: {
+        <span class="y">&quot;type&quot;</span>: <span class="s">&quot;string&quot;</span>,
+        <span class="y">&quot;metadata&quot;</span>: {
+          <span class="y">&quot;displayName&quot;</span>: <span class="s">&quot;MDC-012: Defender for Azure AI Service pricing tier&quot;</span>,
+          <span class="y">&quot;description&quot;</span>: <span class="s">&quot;MDC-012: Standard enables Defender for Azure AI Service, Free disables it&quot;</span>
+        },
+        <span class="y">&quot;allowedValues&quot;</span>: [
+          <span class="s">&quot;Standard&quot;</span>,
+          <span class="s">&quot;Free&quot;</span>
+        ],
+        <span class="y">&quot;defaultValue&quot;</span>: <span class="s">&quot;Standard&quot;</span>
+      },
+      <span class="y">&quot;MDC-013_effect&quot;</span>: {
+        <span class="y">&quot;type&quot;</span>: <span class="s">&quot;string&quot;</span>,
+        <span class="y">&quot;defaultValue&quot;</span>: <span class="s">&quot;DeployIfNotExists&quot;</span>,
+        <span class="y">&quot;metadata&quot;</span>: {
+          <span class="y">&quot;displayName&quot;</span>: <span class="s">&quot;MDC-013 Effect: Enable Defender for APIs&quot;</span>,
+          <span class="y">&quot;description&quot;</span>: <span class="s">&quot;MDC-013 Effect: Enable or disable the execution of the policy&quot;</span>
+        },
+        <span class="y">&quot;allowedValues&quot;</span>: [
+          <span class="s">&quot;DeployIfNotExists&quot;</span>,
+          <span class="s">&quot;Disabled&quot;</span>
+        ]
+      },
+      <span class="y">&quot;MDC-013_subPlan&quot;</span>: {
+        <span class="y">&quot;type&quot;</span>: <span class="s">&quot;string&quot;</span>,
+        <span class="y">&quot;metadata&quot;</span>: {
+          <span class="y">&quot;displayName&quot;</span>: <span class="s">&quot;MDC-013: Defender for API plans&quot;</span>,
+          <span class="y">&quot;description&quot;</span>: <span class="s">&quot;MDC-013: Select a Defender for API plan&quot;</span>
+        },
+        <span class="y">&quot;allowedValues&quot;</span>: [
+          <span class="s">&quot;P1&quot;</span>,
+          <span class="s">&quot;P2&quot;</span>,
+          <span class="s">&quot;P3&quot;</span>,
+          <span class="s">&quot;P4&quot;</span>,
+          <span class="s">&quot;P5&quot;</span>
+        ],
+        <span class="y">&quot;defaultValue&quot;</span>: <span class="s">&quot;P1&quot;</span>
+      },
+      <span class="y">&quot;MDC-013_pricingTier&quot;</span>: {
+        <span class="y">&quot;type&quot;</span>: <span class="s">&quot;string&quot;</span>,
+        <span class="y">&quot;metadata&quot;</span>: {
+          <span class="y">&quot;displayName&quot;</span>: <span class="s">&quot;MDC-013: Defender for APIs pricing tier&quot;</span>,
+          <span class="y">&quot;description&quot;</span>: <span class="s">&quot;MDC-013: Standard enables Defender for APIs, Free disables it&quot;</span>
+        },
+        <span class="y">&quot;allowedValues&quot;</span>: [
+          <span class="s">&quot;Standard&quot;</span>,
+          <span class="s">&quot;Free&quot;</span>
+        ],
+        <span class="y">&quot;defaultValue&quot;</span>: <span class="s">&quot;Standard&quot;</span>
+      },
+      <span class="y">&quot;MDC-014_effect&quot;</span>: {
+        <span class="y">&quot;type&quot;</span>: <span class="s">&quot;string&quot;</span>,
+        <span class="y">&quot;defaultValue&quot;</span>: <span class="s">&quot;DeployIfNotExists&quot;</span>,
+        <span class="y">&quot;metadata&quot;</span>: {
+          <span class="y">&quot;displayName&quot;</span>: <span class="s">&quot;MDC-014 Effect: Configure Continuous Export to Log Analytics for Microsoft Defender for Cloud&quot;</span>,
+          <span class="y">&quot;description&quot;</span>: <span class="s">&quot;MDC-014 Effect: Enable or disable the execution of the policy&quot;</span>
+        },
+        <span class="y">&quot;allowedValues&quot;</span>: [
+          <span class="s">&quot;DeployIfNotExists&quot;</span>,
+          <span class="s">&quot;Disabled&quot;</span>
+        ]
+      },
+      <span class="y">&quot;MDC-014_automationName&quot;</span>: {
+        <span class="y">&quot;type&quot;</span>: <span class="s">&quot;String&quot;</span>,
+        <span class="y">&quot;metadata&quot;</span>: {
+          <span class="y">&quot;displayName&quot;</span>: <span class="s">&quot;MDC-014: Automation name&quot;</span>,
+          <span class="y">&quot;description&quot;</span>: <span class="s">&quot;MDC-014: The name of the Defender for Cloud continuous export configuration.&quot;</span>
+        },
+        <span class="y">&quot;defaultValue&quot;</span>: <span class="s">&quot;ExportToWorkspace&quot;</span>
+      },
+      <span class="y">&quot;MDC-014_resourceGroupName&quot;</span>: {
+        <span class="y">&quot;type&quot;</span>: <span class="s">&quot;String&quot;</span>,
+        <span class="y">&quot;metadata&quot;</span>: {
+          <span class="y">&quot;displayName&quot;</span>: <span class="s">&quot;MDC-014: Resource group name&quot;</span>,
+          <span class="y">&quot;description&quot;</span>: <span class="s">&quot;MDC-014: The resource group name where the export configuration will reside.&quot;</span>
+        }
+      },
+      <span class="y">&quot;MDC-014_location&quot;</span>: {
+        <span class="y">&quot;type&quot;</span>: <span class="s">&quot;String&quot;</span>,
+        <span class="y">&quot;metadata&quot;</span>: {
+          <span class="y">&quot;displayName&quot;</span>: <span class="s">&quot;MDC-014: Location&quot;</span>,
+          <span class="y">&quot;description&quot;</span>: <span class="s">&quot;MDC-014: The location where the resource group and the export configuration are created.&quot;</span>,
+          <span class="y">&quot;strongType&quot;</span>: <span class="s">&quot;location&quot;</span>
+        },
+        <span class="y">&quot;defaultValue&quot;</span>: <span class="s">&quot;australiaeast&quot;</span>
+      },
+      <span class="y">&quot;MDC-014_logAnalyticsWorkspaceId&quot;</span>: {
+        <span class="y">&quot;type&quot;</span>: <span class="s">&quot;String&quot;</span>,
+        <span class="y">&quot;metadata&quot;</span>: {
+          <span class="y">&quot;displayName&quot;</span>: <span class="s">&quot;MDC-014: Log Analytics workspace&quot;</span>,
+          <span class="y">&quot;description&quot;</span>: <span class="s">&quot;MDC-014: The Log Analytics workspace where Defender for Cloud data will be exported.&quot;</span>,
+          <span class="y">&quot;strongType&quot;</span>: <span class="s">&quot;Microsoft.OperationalInsights/workspaces&quot;</span>
+        }
+      },
+      <span class="y">&quot;MDC-014_exportSecurityRecommendations&quot;</span>: {
+        <span class="y">&quot;type&quot;</span>: <span class="s">&quot;Boolean&quot;</span>,
+        <span class="y">&quot;metadata&quot;</span>: {
+          <span class="y">&quot;displayName&quot;</span>: <span class="s">&quot;MDC-014: Export security recommendations&quot;</span>,
+          <span class="y">&quot;description&quot;</span>: <span class="s">&quot;MDC-014: Export individual security recommendations with all categories and all severity levels.&quot;</span>
+        },
+        <span class="y">&quot;defaultValue&quot;</span>: <span class="l">true</span>
+      },
+      <span class="y">&quot;MDC-014_exportSecureScore&quot;</span>: {
+        <span class="y">&quot;type&quot;</span>: <span class="s">&quot;Boolean&quot;</span>,
+        <span class="y">&quot;metadata&quot;</span>: {
+          <span class="y">&quot;displayName&quot;</span>: <span class="s">&quot;MDC-014: Export secure score&quot;</span>,
+          <span class="y">&quot;description&quot;</span>: <span class="s">&quot;MDC-014: Export overall secure score and all secure score controls.&quot;</span>
+        },
+        <span class="y">&quot;defaultValue&quot;</span>: <span class="l">true</span>
+      },
+      <span class="y">&quot;MDC-014_exportSecurityAlerts&quot;</span>: {
+        <span class="y">&quot;type&quot;</span>: <span class="s">&quot;Boolean&quot;</span>,
+        <span class="y">&quot;metadata&quot;</span>: {
+          <span class="y">&quot;displayName&quot;</span>: <span class="s">&quot;MDC-014: Export security alerts&quot;</span>,
+          <span class="y">&quot;description&quot;</span>: <span class="s">&quot;MDC-014: Export all security alerts. Alerts are only exported as streaming updates.&quot;</span>
+        },
+        <span class="y">&quot;defaultValue&quot;</span>: <span class="l">true</span>
+      },
+      <span class="y">&quot;MDC-014_exportRegulatoryCompliance&quot;</span>: {
+        <span class="y">&quot;type&quot;</span>: <span class="s">&quot;Boolean&quot;</span>,
+        <span class="y">&quot;metadata&quot;</span>: {
+          <span class="y">&quot;displayName&quot;</span>: <span class="s">&quot;MDC-014: Export regulatory compliance&quot;</span>,
+          <span class="y">&quot;description&quot;</span>: <span class="s">&quot;MDC-014: Export all regulatory compliance assessments.&quot;</span>
+        },
+        <span class="y">&quot;defaultValue&quot;</span>: <span class="l">true</span>
+      },
+      <span class="y">&quot;MDC-014_exportSecurityAttackPaths&quot;</span>: {
+        <span class="y">&quot;type&quot;</span>: <span class="s">&quot;Boolean&quot;</span>,
+        <span class="y">&quot;metadata&quot;</span>: {
+          <span class="y">&quot;displayName&quot;</span>: <span class="s">&quot;MDC-014: Export security attack paths&quot;</span>,
+          <span class="y">&quot;description&quot;</span>: <span class="s">&quot;MDC-014: Export all security attack paths.&quot;</span>
+        },
+        <span class="y">&quot;defaultValue&quot;</span>: <span class="l">true</span>
+      },
+      <span class="y">&quot;MDC-014_exportStreamingUpdates&quot;</span>: {
+        <span class="y">&quot;type&quot;</span>: <span class="s">&quot;Boolean&quot;</span>,
+        <span class="y">&quot;metadata&quot;</span>: {
+          <span class="y">&quot;displayName&quot;</span>: <span class="s">&quot;MDC-014: Export frequency: streaming updates&quot;</span>,
+          <span class="y">&quot;description&quot;</span>: <span class="s">&quot;MDC-014: Export updates in real-time.&quot;</span>
+        },
+        <span class="y">&quot;defaultValue&quot;</span>: <span class="l">true</span>
+      },
+      <span class="y">&quot;MDC-014_exportSnapshots&quot;</span>: {
+        <span class="y">&quot;type&quot;</span>: <span class="s">&quot;Boolean&quot;</span>,
+        <span class="y">&quot;metadata&quot;</span>: {
+          <span class="y">&quot;displayName&quot;</span>: <span class="s">&quot;MDC-014: Export frequency: snapshots&quot;</span>,
+          <span class="y">&quot;description&quot;</span>: <span class="s">&quot;MDC-014: Export a weekly snapshot of the selected data types. Not supported for security alerts.&quot;</span>
+        },
+        <span class="y">&quot;defaultValue&quot;</span>: <span class="l">true</span>
+      },
+      <span class="y">&quot;evaluationDelay&quot;</span>: {
+        <span class="y">&quot;type&quot;</span>: <span class="s">&quot;string&quot;</span>,
+        <span class="y">&quot;metadata&quot;</span>: {
+          <span class="y">&quot;displayName&quot;</span>: <span class="s">&quot;Evaluation Delay&quot;</span>,
+          <span class="y">&quot;description&quot;</span>: <span class="s">&quot;Specifies when the existence of the related resources should be evaluated. The delay is only used for evaluations that are a result of a create or update resource request. Allowed values are AfterProvisioning, AfterProvisioningSuccess, AfterProvisioningFailure, or an ISO 8601 duration between 0 and 360 minutes.&quot;</span>
+        },
+        <span class="y">&quot;defaultValue&quot;</span>: <span class="s">&quot;AfterProvisioning&quot;</span>
+      },
+      <span class="y">&quot;isSensitiveDataDiscoveryEnabled&quot;</span>: {
+        <span class="y">&quot;type&quot;</span>: <span class="s">&quot;String&quot;</span>,
+        <span class="y">&quot;metadata&quot;</span>: {
+          <span class="y">&quot;displayName&quot;</span>: <span class="s">&quot;Sensitive Data Discovery Enabled&quot;</span>,
+          <span class="y">&quot;description&quot;</span>: <span class="s">&quot;Enable or disable the Sensitive Data Discovery add-on feature&quot;</span>
+        },
+        <span class="y">&quot;allowedValues&quot;</span>: [
+          <span class="s">&quot;true&quot;</span>,
+          <span class="s">&quot;false&quot;</span>
+        ],
+        <span class="y">&quot;defaultValue&quot;</span>: <span class="s">&quot;true&quot;</span>
+      },
+      <span class="y">&quot;isContainerRegistriesVulnerabilityAssessmentsEnabled&quot;</span>: {
+        <span class="y">&quot;type&quot;</span>: <span class="s">&quot;String&quot;</span>,
+        <span class="y">&quot;metadata&quot;</span>: {
+          <span class="y">&quot;displayName&quot;</span>: <span class="s">&quot;Container Registries Vulnerability Assessments Enabled&quot;</span>,
+          <span class="y">&quot;description&quot;</span>: <span class="s">&quot;Enable or disable the Container Registries Vulnerability Assessments add-on feature&quot;</span>
+        },
+        <span class="y">&quot;allowedValues&quot;</span>: [
+          <span class="s">&quot;true&quot;</span>,
+          <span class="s">&quot;false&quot;</span>
+        ],
+        <span class="y">&quot;defaultValue&quot;</span>: <span class="s">&quot;true&quot;</span>
+      },
+      <span class="y">&quot;isAgentlessDiscoveryForKubernetesEnabled&quot;</span>: {
+        <span class="y">&quot;type&quot;</span>: <span class="s">&quot;String&quot;</span>,
+        <span class="y">&quot;metadata&quot;</span>: {
+          <span class="y">&quot;displayName&quot;</span>: <span class="s">&quot;Agentless Discovery for Kubernetes Enabled&quot;</span>,
+          <span class="y">&quot;description&quot;</span>: <span class="s">&quot;Enable or disable the Agentless Discovery for Kubernetes add-on feature&quot;</span>
+        },
+        <span class="y">&quot;allowedValues&quot;</span>: [
+          <span class="s">&quot;true&quot;</span>,
+          <span class="s">&quot;false&quot;</span>
+        ],
+        <span class="y">&quot;defaultValue&quot;</span>: <span class="s">&quot;true&quot;</span>
+      },
+      <span class="y">&quot;isAgentlessVmScanningEnabled&quot;</span>: {
+        <span class="y">&quot;type&quot;</span>: <span class="s">&quot;String&quot;</span>,
+        <span class="y">&quot;metadata&quot;</span>: {
+          <span class="y">&quot;displayName&quot;</span>: <span class="s">&quot;Agentless VM Scanning Enabled&quot;</span>,
+          <span class="y">&quot;description&quot;</span>: <span class="s">&quot;Enable or disable the Agentless VM Scanning add-on feature&quot;</span>
+        },
+        <span class="y">&quot;allowedValues&quot;</span>: [
+          <span class="s">&quot;true&quot;</span>,
+          <span class="s">&quot;false&quot;</span>
+        ],
+        <span class="y">&quot;defaultValue&quot;</span>: <span class="s">&quot;true&quot;</span>
+      },
+      <span class="y">&quot;isEntraPermissionsManagementEnabled&quot;</span>: {
+        <span class="y">&quot;type&quot;</span>: <span class="s">&quot;String&quot;</span>,
+        <span class="y">&quot;metadata&quot;</span>: {
+          <span class="y">&quot;displayName&quot;</span>: <span class="s">&quot;Permissions Management Enabled&quot;</span>,
+          <span class="y">&quot;description&quot;</span>: <span class="s">&quot;Enable or disable the Permissions Management add-on feature&quot;</span>
+        },
+        <span class="y">&quot;allowedValues&quot;</span>: [
+          <span class="s">&quot;true&quot;</span>,
+          <span class="s">&quot;false&quot;</span>
+        ],
+        <span class="y">&quot;defaultValue&quot;</span>: <span class="s">&quot;true&quot;</span>
+      },
+      <span class="y">&quot;isApiPostureEnabled&quot;</span>: {
+        <span class="y">&quot;type&quot;</span>: <span class="s">&quot;String&quot;</span>,
+        <span class="y">&quot;metadata&quot;</span>: {
+          <span class="y">&quot;displayName&quot;</span>: <span class="s">&quot;API Security Posture Management Enabled&quot;</span>,
+          <span class="y">&quot;description&quot;</span>: <span class="s">&quot;Enable or disable the API Security Posture Management add-on feature&quot;</span>
+        },
+        <span class="y">&quot;allowedValues&quot;</span>: [
+          <span class="s">&quot;true&quot;</span>,
+          <span class="s">&quot;false&quot;</span>
+        ],
+        <span class="y">&quot;defaultValue&quot;</span>: <span class="s">&quot;true&quot;</span>
+      },
+      <span class="y">&quot;isAgentlessServerlessPostureEnabled&quot;</span>: {
+        <span class="y">&quot;type&quot;</span>: <span class="s">&quot;String&quot;</span>,
+        <span class="y">&quot;metadata&quot;</span>: {
+          <span class="y">&quot;displayName&quot;</span>: <span class="s">&quot;Serverless Protection Enabled&quot;</span>,
+          <span class="y">&quot;description&quot;</span>: <span class="s">&quot;Enable or disable the Serverless Protection add-on feature&quot;</span>
+        },
+        <span class="y">&quot;allowedValues&quot;</span>: [
+          <span class="s">&quot;true&quot;</span>,
+          <span class="s">&quot;false&quot;</span>
+        ],
+        <span class="y">&quot;defaultValue&quot;</span>: <span class="s">&quot;true&quot;</span>
+      },
+      <span class="y">&quot;isServerlessContainersEnabled&quot;</span>: {
+        <span class="y">&quot;type&quot;</span>: <span class="s">&quot;String&quot;</span>,
+        <span class="y">&quot;metadata&quot;</span>: {
+          <span class="y">&quot;displayName&quot;</span>: <span class="s">&quot;Serverless Containers Enabled&quot;</span>,
+          <span class="y">&quot;description&quot;</span>: <span class="s">&quot;Enable or disable the Serverless Containers add-on feature&quot;</span>
+        },
+        <span class="y">&quot;allowedValues&quot;</span>: [
+          <span class="s">&quot;true&quot;</span>,
+          <span class="s">&quot;false&quot;</span>
+        ],
+        <span class="y">&quot;defaultValue&quot;</span>: <span class="s">&quot;true&quot;</span>
+      },
+      <span class="y">&quot;isMdeDesignatedSubscriptionEnabled&quot;</span>: {
+        <span class="y">&quot;type&quot;</span>: <span class="s">&quot;String&quot;</span>,
+        <span class="y">&quot;metadata&quot;</span>: {
+          <span class="y">&quot;displayName&quot;</span>: <span class="s">&quot;MDE Designated Subscription Enabled&quot;</span>,
+          <span class="y">&quot;description&quot;</span>: <span class="s">&quot;Enable or disable the MDE Designated Subscription add-on feature&quot;</span>
+        },
+        <span class="y">&quot;allowedValues&quot;</span>: [
+          <span class="s">&quot;true&quot;</span>,
+          <span class="s">&quot;false&quot;</span>
+        ],
+        <span class="y">&quot;defaultValue&quot;</span>: <span class="s">&quot;false&quot;</span>
+      },
+      <span class="y">&quot;isFileIntegrityMonitoringEnabled&quot;</span>: {
+        <span class="y">&quot;type&quot;</span>: <span class="s">&quot;String&quot;</span>,
+        <span class="y">&quot;metadata&quot;</span>: {
+          <span class="y">&quot;displayName&quot;</span>: <span class="s">&quot;File Integrity Monitoring Enabled&quot;</span>,
+          <span class="y">&quot;description&quot;</span>: <span class="s">&quot;Enable or disable the File Integrity Monitoring add-on feature&quot;</span>
+        },
+        <span class="y">&quot;allowedValues&quot;</span>: [
+          <span class="s">&quot;true&quot;</span>,
+          <span class="s">&quot;false&quot;</span>
+        ],
+        <span class="y">&quot;defaultValue&quot;</span>: <span class="s">&quot;false&quot;</span>
+      },
+      <span class="y">&quot;fileIntegrityMonitoringDefaultWorkspaceId&quot;</span>: {
+        <span class="y">&quot;type&quot;</span>: <span class="s">&quot;String&quot;</span>,
+        <span class="y">&quot;metadata&quot;</span>: {
+          <span class="y">&quot;displayName&quot;</span>: <span class="s">&quot;File Integrity Monitoring Default Workspace ID&quot;</span>,
+          <span class="y">&quot;description&quot;</span>: <span class="s">&quot;Conditional: Default Workspace ID for the File Integrity Monitoring add-on feature. Required if File Integrity Monitoring is enabled and subPlan is P2.&quot;</span>,
+          <span class="y">&quot;strongType&quot;</span>: <span class="s">&quot;omsWorkspace&quot;</span>,
+          <span class="y">&quot;assignPermissions&quot;</span>: <span class="l">true</span>
+        },
+        <span class="y">&quot;defaultValue&quot;</span>: <span class="s">&quot;&quot;</span>
+      },
+      <span class="y">&quot;fileIntegrityMonitoringRules&quot;</span>: {
+        <span class="y">&quot;type&quot;</span>: <span class="s">&quot;Array&quot;</span>,
+        <span class="y">&quot;metadata&quot;</span>: {
+          <span class="y">&quot;displayName&quot;</span>: <span class="s">&quot;File Integrity Monitoring Rules&quot;</span>,
+          <span class="y">&quot;description&quot;</span>: <span class="s">&quot;Conditional: Rules for the File Integrity Monitoring add-on feature. Required if File Integrity Monitoring is enabled and subPlan is P2. Rules are provided as an array of rule objects. Serialised by string() into the single escaped JSON string the FIM &#39;Rules&#39; property stores. Each deployment fully REPLACES the rule set.&quot;</span>
+        },
+        <span class="y">&quot;defaultValue&quot;</span>: [
+          {
+            <span class="y">&quot;RuleName&quot;</span>: <span class="s">&quot;Sample Rule&quot;</span>,
+            <span class="y">&quot;RuleDescription&quot;</span>: <span class="s">&quot;This is a sample File Integrity Monitoring rule.&quot;</span>,
+            <span class="y">&quot;ChangeType&quot;</span>: <span class="s">&quot;CDMR&quot;</span>,
+            <span class="y">&quot;IsEnabled&quot;</span>: <span class="l">true</span>,
+            <span class="y">&quot;MonitoredEntities&quot;</span>: {
+              <span class="y">&quot;WindowsFiles&quot;</span>: [
+                {
+                  <span class="y">&quot;Path&quot;</span>: <span class="s">&quot;C:\\Windows\\System32\\drivers\\etc\\hosts&quot;</span>,
+                  <span class="y">&quot;IncludeSubPaths&quot;</span>: <span class="l">false</span>
+                }
+              ],
+              <span class="y">&quot;LinuxFiles&quot;</span>: [
+                {
+                  <span class="y">&quot;Path&quot;</span>: <span class="s">&quot;/etc/passwd&quot;</span>,
+                  <span class="y">&quot;IncludeSubPaths&quot;</span>: <span class="l">false</span>
+                }
+              ],
+              <span class="y">&quot;Registries&quot;</span>: [
+                {
+                  <span class="y">&quot;Path&quot;</span>: <span class="s">&quot;hklm\\SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\Run\\&quot;</span>
+                }
+              ]
+            }
+          }
+        ]
+      },
+      <span class="y">&quot;isContainerSensorEnabled&quot;</span>: {
+        <span class="y">&quot;type&quot;</span>: <span class="s">&quot;String&quot;</span>,
+        <span class="y">&quot;metadata&quot;</span>: {
+          <span class="y">&quot;displayName&quot;</span>: <span class="s">&quot;Container Sensor Enabled&quot;</span>,
+          <span class="y">&quot;description&quot;</span>: <span class="s">&quot;Controls the container sensor extension&quot;</span>
+        },
+        <span class="y">&quot;allowedValues&quot;</span>: [
+          <span class="s">&quot;true&quot;</span>,
+          <span class="s">&quot;false&quot;</span>
+        ],
+        <span class="y">&quot;defaultValue&quot;</span>: <span class="s">&quot;true&quot;</span>
+      },
+      <span class="y">&quot;isSecurityGatingEnabled&quot;</span>: {
+        <span class="y">&quot;type&quot;</span>: <span class="s">&quot;String&quot;</span>,
+        <span class="y">&quot;metadata&quot;</span>: {
+          <span class="y">&quot;displayName&quot;</span>: <span class="s">&quot;Container Security Gating Enabled&quot;</span>,
+          <span class="y">&quot;description&quot;</span>: <span class="s">&quot;Controls the container Security Gating&quot;</span>
+        },
+        <span class="y">&quot;allowedValues&quot;</span>: [
+          <span class="s">&quot;true&quot;</span>,
+          <span class="s">&quot;false&quot;</span>
+        ],
+        <span class="y">&quot;defaultValue&quot;</span>: <span class="s">&quot;true&quot;</span>
+      },
+      <span class="y">&quot;isContainerIntegrityContributionEnabled&quot;</span>: {
+        <span class="y">&quot;type&quot;</span>: <span class="s">&quot;String&quot;</span>,
+        <span class="y">&quot;metadata&quot;</span>: {
+          <span class="y">&quot;displayName&quot;</span>: <span class="s">&quot;Container Integrity Contribution (Security Findings) Enabled&quot;</span>,
+          <span class="y">&quot;description&quot;</span>: <span class="s">&quot;Controls the containers integrity contribution extension&quot;</span>
+        },
+        <span class="y">&quot;allowedValues&quot;</span>: [
+          <span class="s">&quot;true&quot;</span>,
+          <span class="s">&quot;false&quot;</span>
+        ],
+        <span class="y">&quot;defaultValue&quot;</span>: <span class="s">&quot;true&quot;</span>
+      },
+      <span class="y">&quot;isAIPromptEvidenceEnabled&quot;</span>: {
+        <span class="y">&quot;type&quot;</span>: <span class="s">&quot;string&quot;</span>,
+        <span class="y">&quot;metadata&quot;</span>: {
+          <span class="y">&quot;displayName&quot;</span>: <span class="s">&quot;AI Prompt Evidence Enabled&quot;</span>,
+          <span class="y">&quot;description&quot;</span>: <span class="s">&quot;Controls the AI prompt evidence feature, which exposes the prompts passed between the user and the model for deeper analysis of AI-related alerts. The prompt snippets will include only segments of the user prompt or model response that were deemed suspicious and relevant for security classifications. While sensitive data or secrets are redacted, customer conversations may be deemed sensitive in nature. The evidence will be available through the Defender portal as part of each alert.&quot;</span>
+        },
+        <span class="y">&quot;allowedValues&quot;</span>: [
+          <span class="s">&quot;true&quot;</span>,
+          <span class="s">&quot;false&quot;</span>
+        ],
+        <span class="y">&quot;defaultValue&quot;</span>: <span class="s">&quot;true&quot;</span>
+      },
+      <span class="y">&quot;isAIPromptSharingWithPurviewEnabled&quot;</span>: {
+        <span class="y">&quot;type&quot;</span>: <span class="s">&quot;string&quot;</span>,
+        <span class="y">&quot;metadata&quot;</span>: {
+          <span class="y">&quot;displayName&quot;</span>: <span class="s">&quot;AI Data Security Enabled&quot;</span>,
+          <span class="y">&quot;description&quot;</span>: <span class="s">&quot;Controls the AI data security feature, allowing Microsoft Purview to access, process, and store prompts and responses, including metadata for security and compliance purposes such as sensitive information type (SIT) classification, reporting in Microsoft Purview Data Security Posture Management for AI, Audit, Insider Risk Management, Communication Compliance, and eDiscovery&quot;</span>
+        },
+        <span class="y">&quot;allowedValues&quot;</span>: [
+          <span class="s">&quot;true&quot;</span>,
+          <span class="s">&quot;false&quot;</span>
+        ],
+        <span class="y">&quot;defaultValue&quot;</span>: <span class="s">&quot;true&quot;</span>
+      },
+      <span class="y">&quot;isAIModelScannerEnabled&quot;</span>: {
+        <span class="y">&quot;type&quot;</span>: <span class="s">&quot;string&quot;</span>,
+        <span class="y">&quot;metadata&quot;</span>: {
+          <span class="y">&quot;displayName&quot;</span>: <span class="s">&quot;AI Model Security Enabled&quot;</span>,
+          <span class="y">&quot;description&quot;</span>: <span class="s">&quot;Controls the AI model scanner feature, gives you a clear, unified view of all your models registered in Azure Machine Learning Registries.&quot;</span>
+        },
+        <span class="y">&quot;allowedValues&quot;</span>: [
+          <span class="s">&quot;true&quot;</span>,
+          <span class="s">&quot;false&quot;</span>
+        ],
+        <span class="y">&quot;defaultValue&quot;</span>: <span class="s">&quot;true&quot;</span>
+      },
+      <span class="y">&quot;isOnUploadMalwareScanningEnabled&quot;</span>: {
+        <span class="y">&quot;type&quot;</span>: <span class="s">&quot;String&quot;</span>,
+        <span class="y">&quot;metadata&quot;</span>: {
+          <span class="y">&quot;displayName&quot;</span>: <span class="s">&quot;Malware Scanning Enabled&quot;</span>,
+          <span class="y">&quot;description&quot;</span>: <span class="s">&quot;Enable or disable the Malware Scanning add-on feature&quot;</span>
+        },
+        <span class="y">&quot;allowedValues&quot;</span>: [
+          <span class="s">&quot;true&quot;</span>,
+          <span class="s">&quot;false&quot;</span>
+        ],
+        <span class="y">&quot;defaultValue&quot;</span>: <span class="s">&quot;true&quot;</span>
+      },
+      <span class="y">&quot;capGBPerMonthPerStorageAccount&quot;</span>: {
+        <span class="y">&quot;type&quot;</span>: <span class="s">&quot;Integer&quot;</span>,
+        <span class="y">&quot;metadata&quot;</span>: {
+          <span class="y">&quot;displayName&quot;</span>: <span class="s">&quot;Cap GB Per Month Per Storage Account&quot;</span>,
+          <span class="y">&quot;description&quot;</span>: <span class="s">&quot;Limit the GB scanned per month for each storage account within the subscription.\nValue must be an integer, 10GB or higher\nSet to -1 for unlimited scanning&quot;</span>
+        },
+        <span class="y">&quot;defaultValue&quot;</span>: <span class="l">-1</span>
+      },
+      <span class="y">&quot;blobScanResultsOptions&quot;</span>: {
+        <span class="y">&quot;type&quot;</span>: <span class="s">&quot;String&quot;</span>,
+        <span class="y">&quot;metadata&quot;</span>: {
+          <span class="y">&quot;displayName&quot;</span>: <span class="s">&quot;Store scan results as blob index tags&quot;</span>,
+          <span class="y">&quot;description&quot;</span>: <span class="s">&quot;Store every scan result as blob index tags. Each blob scan adds two index tags to the blob; one for the scan result and one for the scan time. Additional charges apply.&quot;</span>
+        },
+        <span class="y">&quot;allowedValues&quot;</span>: [
+          <span class="s">&quot;None&quot;</span>,
+          <span class="s">&quot;BlobIndexTags&quot;</span>
+        ],
+        <span class="y">&quot;defaultValue&quot;</span>: <span class="s">&quot;None&quot;</span>
+      },
+      <span class="y">&quot;automatedResponse&quot;</span>: {
+        <span class="y">&quot;type&quot;</span>: <span class="s">&quot;String&quot;</span>,
+        <span class="y">&quot;metadata&quot;</span>: {
+          <span class="y">&quot;displayName&quot;</span>: <span class="s">&quot;Soft delete malicious storage blobs&quot;</span>,
+          <span class="y">&quot;description&quot;</span>: <span class="s">&quot;When enabled, blobs detected as malicious will be soft deleted. Soft deleted blobs are recoverable. If soft delete isn&#39;t already enabled on the storage account, Defender for Storage will attempt to enable it automatically — but only during the initial activation of the automatic response feature.&quot;</span>
+        },
+        <span class="y">&quot;allowedValues&quot;</span>: [
+          <span class="s">&quot;None&quot;</span>,
+          <span class="s">&quot;BlobSoftDelete&quot;</span>
+        ],
+        <span class="y">&quot;defaultValue&quot;</span>: <span class="s">&quot;None&quot;</span>
+      }
+    },
+    <span class="y">&quot;policyDefinitionGroups&quot;</span>: [
+      {
+        <span class="y">&quot;name&quot;</span>: <span class="s">&quot;ISO27001-2013_A.12.2.1&quot;</span>,
+        <span class="y">&quot;additionalMetadataId&quot;</span>: <span class="s">&quot;/providers/Microsoft.PolicyInsights/policyMetadata/ISO27001-2013_A.12.2.1&quot;</span>
+      },
+      {
+        <span class="y">&quot;name&quot;</span>: <span class="s">&quot;ISO27001-2013_A.12.4.1&quot;</span>,
+        <span class="y">&quot;additionalMetadataId&quot;</span>: <span class="s">&quot;/providers/Microsoft.PolicyInsights/policyMetadata/ISO27001-2013_A.12.4.1&quot;</span>
+      },
+      {
+        <span class="y">&quot;name&quot;</span>: <span class="s">&quot;ISO27001-2013_A.12.5.1&quot;</span>,
+        <span class="y">&quot;additionalMetadataId&quot;</span>: <span class="s">&quot;/providers/Microsoft.PolicyInsights/policyMetadata/ISO27001-2013_A.12.5.1&quot;</span>
+      },
+      {
+        <span class="y">&quot;name&quot;</span>: <span class="s">&quot;ISO27001-2013_A.12.6.1&quot;</span>,
+        <span class="y">&quot;additionalMetadataId&quot;</span>: <span class="s">&quot;/providers/Microsoft.PolicyInsights/policyMetadata/ISO27001-2013_A.12.6.1&quot;</span>
+      },
+      {
+        <span class="y">&quot;name&quot;</span>: <span class="s">&quot;ISO27001-2013_A.14.2.2&quot;</span>,
+        <span class="y">&quot;additionalMetadataId&quot;</span>: <span class="s">&quot;/providers/Microsoft.PolicyInsights/policyMetadata/ISO27001-2013_A.14.2.2&quot;</span>
+      },
+      {
+        <span class="y">&quot;name&quot;</span>: <span class="s">&quot;ISO27001-2013_A.14.2.4&quot;</span>,
+        <span class="y">&quot;additionalMetadataId&quot;</span>: <span class="s">&quot;/providers/Microsoft.PolicyInsights/policyMetadata/ISO27001-2013_A.14.2.4&quot;</span>
+      },
+      {
+        <span class="y">&quot;name&quot;</span>: <span class="s">&quot;ISO27001-2013_A.16.1.2&quot;</span>,
+        <span class="y">&quot;additionalMetadataId&quot;</span>: <span class="s">&quot;/providers/Microsoft.PolicyInsights/policyMetadata/ISO27001-2013_A.16.1.2&quot;</span>
+      },
+      {
+        <span class="y">&quot;name&quot;</span>: <span class="s">&quot;ISO27001-2013_A.16.1.4&quot;</span>,
+        <span class="y">&quot;additionalMetadataId&quot;</span>: <span class="s">&quot;/providers/Microsoft.PolicyInsights/policyMetadata/ISO27001-2013_A.16.1.4&quot;</span>
+      },
+      {
+        <span class="y">&quot;name&quot;</span>: <span class="s">&quot;ISO27001-2013_A.16.1.7&quot;</span>,
+        <span class="y">&quot;additionalMetadataId&quot;</span>: <span class="s">&quot;/providers/Microsoft.PolicyInsights/policyMetadata/ISO27001-2013_A.16.1.7&quot;</span>
+      },
+      {
+        <span class="y">&quot;name&quot;</span>: <span class="s">&quot;ISO27001-2013_A.18.2.2&quot;</span>,
+        <span class="y">&quot;additionalMetadataId&quot;</span>: <span class="s">&quot;/providers/Microsoft.PolicyInsights/policyMetadata/ISO27001-2013_A.18.2.2&quot;</span>
+      },
+      {
+        <span class="y">&quot;name&quot;</span>: <span class="s">&quot;ISO27001-2013_A.18.2.3&quot;</span>,
+        <span class="y">&quot;additionalMetadataId&quot;</span>: <span class="s">&quot;/providers/Microsoft.PolicyInsights/policyMetadata/ISO27001-2013_A.18.2.3&quot;</span>
+      }
+    ],
+    <span class="y">&quot;policyDefinitions&quot;</span>: [
+      {
+        <span class="y">&quot;policyDefinitionReferenceId&quot;</span>: <span class="s">&quot;MDC-001&quot;</span>,
+        <span class="y">&quot;policyDefinitionId&quot;</span>: <span class="s">&quot;{policyLocationResourceId}/providers/Microsoft.Authorization/policyDefinitions/pol-deploy-defender-cspm&quot;</span>,
+        <span class="y">&quot;parameters&quot;</span>: {
+          <span class="y">&quot;effect&quot;</span>: {
+            <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[parameters(&#39;MDC-001_effect&#39;)]&quot;</span>
+          },
+          <span class="y">&quot;evaluationDelay&quot;</span>: {
+            <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[parameters(&#39;evaluationDelay&#39;)]&quot;</span>
+          },
+          <span class="y">&quot;pricingTier&quot;</span>: {
+            <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[parameters(&#39;MDC-001_pricingTier&#39;)]&quot;</span>
+          },
+          <span class="y">&quot;isSensitiveDataDiscoveryEnabled&quot;</span>: {
+            <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[parameters(&#39;isSensitiveDataDiscoveryEnabled&#39;)]&quot;</span>
+          },
+          <span class="y">&quot;isContainerRegistriesVulnerabilityAssessmentsEnabled&quot;</span>: {
+            <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[parameters(&#39;isContainerRegistriesVulnerabilityAssessmentsEnabled&#39;)]&quot;</span>
+          },
+          <span class="y">&quot;isAgentlessDiscoveryForKubernetesEnabled&quot;</span>: {
+            <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[parameters(&#39;isAgentlessDiscoveryForKubernetesEnabled&#39;)]&quot;</span>
+          },
+          <span class="y">&quot;isAgentlessVmScanningEnabled&quot;</span>: {
+            <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[parameters(&#39;isAgentlessVmScanningEnabled&#39;)]&quot;</span>
+          },
+          <span class="y">&quot;isEntraPermissionsManagementEnabled&quot;</span>: {
+            <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[parameters(&#39;isEntraPermissionsManagementEnabled&#39;)]&quot;</span>
+          },
+          <span class="y">&quot;isApiPostureEnabled&quot;</span>: {
+            <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[parameters(&#39;isApiPostureEnabled&#39;)]&quot;</span>
+          },
+          <span class="y">&quot;isAgentlessServerlessPostureEnabled&quot;</span>: {
+            <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[parameters(&#39;isAgentlessServerlessPostureEnabled&#39;)]&quot;</span>
+          },
+          <span class="y">&quot;isServerlessContainersEnabled&quot;</span>: {
+            <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[parameters(&#39;isServerlessContainersEnabled&#39;)]&quot;</span>
+          }
+        },
+        <span class="y">&quot;groupNames&quot;</span>: [
+          <span class="s">&quot;ISO27001-2013_A.18.2.2&quot;</span>,
+          <span class="s">&quot;ISO27001-2013_A.18.2.3&quot;</span>
+        ]
+      },
+      {
+        <span class="y">&quot;policyDefinitionReferenceId&quot;</span>: <span class="s">&quot;MDC-002&quot;</span>,
+        <span class="y">&quot;policyDefinitionId&quot;</span>: <span class="s">&quot;{policyLocationResourceId}/providers/Microsoft.Authorization/policyDefinitions/pol-deploy-defender-server&quot;</span>,
+        <span class="y">&quot;parameters&quot;</span>: {
+          <span class="y">&quot;effect&quot;</span>: {
+            <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[parameters(&#39;MDC-002_effect&#39;)]&quot;</span>
+          },
+          <span class="y">&quot;evaluationDelay&quot;</span>: {
+            <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[parameters(&#39;evaluationDelay&#39;)]&quot;</span>
+          },
+          <span class="y">&quot;pricingTier&quot;</span>: {
+            <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[parameters(&#39;MDC-002_pricingTier&#39;)]&quot;</span>
+          },
+          <span class="y">&quot;subPlan&quot;</span>: {
+            <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[parameters(&#39;MDC-002_subPlan&#39;)]&quot;</span>
+          },
+          <span class="y">&quot;isAgentlessVmScanningEnabled&quot;</span>: {
+            <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[parameters(&#39;isAgentlessVmScanningEnabled&#39;)]&quot;</span>
+          },
+          <span class="y">&quot;isMdeDesignatedSubscriptionEnabled&quot;</span>: {
+            <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[parameters(&#39;isMdeDesignatedSubscriptionEnabled&#39;)]&quot;</span>
+          },
+          <span class="y">&quot;isFileIntegrityMonitoringEnabled&quot;</span>: {
+            <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[parameters(&#39;isFileIntegrityMonitoringEnabled&#39;)]&quot;</span>
+          },
+          <span class="y">&quot;fileIntegrityMonitoringDefaultWorkspaceId&quot;</span>: {
+            <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[parameters(&#39;fileIntegrityMonitoringDefaultWorkspaceId&#39;)]&quot;</span>
+          },
+          <span class="y">&quot;fileIntegrityMonitoringRules&quot;</span>: {
+            <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[parameters(&#39;fileIntegrityMonitoringRules&#39;)]&quot;</span>
+          }
+        },
+        <span class="y">&quot;groupNames&quot;</span>: [
+          <span class="s">&quot;ISO27001-2013_A.12.2.1&quot;</span>,
+          <span class="s">&quot;ISO27001-2013_A.12.6.1&quot;</span>,
+          <span class="s">&quot;ISO27001-2013_A.12.4.1&quot;</span>,
+          <span class="s">&quot;ISO27001-2013_A.12.5.1&quot;</span>,
+          <span class="s">&quot;ISO27001-2013_A.14.2.4&quot;</span>,
+          <span class="s">&quot;ISO27001-2013_A.16.1.2&quot;</span>,
+          <span class="s">&quot;ISO27001-2013_A.16.1.4&quot;</span>,
+          <span class="s">&quot;ISO27001-2013_A.16.1.7&quot;</span>
+        ]
+      },
+      {
+        <span class="y">&quot;policyDefinitionReferenceId&quot;</span>: <span class="s">&quot;MDC-003&quot;</span>,
+        <span class="y">&quot;policyDefinitionId&quot;</span>: <span class="s">&quot;{policyLocationResourceId}/providers/Microsoft.Authorization/policyDefinitions/pol-deploy-defender-container&quot;</span>,
+        <span class="y">&quot;parameters&quot;</span>: {
+          <span class="y">&quot;effect&quot;</span>: {
+            <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[parameters(&#39;MDC-003_effect&#39;)]&quot;</span>
+          },
+          <span class="y">&quot;evaluationDelay&quot;</span>: {
+            <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[parameters(&#39;evaluationDelay&#39;)]&quot;</span>
+          },
+          <span class="y">&quot;pricingTier&quot;</span>: {
+            <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[parameters(&#39;MDC-003_pricingTier&#39;)]&quot;</span>
+          },
+          <span class="y">&quot;isContainerRegistriesVulnerabilityAssessmentsEnabled&quot;</span>: {
+            <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[parameters(&#39;isContainerRegistriesVulnerabilityAssessmentsEnabled&#39;)]&quot;</span>
+          },
+          <span class="y">&quot;isAgentlessDiscoveryForKubernetesEnabled&quot;</span>: {
+            <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[parameters(&#39;isAgentlessDiscoveryForKubernetesEnabled&#39;)]&quot;</span>
+          },
+          <span class="y">&quot;isAgentlessVmScanningEnabled&quot;</span>: {
+            <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[parameters(&#39;isAgentlessVmScanningEnabled&#39;)]&quot;</span>
+          },
+          <span class="y">&quot;isContainerSensorEnabled&quot;</span>: {
+            <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[parameters(&#39;isContainerSensorEnabled&#39;)]&quot;</span>
+          },
+          <span class="y">&quot;isSecurityGatingEnabled&quot;</span>: {
+            <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[parameters(&#39;isSecurityGatingEnabled&#39;)]&quot;</span>
+          },
+          <span class="y">&quot;isContainerIntegrityContributionEnabled&quot;</span>: {
+            <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[parameters(&#39;isContainerIntegrityContributionEnabled&#39;)]&quot;</span>
+          }
+        },
+        <span class="y">&quot;groupNames&quot;</span>: [
+          <span class="s">&quot;ISO27001-2013_A.12.2.1&quot;</span>,
+          <span class="s">&quot;ISO27001-2013_A.12.6.1&quot;</span>,
+          <span class="s">&quot;ISO27001-2013_A.12.4.1&quot;</span>,
+          <span class="s">&quot;ISO27001-2013_A.14.2.2&quot;</span>,
+          <span class="s">&quot;ISO27001-2013_A.14.2.4&quot;</span>,
+          <span class="s">&quot;ISO27001-2013_A.16.1.2&quot;</span>,
+          <span class="s">&quot;ISO27001-2013_A.16.1.4&quot;</span>,
+          <span class="s">&quot;ISO27001-2013_A.16.1.7&quot;</span>
+        ]
+      },
+      {
+        <span class="y">&quot;policyDefinitionReferenceId&quot;</span>: <span class="s">&quot;MDC-004&quot;</span>,
+        <span class="y">&quot;policyDefinitionId&quot;</span>: <span class="s">&quot;{policyLocationResourceId}/providers/Microsoft.Authorization/policyDefinitions/pol-deploy-defender-keyvault&quot;</span>,
+        <span class="y">&quot;parameters&quot;</span>: {
+          <span class="y">&quot;effect&quot;</span>: {
+            <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[parameters(&#39;MDC-004_effect&#39;)]&quot;</span>
+          },
+          <span class="y">&quot;pricingTier&quot;</span>: {
+            <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[parameters(&#39;MDC-004_pricingTier&#39;)]&quot;</span>
+          },
+          <span class="y">&quot;subPlan&quot;</span>: {
+            <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[parameters(&#39;MDC-004_subPlan&#39;)]&quot;</span>
+          }
+        },
+        <span class="y">&quot;groupNames&quot;</span>: [
+          <span class="s">&quot;ISO27001-2013_A.12.4.1&quot;</span>,
+          <span class="s">&quot;ISO27001-2013_A.16.1.2&quot;</span>,
+          <span class="s">&quot;ISO27001-2013_A.16.1.4&quot;</span>,
+          <span class="s">&quot;ISO27001-2013_A.16.1.7&quot;</span>,
+          <span class="s">&quot;ISO27001-2013_A.18.2.2&quot;</span>,
+          <span class="s">&quot;ISO27001-2013_A.18.2.3&quot;</span>
+        ]
+      },
+      {
+        <span class="y">&quot;policyDefinitionReferenceId&quot;</span>: <span class="s">&quot;MDC-005&quot;</span>,
+        <span class="y">&quot;policyDefinitionId&quot;</span>: <span class="s">&quot;{policyLocationResourceId}/providers/Microsoft.Authorization/policyDefinitions/pol-deploy-defender-arm&quot;</span>,
+        <span class="y">&quot;parameters&quot;</span>: {
+          <span class="y">&quot;effect&quot;</span>: {
+            <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[parameters(&#39;MDC-005_effect&#39;)]&quot;</span>
+          },
+          <span class="y">&quot;evaluationDelay&quot;</span>: {
+            <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[parameters(&#39;evaluationDelay&#39;)]&quot;</span>
+          },
+          <span class="y">&quot;pricingTier&quot;</span>: {
+            <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[parameters(&#39;MDC-005_pricingTier&#39;)]&quot;</span>
+          },
+          <span class="y">&quot;subPlan&quot;</span>: {
+            <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[parameters(&#39;MDC-005_subPlan&#39;)]&quot;</span>
+          }
+        },
+        <span class="y">&quot;groupNames&quot;</span>: [
+          <span class="s">&quot;ISO27001-2013_A.12.4.1&quot;</span>,
+          <span class="s">&quot;ISO27001-2013_A.16.1.2&quot;</span>,
+          <span class="s">&quot;ISO27001-2013_A.16.1.4&quot;</span>,
+          <span class="s">&quot;ISO27001-2013_A.16.1.7&quot;</span>,
+          <span class="s">&quot;ISO27001-2013_A.18.2.2&quot;</span>,
+          <span class="s">&quot;ISO27001-2013_A.18.2.3&quot;</span>
+        ]
+      },
+      {
+        <span class="y">&quot;policyDefinitionReferenceId&quot;</span>: <span class="s">&quot;MDC-006&quot;</span>,
+        <span class="y">&quot;policyDefinitionId&quot;</span>: <span class="s">&quot;{policyLocationResourceId}/providers/Microsoft.Authorization/policyDefinitions/pol-deploy-defender-storage&quot;</span>,
+        <span class="y">&quot;parameters&quot;</span>: {
+          <span class="y">&quot;effect&quot;</span>: {
+            <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[parameters(&#39;MDC-006_effect&#39;)]&quot;</span>
+          },
+          <span class="y">&quot;evaluationDelay&quot;</span>: {
+            <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[parameters(&#39;evaluationDelay&#39;)]&quot;</span>
+          },
+          <span class="y">&quot;pricingTier&quot;</span>: {
+            <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[parameters(&#39;MDC-006_pricingTier&#39;)]&quot;</span>
+          },
+          <span class="y">&quot;isOnUploadMalwareScanningEnabled&quot;</span>: {
+            <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[parameters(&#39;isOnUploadMalwareScanningEnabled&#39;)]&quot;</span>
+          },
+          <span class="y">&quot;capGBPerMonthPerStorageAccount&quot;</span>: {
+            <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[parameters(&#39;capGBPerMonthPerStorageAccount&#39;)]&quot;</span>
+          },
+          <span class="y">&quot;automatedResponse&quot;</span>: {
+            <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[parameters(&#39;automatedResponse&#39;)]&quot;</span>
+          },
+          <span class="y">&quot;blobScanResultsOptions&quot;</span>: {
+            <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[parameters(&#39;blobScanResultsOptions&#39;)]&quot;</span>
+          },
+          <span class="y">&quot;isSensitiveDataDiscoveryEnabled&quot;</span>: {
+            <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[parameters(&#39;isSensitiveDataDiscoveryEnabled&#39;)]&quot;</span>
+          }
+        },
+        <span class="y">&quot;groupNames&quot;</span>: [
+          <span class="s">&quot;ISO27001-2013_A.12.2.1&quot;</span>,
+          <span class="s">&quot;ISO27001-2013_A.12.6.1&quot;</span>,
+          <span class="s">&quot;ISO27001-2013_A.16.1.2&quot;</span>,
+          <span class="s">&quot;ISO27001-2013_A.16.1.4&quot;</span>,
+          <span class="s">&quot;ISO27001-2013_A.16.1.7&quot;</span>
+        ]
+      },
+      {
+        <span class="y">&quot;policyDefinitionReferenceId&quot;</span>: <span class="s">&quot;MDC-007&quot;</span>,
+        <span class="y">&quot;policyDefinitionId&quot;</span>: <span class="s">&quot;{policyLocationResourceId}/providers/Microsoft.Authorization/policyDefinitions/pol-deploy-defender-sql-db&quot;</span>,
+        <span class="y">&quot;parameters&quot;</span>: {
+          <span class="y">&quot;effect&quot;</span>: {
+            <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[parameters(&#39;MDC-007_effect&#39;)]&quot;</span>
+          },
+          <span class="y">&quot;evaluationDelay&quot;</span>: {
+            <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[parameters(&#39;evaluationDelay&#39;)]&quot;</span>
+          },
+          <span class="y">&quot;pricingTier&quot;</span>: {
+            <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[parameters(&#39;MDC-007_pricingTier&#39;)]&quot;</span>
+          }
+        },
+        <span class="y">&quot;groupNames&quot;</span>: [
+          <span class="s">&quot;ISO27001-2013_A.12.2.1&quot;</span>,
+          <span class="s">&quot;ISO27001-2013_A.12.6.1&quot;</span>,
+          <span class="s">&quot;ISO27001-2013_A.16.1.2&quot;</span>,
+          <span class="s">&quot;ISO27001-2013_A.16.1.4&quot;</span>,
+          <span class="s">&quot;ISO27001-2013_A.16.1.7&quot;</span>
+        ]
+      },
+      {
+        <span class="y">&quot;policyDefinitionReferenceId&quot;</span>: <span class="s">&quot;MDC-008&quot;</span>,
+        <span class="y">&quot;policyDefinitionId&quot;</span>: <span class="s">&quot;{policyLocationResourceId}/providers/Microsoft.Authorization/policyDefinitions/pol-deploy-defender-sql-vm&quot;</span>,
+        <span class="y">&quot;parameters&quot;</span>: {
+          <span class="y">&quot;effect&quot;</span>: {
+            <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[parameters(&#39;MDC-008_effect&#39;)]&quot;</span>
+          },
+          <span class="y">&quot;evaluationDelay&quot;</span>: {
+            <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[parameters(&#39;evaluationDelay&#39;)]&quot;</span>
+          },
+          <span class="y">&quot;pricingTier&quot;</span>: {
+            <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[parameters(&#39;MDC-008_pricingTier&#39;)]&quot;</span>
+          }
+        },
+        <span class="y">&quot;groupNames&quot;</span>: [
+          <span class="s">&quot;ISO27001-2013_A.12.2.1&quot;</span>,
+          <span class="s">&quot;ISO27001-2013_A.12.6.1&quot;</span>,
+          <span class="s">&quot;ISO27001-2013_A.16.1.2&quot;</span>,
+          <span class="s">&quot;ISO27001-2013_A.16.1.4&quot;</span>,
+          <span class="s">&quot;ISO27001-2013_A.16.1.7&quot;</span>
+        ]
+      },
+      {
+        <span class="y">&quot;policyDefinitionReferenceId&quot;</span>: <span class="s">&quot;MDC-009&quot;</span>,
+        <span class="y">&quot;policyDefinitionId&quot;</span>: <span class="s">&quot;{policyLocationResourceId}/providers/Microsoft.Authorization/policyDefinitions/pol-deploy-defender-oss-db&quot;</span>,
+        <span class="y">&quot;parameters&quot;</span>: {
+          <span class="y">&quot;effect&quot;</span>: {
+            <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[parameters(&#39;MDC-009_effect&#39;)]&quot;</span>
+          },
+          <span class="y">&quot;evaluationDelay&quot;</span>: {
+            <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[parameters(&#39;evaluationDelay&#39;)]&quot;</span>
+          },
+          <span class="y">&quot;pricingTier&quot;</span>: {
+            <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[parameters(&#39;MDC-009_pricingTier&#39;)]&quot;</span>
+          }
+        },
+        <span class="y">&quot;groupNames&quot;</span>: [
+          <span class="s">&quot;ISO27001-2013_A.12.2.1&quot;</span>,
+          <span class="s">&quot;ISO27001-2013_A.12.6.1&quot;</span>,
+          <span class="s">&quot;ISO27001-2013_A.16.1.2&quot;</span>,
+          <span class="s">&quot;ISO27001-2013_A.16.1.4&quot;</span>,
+          <span class="s">&quot;ISO27001-2013_A.16.1.7&quot;</span>
+        ]
+      },
+      {
+        <span class="y">&quot;policyDefinitionReferenceId&quot;</span>: <span class="s">&quot;MDC-010&quot;</span>,
+        <span class="y">&quot;policyDefinitionId&quot;</span>: <span class="s">&quot;{policyLocationResourceId}/providers/Microsoft.Authorization/policyDefinitions/pol-deploy-defender-cosmos-db&quot;</span>,
+        <span class="y">&quot;parameters&quot;</span>: {
+          <span class="y">&quot;effect&quot;</span>: {
+            <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[parameters(&#39;MDC-010_effect&#39;)]&quot;</span>
+          },
+          <span class="y">&quot;evaluationDelay&quot;</span>: {
+            <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[parameters(&#39;evaluationDelay&#39;)]&quot;</span>
+          },
+          <span class="y">&quot;pricingTier&quot;</span>: {
+            <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[parameters(&#39;MDC-010_pricingTier&#39;)]&quot;</span>
+          }
+        },
+        <span class="y">&quot;groupNames&quot;</span>: [
+          <span class="s">&quot;ISO27001-2013_A.12.2.1&quot;</span>,
+          <span class="s">&quot;ISO27001-2013_A.12.6.1&quot;</span>,
+          <span class="s">&quot;ISO27001-2013_A.16.1.2&quot;</span>,
+          <span class="s">&quot;ISO27001-2013_A.16.1.4&quot;</span>,
+          <span class="s">&quot;ISO27001-2013_A.16.1.7&quot;</span>
+        ]
+      },
+      {
+        <span class="y">&quot;policyDefinitionReferenceId&quot;</span>: <span class="s">&quot;MDC-011&quot;</span>,
+        <span class="y">&quot;policyDefinitionId&quot;</span>: <span class="s">&quot;{policyLocationResourceId}/providers/Microsoft.Authorization/policyDefinitions/pol-deploy-defender-app-service&quot;</span>,
+        <span class="y">&quot;parameters&quot;</span>: {
+          <span class="y">&quot;effect&quot;</span>: {
+            <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[parameters(&#39;MDC-011_effect&#39;)]&quot;</span>
+          },
+          <span class="y">&quot;evaluationDelay&quot;</span>: {
+            <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[parameters(&#39;evaluationDelay&#39;)]&quot;</span>
+          },
+          <span class="y">&quot;pricingTier&quot;</span>: {
+            <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[parameters(&#39;MDC-011_pricingTier&#39;)]&quot;</span>
+          }
+        },
+        <span class="y">&quot;groupNames&quot;</span>: [
+          <span class="s">&quot;ISO27001-2013_A.12.2.1&quot;</span>,
+          <span class="s">&quot;ISO27001-2013_A.12.6.1&quot;</span>,
+          <span class="s">&quot;ISO27001-2013_A.16.1.2&quot;</span>,
+          <span class="s">&quot;ISO27001-2013_A.16.1.4&quot;</span>,
+          <span class="s">&quot;ISO27001-2013_A.16.1.7&quot;</span>
+        ]
+      },
+      {
+        <span class="y">&quot;policyDefinitionReferenceId&quot;</span>: <span class="s">&quot;MDC-012&quot;</span>,
+        <span class="y">&quot;policyDefinitionId&quot;</span>: <span class="s">&quot;{policyLocationResourceId}/providers/Microsoft.Authorization/policyDefinitions/pol-deploy-defender-ai&quot;</span>,
+        <span class="y">&quot;parameters&quot;</span>: {
+          <span class="y">&quot;effect&quot;</span>: {
+            <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[parameters(&#39;MDC-012_effect&#39;)]&quot;</span>
+          },
+          <span class="y">&quot;evaluationDelay&quot;</span>: {
+            <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[parameters(&#39;evaluationDelay&#39;)]&quot;</span>
+          },
+          <span class="y">&quot;pricingTier&quot;</span>: {
+            <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[parameters(&#39;MDC-012_pricingTier&#39;)]&quot;</span>
+          },
+          <span class="y">&quot;isAIPromptEvidenceEnabled&quot;</span>: {
+            <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[parameters(&#39;isAIPromptEvidenceEnabled&#39;)]&quot;</span>
+          },
+          <span class="y">&quot;isAIPromptSharingWithPurviewEnabled&quot;</span>: {
+            <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[parameters(&#39;isAIPromptSharingWithPurviewEnabled&#39;)]&quot;</span>
+          },
+          <span class="y">&quot;isAIModelScannerEnabled&quot;</span>: {
+            <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[parameters(&#39;isAIModelScannerEnabled&#39;)]&quot;</span>
+          }
+        },
+        <span class="y">&quot;groupNames&quot;</span>: [
+          <span class="s">&quot;ISO27001-2013_A.12.2.1&quot;</span>,
+          <span class="s">&quot;ISO27001-2013_A.12.6.1&quot;</span>,
+          <span class="s">&quot;ISO27001-2013_A.16.1.2&quot;</span>,
+          <span class="s">&quot;ISO27001-2013_A.16.1.4&quot;</span>,
+          <span class="s">&quot;ISO27001-2013_A.16.1.7&quot;</span>
+        ]
+      },
+      {
+        <span class="y">&quot;policyDefinitionReferenceId&quot;</span>: <span class="s">&quot;MDC-013&quot;</span>,
+        <span class="y">&quot;policyDefinitionId&quot;</span>: <span class="s">&quot;{policyLocationResourceId}/providers/Microsoft.Authorization/policyDefinitions/pol-deploy-defender-api&quot;</span>,
+        <span class="y">&quot;parameters&quot;</span>: {
+          <span class="y">&quot;effect&quot;</span>: {
+            <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[parameters(&#39;MDC-013_effect&#39;)]&quot;</span>
+          },
+          <span class="y">&quot;evaluationDelay&quot;</span>: {
+            <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[parameters(&#39;evaluationDelay&#39;)]&quot;</span>
+          },
+          <span class="y">&quot;pricingTier&quot;</span>: {
+            <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[parameters(&#39;MDC-013_pricingTier&#39;)]&quot;</span>
+          },
+          <span class="y">&quot;subPlan&quot;</span>: {
+            <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[parameters(&#39;MDC-013_subPlan&#39;)]&quot;</span>
+          }
+        },
+        <span class="y">&quot;groupNames&quot;</span>: [
+          <span class="s">&quot;ISO27001-2013_A.12.2.1&quot;</span>,
+          <span class="s">&quot;ISO27001-2013_A.12.6.1&quot;</span>,
+          <span class="s">&quot;ISO27001-2013_A.16.1.2&quot;</span>,
+          <span class="s">&quot;ISO27001-2013_A.16.1.4&quot;</span>,
+          <span class="s">&quot;ISO27001-2013_A.16.1.7&quot;</span>
+        ]
+      },
+      {
+        <span class="y">&quot;policyDefinitionReferenceId&quot;</span>: <span class="s">&quot;MDC-014&quot;</span>,
+        <span class="y">&quot;policyDefinitionId&quot;</span>: <span class="s">&quot;{policyLocationResourceId}/providers/Microsoft.Authorization/policyDefinitions/pol-deploy-defender-export-law&quot;</span>,
+        <span class="y">&quot;parameters&quot;</span>: {
+          <span class="y">&quot;effect&quot;</span>: {
+            <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[parameters(&#39;MDC-014_effect&#39;)]&quot;</span>
+          },
+          <span class="y">&quot;evaluationDelay&quot;</span>: {
+            <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[parameters(&#39;evaluationDelay&#39;)]&quot;</span>
+          },
+          <span class="y">&quot;automationName&quot;</span>: {
+            <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[parameters(&#39;MDC-014_automationName&#39;)]&quot;</span>
+          },
+          <span class="y">&quot;resourceGroupName&quot;</span>: {
+            <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[parameters(&#39;MDC-014_resourceGroupName&#39;)]&quot;</span>
+          },
+          <span class="y">&quot;location&quot;</span>: {
+            <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[parameters(&#39;MDC-014_location&#39;)]&quot;</span>
+          },
+          <span class="y">&quot;logAnalyticsWorkspaceId&quot;</span>: {
+            <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[parameters(&#39;MDC-014_logAnalyticsWorkspaceId&#39;)]&quot;</span>
+          },
+          <span class="y">&quot;exportSecurityRecommendations&quot;</span>: {
+            <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[parameters(&#39;MDC-014_exportSecurityRecommendations&#39;)]&quot;</span>
+          },
+          <span class="y">&quot;exportSecureScore&quot;</span>: {
+            <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[parameters(&#39;MDC-014_exportSecureScore&#39;)]&quot;</span>
+          },
+          <span class="y">&quot;exportSecurityAlerts&quot;</span>: {
+            <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[parameters(&#39;MDC-014_exportSecurityAlerts&#39;)]&quot;</span>
+          },
+          <span class="y">&quot;exportRegulatoryCompliance&quot;</span>: {
+            <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[parameters(&#39;MDC-014_exportRegulatoryCompliance&#39;)]&quot;</span>
+          },
+          <span class="y">&quot;exportSecurityAttackPaths&quot;</span>: {
+            <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[parameters(&#39;MDC-014_exportSecurityAttackPaths&#39;)]&quot;</span>
+          },
+          <span class="y">&quot;exportStreamingUpdates&quot;</span>: {
+            <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[parameters(&#39;MDC-014_exportStreamingUpdates&#39;)]&quot;</span>
+          },
+          <span class="y">&quot;exportSnapshots&quot;</span>: {
+            <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[parameters(&#39;MDC-014_exportSnapshots&#39;)]&quot;</span>
+          }
+        },
+        <span class="y">&quot;groupNames&quot;</span>: [
+          <span class="s">&quot;ISO27001-2013_A.12.4.1&quot;</span>,
+          <span class="s">&quot;ISO27001-2013_A.16.1.2&quot;</span>,
+          <span class="s">&quot;ISO27001-2013_A.16.1.7&quot;</span>,
+          <span class="s">&quot;ISO27001-2013_A.18.2.3&quot;</span>
+        ]
+      }
+    ]
+  }
+}</code></pre></div>
+</div>
+<h2>Members (14)</h2><ul class="members">
+<li><a href="../../azpolicyfactory/pol-deploy-defender-cspm/">Configure Microsoft Defender CSPM plan</a></li>
+<li><a href="../../azpolicyfactory/pol-deploy-defender-server/">Configure Microsoft Defender for Server plan</a></li>
+<li><a href="../../azpolicyfactory/pol-deploy-defender-container/">Configure Microsoft Defender for Container plan</a></li>
+<li><a href="../../azpolicyfactory/pol-deploy-defender-keyvault/">Configure Microsoft Defender for Key Vault plan</a></li>
+<li><a href="../../azpolicyfactory/pol-deploy-defender-arm/">Configure Microsoft Defender for Azure Resource Manager plan</a></li>
+<li><a href="../../azpolicyfactory/pol-deploy-defender-storage/">Configure Microsoft Defender for Storage plan</a></li>
+<li><a href="../../azpolicyfactory/pol-deploy-defender-sql-db/">Configure Microsoft Defender for Azure SQL database plan</a></li>
+<li><a href="../../azpolicyfactory/pol-deploy-defender-sql-vm/">Configure Microsoft Defender for SQL servers on machines plan</a></li>
+<li><a href="../../azpolicyfactory/pol-deploy-defender-oss-db/">Configure Microsoft Defender for Open Source relational database plan</a></li>
+<li><a href="../../azpolicyfactory/pol-deploy-defender-cosmos-db/">Configure Microsoft Defender for Azure Cosmos DB plan</a></li>
+<li><a href="../../azpolicyfactory/pol-deploy-defender-app-service/">Configure Microsoft Defender for App Service plan</a></li>
+<li><a href="../../azpolicyfactory/pol-deploy-defender-ai/">Configure Microsoft Defender for AI Services</a></li>
+<li><a href="../../azpolicyfactory/pol-deploy-defender-api/">Configure Microsoft Defender for APIs Plan</a></li>
+<li><a href="../../azpolicyfactory/pol-deploy-defender-export-law/">Configure Continuous Export to Log Analytics for Microsoft Defender for Cloud</a></li>
+</ul>
+<p class="source">Source: <a href="https://github.com/Azure/AzPolicyFactory/blob/12ca5a90a26cf667fa34ce9bb26252c1755e037b/policyInitiatives/polset-mdc.json">policyInitiatives/polset-mdc.json</a> in Azure/AzPolicyFactory, under the <a href="../../notices/">MIT licence</a>.</p>
+
+</main>
+<footer>
+  <div class="wrap">
+    <span>Converted by Bylaw 0.11.0-beta from AzPolicyFactory at <a href="https://github.com/Azure/AzPolicyFactory/tree/12ca5a90a26cf667fa34ce9bb26252c1755e037b">12ca5a9</a>.</span>
+    <span><a href="../../notices/">Notices</a> · Bylaw is free and open source under the MIT licence.</span>
+  </div>
+</footer>
+</body>
+</html>

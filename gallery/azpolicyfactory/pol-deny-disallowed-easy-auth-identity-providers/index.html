@@ -1,0 +1,267 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; connect-src 'self'; base-uri 'none'; form-action 'none'">
+<title>Function apps should only use approved identity providers for authentication · Bylaw conversion gallery</title>
+<meta name="description" content="Only approved Easy Auth identity providers cant be used in Function Apps.">
+<link rel="icon" type="image/png" href="../../bylaw-logo.png">
+<link rel="stylesheet" href="../../gallery.css">
+</head>
+<body>
+<header class="top">
+  <div class="wrap">
+    <a class="brand" href="../../../"><img src="../../bylaw-logo.png" alt="">Bylaw</a>
+    <nav class="links">
+      <a href="../../">Gallery</a>
+      <a href="../../coverage/">Coverage</a>
+      <a href="../../../latest/">Documentation</a>
+    </nav>
+  </div>
+</header>
+<main class="wrap">
+<p class="crumbs"><a href="../../">Gallery</a> &rsaquo; <a href="../../categories/app-service/">App Service</a> &rsaquo; AzPolicyFactory</p>
+<h1>Function apps should only use approved identity providers for authentication</h1>
+<p class="badges"><span class="badge status-escapehatch">Uses Condition</span> <span class="badge">Policy</span> <span class="badge">Audit</span> <span class="badge">Deny</span> <span class="badge">Disabled</span> <span class="badge">Mode All</span> <span class="badge">Version 1.0.0</span></p>
+<div class="description"><p>Only approved Easy Auth identity providers cant be used in Function Apps.</p></div>
+<section class="outcome">
+<p><code>ConvertTo-Bylaw</code> converted this policy, and proved it compiles back to the same definition. Conditions the language can't express yet are written as raw JSON with <code>Condition</code>.</p>
+</section>
+<div class="panels">
+<div class="panel"><div class="label"><strong>Azure Policy JSON</strong><span>pol-deny-disallowed-easy-auth-identity-providers.json &middot; 142 lines</span></div><pre><code>{
+  <span class="y">&quot;name&quot;</span>: <span class="s">&quot;pol-deny-disallowed-easy-auth-identity-providers&quot;</span>,
+  <span class="y">&quot;properties&quot;</span>: {
+    <span class="y">&quot;displayName&quot;</span>: <span class="s">&quot;Function apps should only use approved identity providers for authentication&quot;</span>,
+    <span class="y">&quot;description&quot;</span>: <span class="s">&quot;Only approved Easy Auth identity providers cant be used in Function Apps.&quot;</span>,
+    <span class="y">&quot;metadata&quot;</span>: {
+      <span class="y">&quot;category&quot;</span>: <span class="s">&quot;App Service&quot;</span>,
+      <span class="y">&quot;version&quot;</span>: <span class="s">&quot;1.0.0&quot;</span>,
+      <span class="y">&quot;preview&quot;</span>: <span class="l">false</span>,
+      <span class="y">&quot;deprecated&quot;</span>: <span class="l">false</span>
+    },
+    <span class="y">&quot;mode&quot;</span>: <span class="s">&quot;All&quot;</span>,
+    <span class="y">&quot;parameters&quot;</span>: {
+      <span class="y">&quot;effect&quot;</span>: {
+        <span class="y">&quot;type&quot;</span>: <span class="s">&quot;string&quot;</span>,
+        <span class="y">&quot;metadata&quot;</span>: {
+          <span class="y">&quot;description&quot;</span>: <span class="s">&quot;&#39;Audit&#39; allows a non-compliant resource to be created, but flags it as non-compliant. &#39;Deny&#39; blocks the resource creation. &#39;Disable&#39; turns off the policy.&quot;</span>,
+          <span class="y">&quot;displayName&quot;</span>: <span class="s">&quot;Effect&quot;</span>
+        },
+        <span class="y">&quot;allowedValues&quot;</span>: [
+          <span class="s">&quot;Audit&quot;</span>,
+          <span class="s">&quot;Deny&quot;</span>,
+          <span class="s">&quot;Disabled&quot;</span>
+        ],
+        <span class="y">&quot;defaultValue&quot;</span>: <span class="s">&quot;Deny&quot;</span>
+      }
+    },
+    <span class="y">&quot;policyRule&quot;</span>: {
+      <span class="y">&quot;if&quot;</span>: {
+        <span class="y">&quot;allOf&quot;</span>: [
+          {
+            <span class="y">&quot;field&quot;</span>: <span class="s">&quot;type&quot;</span>,
+            <span class="y">&quot;equals&quot;</span>: <span class="s">&quot;Microsoft.Web/sites/config&quot;</span>
+          },
+          {
+            <span class="y">&quot;anyOf&quot;</span>: [
+              {
+                <span class="y">&quot;allOf&quot;</span>: [
+                  {
+                    <span class="y">&quot;field&quot;</span>: <span class="s">&quot;Microsoft.Web/sites/config/identityProviders.apple&quot;</span>,
+                    <span class="y">&quot;exists&quot;</span>: <span class="s">&quot;true&quot;</span>
+                  },
+                  {
+                    <span class="y">&quot;value&quot;</span>: <span class="s">&quot;string(field(&#39;Microsoft.Web/sites/config/identityProviders.apple.registration&#39;))&quot;</span>,
+                    <span class="y">&quot;notEquals&quot;</span>: <span class="s">&quot;{}&quot;</span>
+                  }
+                ]
+              },
+              {
+                <span class="y">&quot;allOf&quot;</span>: [
+                  {
+                    <span class="y">&quot;field&quot;</span>: <span class="s">&quot;Microsoft.Web/sites/config/identityProviders.azureActiveDirectory&quot;</span>,
+                    <span class="y">&quot;exists&quot;</span>: <span class="s">&quot;true&quot;</span>
+                  },
+                  {
+                    <span class="y">&quot;value&quot;</span>: <span class="s">&quot;string(field(&#39;Microsoft.Web/sites/config/identityProviders.azureActiveDirectory.registration&#39;))&quot;</span>,
+                    <span class="y">&quot;notEquals&quot;</span>: <span class="s">&quot;{}&quot;</span>
+                  }
+                ]
+              },
+              {
+                <span class="y">&quot;allOf&quot;</span>: [
+                  {
+                    <span class="y">&quot;field&quot;</span>: <span class="s">&quot;Microsoft.Web/sites/config/identityProviders.facebook&quot;</span>,
+                    <span class="y">&quot;exists&quot;</span>: <span class="s">&quot;true&quot;</span>
+                  },
+                  {
+                    <span class="y">&quot;value&quot;</span>: <span class="s">&quot;string(field(&#39;Microsoft.Web/sites/config/identityProviders.facebook.registration&#39;))&quot;</span>,
+                    <span class="y">&quot;notEquals&quot;</span>: <span class="s">&quot;{}&quot;</span>
+                  }
+                ]
+              },
+              {
+                <span class="y">&quot;allOf&quot;</span>: [
+                  {
+                    <span class="y">&quot;field&quot;</span>: <span class="s">&quot;Microsoft.Web/sites/config/identityProviders.gitHub&quot;</span>,
+                    <span class="y">&quot;exists&quot;</span>: <span class="s">&quot;true&quot;</span>
+                  },
+                  {
+                    <span class="y">&quot;value&quot;</span>: <span class="s">&quot;string(field(&#39;Microsoft.Web/sites/config/identityProviders.gitHub.registration&#39;))&quot;</span>,
+                    <span class="y">&quot;notEquals&quot;</span>: <span class="s">&quot;{}&quot;</span>
+                  }
+                ]
+              },
+              {
+                <span class="y">&quot;allOf&quot;</span>: [
+                  {
+                    <span class="y">&quot;field&quot;</span>: <span class="s">&quot;Microsoft.Web/sites/config/identityProviders.google&quot;</span>,
+                    <span class="y">&quot;exists&quot;</span>: <span class="s">&quot;true&quot;</span>
+                  },
+                  {
+                    <span class="y">&quot;value&quot;</span>: <span class="s">&quot;string(field(&#39;Microsoft.Web/sites/config/identityProviders.google.registration&#39;))&quot;</span>,
+                    <span class="y">&quot;notEquals&quot;</span>: <span class="s">&quot;{}&quot;</span>
+                  }
+                ]
+              },
+              {
+                <span class="y">&quot;allOf&quot;</span>: [
+                  {
+                    <span class="y">&quot;field&quot;</span>: <span class="s">&quot;Microsoft.Web/sites/config/identityProviders.legacyMicrosoftAccount&quot;</span>,
+                    <span class="y">&quot;exists&quot;</span>: <span class="s">&quot;true&quot;</span>
+                  },
+                  {
+                    <span class="y">&quot;value&quot;</span>: <span class="s">&quot;string(field(&#39;Microsoft.Web/sites/config/identityProviders.legacyMicrosoftAccount.registration&#39;))&quot;</span>,
+                    <span class="y">&quot;notEquals&quot;</span>: <span class="s">&quot;{}&quot;</span>
+                  }
+                ]
+              },
+              {
+                <span class="y">&quot;allOf&quot;</span>: [
+                  {
+                    <span class="y">&quot;field&quot;</span>: <span class="s">&quot;Microsoft.Web/sites/config/identityProviders.twitter&quot;</span>,
+                    <span class="y">&quot;exists&quot;</span>: <span class="s">&quot;true&quot;</span>
+                  },
+                  {
+                    <span class="y">&quot;value&quot;</span>: <span class="s">&quot;string(field(&#39;Microsoft.Web/sites/config/identityProviders.twitter.registration&#39;))&quot;</span>,
+                    <span class="y">&quot;notEquals&quot;</span>: <span class="s">&quot;{}&quot;</span>
+                  }
+                ]
+              },
+              {
+                <span class="y">&quot;allOf&quot;</span>: [
+                  {
+                    <span class="y">&quot;field&quot;</span>: <span class="s">&quot;Microsoft.Web/sites/config/identityProviders.customOpenIdConnectProviders&quot;</span>,
+                    <span class="y">&quot;exists&quot;</span>: <span class="s">&quot;true&quot;</span>
+                  },
+                  {
+                    <span class="y">&quot;value&quot;</span>: <span class="s">&quot;string(field(&#39;Microsoft.Web/sites/config/identityProviders.customOpenIdConnectProviders&#39;))&quot;</span>,
+                    <span class="y">&quot;notEquals&quot;</span>: <span class="s">&quot;{}&quot;</span>
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      <span class="y">&quot;then&quot;</span>: {
+        <span class="y">&quot;effect&quot;</span>: <span class="s">&quot;[parameters(&#39;effect&#39;)]&quot;</span>
+      }
+    }
+  }
+}</code></pre></div>
+<div class="panel"><div class="label"><strong>Bylaw</strong><span>pol-deny-disallowed-easy-auth-identity-providers.bylaw.ps1 &middot; 82 lines</span></div><pre><code># Converted from pol-deny-disallowed-easy-auth-identity-providers.json by ConvertTo-Bylaw.
+<span class="k">Policy</span> <span class="s">&#39;pol-deny-disallowed-easy-auth-identity-providers&#39;</span> {
+
+    <span class="k">Properties</span> @{
+        DisplayName = <span class="s">&#39;Function apps should only use approved identity providers for authentication&#39;</span>
+        Description = <span class="s">&#39;Only approved Easy Auth identity providers cant be used in Function Apps.&#39;</span>
+        Category    = <span class="s">&#39;App Service&#39;</span>
+        Version     = <span class="s">&#39;1.0.0&#39;</span>
+        Preview     = $false
+        Deprecated  = $false
+        Mode        = <span class="s">&#39;All&#39;</span>
+    }
+
+    <span class="k">Parameter</span> Effect @{
+        Type          = <span class="s">&#39;string&#39;</span>
+        AllowedValues = @(<span class="s">&#39;Audit&#39;</span>, <span class="s">&#39;Deny&#39;</span>, <span class="s">&#39;Disabled&#39;</span>)
+        Default       = <span class="s">&#39;Deny&#39;</span>
+        DisplayName   = <span class="s">&#39;Effect&#39;</span>
+        Description   = <span class="s">&#39;&#39;&#39;Audit&#39;&#39; allows a non-compliant resource to be created, but flags it as non-compliant. &#39;&#39;Deny&#39;&#39; blocks the resource creation. &#39;&#39;Disable&#39;&#39; turns off the policy.&#39;</span>
+    }
+
+    <span class="k">Resource</span> <span class="s">&#39;Microsoft.Web/sites/config&#39;</span> {
+
+        <span class="k">Require</span> <span class="s">&#39;identityProviders.apple and identityProviders.apple.registration are as required&#39;</span> {
+            <span class="k">AnyOf</span> {
+                <span class="k">Field</span> identityProviders.apple | <span class="k">Must</span> <span class="p">-Not</span> <span class="p">-Exist</span>
+                <span class="k">Condition</span> <span class="p">-Violation</span> <span class="s">&#39;{ &quot;value&quot;: &quot;string(field(&#39;&#39;Microsoft.Web/sites/config/identityProviders.apple.registration&#39;&#39;))&quot;, &quot;notEquals&quot;: &quot;{}&quot; }&#39;</span>
+            }
+        }
+
+        <span class="k">Require</span> <span class="s">&#39;identityProviders.azureActiveDirectory and identityProviders.azureActiveDirectory.registration are as required&#39;</span> {
+            <span class="k">AnyOf</span> {
+                <span class="k">Field</span> identityProviders.azureActiveDirectory | <span class="k">Must</span> <span class="p">-Not</span> <span class="p">-Exist</span>
+                <span class="k">Condition</span> <span class="p">-Violation</span> <span class="s">&#39;{ &quot;value&quot;: &quot;string(field(&#39;&#39;Microsoft.Web/sites/config/identityProviders.azureActiveDirectory.registration&#39;&#39;))&quot;, &quot;notEquals&quot;: &quot;{}&quot; }&#39;</span>
+            }
+        }
+
+        <span class="k">Require</span> <span class="s">&#39;identityProviders.facebook and identityProviders.facebook.registration are as required&#39;</span> {
+            <span class="k">AnyOf</span> {
+                <span class="k">Field</span> identityProviders.facebook | <span class="k">Must</span> <span class="p">-Not</span> <span class="p">-Exist</span>
+                <span class="k">Condition</span> <span class="p">-Violation</span> <span class="s">&#39;{ &quot;value&quot;: &quot;string(field(&#39;&#39;Microsoft.Web/sites/config/identityProviders.facebook.registration&#39;&#39;))&quot;, &quot;notEquals&quot;: &quot;{}&quot; }&#39;</span>
+            }
+        }
+
+        <span class="k">Require</span> <span class="s">&#39;identityProviders.gitHub and identityProviders.gitHub.registration are as required&#39;</span> {
+            <span class="k">AnyOf</span> {
+                <span class="k">Field</span> identityProviders.gitHub | <span class="k">Must</span> <span class="p">-Not</span> <span class="p">-Exist</span>
+                <span class="k">Condition</span> <span class="p">-Violation</span> <span class="s">&#39;{ &quot;value&quot;: &quot;string(field(&#39;&#39;Microsoft.Web/sites/config/identityProviders.gitHub.registration&#39;&#39;))&quot;, &quot;notEquals&quot;: &quot;{}&quot; }&#39;</span>
+            }
+        }
+
+        <span class="k">Require</span> <span class="s">&#39;identityProviders.google and identityProviders.google.registration are as required&#39;</span> {
+            <span class="k">AnyOf</span> {
+                <span class="k">Field</span> identityProviders.google | <span class="k">Must</span> <span class="p">-Not</span> <span class="p">-Exist</span>
+                <span class="k">Condition</span> <span class="p">-Violation</span> <span class="s">&#39;{ &quot;value&quot;: &quot;string(field(&#39;&#39;Microsoft.Web/sites/config/identityProviders.google.registration&#39;&#39;))&quot;, &quot;notEquals&quot;: &quot;{}&quot; }&#39;</span>
+            }
+        }
+
+        <span class="k">Require</span> <span class="s">&#39;identityProviders.legacyMicrosoftAccount and identityProviders.legacyMicrosoftAccount.registration are as required&#39;</span> {
+            <span class="k">AnyOf</span> {
+                <span class="k">Field</span> identityProviders.legacyMicrosoftAccount | <span class="k">Must</span> <span class="p">-Not</span> <span class="p">-Exist</span>
+                <span class="k">Condition</span> <span class="p">-Violation</span> <span class="s">&#39;{ &quot;value&quot;: &quot;string(field(&#39;&#39;Microsoft.Web/sites/config/identityProviders.legacyMicrosoftAccount.registration&#39;&#39;))&quot;, &quot;notEquals&quot;: &quot;{}&quot; }&#39;</span>
+            }
+        }
+
+        <span class="k">Require</span> <span class="s">&#39;identityProviders.twitter and identityProviders.twitter.registration are as required&#39;</span> {
+            <span class="k">AnyOf</span> {
+                <span class="k">Field</span> identityProviders.twitter | <span class="k">Must</span> <span class="p">-Not</span> <span class="p">-Exist</span>
+                <span class="k">Condition</span> <span class="p">-Violation</span> <span class="s">&#39;{ &quot;value&quot;: &quot;string(field(&#39;&#39;Microsoft.Web/sites/config/identityProviders.twitter.registration&#39;&#39;))&quot;, &quot;notEquals&quot;: &quot;{}&quot; }&#39;</span>
+            }
+        }
+
+        <span class="k">Require</span> <span class="s">&#39;identityProviders.customOpenIdConnectProviders is as required&#39;</span> {
+            <span class="k">AnyOf</span> {
+                <span class="k">Field</span> identityProviders.customOpenIdConnectProviders | <span class="k">Must</span> <span class="p">-Not</span> <span class="p">-Exist</span>
+                <span class="k">Condition</span> <span class="p">-Violation</span> <span class="s">&#39;{ &quot;value&quot;: &quot;string(field(&#39;&#39;Microsoft.Web/sites/config/identityProviders.customOpenIdConnectProviders&#39;&#39;))&quot;, &quot;notEquals&quot;: &quot;{}&quot; }&#39;</span>
+            }
+        }
+    }
+
+    <span class="k">Effect</span> (<span class="k">Param</span> Effect)
+}</code></pre></div>
+</div>
+<p class="source">Source: <a href="https://github.com/Azure/AzPolicyFactory/blob/12ca5a90a26cf667fa34ce9bb26252c1755e037b/policyDefinitions/web/pol-deny-disallowed-easy-auth-identity-providers.json">policyDefinitions/web/pol-deny-disallowed-easy-auth-identity-providers.json</a> in Azure/AzPolicyFactory, under the <a href="../../notices/">MIT licence</a>.</p>
+
+</main>
+<footer>
+  <div class="wrap">
+    <span>Converted by Bylaw 0.11.0-beta from AzPolicyFactory at <a href="https://github.com/Azure/AzPolicyFactory/tree/12ca5a90a26cf667fa34ce9bb26252c1755e037b">12ca5a9</a>.</span>
+    <span><a href="../../notices/">Notices</a> · Bylaw is free and open source under the MIT licence.</span>
+  </div>
+</footer>
+</body>
+</html>

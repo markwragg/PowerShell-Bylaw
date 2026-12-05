@@ -1,0 +1,235 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; connect-src 'self'; base-uri 'none'; form-action 'none'">
+<title>Azure Kubernetes Clusters should enable Container Storage Interface(CSI) · Bylaw conversion gallery</title>
+<meta name="description" content="The Container Storage Interface (CSI) is a standard for exposing arbitrary block and file storage systems to containerized workloads on Azure Kubernetes Service. To learn more, https://aka.ms/aks-csi-driver.">
+<link rel="icon" type="image/png" href="../../bylaw-logo.png">
+<link rel="stylesheet" href="../../gallery.css">
+</head>
+<body>
+<header class="top">
+  <div class="wrap">
+    <a class="brand" href="../../../"><img src="../../bylaw-logo.png" alt="">Bylaw</a>
+    <nav class="links">
+      <a href="../../">Gallery</a>
+      <a href="../../coverage/">Coverage</a>
+      <a href="../../../latest/">Documentation</a>
+    </nav>
+  </div>
+</header>
+<main class="wrap">
+<p class="crumbs"><a href="../../">Gallery</a> &rsaquo; <a href="../../categories/azure-kubernetes-service/">Azure Kubernetes Service</a> &rsaquo; AzPolicyFactory</p>
+<h1>Azure Kubernetes Clusters should enable Container Storage Interface(CSI)</h1>
+<p class="badges"><span class="badge status-converted">Converted</span> <span class="badge">Policy</span> <span class="badge">Audit</span> <span class="badge">Deny</span> <span class="badge">Disabled</span> <span class="badge">Mode Indexed</span> <span class="badge">Version 1.0.0</span></p>
+<div class="description"><p>The Container Storage Interface (CSI) is a standard for exposing arbitrary block and file storage systems to containerized workloads on Azure Kubernetes Service. To learn more, https://aka.ms/aks-csi-driver.</p></div>
+<section class="outcome">
+<p><code>ConvertTo-Bylaw</code> converted this policy, and proved that the file compiles back to the same definition.</p>
+</section>
+<div class="panels">
+<div class="panel"><div class="label"><strong>Azure Policy JSON</strong><span>pol-audit-aks-enable-csi.json &middot; 123 lines</span></div><pre><code>{
+  <span class="y">&quot;name&quot;</span>: <span class="s">&quot;pol-audit-aks-enable-csi&quot;</span>,
+  <span class="y">&quot;properties&quot;</span>: {
+    <span class="y">&quot;displayName&quot;</span>: <span class="s">&quot;Azure Kubernetes Clusters should enable Container Storage Interface(CSI)&quot;</span>,
+    <span class="y">&quot;description&quot;</span>: <span class="s">&quot;The Container Storage Interface (CSI) is a standard for exposing arbitrary block and file storage systems to containerized workloads on Azure Kubernetes Service. To learn more, https://aka.ms/aks-csi-driver.&quot;</span>,
+    <span class="y">&quot;metadata&quot;</span>: {
+      <span class="y">&quot;category&quot;</span>: <span class="s">&quot;Azure Kubernetes Service&quot;</span>,
+      <span class="y">&quot;version&quot;</span>: <span class="s">&quot;1.0.0&quot;</span>,
+      <span class="y">&quot;preview&quot;</span>: <span class="l">false</span>,
+      <span class="y">&quot;deprecated&quot;</span>: <span class="l">false</span>,
+      <span class="y">&quot;source_builtIn_name&quot;</span>: <span class="s">&quot;da6e2401-19da-4532-9141-fb8fbde08431&quot;</span>
+    },
+    <span class="y">&quot;mode&quot;</span>: <span class="s">&quot;Indexed&quot;</span>,
+    <span class="y">&quot;parameters&quot;</span>: {
+      <span class="y">&quot;effect&quot;</span>: {
+        <span class="y">&quot;type&quot;</span>: <span class="s">&quot;String&quot;</span>,
+        <span class="y">&quot;defaultValue&quot;</span>: <span class="s">&quot;Audit&quot;</span>,
+        <span class="y">&quot;allowedValues&quot;</span>: [
+          <span class="s">&quot;Audit&quot;</span>,
+          <span class="s">&quot;Deny&quot;</span>,
+          <span class="s">&quot;Disabled&quot;</span>
+        ],
+        <span class="y">&quot;metadata&quot;</span>: {
+          <span class="y">&quot;displayName&quot;</span>: <span class="s">&quot;Effect&quot;</span>,
+          <span class="y">&quot;description&quot;</span>: <span class="s">&quot;Enable or disable the execution of the policy&quot;</span>,
+          <span class="y">&quot;portalReview&quot;</span>: <span class="l">true</span>
+        }
+      },
+      <span class="y">&quot;enableDiskCSI&quot;</span>: {
+        <span class="y">&quot;type&quot;</span>: <span class="s">&quot;String&quot;</span>,
+        <span class="y">&quot;defaultValue&quot;</span>: <span class="s">&quot;true&quot;</span>,
+        <span class="y">&quot;allowedValues&quot;</span>: [
+          <span class="s">&quot;true&quot;</span>,
+          <span class="s">&quot;false&quot;</span>
+        ],
+        <span class="y">&quot;metadata&quot;</span>: {
+          <span class="y">&quot;displayName&quot;</span>: <span class="s">&quot;Enable Disk CSI Monitoring&quot;</span>,
+          <span class="y">&quot;description&quot;</span>: <span class="s">&quot;Enable monitoring of disk CSI driver. &#39;false&#39; will skip monitoring&quot;</span>,
+          <span class="y">&quot;portalReview&quot;</span>: <span class="l">true</span>
+        }
+      },
+      <span class="y">&quot;enableFileCSI&quot;</span>: {
+        <span class="y">&quot;type&quot;</span>: <span class="s">&quot;String&quot;</span>,
+        <span class="y">&quot;defaultValue&quot;</span>: <span class="s">&quot;true&quot;</span>,
+        <span class="y">&quot;allowedValues&quot;</span>: [
+          <span class="s">&quot;true&quot;</span>,
+          <span class="s">&quot;false&quot;</span>
+        ],
+        <span class="y">&quot;metadata&quot;</span>: {
+          <span class="y">&quot;displayName&quot;</span>: <span class="s">&quot;Enable File CSI Monitoring&quot;</span>,
+          <span class="y">&quot;description&quot;</span>: <span class="s">&quot;Enable monitoring of file CSI driver. &#39;false&#39; will skip monitoring&quot;</span>,
+          <span class="y">&quot;portalReview&quot;</span>: <span class="l">true</span>
+        }
+      },
+      <span class="y">&quot;enableSnapshotCSI&quot;</span>: {
+        <span class="y">&quot;type&quot;</span>: <span class="s">&quot;String&quot;</span>,
+        <span class="y">&quot;defaultValue&quot;</span>: <span class="s">&quot;true&quot;</span>,
+        <span class="y">&quot;allowedValues&quot;</span>: [
+          <span class="s">&quot;true&quot;</span>,
+          <span class="s">&quot;false&quot;</span>
+        ],
+        <span class="y">&quot;metadata&quot;</span>: {
+          <span class="y">&quot;displayName&quot;</span>: <span class="s">&quot;Enable Snapshot CSI Monitoring&quot;</span>,
+          <span class="y">&quot;description&quot;</span>: <span class="s">&quot;Enable monitoring of snapshot CSI driver. &#39;false&#39; will skip monitoring&quot;</span>,
+          <span class="y">&quot;portalReview&quot;</span>: <span class="l">true</span>
+        }
+      }
+    },
+    <span class="y">&quot;policyRule&quot;</span>: {
+      <span class="y">&quot;if&quot;</span>: {
+        <span class="y">&quot;allOf&quot;</span>: [
+          {
+            <span class="y">&quot;field&quot;</span>: <span class="s">&quot;type&quot;</span>,
+            <span class="y">&quot;equals&quot;</span>: <span class="s">&quot;Microsoft.ContainerService/managedClusters&quot;</span>
+          },
+          {
+            <span class="y">&quot;anyOf&quot;</span>: [
+              {
+                <span class="y">&quot;allOf&quot;</span>: [
+                  {
+                    <span class="y">&quot;field&quot;</span>: <span class="s">&quot;Microsoft.ContainerService/managedClusters/storageProfile.diskCSIDriver.enabled&quot;</span>,
+                    <span class="y">&quot;equals&quot;</span>: <span class="l">false</span>
+                  },
+                  {
+                    <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[parameters(&#39;enableDiskCSI&#39;)]&quot;</span>,
+                    <span class="y">&quot;equals&quot;</span>: <span class="s">&quot;true&quot;</span>
+                  }
+                ]
+              },
+              {
+                <span class="y">&quot;allOf&quot;</span>: [
+                  {
+                    <span class="y">&quot;field&quot;</span>: <span class="s">&quot;Microsoft.ContainerService/managedClusters/storageProfile.fileCSIDriver.enabled&quot;</span>,
+                    <span class="y">&quot;equals&quot;</span>: <span class="l">false</span>
+                  },
+                  {
+                    <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[parameters(&#39;enableFileCSI&#39;)]&quot;</span>,
+                    <span class="y">&quot;equals&quot;</span>: <span class="s">&quot;true&quot;</span>
+                  }
+                ]
+              },
+              {
+                <span class="y">&quot;allOf&quot;</span>: [
+                  {
+                    <span class="y">&quot;field&quot;</span>: <span class="s">&quot;Microsoft.ContainerService/managedClusters/storageProfile.snapshotController.enabled&quot;</span>,
+                    <span class="y">&quot;equals&quot;</span>: <span class="l">false</span>
+                  },
+                  {
+                    <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[parameters(&#39;enableSnapshotCSI&#39;)]&quot;</span>,
+                    <span class="y">&quot;equals&quot;</span>: <span class="s">&quot;true&quot;</span>
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      <span class="y">&quot;then&quot;</span>: {
+        <span class="y">&quot;effect&quot;</span>: <span class="s">&quot;[parameters(&#39;effect&#39;)]&quot;</span>
+      }
+    }
+  }
+}</code></pre></div>
+<div class="panel"><div class="label"><strong>Bylaw</strong><span>pol-audit-aks-enable-csi.bylaw.ps1 &middot; 69 lines</span></div><pre><code># Converted from pol-audit-aks-enable-csi.json by ConvertTo-Bylaw.
+<span class="k">Policy</span> <span class="s">&#39;pol-audit-aks-enable-csi&#39;</span> {
+
+    <span class="k">Properties</span> @{
+        DisplayName = <span class="s">&#39;Azure Kubernetes Clusters should enable Container Storage Interface(CSI)&#39;</span>
+        Description = <span class="s">&#39;The Container Storage Interface (CSI) is a standard for exposing arbitrary block and file storage systems to containerized workloads on Azure Kubernetes Service. To learn more, https://aka.ms/aks-csi-driver.&#39;</span>
+        Category    = <span class="s">&#39;Azure Kubernetes Service&#39;</span>
+        Version     = <span class="s">&#39;1.0.0&#39;</span>
+        Preview     = $false
+        Deprecated  = $false
+        Mode        = <span class="s">&#39;Indexed&#39;</span>
+        Metadata    = [ordered]@{ source_builtIn_name = <span class="s">&#39;da6e2401-19da-4532-9141-fb8fbde08431&#39;</span> }
+    }
+
+    <span class="k">Parameter</span> Effect @{
+        AllowedValues = @(<span class="s">&#39;Audit&#39;</span>, <span class="s">&#39;Deny&#39;</span>, <span class="s">&#39;Disabled&#39;</span>)
+        Default       = <span class="s">&#39;Audit&#39;</span>
+        DisplayName   = <span class="s">&#39;Effect&#39;</span>
+        Description   = <span class="s">&#39;Enable or disable the execution of the policy&#39;</span>
+        Metadata      = [ordered]@{ portalReview = $true }
+    }
+    <span class="k">Parameter</span> EnableDiskCSI @{
+        AllowedValues = @(<span class="s">&#39;true&#39;</span>, <span class="s">&#39;false&#39;</span>)
+        Default       = <span class="s">&#39;true&#39;</span>
+        DisplayName   = <span class="s">&#39;Enable Disk CSI Monitoring&#39;</span>
+        Description   = <span class="s">&#39;Enable monitoring of disk CSI driver. &#39;&#39;false&#39;&#39; will skip monitoring&#39;</span>
+        Metadata      = [ordered]@{ portalReview = $true }
+    }
+    <span class="k">Parameter</span> EnableFileCSI @{
+        AllowedValues = @(<span class="s">&#39;true&#39;</span>, <span class="s">&#39;false&#39;</span>)
+        Default       = <span class="s">&#39;true&#39;</span>
+        DisplayName   = <span class="s">&#39;Enable File CSI Monitoring&#39;</span>
+        Description   = <span class="s">&#39;Enable monitoring of file CSI driver. &#39;&#39;false&#39;&#39; will skip monitoring&#39;</span>
+        Metadata      = [ordered]@{ portalReview = $true }
+    }
+    <span class="k">Parameter</span> EnableSnapshotCSI @{
+        AllowedValues = @(<span class="s">&#39;true&#39;</span>, <span class="s">&#39;false&#39;</span>)
+        Default       = <span class="s">&#39;true&#39;</span>
+        DisplayName   = <span class="s">&#39;Enable Snapshot CSI Monitoring&#39;</span>
+        Description   = <span class="s">&#39;Enable monitoring of snapshot CSI driver. &#39;&#39;false&#39;&#39; will skip monitoring&#39;</span>
+        Metadata      = [ordered]@{ portalReview = $true }
+    }
+
+    <span class="k">Resource</span> <span class="s">&#39;Microsoft.ContainerService/managedClusters&#39;</span> {
+
+        <span class="k">Require</span> <span class="s">&#39;storageProfile.diskCSIDriver.enabled is as required&#39;</span> {
+            <span class="k">AnyOf</span> {
+                <span class="k">Field</span> storageProfile.diskCSIDriver.enabled | <span class="k">Must</span> <span class="p">-Not</span> <span class="p">-Be</span> $false <span class="p">-IfPresent</span>
+                <span class="k">Param</span> EnableDiskCSI | <span class="k">Must</span> <span class="p">-Not</span> <span class="p">-Be</span> <span class="s">&#39;true&#39;</span>
+            }
+        }
+
+        <span class="k">Require</span> <span class="s">&#39;storageProfile.fileCSIDriver.enabled is as required&#39;</span> {
+            <span class="k">AnyOf</span> {
+                <span class="k">Field</span> storageProfile.fileCSIDriver.enabled | <span class="k">Must</span> <span class="p">-Not</span> <span class="p">-Be</span> $false <span class="p">-IfPresent</span>
+                <span class="k">Param</span> EnableFileCSI | <span class="k">Must</span> <span class="p">-Not</span> <span class="p">-Be</span> <span class="s">&#39;true&#39;</span>
+            }
+        }
+
+        <span class="k">Require</span> <span class="s">&#39;storageProfile.snapshotController.enabled is as required&#39;</span> {
+            <span class="k">AnyOf</span> {
+                <span class="k">Field</span> storageProfile.snapshotController.enabled | <span class="k">Must</span> <span class="p">-Not</span> <span class="p">-Be</span> $false <span class="p">-IfPresent</span>
+                <span class="k">Param</span> EnableSnapshotCSI | <span class="k">Must</span> <span class="p">-Not</span> <span class="p">-Be</span> <span class="s">&#39;true&#39;</span>
+            }
+        }
+    }
+
+    <span class="k">Effect</span> (<span class="k">Param</span> Effect)
+}</code></pre></div>
+</div>
+<p class="source">Source: <a href="https://github.com/Azure/AzPolicyFactory/blob/12ca5a90a26cf667fa34ce9bb26252c1755e037b/policyDefinitions/aks/pol-audit-aks-enable-csi.json">policyDefinitions/aks/pol-audit-aks-enable-csi.json</a> in Azure/AzPolicyFactory, under the <a href="../../notices/">MIT licence</a>.</p>
+
+</main>
+<footer>
+  <div class="wrap">
+    <span>Converted by Bylaw 0.11.0-beta from AzPolicyFactory at <a href="https://github.com/Azure/AzPolicyFactory/tree/12ca5a90a26cf667fa34ce9bb26252c1755e037b">12ca5a9</a>.</span>
+    <span><a href="../../notices/">Notices</a> · Bylaw is free and open source under the MIT licence.</span>
+  </div>
+</footer>
+</body>
+</html>
