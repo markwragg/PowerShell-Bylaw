@@ -338,6 +338,87 @@ Describe 'The landing page (ADR-0048)' {
     }
 }
 
+Describe 'The language on one page and llms.txt' {
+    BeforeAll {
+        $script:LlmsOut = Join-Path $TestDrive 'llms-site'
+        $script:LlmsConfig = [System.IO.File]::ReadAllText((New-SiteSource -SourceRoot $SourceRoot -OutputPath $LlmsOut))
+        $script:LlmsDocs = Join-Path $LlmsOut 'docs'
+        $script:Dsl = [System.IO.File]::ReadAllText((Join-Path $LlmsDocs 'reference/dsl.md'))
+        $script:Full = [System.IO.File]::ReadAllText((Join-Path $LlmsDocs 'llms-full.txt'))
+        $script:Llms = [System.IO.File]::ReadAllText((Join-Path $LlmsDocs 'llms.txt'))
+        $script:RootLlms = [System.IO.File]::ReadAllText((Join-Path (Split-Path -Parent (New-LandingPage -SourceRoot $SourceRoot -OutputPath (Join-Path $TestDrive 'llms-landing'))) 'llms.txt'))
+
+        function script:Test-SiteAddress([string] $Address) {
+            # Whether an address relative to a version's root is a file the site serves.
+            $path = $Address.Split('#')[0]
+            if ($path -in '', './') { return Test-Path (Join-Path $LlmsDocs 'index.md') }
+            if (-not $path.EndsWith('/')) { return Test-Path (Join-Path $LlmsDocs $path) }
+            $page = $path.TrimEnd('/')
+            (Test-Path (Join-Path $LlmsDocs "$page.md")) -or (Test-Path (Join-Path $LlmsDocs "$page/index.md"))
+        }
+    }
+
+    It 'lists every keyword and command once, in the reading order, under its group' {
+        $headings = @([regex]::Matches($Dsl, '(?m)^### (?<name>\S+)$') | ForEach-Object { $_.Groups['name'].Value })
+        $commands = @($Commands | ForEach-Object Name)
+        $headings | Should -Be (@($DslReferenceGroups.Keys | ForEach-Object { $DslReferenceGroups[$_] }) + $commands)
+        foreach ($group in $DslReferenceGroups.Keys) {
+            $Dsl | Should -Match "(?m)^## $([regex]::Escape($group))$"
+        }
+    }
+
+    It 'gives each keyword its syntax and every parameter' {
+        $Dsl | Should -Match '(?m)^Must \[-InputObject <Object>\] \[-Be <Object>\]'
+        $Dsl | Should -Match '\| `-BeIn` \| Compliant when the value is one of these'
+        $Dsl | Should -Not -Match 'CommonParameters'
+    }
+
+    It 'is in the nav, first in the reference' {
+        $LlmsConfig | Should -Match '(?m)^  - Reference:\n      - The language on one page: reference/dsl\.md$'
+    }
+
+    It 'is the same text as llms-full.txt, which links the site''s addresses rather than Markdown files' {
+        ($Full -replace '\]\([^)]*\)', ']()') | Should -BeExactly ($Dsl -replace '\]\([^)]*\)', ']()')
+        $Full | Should -Not -Match '\]\([^)]*\.md[)#]'
+        foreach ($link in @([regex]::Matches($Full, '\]\((?<address>[^)]*)\)') | ForEach-Object { $_.Groups['address'].Value } | Sort-Object -Unique)) {
+            Test-SiteAddress $link | Should -BeTrue -Because "llms-full.txt links $link"
+        }
+    }
+
+    It 'has an llms.txt with a title, a summary, and links to files the site serves' {
+        $Llms | Should -Match '\A# Bylaw\n\n> '
+        $Llms | Should -Not -Match '\{\{'
+        $links = @([regex]::Matches($Llms, '\]\((?<address>[^)]*)\)') | ForEach-Object { $_.Groups['address'].Value })
+        $links | Should -Contain 'reference/dsl/'
+        $links | Should -Contain 'reference/Must/'
+        $links | Should -Contain 'guide/building/'
+        foreach ($link in $links) {
+            Test-SiteAddress $link | Should -BeTrue -Because "llms.txt links $link"
+        }
+    }
+
+    It 'has an llms.txt at the site''s root, linking the newest version' {
+        $links = @([regex]::Matches($RootLlms, '\]\((?<address>[^)]*)\)') | ForEach-Object { $_.Groups['address'].Value })
+        $links | Should -Contain 'latest/reference/dsl/'
+        $links | Where-Object { -not $_.StartsWith('latest/') } | Should -BeNullOrEmpty
+    }
+
+    It 'refuses a keyword missing from the reading order, or a name that isn''t a keyword' {
+        $module = Get-Module -Name Bylaw | Select-Object -First 1
+        $saved = $script:DslReferenceGroups
+        try {
+            $script:DslReferenceGroups = [ordered]@{ Only = @('Policy', 'Nonsense') }
+            { Get-DslReferenceKeyword -Module $module } | Should -Throw '*Add Initiative*'
+            $all = @(@($TopLevelKeywords) + @(& $module { $script:BylawKeywordNames }))
+            $script:DslReferenceGroups = [ordered]@{ Only = $all + 'Nonsense' }
+            { Get-DslReferenceKeyword -Module $module } | Should -Throw '*Nonsense*'
+        }
+        finally {
+            $script:DslReferenceGroups = $saved
+        }
+    }
+}
+
 Describe 'Highlighting' {
     It 'only adds markup to <Kind>' -ForEach @(
         @{ Kind = 'PowerShell'; Function = 'ConvertTo-HighlightedPowerShell'; Text = "Policy 'a' {`n    Field x | Must -Be 'b<c>&d' # note`n    Count -Value @(1, 2)`n}" }
