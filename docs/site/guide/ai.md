@@ -138,7 +138,7 @@ nsg-deny-rdp-from-internet.bylaw.ps1:37 [Policy] BYL1006
 Build-Bylaw: Build failed with 4 errors, shown above.
 ```
 
-`Must -BeGreater` isn't an operator: PowerShell matches the start of a parameter name, and `BeGreater` starts two of them ([BYL1014](../reference/Diagnostics-BYL1xxx.md#byl1014)). Each policy stopped at that line, before it reached `Effect`, so the BYL1006 errors follow from the first one. The agent changed both to `-BeGreaterThan`.
+`Must -BeGreater` isn't an operator: PowerShell matches the start of a parameter name, and `BeGreater` starts two of them ([BYL1014](../reference/Diagnostics-BYL1xxx.md#byl1014)). Each policy stopped at that line, before it reached `Effect`, so the BYL1006 errors follow from the first one. From Bylaw 0.12, a policy stopped by an error no longer reports what it seems to be missing, so this build shows only the two BYL1014 errors, each ending "Nothing after this line in the policy was read, so fix this first." The agent changed both to `-BeGreaterThan`.
 
 ### The second build
 
