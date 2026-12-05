@@ -47,6 +47,17 @@ That writes `out/storage-require-tls12.json`, a policy definition you can deploy
 !!! warning "Compiling a policy file runs it"
     A `.bylaw.ps1` file is a PowerShell script, and `Build-Bylaw` runs it with your permissions. Each file runs in its own runspace, but that is not a security sandbox. Don't build files you don't trust. To build files you don't control, such as a pull request's, use `Build-Bylaw -Restricted`, which runs only Bylaw's keywords: see [Bylaw in a pipeline](guide/building.md#bylaw-in-a-pipeline).
 
+## With an AI agent
+
+Bylaw has an Agent Skill that teaches an AI agent to write Bylaw files, and to check each one with `Build-Bylaw -Restricted` and fix what it reports before finishing. In Claude Code:
+
+```text
+/plugin marketplace add markwragg/PowerShell-Bylaw
+/plugin install bylaw@bylaw
+```
+
+For other agents that read [Agent Skills](https://agentskills.io), download [bylaw-skill.zip](bylaw-skill.zip), the skill for this version, and unzip it into the agent's skills folder.
+
 ## Already have policies?
 
 `ConvertTo-Bylaw` turns existing policy definition JSON into Bylaw files, and proves each one compiles back to the same rule. See [Converting existing policies](guide/converting.md).
