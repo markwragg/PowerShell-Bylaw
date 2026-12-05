@@ -1,0 +1,78 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "https://bylaw.cloud/latest/schemas/bylaw.json",
+  "title": "Bylaw project settings",
+  "description": "bylaw.json: settings for every Build-Bylaw run in the folder that holds it and the folders below. See https://bylaw.cloud/latest/guide/building/#bylawjson",
+  "type": "object",
+  "additionalProperties": false,
+  "properties": {
+    "$schema": {
+      "description": "The schema this file follows, for editors. Bylaw ignores it.",
+      "type": "string"
+    },
+    "languageVersion": {
+      "description": "The language version, which pins the language's behaviour, so upgrading Bylaw never changes the output of existing policies by surprise (ADR-0012).",
+      "type": "string",
+      "enum": ["1.0"],
+      "default": "1.0"
+    },
+    "format": {
+      "description": "The output format for every build: PlainJson, the layout Azure publishes built-in definitions in, or Epac, Enterprise Policy as Code's definition files. -Format overrides it.",
+      "type": "string",
+      "enum": ["PlainJson", "Epac"],
+      "default": "PlainJson"
+    },
+    "aliasCache": {
+      "description": "An alias snapshot file, written by Update-BylawAliasCache -OutputPath, relative to bylaw.json. -AliasCachePath overrides it.",
+      "type": "string",
+      "minLength": 1
+    },
+    "roleCache": {
+      "description": "A role map file, written by Update-BylawRoleCache -OutputPath, relative to bylaw.json. -RoleCachePath overrides it.",
+      "type": "string",
+      "minLength": 1
+    },
+    "initiativeOutputPath": {
+      "description": "The folder to write initiatives to, relative to bylaw.json. -InitiativeOutputPath overrides it.",
+      "type": "string",
+      "minLength": 1
+    },
+    "definitionScope": {
+      "description": "The management group or subscription the definitions are deployed at, which initiatives' member IDs use: /providers/Microsoft.Management/managementGroups/<id> or /subscriptions/<id>.",
+      "type": "string",
+      "pattern": "^(/providers/Microsoft\\.Management/managementGroups/[^/]+|/subscriptions/[^/]+)$"
+    },
+    "suppress": {
+      "description": "Diagnostic codes the project accepts, each with the reason as its value (ADR-0054).",
+      "type": "object",
+      "patternProperties": {
+        "^[Bb][Yy][Ll][0-9]{4}$": {
+          "description": "Why the project accepts this diagnostic.",
+          "type": "string",
+          "pattern": "\\S"
+        }
+      },
+      "additionalProperties": false
+    },
+    "warningsAsErrors": {
+      "description": "Fail the build on any warning.",
+      "type": "boolean",
+      "default": false
+    },
+    "restricted": {
+      "description": "Restricted mode for every build: files may hold only Bylaw's keywords and values, and nothing else runs (ADR-0047). false doesn't turn off Build-Bylaw -Restricted.",
+      "type": "boolean",
+      "default": false
+    },
+    "provenance": {
+      "description": "Write \"generatedBy\": \"bylaw\" in the metadata of every definition (ADR-0019). Turning it on changes every definition once.",
+      "type": "boolean",
+      "default": false
+    },
+    "fileSuffix": {
+      "description": "Name output files <name>.policy.json and <name>.initiative.json rather than <name>.json. Turning it on renames every output file.",
+      "type": "boolean",
+      "default": false
+    }
+  }
+}

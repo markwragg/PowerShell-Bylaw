@@ -92,6 +92,10 @@ Describe 'Read-BylawSettingsFile' {
         (Read-TestSettingsFile '{ "languageVersion": "1.0" }').Settings.Format | Should -BeNullOrEmpty
     }
 
+    It 'ignores $schema, which names the file''s JSON schema for editors' {
+        (Read-TestSettingsFile '{ "$schema": "https://bylaw.cloud/latest/schemas/bylaw.json" }').Diagnostics | Should -BeNullOrEmpty
+    }
+
     It 'accepts a subscription as definitionScope' {
         (Read-TestSettingsFile '{ "definitionScope": "/subscriptions/00000000-0000-0000-0000-000000000000" }').Diagnostics | Should -BeNullOrEmpty
     }

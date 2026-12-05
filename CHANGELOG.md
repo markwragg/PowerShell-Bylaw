@@ -4,6 +4,7 @@ A `## !Deploy` heading publishes the changes under it to the PowerShell Gallery 
 
 ## Unreleased
 
+* A JSON schema for `bylaw.json`, published at `https://bylaw.cloud/latest/schemas/bylaw.json`, and for each release under its version. An editor that reads it describes each setting and checks its value as you type. Point a file at it with `"$schema"`, which Bylaw now accepts and ignores, or match every `bylaw.json` by name in your editor's settings, as the Building guide shows. A test checks that the schema accepts and rejects what Bylaw does.
 * `ConvertTo-Bylaw` drops an `exists` guard that changes nothing, rather than writing it as a statement of its own. ALZ often writes `anyOf[ exists: false, notEquals ]`, where `notEquals` is already true on a missing field, and `allOf[ exists: true, less ]`, where `less` is already false. These were written as a `Require` with `Must -Exist` beside the real requirement, or as `AnyOf { Must -Not -Exist; Must -BeGreaterOrEqual ... -IfPresent }`. They are now the one `Must` statement they mean, such as `Field minTlsVersion | Must -BeGreaterOrEqual (Param MinTlsVersion) -IfPresent`. The proof knows that a field condition can't be true on a missing field (ADR-0041), so it shows each is the same as the original. 15 of the ALZ conversions are shorter.
 
 ## [0.11.0-beta] - 2026-12-04
