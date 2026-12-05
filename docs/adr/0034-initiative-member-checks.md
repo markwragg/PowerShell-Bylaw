@@ -47,6 +47,7 @@ Chosen option: "A cross-file pass in `Build-Bylaw`, over plain data each file re
 
 * The ID must be a policy definition ID: `/providers/Microsoft.Authorization/policyDefinitions/<name>`, optionally after a management group or subscription scope. A policy set ID is an error, because initiatives can't contain initiatives.
 * Its parameters aren't checked: Bylaw has no snapshot of built-in definitions. Like the alias snapshot (ADR-0008), one could be added later, and the checks above would then apply.
+* Amended 2026-12-05: a built-in member, at the tenant root, is now checked against a bundled snapshot of the built-in policies, with these checks as a warning, BYL3134, as well as for deprecated and preview built-ins (ADR-0058).
 
 ### Diagnostics
 

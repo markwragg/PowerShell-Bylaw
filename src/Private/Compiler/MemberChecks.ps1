@@ -1,4 +1,5 @@
-# Checks of initiative members against the build's policies (ADR-0034).
+# Checks of initiative members against the build's policies (ADR-0034), and of members by -Id against
+# the snapshot of the built-in policies (ADR-0058).
 #
 # Each file compiles alone (ADR-0014), so the checks run in Build-Bylaw once every file has compiled,
 # over plain data each file returns: for a policy, the parameters it emitted (which differ by format:
@@ -66,7 +67,10 @@ function Test-BylawInitiativeMemberSet {
     [OutputType([BylawDiagnostic])]
     param(
         [AllowEmptyCollection()] [object[]] $Policies = @(),
-        [AllowEmptyCollection()] [object[]] $Initiatives = @()
+        [AllowEmptyCollection()] [object[]] $Initiatives = @(),
+        # The snapshot of the built-in policies (Get-BylawBuiltInSnapshot), for members by -Id
+        # (ADR-0058). Without it they are checked only for the shape of their ID.
+        [AllowNull()] [hashtable] $BuiltIns
     )
 
     $index = [System.Collections.Generic.Dictionary[string, object]]::new([System.StringComparer]::OrdinalIgnoreCase)
@@ -83,14 +87,16 @@ function Test-BylawInitiativeMemberSet {
             $initiativeParameters[$parameter.Name] = $parameter
         }
         foreach ($member in @($initiative.Members)) {
-            if (-not $member.PolicyName) {
-                # A member by -Id: its parameters can't be checked offline.
-                continue
-            }
             $location = [BylawSourceLocation]::new($initiative.File, $member.Line, 0, 'PolicyDefinition')
             $new = {
                 param([string] $Code, [string] $Message, [BylawSeverity] $Severity = [BylawSeverity]::Error)
                 [BylawDiagnostic]::new($Severity, $Code, $Message, $location)
+            }
+            if (-not $member.PolicyName) {
+                foreach ($problem in Test-BylawBuiltInMember -Member $member -BuiltIns $BuiltIns -InitiativeParameters $initiativeParameters) {
+                    & $new $problem.Code $problem.Message $problem.Severity
+                }
+                continue
             }
 
             if (-not $index.ContainsKey($member.PolicyName)) {
@@ -104,27 +110,8 @@ function Test-BylawInitiativeMemberSet {
                 & $new 'BYL3127' "PolicyDefinition '$($member.PolicyName)' is emitted as written, but the policy is named '$($policy.Name)'. Write the name as the policy does, so tools that match it exactly find it." ([BylawSeverity]::Warning)
             }
 
-            $parameters = [System.Collections.Generic.Dictionary[string, object]]::new([System.StringComparer]::OrdinalIgnoreCase)
-            foreach ($parameter in @($policy.Parameters)) {
-                $parameters[$parameter.Name] = $parameter
-            }
-            $passed = [System.Collections.Generic.HashSet[string]]::new([System.StringComparer]::OrdinalIgnoreCase)
-            foreach ($value in @($member.Parameters)) {
-                $null = $passed.Add($value.Name)
-                if (-not $parameters.ContainsKey($value.Name)) {
-                    $known = if ($parameters.Count -gt 0) { " Its parameters: $(@($policy.Parameters | ForEach-Object { $_.Name }) -join ', ')." } else { ' It has no parameters.' }
-                    & $new 'BYL3121' "PolicyDefinition '$($member.ReferenceId)' passes '$($value.Name)', which is not a parameter of policy '$($policy.Name)'.$known"
-                    continue
-                }
-                foreach ($problem in Get-BylawPassedValueProblem -Value $value -Parameter $parameters[$value.Name] -InitiativeParameters $initiativeParameters) {
-                    $severity = if ($problem.ContainsKey('Warning')) { [BylawSeverity]::Warning } else { [BylawSeverity]::Error }
-                    & $new $problem.Code "PolicyDefinition '$($member.ReferenceId)' passes $($problem.Message)" $severity
-                }
-            }
-            foreach ($parameter in @($policy.Parameters)) {
-                if (-not $parameter.HasDefault -and -not $passed.Contains($parameter.Name)) {
-                    & $new 'BYL3122' "PolicyDefinition '$($member.ReferenceId)' doesn't pass '$($parameter.Name)', which policy '$($policy.Name)' requires: it has no default. Add it to -Parameters."
-                }
+            foreach ($problem in Get-BylawMemberParameterProblem -Member $member -Parameters @($policy.Parameters) -PolicyLabel "policy '$($policy.Name)'" -InitiativeParameters $initiativeParameters) {
+                & $new $problem.Code $problem.Message $problem.Severity
             }
 
             $policyVersion = if ($policy.PSObject.Properties['PolicyVersion']) { $policy.PolicyVersion } else { $null }
@@ -149,6 +136,100 @@ function Test-BylawInitiativeMemberSet {
     }
 }
 
+function Get-BylawMemberParameterProblem {
+    # The parameters a member passes, against its policy's: @{ Code; Message; Severity } for a name
+    # that isn't a parameter, a value that doesn't fit, and a parameter without a default that isn't
+    # passed (ADR-0034). PolicyLabel names the policy in messages, such as "policy 'name'".
+    param(
+        [Parameter(Mandatory)] [object] $Member,
+        [Parameter(Mandatory)] [AllowEmptyCollection()] [object[]] $Parameters,
+        [Parameter(Mandatory)] [string] $PolicyLabel,
+        [Parameter(Mandatory)] [System.Collections.Generic.Dictionary[string, object]] $InitiativeParameters
+    )
+
+    $byName = [System.Collections.Generic.Dictionary[string, object]]::new([System.StringComparer]::OrdinalIgnoreCase)
+    foreach ($parameter in $Parameters) {
+        $byName[$parameter.Name] = $parameter
+    }
+    $passed = [System.Collections.Generic.HashSet[string]]::new([System.StringComparer]::OrdinalIgnoreCase)
+    foreach ($value in @($Member.Parameters)) {
+        $null = $passed.Add($value.Name)
+        if (-not $byName.ContainsKey($value.Name)) {
+            $known = if ($byName.Count -gt 0) { " Its parameters: $(@($Parameters | ForEach-Object { $_.Name }) -join ', ')." } else { ' It has no parameters.' }
+            @{ Code = 'BYL3121'; Severity = [BylawSeverity]::Error; Message = "PolicyDefinition '$($Member.ReferenceId)' passes '$($value.Name)', which is not a parameter of $PolicyLabel.$known" }
+            continue
+        }
+        foreach ($problem in Get-BylawPassedValueProblem -Value $value -Parameter $byName[$value.Name] -InitiativeParameters $InitiativeParameters) {
+            $severity = if ($problem.ContainsKey('Warning')) { [BylawSeverity]::Warning } else { [BylawSeverity]::Error }
+            @{ Code = $problem.Code; Severity = $severity; Message = "PolicyDefinition '$($Member.ReferenceId)' passes $($problem.Message)" }
+        }
+    }
+    foreach ($parameter in $Parameters) {
+        if (-not $parameter.HasDefault -and -not $passed.Contains($parameter.Name)) {
+            @{ Code = 'BYL3122'; Severity = [BylawSeverity]::Error; Message = "PolicyDefinition '$($Member.ReferenceId)' doesn't pass '$($parameter.Name)', which $PolicyLabel requires: it has no default. Add it to -Parameters." }
+        }
+    }
+}
+
+function Test-BylawBuiltInMember {
+    # A member by -Id against the snapshot of the built-in policies (ADR-0058): @{ Code; Message;
+    # Severity } for each problem. A definition at a management group or subscription is a custom
+    # one outside the build, and isn't checked.
+    param(
+        [Parameter(Mandatory)] [object] $Member,
+        [AllowNull()] [hashtable] $BuiltIns,
+        [Parameter(Mandatory)] [System.Collections.Generic.Dictionary[string, object]] $InitiativeParameters
+    )
+
+    $name = Get-BylawBuiltInPolicyName -DefinitionId $Member.DefinitionId
+    if (-not $BuiltIns -or -not $name) {
+        return
+    }
+    $policy = Get-BylawBuiltInPolicy -Snapshot $BuiltIns -Name $name
+    if (-not $policy) {
+        @{ Code = 'BYL3131'; Severity = [BylawSeverity]::Warning; Message = "PolicyDefinition '$($Member.ReferenceId)' includes built-in policy '$name', which isn't in Bylaw's snapshot of the public cloud's built-in policies$(Get-BylawBuiltInSnapshotLabel -Snapshot $BuiltIns), so it isn't checked. Check the ID: the policy may be newer than the snapshot, or only in another cloud." }
+        return
+    }
+    $label = "built-in policy '$($policy.DisplayName)' ($($policy.Name))"
+    if ($policy.Deprecated) {
+        @{ Code = 'BYL3132'; Severity = [BylawSeverity]::Warning; Message = "PolicyDefinition '$($Member.ReferenceId)' includes $label, which is deprecated: Microsoft no longer maintains it. Use the policy that replaces it, often named in its display name, or remove the member." }
+    }
+    elseif ($policy.Preview) {
+        @{ Code = 'BYL3133'; Severity = [BylawSeverity]::Information; Message = "PolicyDefinition '$($Member.ReferenceId)' includes $label, which is in preview: it may change before it's generally available." }
+    }
+
+    # What would be an error for a member from the build is a warning here, BYL3134: the snapshot
+    # can be older than the built-in, and an error couldn't be suppressed until a release brought a
+    # newer one (ADR-0054).
+    $asOf = " Checked against Bylaw's snapshot of the built-in policies$(Get-BylawBuiltInSnapshotLabel -Snapshot $BuiltIns): if the policy has changed since, suppress this until a newer release."
+    if ($Member.Version) {
+        $matching = @($policy.Versions | Where-Object { Test-BylawDefinitionVersionMatch -Pattern $Member.Version -Version $_ })
+        if ($matching.Count -eq 0) {
+            @{ Code = 'BYL3134'; Severity = [BylawSeverity]::Warning; Message = "PolicyDefinition '$($Member.ReferenceId)' asks for version $($Member.Version), but $label has versions $($policy.Versions -join ', '), so Azure would reject the initiative.$asOf" }
+            return
+        }
+        if (-not (Test-BylawDefinitionVersionMatch -Pattern $Member.Version -Version $policy.Version)) {
+            # The snapshot has the latest version's parameters only, and this member uses an older one.
+            return
+        }
+    }
+    foreach ($problem in Get-BylawMemberParameterProblem -Member $Member -Parameters @($policy.Parameters) -PolicyLabel $label -InitiativeParameters $InitiativeParameters) {
+        if ($problem.Severity -eq [BylawSeverity]::Error) {
+            @{ Code = 'BYL3134'; Severity = [BylawSeverity]::Warning; Message = "$($problem.Message)$asOf" }
+        }
+        else {
+            $problem
+        }
+    }
+}
+
+function Get-BylawBuiltInSnapshotLabel {
+    # " at Azure/azure-policy <commit>", for messages, or nothing when the snapshot doesn't say.
+    [OutputType([string])]
+    param([Parameter(Mandatory)] [hashtable] $Snapshot)
+
+    if ($Snapshot.Commit) { " at Azure/azure-policy $($Snapshot.Commit.Substring(0, [Math]::Min(7, $Snapshot.Commit.Length)))" } else { '' }
+}
 function Get-BylawPassedValueProblem {
     # Why a passed value doesn't fit the member's parameter: @{ Code; Message; Warning? }, for each
     # problem.

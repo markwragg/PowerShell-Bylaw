@@ -9,8 +9,9 @@
     commit with the pinned one. For each that has moved, it downloads the new commit (which stops
     unless the repository is still MIT licensed), compares its definitions with the pinned
     commit's, and converts only the ones added and changed, at both commits, to show how their
-    status moves. Then it pins the new commits in sources.psd1, and writes a pull request
-    description to out/gallery-sync.md.
+    status moves. Then it pins the new commits in sources.psd1, regenerates the snapshot of the
+    built-in policies, src/Data/builtins.json, when the built-ins moved (ADR-0058), and writes a pull
+    request description to out/gallery-sync.md.
 
     The scheduled workflow .github/workflows/gallery-sync.yml runs it and opens one pull request
     for a person to review. It can also be run locally. Sources in this repository, such as the
@@ -148,6 +149,25 @@ foreach ($source in @(Get-GallerySourceList -Path $sourcesPath | Where-Object { 
 $bodyPath = Join-Path $out 'gallery-sync.md'
 if ($moved.Count -gt 0) {
     [System.IO.File]::WriteAllText($sourcesPath, $sourcesText, $utf8)
+    # The snapshot of the built-in policies comes from the same pinned commit (ADR-0058), so it
+    # moves in the same pull request.
+    if (@($moved | Where-Object Source -EQ 'builtin').Count -gt 0) {
+        $snapshot = & (Join-Path $root 'build/data/Update-BuiltInSnapshot.ps1')
+        $body.Add('## Snapshot of the built-in policies')
+        $body.Add('')
+        $body.Add("``src/Data/builtins.json``, which checks initiative members by ``-Id`` (ADR-0058), regenerated at the new pin: $($snapshot.Added.Count) added, $($snapshot.Removed.Count) removed, $($snapshot.Changed.Count) changed built-in policies.")
+        if ($snapshot.Deprecated.Count -gt 0) {
+            $body.Add('')
+            $names = @($snapshot.Deprecated | Select-Object -First 30 | ForEach-Object { '`' + $_ + '`' }) -join ', '
+            $more = if ($snapshot.Deprecated.Count -gt 30) { ', &hellip;' } else { '' }
+            $body.Add("Newly deprecated, so members that include them now warn (BYL3132): $names$more")
+        }
+        if ($snapshot.Removed.Count -gt 0) {
+            $body.Add('')
+            $body.Add("Removed, so members that include them now warn (BYL3131): $(@($snapshot.Removed | Select-Object -First 30 | ForEach-Object { '`' + $_ + '`' }) -join ', ')")
+        }
+        $body.Add('')
+    }
     $intro = @(
         'Moves the conversion gallery''s pinned sources to their latest commits (ADR-0050). Opened by the weekly gallery sync; nothing is merged automatically. The gallery is rebuilt from the new pins at the next release.'
         ''
