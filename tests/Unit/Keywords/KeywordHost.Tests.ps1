@@ -209,6 +209,42 @@ Policy 'bad-param' {
         $diagnostic.Message | Should -BeLike "*parameter cannot be found*'Bee'*"
     }
 
+    It 'reports only the error when it stops a Policy before its Resource and effect' {
+        # Nothing after the error ran, so the Resource and effect that follow it aren't missing.
+        $result = Invoke-BylawTestScript -Script @'
+Policy 'stopped-early' {
+    Parameter Effect -AllowedValues Audit, Deny -Default Deny
+    Must -BeGreater 0
+    Resource 'Microsoft.Storage/storageAccounts' {
+        Require 'r' {
+            Field publicNetworkAccess | Must -Be 'Disabled'
+        }
+    }
+    Effect (Param Effect)
+}
+'@
+        $result.Codes | Should -Be @('BYL1014')
+        $result.Diagnostics[0].Message | Should -BeLike "*ambiguous*Nothing after this line in the policy was read, so fix this first."
+    }
+
+    It 'still reports a missing Resource and effect when nothing stopped the Policy' {
+        $result = Invoke-BylawTestScript -Script "Policy 'empty' { Properties @{ DisplayName = 'Empty' } }"
+        $result.Codes | Should -Contain 'BYL1005'
+        $result.Codes | Should -Contain 'BYL1006'
+        $result.Codes | Should -Not -Contain 'BYL1014'
+    }
+
+    It 'reports only the error when it stops an Initiative before its members' {
+        $result = Invoke-BylawTestScript -Script @'
+Initiative 'stopped-early' {
+    throw 'boom'
+    PolicyDefinition 'some-policy'
+}
+'@
+        $result.Codes | Should -Be @('BYL1014')
+        $result.Diagnostics[0].Message | Should -BeLike "*boom Nothing after this line in the initiative was read*"
+    }
+
     It 'reports <Keyword> used in the wrong block' -ForEach @(
         @{ Keyword = 'Field in Policy'; Script = "Policy 'p' { Field x | Must -Exist; Resource * { Require 'r' { Field name | Must -Exist } }; Effect Deny }" }
         @{ Keyword = 'Require in Policy'; Script = "Policy 'p' { Require 'r' { Field name | Must -Exist }; Resource * { Require 'r' { Field name | Must -Exist } }; Effect Deny }" }
