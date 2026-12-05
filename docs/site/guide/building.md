@@ -62,6 +62,7 @@ An optional settings file. Bylaw looks for it from `-Path` upwards, stopping at 
 
 ```json
 {
+  "$schema": "https://bylaw.cloud/latest/schemas/bylaw.json",
   "languageVersion": "1.0",
   "format": "Epac",
   "aliasCache": "./aliases.json",
@@ -77,6 +78,16 @@ An optional settings file. Bylaw looks for it from `-Path` upwards, stopping at 
 ```
 
 `languageVersion` pins the language's behaviour, so upgrading Bylaw never changes the output of existing policies by surprise. It defaults to `1.0`. `format` is `PlainJson`, the default, or `Epac`, for every build that uses the file. Paths are relative to `bylaw.json`. `definitionScope` is a management group or subscription ID. `suppress` and `warningsAsErrors` are described in [Suppressing a diagnostic](#suppressing-a-diagnostic), and `restricted` in [Bylaw in a pipeline](#bylaw-in-a-pipeline). `provenance` writes `"generatedBy": "bylaw"` in the metadata of every definition, so definitions Bylaw built can be told apart in Azure. The value never changes, so it adds no noise to diffs, but turning it on changes every definition once, and EPAC, which compares metadata, redeploys them all. It is off by default. `fileSuffix` names output files `<name>.policy.json` and `<name>.initiative.json` rather than `<name>.json`, so policies and initiatives can be told apart in a shared folder, and an editor can match each to its schema by name. Only files named that way are then reported as output the build didn't produce (BYL5030), so other JSON in the folder is left alone. It is off by default; when you turn it on, every output file is renamed, so delete the old `<name>.json` files, which aren't reported. Command-line parameters take precedence over these settings, and unknown keys fail the build.
+
+`$schema` points an editor at the file's JSON schema, which describes each setting and checks its value as you type. Bylaw ignores it. Without `$schema` in the file, VS Code can match every `bylaw.json` by name, from your settings:
+
+```json
+"json.schemas": [
+  { "fileMatch": ["bylaw.json"], "url": "https://bylaw.cloud/latest/schemas/bylaw.json" }
+]
+```
+
+`latest` is the schema for the newest release. For the one that matches an older release, use its version in the address, such as `https://bylaw.cloud/0.12/schemas/bylaw.json`.
 
 ## Suppressing a diagnostic
 
