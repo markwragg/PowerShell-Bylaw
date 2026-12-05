@@ -20,6 +20,9 @@ function ConvertTo-BylawConversion {
         SourceText  = $null
         EscapeHatch = 0
         UnknownType = $false
+        # The {token} an initiative's members from the build are scoped by, which the proof builds
+        # it with as its definition scope (ADR-0035); '' for none.
+        DefinitionScope = ''
         # Files the script refers to, such as DeployIfNotExists templates: path relative to the
         # script's folder -> text.
         Templates   = [ordered]@{}
@@ -162,6 +165,10 @@ function ConvertTo-BylawConversion {
         $result.Definition = $copy
         $names = @($converted.ReferenceIds.Values | ForEach-Object { "'$_'" }) -join ', '
         $result.Diagnostics.Add([BylawDiagnostic]::new([BylawSeverity]::Warning, 'BYL6010', "$($converted.ReferenceIds.Count) member(s) have no policyDefinitionReferenceId, so they are named after their policies: $names. Azure generates one for a member without it, so if the initiative is already deployed, set -ReferenceId to the ID Azure gave each member: assignments, exemptions and non-compliance messages refer to members by it.", $location))
+    }
+    if ($converted.DefinitionScope) {
+        $result.DefinitionScope = $converted.DefinitionScope
+        $result.Diagnostics.Add([BylawDiagnostic]::new([BylawSeverity]::Warning, 'BYL6017', "$($converted.ScopedMembers) member(s) are policies deployed at $($converted.DefinitionScope), a token your deployment replaces, so they are written as members from the build, by name. Build them with the token as the definition scope, `"definitionScope`": `"$($converted.DefinitionScope)`" in bylaw.json or -DefinitionScope '$($converted.DefinitionScope)', and the output has the token as the input does, for your deployment to replace (ADR-0035).", $location))
     }
     $result.Script = $converted.Script
     $result.PartialScript = $converted.Body
@@ -407,15 +414,16 @@ function Confirm-BylawConversion {
         # are Bylaw's own (ADR-0014). More than 2 at once were no faster: converting the Azure
         # Landing Zones Library took 25.5s with 2, 28.6s with 4 and 41.7s with 12, on 12 processors.
         $throttle = [Math]::Min((Get-BylawDefaultThrottleLimit), 2)
-        # One compile per format and alias setting, so each batch runs in parallel.
-        $groups = $pending | Group-Object -Property Format, UnknownType
+        # One compile per format, alias setting and definition scope, so each batch runs in parallel.
+        $groups = @($pending | Group-Object -Property Format, UnknownType, DefinitionScope)
         # One progress count across the batches.
         $proved = 0
-        foreach ($group in $groups) {
+        for ($batch = 0; $batch -lt $groups.Count; $batch++) {
+            $group = $groups[$batch]
             $files = for ($index = 0; $index -lt $group.Group.Count; $index++) {
                 $item = $group.Group[$index]
                 # A folder each, so each script finds its own templates beside it.
-                $scriptFolder = Join-Path $folder "$($group.Name.Replace(', ', '-'))-$index"
+                $scriptFolder = Join-Path $folder "$batch-$index"
                 $null = New-Item -ItemType Directory -Path $scriptFolder -Force -WhatIf:$false
                 $file = Join-Path $scriptFolder "$($item.Name).bylaw.ps1"
                 [System.IO.File]::WriteAllText($file, $item.Script, [System.Text.UTF8Encoding]::new($false))
@@ -426,7 +434,7 @@ function Confirm-BylawConversion {
             # Always in restricted mode, so every file ConvertTo-Bylaw writes passes it (ADR-0047),
             # with each script's own folder as its project root.
             $roots = [string[]] @($files | ForEach-Object { [System.IO.Path]::GetDirectoryName($_) })
-            $compiled = @(Invoke-BylawFileInRunspace -File @($files) -SnapshotData $snapshotData -RoleData $roleData -AllowUnknownAlias $first.UnknownType -Format $first.Format -ThrottleLimit $throttle -Activity 'Proving conversions' -Offset $proved -Total $pending.Count -Noun 'definitions' -ReuseRunspace -ProjectRoot $roots)
+            $compiled = @(Invoke-BylawFileInRunspace -File @($files) -SnapshotData $snapshotData -RoleData $roleData -AllowUnknownAlias $first.UnknownType -Format $first.Format -DefinitionScope $first.DefinitionScope -ThrottleLimit $throttle -Activity 'Proving conversions' -Offset $proved -Total $pending.Count -Noun 'definitions' -ReuseRunspace -ProjectRoot $roots)
             $proved += $group.Group.Count
             for ($index = 0; $index -lt $group.Group.Count; $index++) {
                 Complete-BylawConversionProof -Result $group.Group[$index] -Compiled $compiled[$index]

@@ -850,6 +850,32 @@ Describe 'ConvertTo-Bylaw' {
             ($result.Diagnostics | Where-Object Code -EQ 'BYL6013').Message | Should -BeLike "The definition breaks a Bylaw check, so ConvertTo-Bylaw can't convert it as it is: $Code at $([WildcardPattern]::Escape($Path))*"
         }
 
+        It 'converts members scoped by a token as members from the build, and proves them with the token as the definition scope (BYL6017)' {
+            # AzPolicyFactory's initiatives, whose pipeline replaces {policyLocationResourceId}.
+            $scoped = '{policyLocationResourceId}/providers/Microsoft.Authorization/policyDefinitions'
+            $set = "{ ""name"": ""tokens"", ""properties"": { ""displayName"": ""x"", ""metadata"": { ""category"": ""x"", ""version"": ""1.0.0"" }, ""policyDefinitions"": [ { ""policyDefinitionId"": ""/providers/Microsoft.Authorization/policyDefinitions/0a914e76-4921-4c19-b460-a2d36003525a"", ""policyDefinitionReferenceId"": ""builtin"" }, { ""policyDefinitionId"": ""$scoped/pol-audit-acr"", ""policyDefinitionReferenceId"": ""ACR-001"" }, { ""policyDefinitionId"": ""$scoped/pol-deny-acr"", ""policyDefinitionReferenceId"": ""pol-deny-acr"" } ] } }"
+            $result = $set | ConvertTo-Bylaw -ErrorAction SilentlyContinue -WarningAction SilentlyContinue
+            $result.Status | Should -Be 'Converted' -Because (($result.Diagnostics | ForEach-Object { "$($_.Code): $($_.Message)" }) -join '; ')
+            $result.Script | Should -BeLike "*PolicyDefinition 'pol-audit-acr' -ReferenceId 'ACR-001'*"
+            $result.Script | Should -Match "(?m)^\s*PolicyDefinition 'pol-deny-acr'\s*$"
+            $result.Script | Should -BeLike "*PolicyDefinition -Id '0a914e76-4921-4c19-b460-a2d36003525a' -ReferenceId 'builtin'*"
+            $warning = $result.Diagnostics | Where-Object Code -EQ 'BYL6017'
+            $warning.Message | Should -BeLike "2 member(s) are policies deployed at {policyLocationResourceId}, *""definitionScope"": ""{policyLocationResourceId}"" in bylaw.json or -DefinitionScope '{policyLocationResourceId}'*"
+        }
+
+        It 'keeps the IDs of members scoped by a second token, and of members of an EPAC initiative' {
+            InModuleScope Bylaw {
+                $context = [pscustomobject]@{ Parameters = @{} }
+                $properties = ConvertFrom-BylawJson -Json '{ "policyDefinitions": [ { "policyDefinitionId": "{first}/providers/Microsoft.Authorization/policyDefinitions/a", "policyDefinitionReferenceId": "a" }, { "policyDefinitionId": "{second}/providers/Microsoft.Authorization/policyDefinitions/b", "policyDefinitionReferenceId": "b" } ] }'
+                $body = Get-BylawInitiativeBodySource -Properties $properties -Context $context -Format 'PlainJson'
+                $body.DefinitionScope | Should -BeExactly '{first}'
+                $body.ScopedMembers | Should -Be 1
+                ($body.Lines -join "`n") | Should -BeLike "*PolicyDefinition 'a'*Id*'{second}/providers/Microsoft.Authorization/policyDefinitions/b'*"
+                $epac = Get-BylawInitiativeBodySource -Properties $properties -Context $context -Format 'Epac'
+                $epac.DefinitionScope | Should -BeNullOrEmpty
+            }
+        }
+
         It 'converts a definition that Azure accepts and Bylaw used to reject: <Case>' -ForEach @(
             # Built-ins such as RaiPolicyEgressRestrictions_Audit look for a literal * (#116).
             @{ Case = 'a * in contains'; Parameters = ''; Effect = '"Audit"'; If = '{ "field": "Microsoft.Storage/storageAccounts/minimumTlsVersion", "contains": "*" }'; Code = 'BYL3012' }

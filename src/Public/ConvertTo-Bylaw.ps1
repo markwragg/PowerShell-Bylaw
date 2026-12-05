@@ -36,8 +36,12 @@ function ConvertTo-Bylaw {
         Initiatives convert too. In EPAC, a member referenced by policyDefinitionName becomes
         PolicyDefinition 'name', a policy in the build; a member referenced by ID keeps its ID, as
         the GUID alone for a built-in policy. A member or group too long for one line has its
-        options in a hashtable, one per line. In plain JSON, members from your own build keep their full IDs: to name them
-        instead, set definitionScope (ADR-0035) and change them to PolicyDefinition 'name'.
+        options in a hashtable, one per line. In plain JSON, members from your own build keep their
+        full IDs: to name them instead, set definitionScope (ADR-0035) and change them to
+        PolicyDefinition 'name'. A member whose ID is scoped by a token your deployment replaces,
+        such as {policyLocationResourceId}/providers/Microsoft.Authorization/policyDefinitions/<name>,
+        is written as PolicyDefinition 'name' already: build it with the token as definitionScope
+        (BYL6017).
 
     .PARAMETER Path
         Files and folders of definitions. Folders are searched for *.json and *.jsonc files. A file

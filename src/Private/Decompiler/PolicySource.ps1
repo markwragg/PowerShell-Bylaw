@@ -39,7 +39,7 @@ function ConvertTo-BylawPolicySource {
     if ($properties -isnot [System.Collections.IDictionary]) {
         $properties = $Definition
     }
-    $result = [pscustomobject]@{ Name = $name; Script = $null; EscapeHatch = 0; Problem = $null; UnknownType = $false; NameFromFile = $false; ModeMissing = $false; Templates = [ordered]@{}; ReferenceIds = [ordered]@{}; Body = $null }
+    $result = [pscustomobject]@{ Name = $name; Script = $null; EscapeHatch = 0; Problem = $null; UnknownType = $false; NameFromFile = $false; ModeMissing = $false; Templates = [ordered]@{}; ReferenceIds = [ordered]@{}; DefinitionScope = $null; ScopedMembers = 0; Body = $null }
     $fail = { param($Message) $result.Problem = $Message; $result }
 
     # 1. The rule, and whether Bylaw can write the definition at all.
@@ -82,6 +82,8 @@ function ConvertTo-BylawPolicySource {
             return & $fail $body.Problem
         }
         $result.ReferenceIds = $body.ReferenceIds
+        $result.DefinitionScope = $body.DefinitionScope
+        $result.ScopedMembers = $body.ScopedMembers
         $bodyLines = @($body.Lines | ForEach-Object { if ($_) { "    $_" } else { '' } })
         $result.Script = Format-BylawDefinitionSource -Keyword 'Initiative' -Name $name -Source $Source -Properties $properties -Parameters $parameters -Format $Format -Body $bodyLines
         return $result

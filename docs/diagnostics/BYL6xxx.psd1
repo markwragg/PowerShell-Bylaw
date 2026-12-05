@@ -166,5 +166,19 @@ Policy 'deny-non-network-resources' {
             Fix         = 'Change DisplayName in the converted file''s Properties to describe what the policy requires. A display name can be changed without creating a new definition in Azure.'
             Adr         = '0039'
         }
+        @{
+            Code        = 'BYL6017'
+            Severity    = 'Warning'
+            Title       = 'Members scoped by a token'
+            Explanation = 'The initiative names some members by an ID whose scope is a token your deployment replaces, such as AzPolicyFactory''s {policyLocationResourceId}/providers/Microsoft.Authorization/policyDefinitions/<name>. Those are policies deployed with the initiative, so they are written as members from the build, PolicyDefinition ''<name>''. Build-Bylaw gives a member from the build a full ID only with a definition scope, so the converted file needs the token as one. Then the output has the IDs the input has, token and all. The proof builds it that way, so the IDs are proved the same.'
+            Fix         = 'Set "definitionScope": "{policyLocationResourceId}" in bylaw.json, or pass -DefinitionScope ''{policyLocationResourceId}'' to Build-Bylaw, with the token the message names. Build the member policies in the same build: each is checked to exist.'
+            Adr         = '0035'
+            Example     = @'
+{
+  "languageVersion": "1.0",
+  "definitionScope": "{policyLocationResourceId}"
+}
+'@
+        }
     )
 }
