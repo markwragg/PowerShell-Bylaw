@@ -51,7 +51,12 @@ Initiative 'tagging-baseline' {
 
   This is the form `Parameter` takes too. The keys are checked: a misspelled one is an error that lists the valid keys (BYL1064).
 
-- **Not checked:** members by `-Id`. Bylaw has no copy of the built-in definitions, so only the shape of the ID is checked.
+- **Built-in members by `-Id`** are checked against a snapshot of the built-in policies that comes with Bylaw, taken from [Azure/azure-policy](https://github.com/Azure/azure-policy) at the commit the [policy gallery](https://bylaw.cloud/gallery/) shows. They get the same checks as members from the build: unknown and missing parameters, types and allowed values, and `-Version` against the versions Azure keeps. Because the snapshot can be a few weeks older than Azure, these are a warning, BYL3134, rather than an error; use `-WarningsAsErrors` to fail the build on them. A built-in the snapshot doesn't have is a warning too (BYL3131), and so is a deprecated one (BYL3132). A member pinned to an older major version than the latest isn't checked for parameters, since the snapshot has only the latest. A definition at a management group or subscription isn't checked: it's a custom one deployed outside the build.
+- **Finding a built-in:** with Bylaw imported, type part of its display name after `PolicyDefinition -Id` and press Tab. The completion is the GUID, with the display name in a comment after it, so the file says which policy it is:
+
+  ```powershell
+  PolicyDefinition -Id '404c3081-a854-4457-ae30-26a93ef643f9' <# Secure transfer to storage accounts should be enabled #> -ReferenceId SecureTransfer
+  ```
 - **`-Version`** on a member from the build must match the policy's `PolicyVersion` if it has one, which is the top-level `version` Azure matches it against. Otherwise it must match the policy's `Version`, and the build warns that the pin may not select the version you expect, since the policy has no top-level `version`.
 - **Output:** EPAC initiatives reference members from the build by `policyDefinitionName`, as EPAC requires, and anything else by `policyDefinitionId`. Plain JSON needs a full ID for every member, so set the scope the build's policies are deployed at with `-DefinitionScope` or `definitionScope` in `bylaw.json`. If your deployment fills in the scope itself, set it to the token it replaces, such as `{policyLocationResourceId}`, and the IDs keep the token for it. Initiatives are written to `-InitiativeOutputPath`, which defaults to `-OutputPath`. For EPAC, use its two folders:
 

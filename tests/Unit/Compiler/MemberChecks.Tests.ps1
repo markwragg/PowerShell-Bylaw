@@ -227,9 +227,10 @@ Describe 'Initiative member checks (ADR-0034)' {
         }
     }
 
-    It 'does not check a member by -Id' {
+    It 'reports a member by -Id that doesn''t fit the built-in as a warning, not an error (ADR-0058)' {
         $result = Invoke-MemberBuild -Body "PolicyDefinition -Id '$InheritTag' -ReferenceId InheritTag -Parameters @{ notAParameter = 1 }"
         $result.Errors | Should -BeNullOrEmpty
+        ($result.Warnings -join "`n") | Should -BeLike "*BYL3134*passes 'notAParameter'*"
     }
 
     It 'checks every member, in every initiative of the build' {

@@ -129,6 +129,9 @@ function Get-BylawKeywordCandidate {
             $roles = @((Read-BylawRoleMapData -Path $path).Roles.Keys | Sort-Object -Culture ([cultureinfo]::InvariantCulture))
             return ConvertTo-BylawCompletionResult -Candidates $roles -Word $word -Quote
         }
+        'PolicyDefinition.Id' {
+            return Get-BylawCompletionBuiltIn -Word $word
+        }
         'Param.Name' {
             return ConvertTo-BylawCompletionResult -Candidates (Get-BylawCompletionParameterName -CommandAst $CommandAst) -Word $word
         }
@@ -493,6 +496,41 @@ function Get-BylawCompletionParameterName {
     @($names | Select-Object -Unique)
 }
 
+function Get-BylawCompletionBuiltIn {
+    # Built-in policies for PolicyDefinition -Id (ADR-0058): those whose display name contains what
+    # was typed, or whose name starts with it, leaving out deprecated ones. Each is the quoted GUID
+    # with its display name in a comment after it: PowerShell Editor Services filters completions
+    # by the text they insert, so without the name, typing part of it would hide every match.
+    param([Parameter(Mandatory)] [hashtable] $Word)
+
+    $snapshot = Get-BylawBuiltInSnapshot
+    if (-not $snapshot) {
+        return
+    }
+    $typed = $Word.Text
+    $found = foreach ($entry in $snapshot.Policies.GetEnumerator()) {
+        $policy = $entry.Value
+        if ($policy['deprecated'] -eq $true) {
+            continue
+        }
+        $displayName = [string] $policy['displayName']
+        if (-not $typed -or $displayName.IndexOf($typed, [System.StringComparison]::OrdinalIgnoreCase) -ge 0 -or $entry.Key.StartsWith($typed, [System.StringComparison]::OrdinalIgnoreCase)) {
+            [pscustomobject]@{ Name = [string] $entry.Key; DisplayName = $displayName; Policy = $policy }
+        }
+    }
+    foreach ($match in @($found | Sort-Object -Property DisplayName, Name -Culture ([cultureinfo]::InvariantCulture))) {
+        $policy = $match.Policy
+        $comment = $match.DisplayName.Replace('#>', '# >')
+        $id = if ($Word.Quote -eq '"') { """$($match.Name)""" } else { "'$($match.Name)'" }
+        $state = @(
+            "version $($policy['version'])"
+            if (@($policy['effects']).Count) { @($policy['effects']) -join ', ' }
+            if ($policy['preview'] -eq $true) { 'preview' }
+        ) -join " $([char]0x00B7) "
+        $toolTip = "$($match.DisplayName)`n$($match.Name) $([char]0x00B7) $state"
+        [System.Management.Automation.CompletionResult]::new("$id <# $comment #>", $match.DisplayName, [System.Management.Automation.CompletionResultType]::ParameterValue, $toolTip)
+    }
+}
 function Split-BylawCompletionWord {
     # What has been typed, without an opening quote, and the quote, so a completion keeps it.
     param([AllowEmptyString()] [AllowNull()] [string] $Word)
