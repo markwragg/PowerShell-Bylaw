@@ -610,6 +610,18 @@ function New-SiteSource {
         [System.IO.File]::WriteAllText($path, $text, $utf8NoBom)
     }
 
+    # The language on one page, beside the reference, and the same text for AI agents as
+    # llms-full.txt, with llms.txt, a map of the site, at the version's root.
+    $module = Get-Module -Name Bylaw | Select-Object -First 1
+    $dsl = ConvertTo-DslReferencePage -Module $module -SourceRoot $SourceRoot -SiteLink {
+        param($Path)
+        if ($Path.StartsWith('reference/')) { $Path.Substring(10) } else { "../$Path" }
+    }
+    [System.IO.File]::WriteAllText((Join-Path $reference 'dsl.md'), $dsl, $utf8NoBom)
+    $full = ConvertTo-DslReferencePage -Module $module -SourceRoot $SourceRoot -SiteLink { param($Path) ConvertTo-SiteAddress -Page $Path }
+    [System.IO.File]::WriteAllText((Join-Path $docs 'llms-full.txt'), $full, $utf8NoBom)
+    [System.IO.File]::WriteAllText((Join-Path $docs 'llms.txt'), (ConvertTo-LlmsText -Module $module -SourceRoot $SourceRoot), $utf8NoBom)
+
     # The decisions: every ADR and its assets. The index is the folder's README. A link out of
     # docs/adr, such as to a script's README, goes to the file on GitHub.
     $decisions = Join-Path $docs 'decisions'
@@ -660,6 +672,7 @@ function New-SiteSource {
     }
     $nav = [System.Collections.Generic.List[string]]::new()
     $nav.Add('  - Reference:')
+    $nav.Add('      - The language on one page: reference/dsl.md')
     foreach ($section in $navigation.Keys) {
         $nav.Add("      - $(ConvertTo-YamlString $section):")
         foreach ($entry in $navigation[$section]) {
@@ -678,6 +691,230 @@ function New-SiteSource {
     $configPath = Join-Path $OutputPath 'mkdocs.yml'
     [System.IO.File]::WriteAllText($configPath, $configuration, $utf8NoBom)
     $configPath
+}
+
+# The language on one page, and llms.txt (Milestone 11): generated from the keywords' help, the
+# module's commands and the site's nav, so they follow any rename. The reference page is for people
+# and agents alike; llms-full.txt is the same text, and llms.txt is a map of the site for agents
+# (https://llmstxt.org).
+
+# The order the language reference reads in. Every keyword is in one group, which the build checks,
+# so a new keyword can't be left out.
+$script:DslReferenceGroups = [ordered]@{
+    'Files and blocks'                    = @('Policy', 'Initiative', 'Properties', 'Parameter', 'Resource', 'When', 'Require')
+    'Conditions'                          = @('Field', 'Tag', 'ResourceGroupTag', 'Must', 'AnyOf', 'AllOf', 'Each', 'Element', 'Count', 'Current', 'Condition')
+    'Values'                              = @('Param', 'Arm')
+    'Effects'                             = @('Effect', 'DenyAction', 'Manual', 'Modify', 'AddOrReplace', 'Add', 'Remove', 'Append', 'AuditIfNotExists', 'DeployIfNotExists', 'Deployment', 'KeyVaultSecret', 'Kubernetes', 'AddToNetworkGroup')
+    'Initiatives'                         = @('PolicyDefinition', 'DefinitionGroup')
+}
+
+function Get-DslReferenceKeyword {
+    # Every keyword, in the reference's order, as @{ Group; Name }. Throws when a keyword isn't in a
+    # group, or a group names one that doesn't exist.
+    param([Parameter(Mandatory)] [psmoduleinfo] $Module)
+
+    $keywords = @($script:TopLevelKeywords) + @(& $Module { $script:BylawKeywordNames })
+    $grouped = @(foreach ($group in $script:DslReferenceGroups.Keys) { $script:DslReferenceGroups[$group] })
+    $missing = @($keywords | Where-Object { $_ -notin $grouped })
+    if ($missing.Count -gt 0) {
+        throw "Add $($missing -join ', ') to `$DslReferenceGroups in build/Docs.ps1, so the language reference lists it."
+    }
+    $unknown = @($grouped | Where-Object { $_ -notin $keywords })
+    if ($unknown.Count -gt 0) {
+        throw "`$DslReferenceGroups in build/Docs.ps1 lists $($unknown -join ', '), which isn't a keyword."
+    }
+    foreach ($group in $script:DslReferenceGroups.Keys) {
+        foreach ($name in $script:DslReferenceGroups[$group]) {
+            @{ Group = $group; Name = $name }
+        }
+    }
+}
+
+function Get-HelpSyntax {
+    # A command's syntax lines from its Get-Help object, one per parameter set, without the common
+    # parameters every command has.
+    param([Parameter(Mandatory)] [object] $Help)
+
+    $text = $Help.syntax | Out-String -Width 4096
+    @($text -split "`r?`n" | Where-Object { $_.Trim() } | ForEach-Object { $_.Trim().Replace(' [<CommonParameters>]', '') })
+}
+
+function ConvertTo-MarkdownTableCell {
+    # Text for one table cell: a single line, with | escaped as GitHub needs, even in code.
+    param([AllowEmptyString()] [string] $Text)
+    (($Text -replace '\s*\r?\n\s*', ' ').Trim()).Replace('|', '\|')
+}
+
+function ConvertTo-DslReferencePage {
+    # The whole language on one Markdown page: each keyword's synopsis, where it is used, syntax,
+    # parameters and first example, in the reading order of $DslReferenceGroups, then the commands.
+    param(
+        [Parameter(Mandatory)] [psmoduleinfo] $Module,
+        [Parameter(Mandatory)] [string] $SourceRoot,
+        # A link to a file of the site from its path under docs, such as reference/Must.md: a
+        # relative Markdown link on the site's page, and the page's address in llms-full.txt.
+        [Parameter(Mandatory)] [scriptblock] $SiteLink,
+        [string] $LandingPath = (Join-Path (Split-Path -Parent $SourceRoot) 'docs/landing')
+    )
+
+    $usage = Get-KeywordUsage -SourceRoot $SourceRoot
+    $keywords = @(Get-DslReferenceKeyword -Module $Module)
+    $lines = [System.Collections.Generic.List[string]]::new()
+    $lines.Add('# The language on one page')
+    $lines.Add('')
+    $lines.Add("Every Bylaw keyword and command for Bylaw $($Module.Version), generated from their help. Each keyword's own page has every example; the [guide]($(& $SiteLink 'guide/writing-policies.md')) explains how they fit together. This page is also published as plain text, [llms-full.txt]($(& $SiteLink 'llms-full.txt')), for AI agents.")
+    $lines.Add('')
+    $lines.Add('A `.bylaw.ps1` file holds `Policy` and `Initiative` blocks. Inside a `Policy`, `Resource` names the resource type, `Require` blocks say what a compliant resource has, and one effect keyword says what Azure does about one that doesn''t. Keywords other than `Policy` and `Initiative` exist only inside those blocks. Check a file with `Build-Bylaw -Restricted`.')
+    $lines.Add('')
+    $example = @(Get-ChildItem -Path $LandingPath -Filter '*.bylaw.ps1' -File | Select-Object -First 1)
+    if ($example.Count -eq 1) {
+        $lines.Add("A whole file, ``$($example[0].Name)``:")
+        $lines.Add('')
+        $lines.Add('```powershell')
+        $lines.Add(([System.IO.File]::ReadAllText($example[0].FullName) -replace "`r`n", "`n").TrimEnd())
+        $lines.Add('```')
+        $lines.Add('')
+    }
+
+    $group = $null
+    foreach ($keyword in $keywords) {
+        if ($keyword.Group -ne $group) {
+            $group = $keyword.Group
+            $lines.Add("## $group")
+            $lines.Add('')
+        }
+        $name = $keyword.Name
+        $help = & $Module { param($Name) Get-Help -Name $Name -Full } $name
+        $lines.Add("### $name")
+        $lines.Add('')
+        $lines.Add("$(Get-HelpText $help.Synopsis) Used in: $($usage[$name]). [More]($(& $SiteLink "reference/$name.md"))")
+        $lines.Add('')
+        $lines.Add('```')
+        foreach ($syntax in Get-HelpSyntax -Help $help) { $lines.Add($syntax) }
+        $lines.Add('```')
+        $lines.Add('')
+        $parameters = @(if ($help.parameters -and $help.parameters.PSObject.Properties['parameter']) { $help.parameters.parameter })
+        if ($parameters.Count -gt 0) {
+            $lines.Add('| Parameter | Description |')
+            $lines.Add('|---|---|')
+            foreach ($parameter in $parameters) {
+                $lines.Add("| ``-$($parameter.name)`` | $(ConvertTo-MarkdownTableCell (Get-HelpText $parameter.description)) |")
+            }
+            $lines.Add('')
+        }
+        $first = @($help.examples.example)[0]
+        if ($first) {
+            $lines.Add('```powershell')
+            $lines.Add(((Get-HelpText $first.code) -replace "`r", '').TrimEnd())
+            $lines.Add('```')
+            $lines.Add('')
+        }
+    }
+
+    $lines.Add('## Commands')
+    $lines.Add('')
+    $commands = @($Module.ExportedFunctions.Keys | Where-Object { $_ -notin $script:TopLevelKeywords } | Sort-Object)
+    foreach ($command in $commands) {
+        $help = Get-Help -Name $command -Full
+        $lines.Add("### $command")
+        $lines.Add('')
+        $lines.Add("$(Get-HelpText $help.Synopsis) [More]($(& $SiteLink "reference/$command.md"))")
+        $lines.Add('')
+        $lines.Add('```')
+        foreach ($syntax in Get-HelpSyntax -Help $help) { $lines.Add($syntax) }
+        $lines.Add('```')
+        $lines.Add('')
+    }
+    $lines.Add('## Diagnostics')
+    $lines.Add('')
+    $lines.Add("Every problem ``Build-Bylaw`` and ``ConvertTo-Bylaw`` report has a code, such as BYL2002, and a link to its explanation and fix. The [diagnostics]($(& $SiteLink 'reference/Diagnostics.md')) list them all.")
+    (($lines -join "`n").TrimEnd() + "`n")
+}
+
+function Get-SiteNavEntry {
+    # The hand-written pages in the site's base nav, in order, as @{ Section; Title; Page }, with
+    # Page as the Markdown path. Links to other sites are left out.
+    param([Parameter(Mandatory)] [string] $ConfigPath)
+
+    $section = $null
+    $inNav = $false
+    foreach ($line in [System.IO.File]::ReadAllLines($ConfigPath)) {
+        if ($line -eq 'nav:') {
+            $inNav = $true
+            continue
+        }
+        if (-not $inNav) {
+            continue
+        }
+        if ($line -notmatch '^(?<indent>\s+)- (?<title>[^:]+):\s*(?<page>\S*)\s*$') {
+            continue
+        }
+        $topLevel = $Matches['indent'].Length -eq 2
+        if ($topLevel) {
+            # A section heading, with no page, or a page of its own outside any section.
+            $section = if ($Matches['page']) { $null } else { $Matches['title'].Trim() }
+        }
+        if ($Matches['page'] -like '*.md') {
+            @{ Section = $section; Title = $Matches['title'].Trim(); Page = $Matches['page'] }
+        }
+    }
+}
+
+function ConvertTo-SiteAddress {
+    # A page's address on the site from its Markdown path, as the site serves it, with directory
+    # addresses: guide/building.md is guide/building/, and index.md is the folder. Other files,
+    # such as llms-full.txt, are served at their path.
+    param([Parameter(Mandatory)] [string] $Page, [string] $Prefix = '')
+
+    if (-not $Page.EndsWith('.md')) {
+        return "$Prefix$Page"
+    }
+    $address = if ($Page -eq 'index.md') { $(if ($Prefix) { '' } else { './' }) } elseif ($Page.EndsWith('/index.md')) { $Page.Substring(0, $Page.Length - 8) } else { $Page.Substring(0, $Page.Length - 3) + '/' }
+    "$Prefix$address"
+}
+
+function ConvertTo-LlmsText {
+    # llms.txt: the hand-written introduction in docs/llms/llms.txt, then links to the guide, the
+    # reference and every keyword's and command's page. Prefix is put before every address: empty
+    # in a site version, where links are relative to it, and latest/ at the site's root.
+    param(
+        [Parameter(Mandatory)] [psmoduleinfo] $Module,
+        [Parameter(Mandatory)] [string] $SourceRoot,
+        [string] $Prefix = '',
+        [string] $TemplatePath = (Join-Path (Split-Path -Parent $SourceRoot) 'docs/llms/llms.txt'),
+        [string] $SiteConfigPath = (Join-Path (Split-Path -Parent $SourceRoot) 'docs/site/mkdocs.yml')
+    )
+
+    $links = [System.Collections.Generic.List[string]]::new()
+    $links.Add('## Language reference')
+    $links.Add('')
+    $links.Add("- [The language on one page]($(ConvertTo-SiteAddress -Page 'reference/dsl.md' -Prefix $Prefix)): every keyword and command, with its syntax, parameters and an example")
+    $links.Add("- [llms-full.txt]($($Prefix)llms-full.txt): the same page as plain Markdown")
+    $links.Add("- [Diagnostics]($(ConvertTo-SiteAddress -Page 'reference/Diagnostics.md' -Prefix $Prefix)): every BYL code, what it means and how to fix it")
+    $links.Add('')
+    $links.Add('## Guide')
+    $links.Add('')
+    foreach ($entry in Get-SiteNavEntry -ConfigPath $SiteConfigPath) {
+        $links.Add("- [$($entry.Title)]($(ConvertTo-SiteAddress -Page $entry.Page -Prefix $Prefix))")
+    }
+    $links.Add('')
+    $links.Add('## Optional')
+    $links.Add('')
+    foreach ($keyword in Get-DslReferenceKeyword -Module $Module) {
+        $synopsis = Get-HelpText (& $Module { param($Name) (Get-Help -Name $Name).Synopsis } $keyword.Name)
+        $links.Add("- [$($keyword.Name)]($(ConvertTo-SiteAddress -Page "reference/$($keyword.Name).md" -Prefix $Prefix)): $synopsis")
+    }
+    foreach ($command in @($Module.ExportedFunctions.Keys | Where-Object { $_ -notin $script:TopLevelKeywords } | Sort-Object)) {
+        $synopsis = Get-HelpText (Get-Help -Name $command).Synopsis
+        $links.Add("- [$command]($(ConvertTo-SiteAddress -Page "reference/$command.md" -Prefix $Prefix)): $synopsis")
+    }
+    $links.Add("- [Decisions]($(ConvertTo-SiteAddress -Page 'decisions/index.md' -Prefix $Prefix)): the architecture decision records behind the language")
+
+    $template = [System.IO.File]::ReadAllText($TemplatePath) -replace "`r`n", "`n"
+    if (-not $template.Contains('{{LINKS}}')) {
+        throw "$TemplatePath has no {{LINKS}} placeholder for the build to fill."
+    }
+    ($template.Replace('{{LINKS}}', ($links -join "`n").TrimEnd())).TrimEnd() + "`n"
 }
 
 # The site's landing page (ADR-0048), at the root of gh-pages above the versions: an example beside
@@ -749,7 +986,7 @@ function New-LandingPage {
         throw "$LandingPath should have one .bylaw.ps1 example, not $($example.Count)."
     }
     $example = $example[0]
-    $null = Import-Module -Name (Join-Path $SourceRoot 'Bylaw.psd1') -Force -PassThru -ErrorAction Stop
+    $module = Import-Module -Name (Join-Path $SourceRoot 'Bylaw.psd1') -Force -PassThru -ErrorAction Stop
     $compiled = @(Build-Bylaw -Path $example.FullName -Format PlainJson -PassThru -InformationAction Ignore -WarningAction SilentlyContinue)
     if ($compiled.Count -ne 1 -or -not $compiled[0].Json) {
         throw "The landing page's example, $($example.Name), should compile to one policy."
@@ -792,6 +1029,9 @@ function New-LandingPage {
     if ($address.AbsolutePath -eq '/' -and $address.Host -notlike '*.github.io') {
         [System.IO.File]::WriteAllText((Join-Path $OutputPath 'CNAME'), "$($address.Host)`n", [System.Text.UTF8Encoding]::new($false))
     }
+    # llms.txt at the site's root, where agents look for it, linking the newest version's pages.
+    $llms = ConvertTo-LlmsText -Module $module -SourceRoot $SourceRoot -Prefix 'latest/' -SiteConfigPath $SiteConfigPath
+    [System.IO.File]::WriteAllText((Join-Path $OutputPath 'llms.txt'), $llms, [System.Text.UTF8Encoding]::new($false))
     $path
 }
 

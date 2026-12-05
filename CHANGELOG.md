@@ -4,6 +4,7 @@ A `## !Deploy` heading publishes the changes under it to the PowerShell Gallery 
 
 ## Unreleased
 
+* The documentation site has the whole language on one page, [The language on one page](https://bylaw.cloud/latest/reference/dsl/): every keyword and command, grouped in reading order, with its syntax, parameters and an example. For AI agents, it has an [`llms.txt`](https://bylaw.cloud/llms.txt), which says how to write and check a Bylaw file and links every page, and `llms-full.txt`, the one-page reference as plain Markdown. All three are generated from the keywords' help and the site's pages, so they follow any rename, and the build fails when a new keyword isn't placed in the reference.
 * `ConvertTo-Bylaw` drops an `exists` guard that changes nothing, rather than writing it as a statement of its own. ALZ often writes `anyOf[ exists: false, notEquals ]`, where `notEquals` is already true on a missing field, and `allOf[ exists: true, less ]`, where `less` is already false. These were written as a `Require` with `Must -Exist` beside the real requirement, or as `AnyOf { Must -Not -Exist; Must -BeGreaterOrEqual ... -IfPresent }`. They are now the one `Must` statement they mean, such as `Field minTlsVersion | Must -BeGreaterOrEqual (Param MinTlsVersion) -IfPresent`. The proof knows that a field condition can't be true on a missing field (ADR-0041), so it shows each is the same as the original. 15 of the ALZ conversions are shorter.
 
 ## [0.11.0-beta] - 2026-12-04
