@@ -353,7 +353,7 @@ Describe 'The landing page (ADR-0048)' {
     }
 }
 
-Describe 'The language on one page and llms.txt' {
+Describe 'The full reference and llms.txt' {
     BeforeAll {
         $script:LlmsOut = Join-Path $TestDrive 'llms-site'
         $script:LlmsConfig = [System.IO.File]::ReadAllText((New-SiteSource -SourceRoot $SourceRoot -OutputPath $LlmsOut))
@@ -389,7 +389,7 @@ Describe 'The language on one page and llms.txt' {
     }
 
     It 'is in the nav, first in the reference' {
-        $LlmsConfig | Should -Match '(?m)^  - Reference:\n      - The language on one page: reference/dsl\.md$'
+        $LlmsConfig | Should -Match '(?m)^  - Reference:\n      - Full reference: reference/dsl\.md$'
     }
 
     It 'is the same text as llms-full.txt, which links the site''s addresses rather than Markdown files' {

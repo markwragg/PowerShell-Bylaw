@@ -49,19 +49,23 @@ function Initiative {
     $initiative = [BylawInitiative]::new($Name)
     $initiative.Location = $location
     $frame = Enter-BylawFrame -Keyword 'Initiative' -Node $initiative
+    # Set when an error stops the body: nothing after it ran, so what is missing isn't reported.
+    $stopped = $false
     try {
         Invoke-BylawPolicyBody -Body $Body
     }
     catch {
+        $stopped = $true
         Add-BylawDiagnostic -Severity Error -Code 'BYL1014' -Location (ConvertTo-BylawLocation -ErrorRecord $_) -Message (
-            "Initiative '$Name' stopped because of an error: $($_.Exception.Message)"
+            "Initiative '$Name' stopped because of an error: $($_.Exception.Message) Nothing after this line in the initiative was read, so fix this first."
         )
     }
     finally {
         Exit-BylawFrame -Frame $frame
     }
 
-    if ($initiative.Members.Count -eq 0 -and -not $frame.Singletons.ContainsKey('PolicyDefinition')) {
+    # After an error stopped the body, the members may be in the lines that didn't run.
+    if (-not $stopped -and $initiative.Members.Count -eq 0 -and -not $frame.Singletons.ContainsKey('PolicyDefinition')) {
         Add-BylawDiagnostic -Severity Error -Code 'BYL1054' -Location $location -Message (
             "Initiative '$Name' has no PolicyDefinition. Add the policies it includes, e.g. PolicyDefinition 'policy-name', or PolicyDefinition -Id '/providers/Microsoft.Authorization/policyDefinitions/<guid>' -ReferenceId 'Name'."
         )

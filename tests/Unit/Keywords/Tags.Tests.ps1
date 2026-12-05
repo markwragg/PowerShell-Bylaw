@@ -96,6 +96,21 @@ Describe 'Tag (ADR-0020)' {
         $result = Invoke-BylawTestCompile -Script (Format-BylawTestPolicy -Requirements "Require 'r' { Tag CostCenter | Must -Exist }")
         $result.Codes | Should -Contain 'BYL3040'
     }
+
+    It 'doesn''t warn about Mode All on <Type>, which Indexed never evaluates' -ForEach @(
+        # AzPolicyFactory's pol-rg-* and pol-sub-* tag policies.
+        @{ Type = 'Microsoft.Resources/subscriptions/resourceGroups' }
+        @{ Type = 'Microsoft.Resources/subscriptions' }
+        @{ Type = "Microsoft.Resources/subscriptions', 'Microsoft.Resources/subscriptions/resourceGroups" }
+    ) {
+        $result = Invoke-BylawTestCompile -Script (Format-BylawTestPolicy -Type $Type -Requirements "Require 'r' { Tag CostCenter | Must -Exist }")
+        $result.Codes | Should -Not -Contain 'BYL3040'
+    }
+
+    It 'still warns about Mode All when a Resource block names another type beside a resource group' {
+        $result = Invoke-BylawTestCompile -Script (Format-BylawTestPolicy -Type "Microsoft.Resources/subscriptions/resourceGroups', 'Microsoft.Storage/storageAccounts" -Requirements "Require 'r' { Tag CostCenter | Must -Exist }")
+        $result.Codes | Should -Contain 'BYL3040'
+    }
 }
 
 Describe 'ResourceGroupTag (ADR-0020)' {

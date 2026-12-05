@@ -78,7 +78,7 @@ Bylaw has an Agent Skill that teaches an AI agent to write Bylaw files, and to c
 /plugin install bylaw@bylaw
 ```
 
-Other agents that read [Agent Skills](https://agentskills.io) can use it too: download [bylaw-skill.zip](https://bylaw.cloud/latest/bylaw-skill.zip) and unzip it into the agent's skills folder. The skill is in [skills/bylaw](skills/bylaw/SKILL.md).
+Other agents that read [Agent Skills](https://agentskills.io) can use it too: download [bylaw-skill.zip](https://bylaw.cloud/latest/bylaw-skill.zip) and unzip it into the agent's skills folder. The skill is in [skills/bylaw](skills/bylaw/SKILL.md), and [Writing Bylaw with AI](https://bylaw.cloud/latest/guide/ai/) shows a real session, from the request to the compiled JSON.
 
 ## Quick start
 

@@ -133,7 +133,7 @@ Field allowBlobPublicAccess | Must -Be $false
             Code        = 'BYL1014'
             Severity    = 'Error'
             Title       = 'Policy or Initiative stopped by an error'
-            Explanation = 'PowerShell raised an error while the block ran, for example a mistyped command, a failing expression or a throw in your own code. Bylaw reports it with the block''s name and stops compiling that definition.'
+            Explanation = 'PowerShell raised an error while the block ran, for example a mistyped command, an ambiguous parameter such as Must -BeGreater, a failing expression or a throw in your own code. Bylaw reports it with the block''s name and stops compiling that definition. Nothing after the error ran, so Bylaw doesn''t report what the rest of the block would have had, such as its Resource or effect (BYL1005, BYL1006) or an initiative''s members (BYL1054).'
             Fix         = 'Read the error in the message: it is PowerShell''s own. Fix the line it points to, as you would in any script.'
         }
         @{

@@ -470,11 +470,13 @@ $script:BylawSourceChecks = @{
     BYL3023 = $null  # a single-value operator, such as equals, with an Array parameter
     BYL3024 = $null  # in or notIn with a parameter that isn't a list
     BYL3027 = $null  # a default not of its parameter's type
+    BYL3060 = $null  # a role definition ID that doesn't end in a GUID; a role name the conversion writes is always in the map
     BYL3062 = $null  # an effect parameter that allows an effect the policy can't have
     BYL3064 = $null  # Modify on a field Azure doesn't mark as modifiable
     BYL3072 = $null  # an effect parameter that allows an effect the policy can't have
     BYL3093 = $null  # a deployment passing a parameter its template doesn't have
     BYL3094 = $null  # a template parameter without a default that the deployment doesn't pass
+    BYL3111 = $null  # an initiative member's policyDefinitionId that isn't one, such as one with a deployment token
 }
 
 function Test-BylawSourceCheck {
@@ -501,6 +503,22 @@ function Restore-BylawSourceMessage {
     }
     if ($Diagnostic.Code -eq 'BYL3094') {
         $text = $text -replace "^The template file '[^']*'", 'Its template'
+    }
+    if ($Diagnostic.Code -eq 'BYL3060') {
+        # The converted file has the ID's last part, so name the whole ID, as the JSON has it.
+        $id = Find-BylawSourceRoleDefinitionId -Definition $Definition -Message $text
+        if ($null -ne $id) {
+            return "Role definition ID '$($id.Value)' doesn't end in a role's GUID, so it isn't one Azure can assign."
+        }
+    }
+    if ($Diagnostic.Code -eq 'BYL3111') {
+        $text = $text -replace '^PolicyDefinition -Id ', 'policyDefinitionId '
+        # A bare GUID is the converted file's shorthand; the JSON needs the full ID.
+        $text = $text -replace ' Use /providers/Microsoft\.Authorization/policyDefinitions/<name>, optionally after a management group or subscription scope, or a built-in policy''s GUID on its own\.$', ' Azure needs /providers/Microsoft.Authorization/policyDefinitions/<name>, optionally after a management group or subscription scope.'
+        # A token a deployment pipeline replaces, such as AzPolicyFactory's {policyLocationResourceId}.
+        if ($text -match "^policyDefinitionId '[^']*(\{[^}']+\})") {
+            $text += " If $($Matches[1]) is a token your deployment replaces, replace it before converting."
+        }
     }
     $parameters = Get-BylawDictionaryValue -Dictionary (Get-BylawSourcePropertyBag -Definition $Definition) -Key 'parameters'
     if ($parameters -isnot [System.Collections.IDictionary]) {
@@ -595,6 +613,21 @@ function Get-BylawSourceCheckPath {
             , ($details + @('deployment', 'properties', 'parameters', $passed))
         }
         'BYL3094' { , ($details + @('deployment', 'properties', 'template', 'parameters', $name)) }
+        'BYL3060' {
+            $id = Find-BylawSourceRoleDefinitionId -Definition $Definition -Message $message
+            if ($null -ne $id) { , ($details + @('roleDefinitionIds', $id.Index)) } else { , ($details + @('roleDefinitionIds')) }
+        }
+        'BYL3111' {
+            # The member whose policyDefinitionId the message names.
+            $id = if ($message -match "^PolicyDefinition -Id '([^']*)'") { $Matches[1] }
+            $members = Get-BylawDictionaryValue -Dictionary $properties -Key 'policyDefinitions'
+            if ($members -isnot [System.Collections.IList]) { $members = @() }
+            $index = -1
+            for ($at = 0; $id -and $at -lt $members.Count -and $index -lt 0; $at++) {
+                if ([string]::Equals([string] (Get-BylawDictionaryValue -Dictionary $members[$at] -Key 'policyDefinitionId'), $id, [System.StringComparison]::OrdinalIgnoreCase)) { $index = $at }
+            }
+            if ($index -ge 0) { , @('policyDefinitions', $index, 'policyDefinitionId') } else { , @('policyDefinitions') }
+        }
     }
     if ($null -eq $relative -or @($relative | Where-Object { $null -eq $_ -or ($_ -is [string] -and $_ -eq '') }).Count -gt 0) {
         # A message that doesn't name what the path needs.
@@ -602,6 +635,29 @@ function Get-BylawSourceCheckPath {
     }
     $path = @(Resolve-BylawJsonPath -Node $Definition -Path ($base + $relative))
     if ($path.Count -gt $base.Count) { $path }
+}
+
+function Find-BylawSourceRoleDefinitionId {
+    # The role definition ID a BYL3060 is about, as @{ Index; Value }, or $null. The message names
+    # the -Role the conversion wrote, which is the ID's last part, in lower case.
+    param([AllowNull()] [object] $Definition, [Parameter(Mandatory)] [AllowEmptyString()] [string] $Message)
+
+    if ($Message -notmatch "^Role '([^']*)'") {
+        return $null
+    }
+    $role = $Matches[1]
+    $details = Get-BylawDictionaryValue -Dictionary (Get-BylawDictionaryValue -Dictionary (Get-BylawDictionaryValue -Dictionary (Get-BylawSourcePropertyBag -Definition $Definition) -Key 'policyRule') -Key 'then') -Key 'details'
+    $ids = Get-BylawDictionaryValue -Dictionary $details -Key 'roleDefinitionIds'
+    if ($ids -isnot [System.Collections.IList]) {
+        return $null
+    }
+    for ($index = 0; $index -lt $ids.Count; $index++) {
+        $id = [string] $ids[$index]
+        if ([string]::Equals($id.Substring($id.LastIndexOf('/') + 1), $role, [System.StringComparison]::OrdinalIgnoreCase)) {
+            return @{ Index = $index; Value = $id }
+        }
+    }
+    $null
 }
 
 function Find-BylawInvalidCondition {
