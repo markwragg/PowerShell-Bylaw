@@ -274,7 +274,32 @@ function ConvertTo-BylawComparableValue {
     if ($Value -is [string] -and $Key -in $script:BylawCaseInsensitiveKeys -and -not $Value.StartsWith('[')) {
         return $Value.ToLowerInvariant()
     }
+    if ($Value -is [string]) {
+        return ConvertTo-BylawComparableExpression -Text $Value
+    }
     , $Value
+}
+
+function ConvertTo-BylawComparableExpression {
+    # An ARM expression with its function names in lower case, as Azure ignores their case
+    # (Learn: template functions are case-insensitive): resourcegroup() is resourceGroup(). String
+    # literals inside it are kept as written. Any other string is returned as it is.
+    param([Parameter(Mandatory)] [AllowEmptyString()] [string] $Text)
+
+    if (-not ($Text.StartsWith('[') -and -not $Text.StartsWith('[[') -and $Text.EndsWith(']'))) {
+        return $Text
+    }
+    # Split into 'quoted strings', with '' as an escaped quote, and the code between them.
+    $parts = [regex]::Split($Text, "('(?:[^']|'')*')")
+    $result = foreach ($part in $parts) {
+        if ($part.StartsWith("'")) {
+            $part
+        }
+        else {
+            [regex]::Replace($part, '[A-Za-z_][A-Za-z0-9_]*(?=\()', { param($match) $match.Value.ToLowerInvariant() })
+        }
+    }
+    $result -join ''
 }
 
 function Find-BylawValueDifference {
