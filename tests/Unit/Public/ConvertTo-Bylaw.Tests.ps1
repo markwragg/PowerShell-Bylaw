@@ -850,6 +850,24 @@ Describe 'ConvertTo-Bylaw' {
             ($result.Diagnostics | Where-Object Code -EQ 'BYL6013').Message | Should -BeLike "The definition breaks a Bylaw check, so ConvertTo-Bylaw can't convert it as it is: $Code at $([WildcardPattern]::Escape($Path))*"
         }
 
+        It 'reports a role definition ID that doesn''t end in a GUID as BYL6013, with the whole ID' {
+            # AzPolicyFactory's pol-deploy-defender-export-law has Contributor's GUID with its last character missing.
+            $effect = '"Modify", "details": { "roleDefinitionIds": [ "/providers/Microsoft.Authorization/roleDefinitions/4a9ae827-6dc8-4573-8ac7-8239d42aa03f", "/providers/Microsoft.Authorization/roleDefinitions/b24988ac-6180-42a0-ab88-20f7382dd24" ], "operations": [ { "operation": "addOrReplace", "field": "tags[''env'']", "value": "x" } ] }'
+            $result = Format-TestDefinition -Name 'role-typo' -Effect $effect -If '{ "field": "tags[''env'']", "notEquals": "x" }' | ConvertTo-Bylaw -ErrorAction SilentlyContinue -WarningAction SilentlyContinue
+            $result.Status | Should -Be 'Failed'
+            @($result.Diagnostics | ForEach-Object Code) | Should -Not -Contain 'BYL6003'
+            ($result.Diagnostics | Where-Object Code -EQ 'BYL6013').Message | Should -BeExactly "The definition breaks a Bylaw check, so ConvertTo-Bylaw can't convert it as it is: BYL3060 at properties.policyRule.then.details.roleDefinitionIds[1]: Role definition ID '/providers/Microsoft.Authorization/roleDefinitions/b24988ac-6180-42a0-ab88-20f7382dd24' doesn't end in a role's GUID, so it isn't one Azure can assign."
+        }
+
+        It 'reports an initiative member whose policyDefinitionId has a deployment token as BYL6013, and says to replace it' {
+            # AzPolicyFactory's initiatives, filled in by its pipeline.
+            $set = '{ "name": "tokens", "properties": { "displayName": "x", "policyDefinitions": [ { "policyDefinitionId": "/providers/Microsoft.Authorization/policyDefinitions/0a914e76-4921-4c19-b460-a2d36003525a", "policyDefinitionReferenceId": "a" }, { "policyDefinitionId": "{policyLocationResourceId}/providers/Microsoft.Authorization/policyDefinitions/pol-audit-acr", "policyDefinitionReferenceId": "b" } ] } }'
+            $result = $set | ConvertTo-Bylaw -ErrorAction SilentlyContinue -WarningAction SilentlyContinue
+            $result.Status | Should -Be 'Failed'
+            @($result.Diagnostics | ForEach-Object Code) | Should -Not -Contain 'BYL6003'
+            ($result.Diagnostics | Where-Object Code -EQ 'BYL6013').Message | Should -BeExactly "The definition breaks a Bylaw check, so ConvertTo-Bylaw can't convert it as it is: BYL3111 at properties.policyDefinitions[1].policyDefinitionId: policyDefinitionId '{policyLocationResourceId}/providers/Microsoft.Authorization/policyDefinitions/pol-audit-acr' is not a policy definition ID. Azure needs /providers/Microsoft.Authorization/policyDefinitions/<name>, optionally after a management group or subscription scope. If {policyLocationResourceId} is a token your deployment replaces, replace it before converting."
+        }
+
         It 'converts a definition that Azure accepts and Bylaw used to reject: <Case>' -ForEach @(
             # Built-ins such as RaiPolicyEgressRestrictions_Audit look for a literal * (#116).
             @{ Case = 'a * in contains'; Parameters = ''; Effect = '"Audit"'; If = '{ "field": "Microsoft.Storage/storageAccounts/minimumTlsVersion", "contains": "*" }'; Code = 'BYL3012' }

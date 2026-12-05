@@ -132,6 +132,18 @@ $script:BylawIndexedExcludedTypes = @(
     'Microsoft.Resources/subscriptions'
 )
 
+function Test-BylawIndexedExcludedScope {
+    # Whether a Resource block names only resource groups or subscriptions, which only Mode All
+    # evaluates, so a warning that recommends Indexed doesn't apply to it.
+    param([Parameter(Mandatory)] [BylawResourceScope] $Scope)
+
+    if ($Scope.IsAnyType()) {
+        return $false
+    }
+    $types = @($Scope.AllTypes())
+    $types.Count -gt 0 -and @($types | Where-Object { $script:BylawIndexedExcludedTypes -notcontains $_ }).Count -eq 0
+}
+
 function Test-BylawIndexedModeType {
     # Mode Indexed on resource groups or subscriptions, which it never evaluates (ADR-0016).
     # An error, BYL3043, when Resource names only those types, since the policy can never apply;

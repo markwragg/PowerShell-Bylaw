@@ -285,7 +285,7 @@ Parameter VMSku @{ Type = 'String'; JsonName = 'VMSku' }
             Code        = 'BYL3040'
             Severity    = 'Warning'
             Title       = 'Tags or location checked with Mode All'
-            Explanation = 'With Mode All, the policy also evaluates resource types that don''t support tags or location, which are then reported as non-compliant. Azure recommends Indexed for policies on tags and location.'
+            Explanation = 'With Mode All, the policy also evaluates resource types that don''t support tags or location, which are then reported as non-compliant. Azure recommends Indexed for policies on tags and location. A Resource block on resource groups or subscriptions alone isn''t warned about, since Indexed never evaluates them (BYL3043).'
             Fix         = 'Add Mode = ''Indexed'' to Properties, unless the policy is meant for resource groups or subscriptions.'
             Adr         = '0016'
         }
@@ -440,8 +440,8 @@ Parameter Effect -AllowedValues Modify, Audit, Disabled -Default Modify
             Code        = 'BYL3069'
             Severity    = 'Warning'
             Title       = 'Tag modified with Mode All'
-            Explanation = 'Azure recommends Mode = ''Indexed'' for Modify policies on tags, so resource types that don''t support tags aren''t evaluated. The exception is a policy on resource groups.'
-            Fix         = 'Add Mode = ''Indexed'' to Properties, unless the policy targets resource groups.'
+            Explanation = 'Azure recommends Mode = ''Indexed'' for Modify policies on tags, so resource types that don''t support tags aren''t evaluated. The exception is a policy on resource groups or subscriptions, which Indexed never evaluates (BYL3043), so it isn''t warned about.'
+            Fix         = 'Add Mode = ''Indexed'' to Properties, unless the policy targets resource groups or subscriptions.'
             Adr         = '0024'
         }
         @{

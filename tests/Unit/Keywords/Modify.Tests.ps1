@@ -328,8 +328,12 @@ Describe 'Modify (ADR-0024)' {
             $result.Codes | Should -Contain 'BYL3069'
         }
 
-        It 'does not warn about Mode All for a resource group' {
-            $result = Invoke-ModifyCompile -Properties "DisplayName = 'Test policy'; Mode = 'All'" -Type 'Microsoft.Resources/subscriptions/resourceGroups' -Requirements "Require 'r' { Tag Environment | Must -Be 'Production' }"
+        It 'does not warn about Mode All for <Type>' -ForEach @(
+            @{ Type = 'Microsoft.Resources/subscriptions/resourceGroups' }
+            # AzPolicyFactory's pol-sub-set-tag: Indexed would never evaluate it (BYL3043).
+            @{ Type = 'Microsoft.Resources/subscriptions' }
+        ) {
+            $result = Invoke-ModifyCompile -Properties "DisplayName = 'Test policy'; Mode = 'All'" -Type $Type -Requirements "Require 'r' { Tag Environment | Must -Be 'Production' }"
             $result.Codes | Should -Not -Contain 'BYL3069'
         }
 

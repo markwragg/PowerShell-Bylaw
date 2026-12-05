@@ -91,7 +91,12 @@ function Invoke-BylawValidation {
 
         $mode = if ($Policy.Properties -and $Policy.Properties.Mode) { $Policy.Properties.Mode } else { 'All' }
         if ($mode -eq 'All') {
-            $tagOrLocation = $assertions | Where-Object {
+            # Not in a Resource block on resource groups or subscriptions alone, which only Mode All
+            # evaluates (ADR-0016).
+            $indexable = @(foreach ($one in $scopes) {
+                    if (-not (Test-BylawIndexedExcludedScope -Scope $one)) { Get-BylawAssertion -Scope $one }
+                })
+            $tagOrLocation = $indexable | Where-Object {
                 $null -ne $_.Field -and (
                     $_.Field.Kind -eq [BylawFieldKind]::Tag -or
                     ($_.Field.Resolved -and ($_.Field.Resolved -eq 'location' -or $_.Field.Resolved -like 'tags*'))
