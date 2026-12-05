@@ -69,7 +69,16 @@ With Bylaw imported, pressing Tab (or Ctrl+Space in VS Code) completes keyword a
 - `-Role`: built-in role names. `Param`: the parameters the policy declares.
 - `Get-BylawAlias` and `Update-BylawAliasCache`: resource types, and namespaces for `-Namespace`.
 
-In VS Code, import Bylaw in the PowerShell Extension's terminal, or add `Import-Module Bylaw` to the profile it loads. Completion reads your alias cache, or the bundled snapshot, not a `bylaw.json` `aliasCache`. It can't tell the type when it is a variable, such as `Resource $type`, and it doesn't complete parameter names such as `-BeIn`, or keys and values inside a hashtable. On PowerShell 7.7 and later, where it has nothing to offer, it offers nothing; earlier versions offer file names there.
+Completion needs Bylaw imported in the session the editor completes in. Running a file is what loads a module automatically, and the editor doesn't run the file. In VS Code, that session is the PowerShell Extension's, whose terminal is named "PowerShell Extension"; if it isn't open, run **PowerShell: Show Extension Terminal** from the command palette. Run `Import-Module Bylaw` there, or have it imported in every session from the profile the extension loads:
+
+```powershell
+# In the PowerShell Extension terminal: open its profile, usually Microsoft.VSCode_profile.ps1
+code $PROFILE
+# Add this line to it, save, then run PowerShell: Restart Session
+Import-Module Bylaw
+```
+
+The extension loads profiles unless `powershell.enableProfileLoading` is off. Completion reads your alias cache, or the bundled snapshot, not a `bylaw.json` `aliasCache`. It can't tell the type when it is a variable, such as `Resource $type`, and it doesn't complete parameter names such as `-BeIn`, or keys and values inside a hashtable. On PowerShell 7.7 and later, where it has nothing to offer, it offers nothing; earlier versions offer file names there.
 
 ## Policies on several types
 
