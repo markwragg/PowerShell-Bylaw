@@ -56,7 +56,7 @@ Bylaw has an Agent Skill that teaches an AI agent to write Bylaw files, and to c
 /plugin install bylaw@bylaw
 ```
 
-For other agents that read [Agent Skills](https://agentskills.io), download [bylaw-skill.zip](bylaw-skill.zip), the skill for this version, and unzip it into the agent's skills folder.
+For other agents that read [Agent Skills](https://agentskills.io), download [bylaw-skill.zip](bylaw-skill.zip), the skill for this version, and unzip it into the agent's skills folder. [Writing Bylaw with AI](guide/ai.md) shows a real session, from the request to the compiled JSON.
 
 ## Already have policies?
 
@@ -70,4 +70,4 @@ These pages describe the version of Bylaw shown at the top of the page; choose a
 - **[Reference](reference/Build-Bylaw.md)**: the commands, every keyword, and every diagnostic code with what it means and how to fix it.
 - **[Compatibility](compatibility.md)**: what 1.0 promises not to break, and what a minor release may change.
 - **[Decisions](decisions/index.md)**: the architecture decision records, with the reasoning behind the language and the compiler.
-- **[Policy gallery](https://bylaw.cloud/gallery/)**: Azure's built-in policies, Community Policy and the Azure Landing Zones Library, each beside the bylaw `ConvertTo-Bylaw` writes for it.
+- **[Policy gallery](https://bylaw.cloud/gallery/)**: Azure's built-in policies, Community Policy, the Azure Landing Zones Library and AzPolicyFactory, each beside the bylaw `ConvertTo-Bylaw` writes for it.
