@@ -5153,7 +5153,7 @@
 </ul>
 <p>Warnings:</p>
 <ul>
-<li>An operation on a tag in a policy whose <code>Mode</code> isn't <code>Indexed</code>, unless the resource type is <code>Microsoft.Resources/subscriptions/resourceGroups</code> (<code>BYL3069</code>). Learn: "For tags, a Modify policy should have mode set to <code>indexed</code> unless the target resource is a resource group."</li>
+<li>An operation on a tag in a policy whose <code>Mode</code> isn't <code>Indexed</code>, unless every resource type is <code>Microsoft.Resources/subscriptions/resourceGroups</code> or <code>Microsoft.Resources/subscriptions</code> (<code>BYL3069</code>). Learn: "For tags, a Modify policy should have mode set to <code>indexed</code> unless the target resource is a resource group." Subscriptions are exempt too, because <code>Indexed</code> never evaluates them either (ADR-0016, <code>BYL3043</code>).</li>
 <li>An operation on a field that no <code>Require</code> checks (<code>BYL3070</code>). The rule then doesn't depend on what the operation changes, so remediation can never make the resource compliant. <code>When</code> conditions don't count, because they decide where the policy applies, not whether a resource is compliant.</li>
 <li><code>-ConflictEffect Deny</code>, or no conflict effect, on a policy that modifies an alias rather than a tag (<code>BYL3071</code>). Learn recommends <code>audit</code> for definitions that use aliases.</li>
 <li>An operation on array elements, <code>x[*]</code> or <code>x[*].property</code> (<code>BYL3075</code>), which Learn documents as in preview. For <code>AddOrReplace</code> on <code>x[*]</code> it also says that every existing member is removed first.</li>
