@@ -797,6 +797,8 @@
       
         
       
+        
+      
     
     
     
@@ -847,6 +849,33 @@
   
   
   
+    <li class="md-nav__item">
+      <a href="../../reference/dsl/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  The language on one page
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
     
     
       
@@ -870,10 +899,10 @@
       
         
         
-        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_5_1" >
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_5_2" >
         
           
-          <label class="md-nav__link" for="__nav_5_1" id="__nav_5_1_label" tabindex="0">
+          <label class="md-nav__link" for="__nav_5_2" id="__nav_5_2_label" tabindex="0">
             
   
   
@@ -891,8 +920,8 @@
           </label>
         
         
-          <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_5_1_label" aria-expanded="false">
-            <label class="md-nav__title" for="__nav_5_1">
+          <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_5_2_label" aria-expanded="false">
+            <label class="md-nav__title" for="__nav_5_2">
               <span class="md-nav__icon md-icon"></span>
               
   
@@ -1136,10 +1165,10 @@
       
         
         
-        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_5_2" >
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_5_3" >
         
           
-          <label class="md-nav__link" for="__nav_5_2" id="__nav_5_2_label" tabindex="0">
+          <label class="md-nav__link" for="__nav_5_3" id="__nav_5_3_label" tabindex="0">
             
   
   
@@ -1157,8 +1186,8 @@
           </label>
         
         
-          <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_5_2_label" aria-expanded="false">
-            <label class="md-nav__title" for="__nav_5_2">
+          <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_5_3_label" aria-expanded="false">
+            <label class="md-nav__title" for="__nav_5_3">
               <span class="md-nav__icon md-icon"></span>
               
   
@@ -2181,10 +2210,10 @@
       
         
         
-        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_5_3" >
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_5_4" >
         
           
-          <label class="md-nav__link" for="__nav_5_3" id="__nav_5_3_label" tabindex="0">
+          <label class="md-nav__link" for="__nav_5_4" id="__nav_5_4_label" tabindex="0">
             
   
   
@@ -2202,8 +2231,8 @@
           </label>
         
         
-          <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_5_3_label" aria-expanded="false">
-            <label class="md-nav__title" for="__nav_5_3">
+          <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_5_4_label" aria-expanded="false">
+            <label class="md-nav__title" for="__nav_5_4">
               <span class="md-nav__icon md-icon"></span>
               
   
@@ -4814,6 +4843,7 @@ Microsoft.Storage/storageAccounts minimumTlsVersion       True Microsoft.Storage
 <h2 id="bylawjson"><code>bylaw.json</code><a class="headerlink" href="#bylawjson" title="Permanent link">&para;</a></h2>
 <p>An optional settings file. Bylaw looks for it from <code>-Path</code> upwards, stopping at the repository root, or uses <code>-SettingsPath</code>.</p>
 <div class="highlight"><pre><span></span><code><span class="p">{</span>
+<span class="w">  </span><span class="nt">"$schema"</span><span class="p">:</span><span class="w"> </span><span class="s2">"https://bylaw.cloud/latest/schemas/bylaw.json"</span><span class="p">,</span>
 <span class="w">  </span><span class="nt">"languageVersion"</span><span class="p">:</span><span class="w"> </span><span class="s2">"1.0"</span><span class="p">,</span>
 <span class="w">  </span><span class="nt">"format"</span><span class="p">:</span><span class="w"> </span><span class="s2">"Epac"</span><span class="p">,</span>
 <span class="w">  </span><span class="nt">"aliasCache"</span><span class="p">:</span><span class="w"> </span><span class="s2">"./aliases.json"</span><span class="p">,</span>
@@ -4828,6 +4858,12 @@ Microsoft.Storage/storageAccounts minimumTlsVersion       True Microsoft.Storage
 <span class="p">}</span>
 </code></pre></div>
 <p><code>languageVersion</code> pins the language's behaviour, so upgrading Bylaw never changes the output of existing policies by surprise. It defaults to <code>1.0</code>. <code>format</code> is <code>PlainJson</code>, the default, or <code>Epac</code>, for every build that uses the file. Paths are relative to <code>bylaw.json</code>. <code>definitionScope</code> is a management group or subscription ID. <code>suppress</code> and <code>warningsAsErrors</code> are described in <a href="#suppressing-a-diagnostic">Suppressing a diagnostic</a>, and <code>restricted</code> in <a href="#bylaw-in-a-pipeline">Bylaw in a pipeline</a>. <code>provenance</code> writes <code>"generatedBy": "bylaw"</code> in the metadata of every definition, so definitions Bylaw built can be told apart in Azure. The value never changes, so it adds no noise to diffs, but turning it on changes every definition once, and EPAC, which compares metadata, redeploys them all. It is off by default. <code>fileSuffix</code> names output files <code>&lt;name&gt;.policy.json</code> and <code>&lt;name&gt;.initiative.json</code> rather than <code>&lt;name&gt;.json</code>, so policies and initiatives can be told apart in a shared folder, and an editor can match each to its schema by name. Only files named that way are then reported as output the build didn't produce (BYL5030), so other JSON in the folder is left alone. It is off by default; when you turn it on, every output file is renamed, so delete the old <code>&lt;name&gt;.json</code> files, which aren't reported. Command-line parameters take precedence over these settings, and unknown keys fail the build.</p>
+<p><code>$schema</code> points an editor at the file's JSON schema, which describes each setting and checks its value as you type. Bylaw ignores it. Without <code>$schema</code> in the file, VS Code can match every <code>bylaw.json</code> by name, from your settings:</p>
+<div class="highlight"><pre><span></span><code><span class="nt">"json.schemas"</span><span class="p">:</span><span class="w"> </span><span class="p">[</span>
+<span class="w">  </span><span class="p">{</span><span class="w"> </span><span class="nt">"fileMatch"</span><span class="p">:</span><span class="w"> </span><span class="p">[</span><span class="s2">"bylaw.json"</span><span class="p">],</span><span class="w"> </span><span class="nt">"url"</span><span class="p">:</span><span class="w"> </span><span class="s2">"https://bylaw.cloud/latest/schemas/bylaw.json"</span><span class="w"> </span><span class="p">}</span>
+<span class="p">]</span>
+</code></pre></div>
+<p><code>latest</code> is the schema for the newest release. For the one that matches an older release, use its version in the address, such as <code>https://bylaw.cloud/0.12/schemas/bylaw.json</code>.</p>
 <h2 id="suppressing-a-diagnostic">Suppressing a diagnostic<a class="headerlink" href="#suppressing-a-diagnostic" title="Permanent link">&para;</a></h2>
 <p>When you've read a warning and the policy is as you intended, suppress it, so it isn't shown on every build. Say why, where a reviewer will read it:</p>
 <div class="highlight"><pre><span></span><code><span class="n">Policy</span> <span class="s1">'deny-public-ip'</span> <span class="p">{</span>

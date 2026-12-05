@@ -1,0 +1,93 @@
+# Bylaw
+
+> Bylaw is a PowerShell module for writing Azure Policy in a Pester-style language. A `.bylaw.ps1` file describes what a compliant resource looks like, and `Build-Bylaw` compiles it, offline, to Azure Policy definition JSON: plain JSON, or Enterprise Policy as Code (EPAC) files. `ConvertTo-Bylaw` converts existing policy JSON to `.bylaw.ps1` files.
+
+Bylaw describes desired state. `Require` blocks say what a compliant resource has, and Bylaw writes the policy's `if`, which finds the resources that don't. Before writing a file:
+
+- Install it with `Install-PSResource -Name Bylaw -Prerelease`, on PowerShell 7.2 or later. A file is named `<name>.bylaw.ps1`, and each `Policy '<name>' { }` in it becomes one definition, named `<name>`.
+- Keywords other than `Policy` and `Initiative`, such as `Resource`, `Require`, `Field` and `Must`, exist only inside those blocks. They aren't commands in the session, so `Get-Command` and `Get-Help` don't find them: the language reference below describes them all.
+- Fields are Azure Policy aliases. Under `Resource '<type>'`, give the short name, such as `Field minimumTlsVersion`. Find them offline with `Get-BylawAlias '<type>' -Name '*tls*'`.
+- Check every file with `Build-Bylaw -Path <folder> -Restricted`, and fix every BYL error and warning it reports before finishing. Each diagnostic links its explanation on this site.
+- To start from a similar built-in or existing policy, convert its JSON: `ConvertTo-Bylaw -Path <policy.json>`.
+
+## Language reference
+
+- [The language on one page](reference/dsl/): every keyword and command, with its syntax, parameters and an example
+- [llms-full.txt](llms-full.txt): the same page as plain Markdown
+- [Diagnostics](reference/Diagnostics/): every BYL code, what it means and how to fix it
+
+## Guide
+
+- [Getting started](./)
+- [Writing policies](guide/writing-policies/)
+- [Operators and missing fields](guide/operators/)
+- [Array properties](guide/array-properties/)
+- [Raw conditions](guide/raw-conditions/)
+- [Effects](guide/effects/)
+- [Initiatives](guide/initiatives/)
+- [Converting existing policies](guide/converting/)
+- [Building](guide/building/)
+- [Testing policies](guide/testing/)
+- [Pipelines](guide/pipelines/)
+- [Compatibility](compatibility/)
+
+## Optional
+
+- [Policy](reference/Policy/): Declares one Azure Policy definition.
+- [Initiative](reference/Initiative/): Declares one Azure Policy initiative (policy set definition).
+- [Properties](reference/Properties/): Policy metadata: DisplayName, Description, Category, Version, PolicyVersion, Mode, Preview, Deprecated, Metadata.
+- [Parameter](reference/Parameter/): Declares a policy parameter.
+- [Resource](reference/Resource/): Scopes the policy to one or more resource types and sets the alias resolution context.
+Resource * means no type condition. Every policy has at least one; the { } block after it
+is optional.
+- [When](reference/When/): Applicability conditions. Emitted as written; not inverted (ADR-0002).
+- [Require](reference/Require/): A named compliance requirement. Describes the compliant state; the compiler inverts it.
+- [Field](reference/Field/): A field reference, resolved to a full alias at compile time. Pipe it to Must, or inside
+Modify to an operation.
+- [Tag](reference/Tag/): A tag field reference: tags['name'] (ADR-0020). Pipe it to Must, or inside Modify to an
+operation.
+- [ResourceGroupTag](reference/ResourceGroupTag/): The resource group's value for a tag: [resourceGroup().tags['name']] (ADR-0020). Use it as a
+value, or pipe it to Must to test it (ADR-0025).
+- [Must](reference/Must/): Asserts the compliant state of the piped field. Exactly one operator per Must.
+- [AnyOf](reference/AnyOf/): Alternatives: holds when at least one statement or group inside it holds (ADR-0026).
+- [AllOf](reference/AllOf/): Inside AnyOf, one alternative made of several statements that must all hold (ADR-0026).
+- [Each](reference/Each/): Every element of an array must satisfy the block. Compiles to count/where (ADR-0002).
+- [Element](reference/Element/): The current element of a primitive array inside Each. Pipe it to Must.
+- [Count](reference/Count/): The number of array elements, or of members of a list, that match -Where. Pipe it to Must.
+- [Current](reference/Current/): The member a count is at, inside Count -Where: Current name for a named value count, or
+Current for the innermost count.
+- [Condition](reference/Condition/): A raw Azure Policy condition, for what Bylaw's keywords can't express (ADR-0040).
+- [Param](reference/Param/): References a policy parameter by its DSL name; emits [parameters('<jsonName>')]. With
+-Length, its length: [length(parameters('<jsonName>'))].
+- [Arm](reference/Arm/): A raw ARM template expression, emitted verbatim, e.g. Arm "[field('location')]".
+- [Effect](reference/Effect/): The policy effect: a literal such as Deny, or (Param Effect).
+- [DenyAction](reference/DenyAction/): The denyAction effect: blocks an action on matching resources. Use it instead of Effect.
+- [Manual](reference/Manual/): The manual effect: resource owners attest compliance. Use it instead of Effect.
+- [Modify](reference/Modify/): The modify effect: what to change on a non-compliant resource. Use it instead of Effect.
+- [AddOrReplace](reference/AddOrReplace/): Sets the piped field to a value, replacing any value it has. Use inside Modify.
+- [Add](reference/Add/): In Modify, sets the piped field to a value only when it has none, or adds an element to a
+[*] array. In Append, adds the value to the request: it sets a field, or adds an element
+to a [*] array.
+- [Remove](reference/Remove/): Removes the piped tag. Use inside Modify. Only tags can be removed.
+- [Append](reference/Append/): The append effect: fields to add to a create or update request. Use it instead of Effect.
+- [AuditIfNotExists](reference/AuditIfNotExists/): The auditIfNotExists effect: audits a resource that has no related resource in the
+compliant state. Use it instead of Effect.
+- [DeployIfNotExists](reference/DeployIfNotExists/): The deployIfNotExists effect: deploys a template when a resource has no related resource
+in the compliant state. Use it instead of Effect.
+- [Deployment](reference/Deployment/): The template DeployIfNotExists deploys, and the values it passes to the template's
+parameters. Use inside DeployIfNotExists.
+- [KeyVaultSecret](reference/KeyVaultSecret/): A Key Vault secret passed to a DeployIfNotExists template parameter, e.g. a password.
+- [Kubernetes](reference/Kubernetes/): A policy on what runs in Kubernetes clusters, for Mode = 'Microsoft.Kubernetes.Data'. Use it
+instead of Effect.
+- [AddToNetworkGroup](reference/AddToNetworkGroup/): Adds the virtual networks the policy selects to an Azure Virtual Network Manager network
+group, for Mode = 'Microsoft.Network.Data'. Use it instead of Effect.
+- [PolicyDefinition](reference/PolicyDefinition/): A policy the initiative includes: a policy from this build by name, or any definition by ID.
+- [DefinitionGroup](reference/DefinitionGroup/): A policy definition group in an initiative, such as a regulatory compliance control.
+- [Build-Bylaw](reference/Build-Bylaw/): Compiles *.bylaw.ps1 files to Azure Policy definition files.
+- [ConvertTo-Bylaw](reference/ConvertTo-Bylaw/): Converts Azure Policy definition and initiative JSON into .bylaw.ps1 files that compile back
+to the same definition.
+- [Get-BylawAlias](reference/Get-BylawAlias/): Lists the Azure Policy aliases in the alias snapshot, offline.
+- [Update-BylawAliasCache](reference/Update-BylawAliasCache/): Writes your alias cache: a fresh Azure Policy alias snapshot, which Bylaw then validates
+field names against in place of the snapshot bundled with the module.
+- [Update-BylawRoleCache](reference/Update-BylawRoleCache/): Refreshes the built-in role map that Modify -Role resolves role names against.
+- [Decisions](decisions/): the architecture decision records behind the language
