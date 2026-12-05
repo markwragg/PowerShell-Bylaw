@@ -36,6 +36,12 @@ Describe 'Compare-BylawDefinition' {
     Context 'rules that are equivalent' {
         It 'treats <Case> as equivalent' -ForEach @(
             @{
+                # Azure ignores the case of template function names (Learn: template functions).
+                Case  = 'an ARM expression whose function names are in another case'
+                Left  = '{ "value": "[resourceGroup().tags[''a'']]", "equals": "[parameters(''x'')]" }'
+                Right = '{ "value": "[RESOURCEGROUP().tags[''a'']]", "equals": "[Parameters(''x'')]" }'
+            }
+            @{
                 Case  = 'reordered groups and nesting'
                 Left  = '{ "allOf": [ { "field": "a", "equals": "1" }, { "allOf": [ { "field": "b", "equals": "2" }, { "field": "c", "equals": "3" } ] } ] }'
                 Right = '{ "allOf": [ { "field": "c", "equals": "3" }, { "field": "a", "equals": "1" }, { "field": "b", "equals": "2" } ] }'
@@ -174,7 +180,8 @@ Describe 'Compare-BylawDefinition' {
         It 'reports <Case> as different as written, with an example' -ForEach @(
             @{ Case = 'another value'; Left = '{ "field": "a", "equals": "1" }'; Right = '{ "field": "a", "equals": "2" }' }
             @{ Case = 'match in another case'; Left = '{ "field": "a", "match": "AB##" }'; Right = '{ "field": "a", "match": "ab##" }' }
-            @{ Case = 'an ARM expression in another case'; Left = '{ "field": "a", "equals": "[parameters(''x'')]" }'; Right = '{ "field": "a", "equals": "[PARAMETERS(''x'')]" }' }
+            # Function names' case is ignored, but a string inside the expression is compared exactly.
+            @{ Case = 'an ARM expression with a string in another case'; Left = '{ "field": "a", "equals": "[parameters(''x'')]" }'; Right = '{ "field": "a", "equals": "[parameters(''X'')]" }' }
             # A guard that does change something: notEquals is true on a missing field.
             @{ Case = 'a needed exists: true guard'; Left = '{ "allOf": [ { "field": "a", "exists": "true" }, { "field": "a", "notEquals": "1" } ] }'; Right = '{ "field": "a", "notEquals": "1" }' }
             # The guard is on another field.
@@ -276,6 +283,12 @@ Describe 'Compare-BylawDefinition' {
             (Compare-TestDefinition -Left $left -Right $left.Replace('Microsoft.Cache/Redis/minimumTlsVersion', 'Microsoft.Cache/redis/minimumTlsVersion')).Result | Should -Be 'Equivalent'
             # The value it sets is data, so its case still counts.
             (Compare-TestDefinition -Left $left -Right $left.Replace('"1.2"', '"TLS1.2"')).Result | Should -Be 'Different'
+        }
+
+        It 'ignores the case of an ARM expression''s function names, as Azure does, but not of its strings' {
+            $left = '{ "properties": { "policyRule": { "if": { "field": "tags[''CostCenter'']", "exists": "false" }, "then": { "effect": "modify", "details": { "roleDefinitionIds": [ "/providers/microsoft.authorization/roleDefinitions/b24988ac-6180-42a0-ab88-20f7382dd24c" ], "operations": [ { "operation": "add", "field": "tags[''CostCenter'']", "value": "[resourcegroup().tags[''CostCenter'']]" } ] } } } } }'
+            (Compare-TestDefinition -Left $left -Right $left.Replace('[resourcegroup()', '[resourceGroup()')).Result | Should -Be 'Equivalent'
+            (Compare-TestDefinition -Left $left -Right $left.Replace('.tags[''CostCenter'']]', '.tags[''costcenter'']]')).Result | Should -Be 'Different'
         }
 
         It 'compares an existence condition by meaning' {
