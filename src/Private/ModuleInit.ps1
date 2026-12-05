@@ -94,6 +94,9 @@ function Register-BylawKeywordLookup {
 $script:BylawKeywordLookup = $null
 $null = Register-BylawKeywordLookup
 
+# Argument completion for keywords and the alias commands (ADR-0057).
+Register-BylawArgumentCompleter
+
 # Diagnostics link the documentation for this version: each minor release has its own site version
 # (ADR-0048). The module's version isn't set while it loads, so it comes from the manifest beside
 # it, in the source and in the package. From source, that is the last release's version.

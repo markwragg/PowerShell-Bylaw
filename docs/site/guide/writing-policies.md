@@ -59,6 +59,18 @@ For a requirement on some elements of an array, such as the inbound rules that a
 
 Keywords other than `Policy` and `Initiative` exist only inside those blocks, so they don't clash with commands of the same name, and calling them elsewhere gives a clear error. `Must` was chosen over `Should` so Bylaw and Pester can be used in the same session.
 
+### Completion in your editor
+
+With Bylaw imported, pressing Tab (or Ctrl+Space in VS Code) completes keyword arguments from what the file says, without running it (ADR-0057):
+
+- `Resource '`, and the related type of `AuditIfNotExists` and `DeployIfNotExists`: resource types from the alias snapshot.
+- `Field`, `Each` and `Count`: the fields of the type in context. Inside `Each` and a field count's `-Where`, these are the element's fields; inside an existence condition, the related type's; and in `Modify` and `Append`, every `Resource` block's. `Each` and `Count` offer the arrays.
+- `Effect`, `Manual -DefaultState`, `DenyAction`, `-CascadeBehavior`, `-ConflictEffect`, `-ExistenceScope` and `Parameter -Type`: the values each takes.
+- `-Role`: built-in role names. `Param`: the parameters the policy declares.
+- `Get-BylawAlias` and `Update-BylawAliasCache`: resource types, and namespaces for `-Namespace`.
+
+In VS Code, import Bylaw in the PowerShell Extension's terminal, or add `Import-Module Bylaw` to the profile it loads. Completion reads your alias cache, or the bundled snapshot, not a `bylaw.json` `aliasCache`. It can't tell the type when it is a variable, such as `Resource $type`, and it doesn't complete parameter names such as `-BeIn`, or keys and values inside a hashtable. On PowerShell 7.7 and later, where it has nothing to offer, it offers nothing; earlier versions offer file names there.
+
 ## Policies on several types
 
 When the same rule applies to several types, name them all in one `Resource`. A short field name then resolves to the alias that every type has. Here `licenseType`, `imagePublisher` and `imageOffer` are `Microsoft.Compute/licenseType` and so on, which virtual machines and scale sets both have:

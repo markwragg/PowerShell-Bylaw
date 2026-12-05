@@ -30,6 +30,7 @@ src/
     Compiler/              The passes, the checks, and file compilation
     Decompiler/            ConvertTo-Bylaw's steps: the decompiler, and the proof's comparison
     Emitters/              IR to JSON, in each output format
+    ArgumentCompletion.ps1 Tab completion for keyword arguments, from the syntax tree (ADR-0057)
     ModuleInit.ps1         Runs once at import
   Data/                    The bundled alias snapshot and built-in role map
 docs/

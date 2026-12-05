@@ -54,7 +54,7 @@ Chosen option: "Native argument completers for each keyword's name", because it 
 * **Which argument.** The completer is given the command's syntax tree and the cursor. It works out which parameter is being completed from the elements before the cursor: the parameter name before it, or the position, from the keyword's own parameter metadata, which the module can read.
 * **Context.** For a field, it walks up the syntax tree to the enclosing `Resource`, and takes its type when it is a literal. Inside the block of `AuditIfNotExists` or `DeployIfNotExists`, fields resolve against the related type, as the build resolves them (ADR-0030), and inside `Count -Where` or `Each`, against the array's elements (ADR-0032). For `Param`, it reads the `Parameter` statements of the enclosing `Policy`. Nothing is run.
 * **The alias snapshot.** The one `Get-BylawAlias` reads: your alias cache, then the bundled snapshot. The completer can't see which `bylaw.json` a file belongs to, so it doesn't read `aliasCache`. It loads the snapshot once, on the first completion that needs it, and keeps it for the session.
-* **When it can't tell.** A type that isn't a literal, such as a variable, or a position it doesn't recognise, completes nothing, rather than file names.
+* **When it can't tell.** A type that isn't a literal, such as a variable, or a position it doesn't recognise, completes nothing, rather than file names. Built on 2026-12-05, this turned out to depend on the PowerShell version. A completer that returns nothing gets PowerShell's file names. From PowerShell 7.7, a completer that returns one empty string gets nothing, and Bylaw's completer does. Before 7.7, file names still appear there, and Bylaw doesn't put placeholder entries in the list to hide them.
 * **Editors.** The completers exist once Bylaw is imported into the session the editor completes in, as for any module's completers. In VS Code, that is the PowerShell extension's session. The planned VS Code extension can import it there.
 
 ### What it completes, first
@@ -82,6 +82,8 @@ Inside a hashtable argument, such as `Properties @{ Mode = 'Indexed' }`, a nativ
 * Tests through `TabExpansion2`, as an editor calls it, with the cursor in each place above: inside `Require`, `When`, `Each`, groups, a `Count -Where`, and an existence condition. Each checks what is offered and that no file names are.
 * A test that the completers don't run anything: a policy whose other statements would write a file completes without writing it.
 * A test that the first completion that loads the snapshot, and one after, answer within a set time on the CI runners.
+
+Built on 2026-12-05, in `src/Private/ArgumentCompletion.ps1`, with the tests in `tests/Unit/ArgumentCompletion.Tests.ps1`. The no-file-names tests run on PowerShell 7.7 and later, as above. The timing test times Bylaw's completer on its own, about 6 ms once the snapshot is loaded. Measured through `TabExpansion2`, PowerShell spends about 300 ms looking up any command name it doesn't know before it calls a native completer, Bylaw's or any other, and several seconds the first time in a session, while it builds its module analysis cache. Bylaw can't change that, so a test through `TabExpansion2` would time PowerShell, not Bylaw.
 
 ## Pros and Cons of the Options
 
