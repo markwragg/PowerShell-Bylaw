@@ -69,6 +69,17 @@ Import-Module ./out/Bylaw/Bylaw.psd1
 
 To build policies in CI, read [Bylaw in a pipeline](#bylaw-in-a-pipeline) first.
 
+### With an AI agent
+
+Bylaw has an Agent Skill that teaches an AI agent to write Bylaw files, and to check each one with `Build-Bylaw -Restricted` and fix what it reports before finishing. In Claude Code:
+
+```text
+/plugin marketplace add markwragg/PowerShell-Bylaw
+/plugin install bylaw@bylaw
+```
+
+Other agents that read [Agent Skills](https://agentskills.io) can use it too: download [bylaw-skill.zip](https://bylaw.cloud/latest/bylaw-skill.zip) and unzip it into the agent's skills folder. The skill is in [skills/bylaw](skills/bylaw/SKILL.md).
+
 ## Quick start
 
 Save the example above as `policies/storage-tls.bylaw.ps1`, then compile everything under `policies`:

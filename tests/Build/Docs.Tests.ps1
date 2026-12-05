@@ -190,6 +190,21 @@ Describe 'The documentation site (ADR-0048)' {
         $script:SitePages = @(Get-ChildItem -Path $SiteDocs -Filter '*.md' -File -Recurse | ForEach-Object { [System.IO.Path]::GetRelativePath($SiteDocs, $_.FullName).Replace('\', '/') })
     }
 
+    It 'offers the Agent Skill as a download, a bylaw folder with SKILL.md and its references' {
+        $zip = Join-Path $SiteDocs 'bylaw-skill.zip'
+        $zip | Should -Exist
+        Add-Type -AssemblyName System.IO.Compression.FileSystem
+        $archive = [System.IO.Compression.ZipFile]::OpenRead($zip)
+        try {
+            $entries = @($archive.Entries | ForEach-Object { $_.FullName.Replace('\', '/') })
+        }
+        finally {
+            $archive.Dispose()
+        }
+        $entries | Should -Contain 'bylaw/SKILL.md'
+        $entries | Should -Contain 'bylaw/references/keywords.md'
+    }
+
     It 'has every wiki page in the reference, and no sidebar' {
         foreach ($page in @($Pages | Where-Object { $_ -ne '_Sidebar' })) {
             $SitePages | Should -Contain "reference/$page.md"

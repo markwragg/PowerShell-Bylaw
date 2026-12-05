@@ -622,6 +622,13 @@ function New-SiteSource {
     [System.IO.File]::WriteAllText((Join-Path $docs 'llms-full.txt'), $full, $utf8NoBom)
     [System.IO.File]::WriteAllText((Join-Path $docs 'llms.txt'), (ConvertTo-LlmsText -Module $module -SourceRoot $SourceRoot), $utf8NoBom)
 
+    # The Agent Skill, as a download for agents other than Claude Code, which installs it from the
+    # repository's marketplace: a bylaw folder holding SKILL.md and its references.
+    $skillPath = Join-Path $repositoryRoot 'skills/bylaw'
+    if (Test-Path -LiteralPath $skillPath) {
+        Compress-Archive -Path $skillPath -DestinationPath (Join-Path $docs 'bylaw-skill.zip') -Force
+    }
+
     # The decisions: every ADR and its assets. The index is the folder's README. A link out of
     # docs/adr, such as to a script's README, goes to the file on GitHub.
     $decisions = Join-Path $docs 'decisions'
