@@ -610,8 +610,8 @@ function New-SiteSource {
         [System.IO.File]::WriteAllText($path, $text, $utf8NoBom)
     }
 
-    # The language on one page, beside the reference, and the same text for AI agents as
-    # llms-full.txt, with llms.txt, a map of the site, at the version's root.
+    # The full reference, every keyword and command on one page, and the same text for AI agents
+    # as llms-full.txt, with llms.txt, a map of the site, at the version's root.
     $module = Get-Module -Name Bylaw | Select-Object -First 1
     $dsl = ConvertTo-DslReferencePage -Module $module -SourceRoot $SourceRoot -SiteLink {
         param($Path)
@@ -679,7 +679,7 @@ function New-SiteSource {
     }
     $nav = [System.Collections.Generic.List[string]]::new()
     $nav.Add('  - Reference:')
-    $nav.Add('      - The language on one page: reference/dsl.md')
+    $nav.Add('      - Full reference: reference/dsl.md')
     foreach ($section in $navigation.Keys) {
         $nav.Add("      - $(ConvertTo-YamlString $section):")
         foreach ($entry in $navigation[$section]) {
@@ -700,7 +700,7 @@ function New-SiteSource {
     $configPath
 }
 
-# The language on one page, and llms.txt: generated from the keywords' help, the
+# The full reference, and llms.txt: generated from the keywords' help, the
 # module's commands and the site's nav, so they follow any rename. The reference page is for people
 # and agents alike; llms-full.txt is the same text, and llms.txt is a map of the site for agents
 # (https://llmstxt.org).
@@ -767,7 +767,7 @@ function ConvertTo-DslReferencePage {
     $usage = Get-KeywordUsage -SourceRoot $SourceRoot
     $keywords = @(Get-DslReferenceKeyword -Module $Module)
     $lines = [System.Collections.Generic.List[string]]::new()
-    $lines.Add('# The language on one page')
+    $lines.Add('# Full reference')
     $lines.Add('')
     $lines.Add("Every Bylaw keyword and command for Bylaw $($Module.Version), generated from their help. Each keyword's own page has every example; the [guide]($(& $SiteLink 'guide/writing-policies.md')) explains how they fit together. This page is also published as plain text, [llms-full.txt]($(& $SiteLink 'llms-full.txt')), for AI agents.")
     $lines.Add('')
@@ -895,7 +895,7 @@ function ConvertTo-LlmsText {
     $links = [System.Collections.Generic.List[string]]::new()
     $links.Add('## Language reference')
     $links.Add('')
-    $links.Add("- [The language on one page]($(ConvertTo-SiteAddress -Page 'reference/dsl.md' -Prefix $Prefix)): every keyword and command, with its syntax, parameters and an example")
+    $links.Add("- [Full reference]($(ConvertTo-SiteAddress -Page 'reference/dsl.md' -Prefix $Prefix)): every keyword and command, with its syntax, parameters and an example")
     $links.Add("- [llms-full.txt]($($Prefix)llms-full.txt): the same page as plain Markdown")
     $links.Add("- [Diagnostics]($(ConvertTo-SiteAddress -Page 'reference/Diagnostics.md' -Prefix $Prefix)): every BYL code, what it means and how to fix it")
     $links.Add('')
