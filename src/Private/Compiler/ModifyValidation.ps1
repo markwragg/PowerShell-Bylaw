@@ -2,7 +2,6 @@
 # resolution. Also resolves -Role values to role definition IDs.
 
 $script:BylawIdentityTypeResourceTypes = @('Microsoft.Compute/virtualMachines', 'Microsoft.Compute/virtualMachineScaleSets')
-$script:BylawResourceGroupType = 'Microsoft.Resources/subscriptions/resourceGroups'
 # The role map, set by Invoke-BylawFileCompile for each file's runspace. $null outside a build.
 $script:BylawRoleData = $null
 
@@ -18,7 +17,10 @@ function Test-BylawModify {
 
     # Every type of every Resource block; empty under Resource * (ADR-0055).
     $types = @($Policy.ResourceTypes())
-    $onlyResourceGroups = $types.Count -gt 0 -and @($types | Where-Object { $_ -ne $script:BylawResourceGroupType }).Count -eq 0
+    # Resource groups and subscriptions, which Mode Indexed never evaluates (BYL3043), in every
+    # Resource block.
+    $scopes = @($Policy.ResourceScopes())
+    $onlyIndexedExcluded = $scopes.Count -gt 0 -and @($scopes | Where-Object { -not (Test-BylawIndexedExcludedScope -Scope $_) }).Count -eq 0
     $mode = if ($Policy.Properties -and $Policy.Properties.Mode) { $Policy.Properties.Mode } else { 'All' }
     $checked = Get-BylawRequirementFieldName -Scope $Policy.ResourceScopes()
     $seen = @{}
@@ -64,8 +66,8 @@ function Test-BylawModify {
         }
 
         if ($isTag) {
-            if (-not $tagModeWarned -and $mode -ne 'Indexed' -and -not $onlyResourceGroups) {
-                & $Add 'BYL3069' "Modify changes the tag '$name' but Mode is $mode. Azure recommends Mode = 'Indexed' for Modify policies on tags, unless the resource type is a resource group." $location ([BylawSeverity]::Warning)
+            if (-not $tagModeWarned -and $mode -ne 'Indexed' -and -not $onlyIndexedExcluded) {
+                & $Add 'BYL3069' "Modify changes the tag '$name' but Mode is $mode. Azure recommends Mode = 'Indexed' for Modify policies on tags, unless the resource type is a resource group or subscription, which only Mode All evaluates." $location ([BylawSeverity]::Warning)
                 $tagModeWarned = $true
             }
         }

@@ -119,10 +119,12 @@ The checks, and the part of the JSON each one reads:
 | [BYL3023](Diagnostics-BYL3xxx#byl3023) | A comparison with one value, such as equals, in the policy rule whose value is a parameter of type Array. |
 | [BYL3024](Diagnostics-BYL3xxx#byl3024) | An in or notIn in the policy rule whose list is a parameter that isn''t of type Array. |
 | [BYL3027](Diagnostics-BYL3xxx#byl3027) | A parameter''s defaultValue that isn''t of its type: properties.parameters.<name>.defaultValue. |
+| [BYL3060](Diagnostics-BYL3xxx#byl3060) | A role definition ID that doesn''t end in a role''s GUID, such as one with a character missing: properties.policyRule.then.details.roleDefinitionIds[n]. |
 | [BYL3062](Diagnostics-BYL3xxx#byl3062), [BYL3072](Diagnostics-BYL3xxx#byl3072) | An effect parameter''s allowedValues with an effect the policy can''t have. |
 | [BYL3064](Diagnostics-BYL3xxx#byl3064) | A Modify operation''s field that Azure doesn''t mark as modifiable: properties.policyRule.then.details.operations[n].field. |
 | [BYL3093](Diagnostics-BYL3xxx#byl3093) | A parameter a deployment passes that its template doesn''t declare: properties.policyRule.then.details.deployment.properties.parameters.<name>. |
 | [BYL3094](Diagnostics-BYL3xxx#byl3094) | A deployment template parameter with no defaultValue that the deployment doesn''t pass: properties.policyRule.then.details.deployment.properties.template.parameters.<name>. |
+| [BYL3111](Diagnostics-BYL3xxx#byl3111) | An initiative member''s policyDefinitionId that isn''t a policy definition ID, or is an initiative''s: properties.policyDefinitions[n].policyDefinitionId. A token a deployment pipeline replaces, such as {policyLocationResourceId}, breaks it too: replace the token before converting. |
 
 Each check''s own page describes it as Bylaw writes it, such as a Parameter declaration; the table gives the JSON it comes from.'
             Fix         = 'Find the place the message names in the JSON, fix it as the check''s page says, and convert the definition again. Or write the policy in Bylaw by hand, using the JSON as a guide.'
