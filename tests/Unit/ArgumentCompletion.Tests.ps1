@@ -108,7 +108,7 @@ Describe 'Keyword argument completion' {
             $offered | Should -Contain 'networkAcls.ipRules'
             $offered | Should -Contain 'location'
             $offered | Should -Not -Contain 'networkAcls.ipRules[*].value' -Because 'a [*] field outside Each is BYL2005'
-            $offered | Should -Not -Contain 'not-a-field.txt'
+            $offered -like '*not-a-field.txt' | Should -BeNullOrEmpty
         }
 
         It 'completes fields inside When and groups' {
@@ -196,6 +196,19 @@ Describe 'Keyword argument completion' {
                 Set-ItResult -Skipped -Because 'PowerShell before 7.7 falls back to file names'
             }
             Get-Completion "Policy 'p' { Resource * { Require { Field location | Must -Be ^ } } }" | Where-Object { $_ } | Should -BeNullOrEmpty
+        }
+    }
+
+    It 'leaves PowerShell before 7.7 to offer file names, rather than an answer it fails on' {
+        # Before 7.7, one empty string fails the whole completion with "completionText is null".
+        $saved = InModuleScope Bylaw { $script:BylawCompletionCanSayNothing }
+        try {
+            InModuleScope Bylaw { $script:BylawCompletionCanSayNothing = $false }
+            $offered = Get-Completion "Policy 'p' { Resource `$type { Require { Field ^ } } }"
+            $offered -like '*not-a-field.txt' | Should -Not -BeNullOrEmpty
+        }
+        finally {
+            InModuleScope Bylaw -Parameters @{ Saved = $saved } { param($Saved) $script:BylawCompletionCanSayNothing = $Saved }
         }
     }
 

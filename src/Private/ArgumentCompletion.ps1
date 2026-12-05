@@ -6,13 +6,17 @@
 # works out the parameter being completed itself, from the keyword's parameter metadata, and the
 # context, such as the resource type, by walking up the tree. Nothing in the file is run.
 #
-# When there is nothing to offer, the completer returns one empty string. From PowerShell 7.7, that
-# stops PowerShell offering file names, which mean nothing for a keyword argument. Earlier versions
-# still fall back to file names.
+# When there is nothing to offer, the completer returns one empty string on PowerShell 7.7 and
+# later, which stops PowerShell offering file names, which mean nothing for a keyword argument.
+# Earlier versions don't know that answer: they fail the whole completion with "completionText is
+# null". There the completer returns nothing, and PowerShell falls back to file names.
 
 # Where completion reads aliases and roles, instead of the user cache or the bundled data. For tests.
 $script:BylawCompletionAliasCachePath = $null
 $script:BylawCompletionRoleCachePath = $null
+
+# Whether one empty string tells PowerShell there is nothing to offer (from 7.7).
+$script:BylawCompletionCanSayNothing = $PSVersionTable.PSVersion -ge [version] '7.7'
 
 # Literal values that keyword parameters take, as Bylaw's examples write them.
 $script:BylawCompletionValues = @{
@@ -70,7 +74,7 @@ function Get-BylawCommandCompletion {
     catch {
         Write-Verbose "Bylaw: no completion: $($_.Exception.Message)"
     }
-    ''
+    Get-BylawCompletionNothing
 }
 
 function Get-BylawKeywordCompletion {
@@ -90,7 +94,7 @@ function Get-BylawKeywordCompletion {
     catch {
         Write-Verbose "Bylaw: no completion: $($_.Exception.Message)"
     }
-    ''
+    Get-BylawCompletionNothing
 }
 
 function Get-BylawKeywordCandidate {
@@ -541,5 +545,13 @@ function ConvertTo-BylawCompletionResult {
         }
         $toolTip = if ($ToolTips.ContainsKey($candidate) -and $ToolTips[$candidate]) { $ToolTips[$candidate] } else { $candidate }
         [System.Management.Automation.CompletionResult]::new($text, $candidate, [System.Management.Automation.CompletionResultType]::ParameterValue, $toolTip)
+    }
+}
+
+function Get-BylawCompletionNothing {
+    # What a completer returns when it has nothing to offer: one empty string where PowerShell reads
+    # that as nothing, and no output where it would fail on it.
+    if ($script:BylawCompletionCanSayNothing) {
+        ''
     }
 }
