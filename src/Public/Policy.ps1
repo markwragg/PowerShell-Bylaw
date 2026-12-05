@@ -56,12 +56,15 @@ function Policy {
     $policy = [BylawPolicy]::new($Name)
     $policy.Location = $location
     $frame = Enter-BylawFrame -Keyword 'Policy' -Node $policy
+    # Set when an error stops the body: nothing after it ran, so what is missing isn't reported.
+    $stopped = $false
     try {
         Invoke-BylawPolicyBody -Body $Body
     }
     catch {
+        $stopped = $true
         Add-BylawDiagnostic -Severity Error -Code 'BYL1014' -Location (ConvertTo-BylawLocation -ErrorRecord $_) -Message (
-            "Policy '$Name' stopped because of an error: $($_.Exception.Message)"
+            "Policy '$Name' stopped because of an error: $($_.Exception.Message) Nothing after this line in the policy was read, so fix this first."
         )
     }
     finally {
@@ -69,13 +72,14 @@ function Policy {
     }
 
     # A Resource or Effect that was written but rejected already has its own diagnostic, so only
-    # report the ones that are absent from the source.
-    if (-not $frame.Singletons.ContainsKey('Resource')) {
+    # report the ones that are absent from the source. After an error stopped the body, they may be
+    # in the lines that didn't run, and BYL1014 already says to fix that first.
+    if (-not $stopped -and -not $frame.Singletons.ContainsKey('Resource')) {
         Add-BylawDiagnostic -Severity Error -Code 'BYL1005' -Location $location -Message (
             "Policy '$Name' has no Resource block. Use Resource '<type>' { ... } or Resource * { ... }."
         )
     }
-    if (-not ($script:BylawEffectKeywordNames | Where-Object { $frame.Singletons.ContainsKey($_) })) {
+    if (-not $stopped -and -not ($script:BylawEffectKeywordNames | Where-Object { $frame.Singletons.ContainsKey($_) })) {
         Add-BylawDiagnostic -Severity Error -Code 'BYL1006' -Location $location -Message (
             "Policy '$Name' has no Effect. Add for example: Effect Deny, Effect (Param Effect), a Modify or Append block, DenyAction Delete, Manual, or AuditIfNotExists or DeployIfNotExists ... { }."
         )
