@@ -139,6 +139,9 @@ function Get-GalleryDefinition {
         [Parameter(Mandatory)] [string] $Root
     )
 
+    # Modes Azure allows only in built-in definitions (ADR-0051): no release of Bylaw can build
+    # them, so they are left out rather than shown as not converting yet.
+    $builtInOnlyModes = & (Get-Module -Name Bylaw) { $script:BylawBuiltInOnlyModes }
     $files = foreach ($folder in $Source.Folders) {
         $path = Join-Path $Root $folder
         if ($Source.Layout -eq 'Folders') {
@@ -163,6 +166,7 @@ function Get-GalleryDefinition {
         $isSet = $null -ne $properties['policyDefinitions']
         $members = if ($isSet) { @($properties['policyDefinitions'] | ForEach-Object { "$($_['policyDefinitionId'])" }) } else { @() }
         $placeholder = -not $isSet -and $properties['policyRule'] -and (Test-GalleryPlaceholder -Node $properties['policyRule'])
+        $builtInOnly = -not $isSet -and "$($properties['mode'])" -in $builtInOnlyModes
         $effects = if (-not $isSet -and $properties['policyRule'] -is [System.Collections.IDictionary] -and $properties['policyRule']['then']) { Get-GalleryEffect -Properties $properties } else { @() }
         [pscustomobject]@{
             Source      = $Source.Name
@@ -180,7 +184,7 @@ function Get-GalleryDefinition {
             Mode        = "$($properties['mode'])"
             Effects     = @($effects)
             Members     = @($members)
-            Excluded    = if ($excluded) { 'path' } elseif ($placeholder) { 'placeholder' } else { '' }
+            Excluded    = if ($excluded) { 'path' } elseif ($placeholder) { 'placeholder' } elseif ($builtInOnly) { 'builtInOnly' } else { '' }
         }
     }
 }
@@ -397,6 +401,7 @@ function New-GallerySite {
         $excluded[$source.Name] = @{
             Path        = @($definitions | Where-Object Excluded -EQ 'path').Count
             Placeholder = @($definitions | Where-Object Excluded -EQ 'placeholder').Count
+            BuiltInOnly = @($definitions | Where-Object Excluded -EQ 'builtInOnly').Count
         }
         $shown = @($definitions | Where-Object { -not $_.Excluded })
         Write-Information "Gallery: converting $($shown.Count) definitions from $($source.Title)." -InformationAction Continue
@@ -516,6 +521,7 @@ function New-GallerySite {
     $leftOut = foreach ($s in $summary) {
         if ($s.LeftOut.Path) { "<li>$(ConvertTo-GalleryHtml $s.Source.Title): $($s.LeftOut.Path) definitions in folders the gallery doesn't show, such as Azure Government copies of public cloud definitions.</li>" }
         if ($s.LeftOut.Placeholder) { "<li>$(ConvertTo-GalleryHtml $s.Source.Title): $($s.LeftOut.Placeholder) placeholders whose rule can never match, such as the Microsoft Managed Control policies that regulatory compliance initiatives list.</li>" }
+        if ($s.LeftOut.BuiltInOnly) { "<li>$(ConvertTo-GalleryHtml $s.Source.Title): $($s.LeftOut.BuiltInOnly) policies in a mode Azure allows only in built-in definitions, such as <code>Microsoft.KeyVault.Data</code>. Azure rejects a custom definition in one, and Bylaw builds custom definitions (<a href=`"https://bylaw.cloud/latest/decisions/0051-resource-provider-modes/`">ADR-0051</a>).</li>" }
     }
     $reasons = @($entries | Where-Object { $_.Result.Status -eq 'Failed' } | ForEach-Object {
             $first = @($_.Result.Diagnostics | Where-Object { "$($_.Severity)" -eq 'Error' })[0]
