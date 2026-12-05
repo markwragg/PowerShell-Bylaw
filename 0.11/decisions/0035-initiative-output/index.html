@@ -5134,13 +5134,14 @@
 <ul>
 <li><code>{ "name", "properties" }</code>, as for policies (ADR-0027), with <code>metadata</code>, <code>parameters</code> and groups emitted as written.</li>
 <li>Every member needs a full <code>policyDefinitionId</code>. For a member from the build, it is <code>&lt;definitionScope&gt;/providers/Microsoft.Authorization/policyDefinitions/&lt;name&gt;</code>, where <code>definitionScope</code> is the scope the build's policies are deployed at, such as <code>/providers/Microsoft.Management/managementGroups/contoso</code>. It is set with <code>Build-Bylaw -DefinitionScope</code> or <code>definitionScope</code> in <code>bylaw.json</code>. A plain JSON build with an initiative that has a member from the build, and no definition scope, is an error.</li>
+<li>Amended 2026-12-05: the definition scope can also be a token that a deployment replaces with a scope, written <code>{name}</code>: a letter or underscore, then letters, digits and underscores, in braces. <a href="https://github.com/Azure/AzPolicyFactory">AzPolicyFactory</a> deploys the same definitions to several management groups this way. Its initiatives name their members <code>{policyLocationResourceId}/providers/Microsoft.Authorization/policyDefinitions/&lt;name&gt;</code>, and its pipeline replaces the token at deployment. With <code>definitionScope</code> set to <code>{policyLocationResourceId}</code>, Bylaw writes the same IDs, so the output fits that pipeline unchanged. Only <code>{name}</code> is accepted, the form a real repository uses, so a typo in a scope is still an error. Other forms, such as Azure DevOps' <code>#{name}#</code>, can be added when one is asked for. ConvertTo-Bylaw reads a member scoped by a token as a member from the build (ADR-0039, BYL6017).</li>
 <li>Groups keep <code>displayName</code>, <code>category</code> and <code>description</code>.</li>
 </ul>
 <h3 id="diagnostics">Diagnostics<a class="headerlink" href="#diagnostics" title="Permanent link">&para;</a></h3>
 <ul>
 <li>BYL4001 and BYL4002 (no <code>Category</code> or <code>Version</code>) and BYL4009 (a <code>DateTime</code> parameter) apply to EPAC initiatives as to policies. BYL4011 is a <code>DefinitionGroup</code> with <code>-DisplayName</code>, <code>-Category</code> or <code>-Description</code> in EPAC output.</li>
 <li>BYL4012 is a plain JSON initiative with a member from the build, and no definition scope.</li>
-<li>BYL5006 is a <code>-DefinitionScope</code> or <code>definitionScope</code> that is not a management group or subscription ID. <code>initiativeOutputPath</code> follows BYL5005, as the other paths in <code>bylaw.json</code> do.</li>
+<li>BYL5006 is a <code>-DefinitionScope</code> or <code>definitionScope</code> that is not a management group or subscription ID, or a <code>{token}</code>. <code>initiativeOutputPath</code> follows BYL5005, as the other paths in <code>bylaw.json</code> do.</li>
 <li><code>Build-Bylaw -PassThru</code> results have a <code>Kind</code> of <code>Policy</code> or <code>Initiative</code>.</li>
 </ul>
 <h3 id="consequences">Consequences<a class="headerlink" href="#consequences" title="Permanent link">&para;</a></h3>

@@ -2573,6 +2573,17 @@
   
 </li>
       
+        <li class="md-nav__item">
+  <a href="#byl6017" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        BYL6017
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
     </ul>
   
 </nav>
@@ -5058,6 +5069,17 @@
   
 </li>
       
+        <li class="md-nav__item">
+  <a href="#byl6017" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        BYL6017
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
     </ul>
   
 </nav>
@@ -5165,6 +5187,11 @@
 <td><a href="#byl6016">BYL6016</a></td>
 <td>Warning</td>
 <td>Display name taken from -Name</td>
+</tr>
+<tr>
+<td><a href="#byl6017">BYL6017</a></td>
+<td>Warning</td>
+<td>Members scoped by a token</td>
 </tr>
 </tbody>
 </table>
@@ -5294,7 +5321,7 @@
 </tr>
 <tr>
 <td><a href="../Diagnostics-BYL3xxx/#byl3111">BYL3111</a></td>
-<td>An initiative member's policyDefinitionId that isn't a policy definition ID, or is an initiative's: properties.policyDefinitions[n].policyDefinitionId. A token a deployment pipeline replaces, such as {policyLocationResourceId}, breaks it too: replace the token before converting.</td>
+<td>An initiative member's policyDefinitionId that isn't a policy definition ID, or is an initiative's: properties.policyDefinitions[n].policyDefinitionId. A token a deployment pipeline replaces, written {name} such as {policyLocationResourceId}, is read as the definition scope instead (BYL6017). A token in another form breaks the check: replace it before converting.</td>
 </tr>
 </tbody>
 </table>
@@ -5330,6 +5357,17 @@
 <p>The definition has no display name, as Microsoft Learn's examples often don't, and Bylaw requires one (ADR-0016). It was named with -Name, so that name is its display name too. The proof compares the input with the display name filled in, so the rule is still proved the same.</p>
 <p><strong>To fix it:</strong> Change DisplayName in the converted file's Properties to describe what the policy requires. A display name can be changed without creating a new definition in Azure.</p>
 <p>See <a href="../../decisions/0039-decompiler/">ADR-0039</a>.</p>
+<h2 id="byl6017">BYL6017<a class="headerlink" href="#byl6017" title="Permanent link">&para;</a></h2>
+<p><strong>Members scoped by a token</strong> (warning)</p>
+<p>The initiative names some members by an ID whose scope is a token your deployment replaces, such as AzPolicyFactory's {policyLocationResourceId}/providers/Microsoft.Authorization/policyDefinitions/<name>. Those are policies deployed with the initiative, so they are written as members from the build, PolicyDefinition '<name>'. Build-Bylaw gives a member from the build a full ID only with a definition scope, so the converted file needs the token as one. Then the output has the IDs the input has, token and all. The proof builds it that way, so the IDs are proved the same.</p>
+<p><strong>To fix it:</strong> Set "definitionScope": "{policyLocationResourceId}" in bylaw.json, or pass -DefinitionScope '{policyLocationResourceId}' to Build-Bylaw, with the token the message names. Build the member policies in the same build: each is checked to exist.</p>
+<p>For example:</p>
+<div class="highlight"><pre><span></span><code><span class="p">{</span>
+  <span class="s2">"languageVersion"</span><span class="p">:</span> <span class="s2">"1.0"</span><span class="p">,</span>
+  <span class="s2">"definitionScope"</span><span class="p">:</span> <span class="s2">"{policyLocationResourceId}"</span>
+<span class="p">}</span>
+</code></pre></div>
+<p>See <a href="../../decisions/0035-initiative-output/">ADR-0035</a>.</p>
 
 
 
