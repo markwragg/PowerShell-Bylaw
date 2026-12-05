@@ -89,7 +89,7 @@ Errors found when compiling:
 
 Warnings:
 
-* An operation on a tag in a policy whose `Mode` isn't `Indexed`, unless the resource type is `Microsoft.Resources/subscriptions/resourceGroups` (`BYL3069`). Learn: "For tags, a Modify policy should have mode set to `indexed` unless the target resource is a resource group."
+* An operation on a tag in a policy whose `Mode` isn't `Indexed`, unless every resource type is `Microsoft.Resources/subscriptions/resourceGroups` or `Microsoft.Resources/subscriptions` (`BYL3069`). Learn: "For tags, a Modify policy should have mode set to `indexed` unless the target resource is a resource group." Subscriptions are exempt too, because `Indexed` never evaluates them either (ADR-0016, `BYL3043`).
 * An operation on a field that no `Require` checks (`BYL3070`). The rule then doesn't depend on what the operation changes, so remediation can never make the resource compliant. `When` conditions don't count, because they decide where the policy applies, not whether a resource is compliant.
 * `-ConflictEffect Deny`, or no conflict effect, on a policy that modifies an alias rather than a tag (`BYL3071`). Learn recommends `audit` for definitions that use aliases.
 * An operation on array elements, `x[*]` or `x[*].property` (`BYL3075`), which Learn documents as in preview. For `AddOrReplace` on `x[*]` it also says that every existing member is removed first.
