@@ -10,6 +10,9 @@
 
 $script:BylawSettingsFileName = 'bylaw.json'
 $script:BylawSettingsKeys = @('languageVersion', 'aliasCache', 'roleCache', 'initiativeOutputPath', 'definitionScope', 'format', 'suppress', 'warningsAsErrors', 'restricted', 'provenance', 'fileSuffix')
+# Keys an editor reads and Bylaw ignores: $schema names the file's JSON schema,
+# docs/site/schemas/bylaw.json, published at https://bylaw.cloud/latest/schemas/bylaw.json.
+$script:BylawSettingsIgnoredKeys = @('$schema')
 # The output formats, as -Format and format in bylaw.json spell them (ADR-0011).
 $script:BylawFormats = @('PlainJson', 'Epac')
 # The scope the build's policies are deployed at: a management group or a subscription (ADR-0035).
@@ -81,7 +84,7 @@ function Read-BylawSettingsFile {
     }
 
     foreach ($key in $data.Keys) {
-        if ($key -cnotin $script:BylawSettingsKeys) {
+        if ($key -cnotin $script:BylawSettingsKeys -and $key -cnotin $script:BylawSettingsIgnoredKeys) {
             $suggestion = Get-BylawClosestMatch -Value $key -Candidates $script:BylawSettingsKeys
             $hint = if ($suggestion) { " Did you mean '$suggestion'?" } else { '' }
             & $add 'BYL5002' "Unknown settings key '$key'.$hint Valid keys: $($script:BylawSettingsKeys -join ', ')."
