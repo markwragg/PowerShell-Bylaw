@@ -74,6 +74,7 @@ Chosen option: "A static gallery at the site's root, generated at each release".
 
 * **Public cloud definitions only.** The Azure Government copies are left out, which the coverage page says, with their number.
 * **The Microsoft Managed Control placeholders are left out of the listing.** They make up a third of the policies, and they show nothing about converting real policy. The coverage page counts them separately and says why.
+* **Policies in a mode Azure allows only in built-in definitions are left out too** (2026-12-05), such as `Microsoft.KeyVault.Data`. Azure rejects a custom definition in one (ADR-0051), and Bylaw builds custom definitions, so no release will convert them. Listed as "Doesn't convert yet", they promised a fix that can't come, and counted against coverage for what isn't a gap in Bylaw. The coverage page counts them separately and says why. Policies in a resource provider mode Bylaw doesn't have yet still have entries. Initiatives with such a policy as a member are unaffected: they name it by its ID.
 * **Every other definition has an entry**, whatever its status, including preview and deprecated ones, which are badged and can be filtered.
 
 ### Pages
