@@ -15,8 +15,11 @@ $script:BylawSettingsKeys = @('languageVersion', 'aliasCache', 'roleCache', 'ini
 $script:BylawSettingsIgnoredKeys = @('$schema')
 # The output formats, as -Format and format in bylaw.json spell them (ADR-0011).
 $script:BylawFormats = @('PlainJson', 'Epac')
-# The scope the build's policies are deployed at: a management group or a subscription (ADR-0035).
-$script:BylawDefinitionScopePattern = '^(/providers/Microsoft\.Management/managementGroups/[^/]+|/subscriptions/[^/]+)$'
+# The scope the build's policies are deployed at: a management group or a subscription (ADR-0035),
+# or a {token} that a deployment replaces with one, such as AzPolicyFactory's
+# {policyLocationResourceId}. ConvertTo-Bylaw reads a member ID scoped by a token with the same pattern.
+$script:BylawDefinitionScopeTokenPattern = '\{[A-Za-z_][A-Za-z0-9_]*\}'
+$script:BylawDefinitionScopePattern = "^(/providers/Microsoft\.Management/managementGroups/[^/]+|/subscriptions/[^/]+|$script:BylawDefinitionScopeTokenPattern)$"
 $script:BylawSupportedLanguageVersions = @('1.0')
 
 function Find-BylawSettingsFile {
@@ -210,5 +213,5 @@ function Get-BylawDefinitionScopeProblem {
     if ($Scope -is [string] -and $Scope -match $script:BylawDefinitionScopePattern) {
         return $null
     }
-    "'$Scope' must be a management group or subscription ID: /providers/Microsoft.Management/managementGroups/<id> or /subscriptions/<id>."
+    "'$Scope' must be a management group or subscription ID, /providers/Microsoft.Management/managementGroups/<id> or /subscriptions/<id>, or a token your deployment replaces with one, such as {policyLocationResourceId}."
 }

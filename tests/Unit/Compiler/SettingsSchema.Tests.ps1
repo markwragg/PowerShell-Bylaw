@@ -56,6 +56,7 @@ Describe 'The bylaw.json schema' {
         @{ Case = 'an empty object'; Json = '{}' }
         @{ Case = '$schema'; Json = '{ "$schema": "https://bylaw.cloud/latest/schemas/bylaw.json" }' }
         @{ Case = 'a subscription as definitionScope'; Json = '{ "definitionScope": "/subscriptions/00000000-0000-0000-0000-000000000000" }' }
+        @{ Case = 'a token as definitionScope'; Json = '{ "definitionScope": "{policyLocationResourceId}" }' }
         @{ Case = 'a lower-case code in suppress'; Json = '{ "suppress": { "byl3029": "Kept for assignments that set them." } }' }
         @{ Case = 'every switch off'; Json = '{ "warningsAsErrors": false, "restricted": false, "provenance": false, "fileSuffix": false }' }
     ) {
@@ -73,6 +74,7 @@ Describe 'The bylaw.json schema' {
         @{ Case = 'an empty roleCache'; Json = '{ "roleCache": "" }' }
         @{ Case = 'an initiativeOutputPath that is not a string'; Json = '{ "initiativeOutputPath": true }' }
         @{ Case = 'a definitionScope that is a resource group'; Json = '{ "definitionScope": "/subscriptions/x/resourceGroups/rg" }' }
+        @{ Case = 'a definitionScope token in another form'; Json = '{ "definitionScope": "#{policyLocationResourceId}#" }' }
         @{ Case = 'a format that is not an output format'; Json = '{ "format": "Bicep" }' }
         @{ Case = 'suppress that isn''t an object'; Json = '{ "suppress": ["BYL3029"] }' }
         @{ Case = 'a code that isn''t a Bylaw code'; Json = '{ "suppress": { "PSAvoidUsingWriteHost": "x" } }' }

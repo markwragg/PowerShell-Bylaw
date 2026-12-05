@@ -4,10 +4,12 @@ function Get-BylawInitiativeBodySource {
     # An initiative's DefinitionGroup and PolicyDefinition statements (ADR-0033, ADR-0035). EPAC
     # members from the build are policyDefinitionName, written by name; any ID is written with -Id
     # as it is, or as the GUID alone for a built-in policy. Returns Lines, Problem, and ReferenceIds:
-    # the reference IDs given to members without one, by their index in policyDefinitions.
+    # the reference IDs given to members without one, by their index in policyDefinitions. A plain
+    # JSON ID scoped by a {token} is written by name too; DefinitionScope is the token, and
+    # ScopedMembers how many members have it.
     param([Parameter(Mandatory)] [System.Collections.IDictionary] $Properties, [Parameter(Mandatory)] [pscustomobject] $Context, [Parameter(Mandatory)] [string] $Format)
 
-    $result = [pscustomobject]@{ Lines = [System.Collections.Generic.List[string]]::new(); Problem = $null; ReferenceIds = [ordered]@{} }
+    $result = [pscustomobject]@{ Lines = [System.Collections.Generic.List[string]]::new(); Problem = $null; ReferenceIds = [ordered]@{}; DefinitionScope = $null; ScopedMembers = 0 }
     $groups = Get-BylawDictionaryValue -Dictionary $Properties -Key 'policyDefinitionGroups'
     if ($null -ne $groups) {
         $result.Lines.Add('')
@@ -100,6 +102,19 @@ function Get-BylawInitiativeBodySource {
         if ($policyName -and $Format -ne 'Epac') {
             $result.Problem = "Its member $referenceId uses policyDefinitionName, which only EPAC output writes. Add the EPAC `$schema, or use policyDefinitionId."
             return $result
+        }
+        # A plain JSON ID whose scope is a token a deployment replaces, such as AzPolicyFactory's
+        # {policyLocationResourceId}: a policy deployed with the initiative, so a member from the
+        # build, which Build-Bylaw gives that ID with the token as its definition scope (ADR-0035).
+        # One token per initiative: members with another keep their ID.
+        if ($id -and $Format -ne 'Epac' -and $id -cmatch "^($($script:BylawDefinitionScopeTokenPattern))/providers/Microsoft\.Authorization/policyDefinitions/([^/]+)$") {
+            $token, $memberName = $Matches[1], $Matches[2]
+            if (-not $result.DefinitionScope -or $result.DefinitionScope -ceq $token) {
+                $result.DefinitionScope = $token
+                $result.ScopedMembers++
+                $policyName = $memberName
+                $id = ''
+            }
         }
 
         # The options, in the order the keyword's help shows them.

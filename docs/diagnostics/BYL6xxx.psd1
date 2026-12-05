@@ -124,7 +124,7 @@ The checks, and the part of the JSON each one reads:
 | [BYL3064](Diagnostics-BYL3xxx#byl3064) | A Modify operation''s field that Azure doesn''t mark as modifiable: properties.policyRule.then.details.operations[n].field. |
 | [BYL3093](Diagnostics-BYL3xxx#byl3093) | A parameter a deployment passes that its template doesn''t declare: properties.policyRule.then.details.deployment.properties.parameters.<name>. |
 | [BYL3094](Diagnostics-BYL3xxx#byl3094) | A deployment template parameter with no defaultValue that the deployment doesn''t pass: properties.policyRule.then.details.deployment.properties.template.parameters.<name>. |
-| [BYL3111](Diagnostics-BYL3xxx#byl3111) | An initiative member''s policyDefinitionId that isn''t a policy definition ID, or is an initiative''s: properties.policyDefinitions[n].policyDefinitionId. A token a deployment pipeline replaces, such as {policyLocationResourceId}, breaks it too: replace the token before converting. |
+| [BYL3111](Diagnostics-BYL3xxx#byl3111) | An initiative member''s policyDefinitionId that isn''t a policy definition ID, or is an initiative''s: properties.policyDefinitions[n].policyDefinitionId. A token a deployment pipeline replaces, written {name} such as {policyLocationResourceId}, is read as the definition scope instead (BYL6017). A token in another form breaks the check: replace it before converting. |
 
 Each check''s own page describes it as Bylaw writes it, such as a Parameter declaration; the table gives the JSON it comes from.'
             Fix         = 'Find the place the message names in the JSON, fix it as the check''s page says, and convert the definition again. Or write the policy in Bylaw by hand, using the JSON as a guide.'
@@ -167,6 +167,20 @@ Policy 'deny-non-network-resources' {
             Explanation = 'The definition has no display name, as Microsoft Learn''s examples often don''t, and Bylaw requires one (ADR-0016). It was named with -Name, so that name is its display name too. The proof compares the input with the display name filled in, so the rule is still proved the same.'
             Fix         = 'Change DisplayName in the converted file''s Properties to describe what the policy requires. A display name can be changed without creating a new definition in Azure.'
             Adr         = '0039'
+        }
+        @{
+            Code        = 'BYL6017'
+            Severity    = 'Warning'
+            Title       = 'Members scoped by a token'
+            Explanation = 'The initiative names some members by an ID whose scope is a token your deployment replaces, such as AzPolicyFactory''s {policyLocationResourceId}/providers/Microsoft.Authorization/policyDefinitions/<name>. Those are policies deployed with the initiative, so they are written as members from the build, PolicyDefinition ''<name>''. Build-Bylaw gives a member from the build a full ID only with a definition scope, so the converted file needs the token as one. Then the output has the IDs the input has, token and all. The proof builds it that way, so the IDs are proved the same.'
+            Fix         = 'Set "definitionScope": "{policyLocationResourceId}" in bylaw.json, or pass -DefinitionScope ''{policyLocationResourceId}'' to Build-Bylaw, with the token the message names. Build the member policies in the same build: each is checked to exist.'
+            Adr         = '0035'
+            Example     = @'
+{
+  "languageVersion": "1.0",
+  "definitionScope": "{policyLocationResourceId}"
+}
+'@
         }
     )
 }

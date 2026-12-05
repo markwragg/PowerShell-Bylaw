@@ -850,6 +850,32 @@ Describe 'ConvertTo-Bylaw' {
             ($result.Diagnostics | Where-Object Code -EQ 'BYL6013').Message | Should -BeLike "The definition breaks a Bylaw check, so ConvertTo-Bylaw can't convert it as it is: $Code at $([WildcardPattern]::Escape($Path))*"
         }
 
+        It 'converts members scoped by a token as members from the build, and proves them with the token as the definition scope (BYL6017)' {
+            # AzPolicyFactory's initiatives, whose pipeline replaces {policyLocationResourceId}.
+            $scoped = '{policyLocationResourceId}/providers/Microsoft.Authorization/policyDefinitions'
+            $set = "{ ""name"": ""tokens"", ""properties"": { ""displayName"": ""x"", ""metadata"": { ""category"": ""x"", ""version"": ""1.0.0"" }, ""policyDefinitions"": [ { ""policyDefinitionId"": ""/providers/Microsoft.Authorization/policyDefinitions/0a914e76-4921-4c19-b460-a2d36003525a"", ""policyDefinitionReferenceId"": ""builtin"" }, { ""policyDefinitionId"": ""$scoped/pol-audit-acr"", ""policyDefinitionReferenceId"": ""ACR-001"" }, { ""policyDefinitionId"": ""$scoped/pol-deny-acr"", ""policyDefinitionReferenceId"": ""pol-deny-acr"" } ] } }"
+            $result = $set | ConvertTo-Bylaw -ErrorAction SilentlyContinue -WarningAction SilentlyContinue
+            $result.Status | Should -Be 'Converted' -Because (($result.Diagnostics | ForEach-Object { "$($_.Code): $($_.Message)" }) -join '; ')
+            $result.Script | Should -BeLike "*PolicyDefinition 'pol-audit-acr' -ReferenceId 'ACR-001'*"
+            $result.Script | Should -Match "(?m)^\s*PolicyDefinition 'pol-deny-acr'\s*$"
+            $result.Script | Should -BeLike "*PolicyDefinition -Id '0a914e76-4921-4c19-b460-a2d36003525a' -ReferenceId 'builtin'*"
+            $warning = $result.Diagnostics | Where-Object Code -EQ 'BYL6017'
+            $warning.Message | Should -BeLike "2 member(s) are policies deployed at {policyLocationResourceId}, *""definitionScope"": ""{policyLocationResourceId}"" in bylaw.json or -DefinitionScope '{policyLocationResourceId}'*"
+        }
+
+        It 'keeps the IDs of members scoped by a second token, and of members of an EPAC initiative' {
+            InModuleScope Bylaw {
+                $context = [pscustomobject]@{ Parameters = @{} }
+                $properties = ConvertFrom-BylawJson -Json '{ "policyDefinitions": [ { "policyDefinitionId": "{first}/providers/Microsoft.Authorization/policyDefinitions/a", "policyDefinitionReferenceId": "a" }, { "policyDefinitionId": "{second}/providers/Microsoft.Authorization/policyDefinitions/b", "policyDefinitionReferenceId": "b" } ] }'
+                $body = Get-BylawInitiativeBodySource -Properties $properties -Context $context -Format 'PlainJson'
+                $body.DefinitionScope | Should -BeExactly '{first}'
+                $body.ScopedMembers | Should -Be 1
+                ($body.Lines -join "`n") | Should -BeLike "*PolicyDefinition 'a'*Id*'{second}/providers/Microsoft.Authorization/policyDefinitions/b'*"
+                $epac = Get-BylawInitiativeBodySource -Properties $properties -Context $context -Format 'Epac'
+                $epac.DefinitionScope | Should -BeNullOrEmpty
+            }
+        }
+
         It 'reports a role definition ID that doesn''t end in a GUID as BYL6013, with the whole ID' {
             # AzPolicyFactory's pol-deploy-defender-export-law has Contributor's GUID with its last character missing.
             $effect = '"Modify", "details": { "roleDefinitionIds": [ "/providers/Microsoft.Authorization/roleDefinitions/4a9ae827-6dc8-4573-8ac7-8239d42aa03f", "/providers/Microsoft.Authorization/roleDefinitions/b24988ac-6180-42a0-ab88-20f7382dd24" ], "operations": [ { "operation": "addOrReplace", "field": "tags[''env'']", "value": "x" } ] }'
@@ -859,13 +885,13 @@ Describe 'ConvertTo-Bylaw' {
             ($result.Diagnostics | Where-Object Code -EQ 'BYL6013').Message | Should -BeExactly "The definition breaks a Bylaw check, so ConvertTo-Bylaw can't convert it as it is: BYL3060 at properties.policyRule.then.details.roleDefinitionIds[1]: Role definition ID '/providers/Microsoft.Authorization/roleDefinitions/b24988ac-6180-42a0-ab88-20f7382dd24' doesn't end in a role's GUID, so it isn't one Azure can assign."
         }
 
-        It 'reports an initiative member whose policyDefinitionId has a deployment token as BYL6013, and says to replace it' {
-            # AzPolicyFactory's initiatives, filled in by its pipeline.
-            $set = '{ "name": "tokens", "properties": { "displayName": "x", "policyDefinitions": [ { "policyDefinitionId": "/providers/Microsoft.Authorization/policyDefinitions/0a914e76-4921-4c19-b460-a2d36003525a", "policyDefinitionReferenceId": "a" }, { "policyDefinitionId": "{policyLocationResourceId}/providers/Microsoft.Authorization/policyDefinitions/pol-audit-acr", "policyDefinitionReferenceId": "b" } ] } }'
+        It 'reports an initiative member whose policyDefinitionId has a token in another form than {name} as BYL6013, and says to replace it' {
+            # A {name} token is read as the definition scope (BYL6017); a name with a dash isn't one.
+            $set = '{ "name": "tokens", "properties": { "displayName": "x", "policyDefinitions": [ { "policyDefinitionId": "/providers/Microsoft.Authorization/policyDefinitions/0a914e76-4921-4c19-b460-a2d36003525a", "policyDefinitionReferenceId": "a" }, { "policyDefinitionId": "{policy-location}/providers/Microsoft.Authorization/policyDefinitions/pol-audit-acr", "policyDefinitionReferenceId": "b" } ] } }'
             $result = $set | ConvertTo-Bylaw -ErrorAction SilentlyContinue -WarningAction SilentlyContinue
             $result.Status | Should -Be 'Failed'
             @($result.Diagnostics | ForEach-Object Code) | Should -Not -Contain 'BYL6003'
-            ($result.Diagnostics | Where-Object Code -EQ 'BYL6013').Message | Should -BeExactly "The definition breaks a Bylaw check, so ConvertTo-Bylaw can't convert it as it is: BYL3111 at properties.policyDefinitions[1].policyDefinitionId: policyDefinitionId '{policyLocationResourceId}/providers/Microsoft.Authorization/policyDefinitions/pol-audit-acr' is not a policy definition ID. Azure needs /providers/Microsoft.Authorization/policyDefinitions/<name>, optionally after a management group or subscription scope. If {policyLocationResourceId} is a token your deployment replaces, replace it before converting."
+            ($result.Diagnostics | Where-Object Code -EQ 'BYL6013').Message | Should -BeExactly "The definition breaks a Bylaw check, so ConvertTo-Bylaw can't convert it as it is: BYL3111 at properties.policyDefinitions[1].policyDefinitionId: policyDefinitionId '{policy-location}/providers/Microsoft.Authorization/policyDefinitions/pol-audit-acr' is not a policy definition ID. Azure needs /providers/Microsoft.Authorization/policyDefinitions/<name>, optionally after a management group or subscription scope. If {policy-location} is a token your deployment replaces, replace it before converting."
         }
 
         It 'converts a definition that Azure accepts and Bylaw used to reject: <Case>' -ForEach @(

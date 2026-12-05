@@ -100,6 +100,12 @@ Describe 'Read-BylawSettingsFile' {
         (Read-TestSettingsFile '{ "definitionScope": "/subscriptions/00000000-0000-0000-0000-000000000000" }').Diagnostics | Should -BeNullOrEmpty
     }
 
+    It 'accepts a token a deployment replaces as definitionScope' {
+        $result = Read-TestSettingsFile '{ "definitionScope": "{policyLocationResourceId}" }'
+        $result.Diagnostics | Should -BeNullOrEmpty
+        $result.Settings.DefinitionScope | Should -BeExactly '{policyLocationResourceId}'
+    }
+
     It 'reads suppress and warningsAsErrors (ADR-0054)' {
         $result = Read-TestSettingsFile '{ "suppress": { "byl3029": "Kept for assignments that set them." }, "warningsAsErrors": true }'
         $result.Diagnostics | Should -BeNullOrEmpty
@@ -133,6 +139,7 @@ Describe 'Read-BylawSettingsFile' {
         @{ Code = 'BYL5005'; Case = 'an initiativeOutputPath that is not a string'; Json = '{ "initiativeOutputPath": true }' }
         @{ Code = 'BYL5006'; Case = 'a definitionScope that is a resource group'; Json = '{ "definitionScope": "/subscriptions/x/resourceGroups/rg" }' }
         @{ Code = 'BYL5006'; Case = 'a definitionScope that is not a string'; Json = '{ "definitionScope": 5 }' }
+        @{ Code = 'BYL5006'; Case = 'a definitionScope token in another form'; Json = '{ "definitionScope": "#{policyLocationResourceId}#" }' }
         @{ Code = 'BYL5007'; Case = 'a format that is not an output format'; Json = '{ "format": "Bicep" }' }
         @{ Code = 'BYL5007'; Case = 'a format that is not a string'; Json = '{ "format": 5 }' }
     ) {

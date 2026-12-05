@@ -51,8 +51,8 @@
             Code        = 'BYL5006'
             Severity    = 'Error'
             Title       = 'Invalid definition scope'
-            Explanation = '-DefinitionScope and definitionScope are the management group or subscription the build''s policies are deployed at, as a resource ID.'
-            Fix         = 'Use /providers/Microsoft.Management/managementGroups/<id> or /subscriptions/<id>.'
+            Explanation = '-DefinitionScope and definitionScope are the management group or subscription the build''s policies are deployed at, as a resource ID, or a token your deployment replaces with one, written {name}.'
+            Fix         = 'Use /providers/Microsoft.Management/managementGroups/<id> or /subscriptions/<id>, or a token such as {policyLocationResourceId}: a letter or underscore, then letters, digits and underscores, in braces.'
             Adr         = '0035'
         }
         @{

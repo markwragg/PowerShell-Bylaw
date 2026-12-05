@@ -666,6 +666,33 @@ Initiative 'storage-baseline' {
         $result.Json | Should -BeLike "*""policyDefinitionId"": ""$Scope/providers/Microsoft.Authorization/policyDefinitions/test-policy""*"
     }
 
+    It 'keeps a definition scope that is a token in the member IDs, for the deployment to replace, from <Source>' -ForEach @(
+        # AzPolicyFactory's initiatives name their members this way.
+        @{ Source = '-DefinitionScope' }
+        @{ Source = 'definitionScope in bylaw.json' }
+    ) {
+        $files = @{ 'a.bylaw.ps1' = (Get-TestPolicyText) + "`n" + $InitiativeText }
+        $arguments = @{ PassThru = $true; Format = 'PlainJson' }
+        if ($Source -eq '-DefinitionScope') {
+            $arguments.DefinitionScope = '{policyLocationResourceId}'
+        }
+        else {
+            $files['bylaw.json'] = '{ "definitionScope": "{policyLocationResourceId}" }'
+        }
+        $project = New-TestProject $files
+        $result = Build-Bylaw -Path $project @arguments | Where-Object Kind -EQ 'Initiative'
+        $result.Json | Should -BeLike '*"policyDefinitionId": "{policyLocationResourceId}/providers/Microsoft.Authorization/policyDefinitions/test-policy"*'
+    }
+
+    It 'rejects a -DefinitionScope token in another form, <Scope> (BYL5006)' -ForEach @(
+        @{ Scope = '#{policyLocationResourceId}#' }
+        @{ Scope = '{policy-location}' }
+        @{ Scope = '{policyLocationResourceId}/providers/Microsoft.Management/managementGroups/x' }
+    ) {
+        $project = New-TestProject @{ 'a.bylaw.ps1' = Get-TestPolicyText }
+        { Build-Bylaw -Path $project -PassThru -DefinitionScope $Scope } | Should -Throw '*BYL5006*'
+    }
+
     It 'fails plain JSON with a member from the build and no definition scope (BYL4012)' {
         $project = New-TestProject @{ 'a.bylaw.ps1' = (Get-TestPolicyText) + "`n" + $InitiativeText }
         $record = Get-BuildError { Build-Bylaw -Path $project -PassThru -Format PlainJson }

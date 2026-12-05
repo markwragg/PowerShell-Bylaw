@@ -55,7 +55,8 @@
             Repository = 'Azure/AzPolicyFactory'
             Commit     = '12ca5a90a26cf667fa34ce9bb26252c1755e037b'
             # One definition per file, named pol-* and polset-*. Its initiatives name their members
-            # with a {policyLocationResourceId} token its pipeline replaces, so they don't convert.
+            # with a {policyLocationResourceId} token its pipeline replaces, read as their definition
+            # scope (BYL6017).
             Folders    = @('policyDefinitions', 'policyInitiatives')
             Layout     = 'Files'
             Exclude    = @()

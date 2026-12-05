@@ -60,13 +60,14 @@ Chosen option: "`-InitiativeOutputPath`, defaulting to `-OutputPath`".
 
 * `{ "name", "properties" }`, as for policies (ADR-0027), with `metadata`, `parameters` and groups emitted as written.
 * Every member needs a full `policyDefinitionId`. For a member from the build, it is `<definitionScope>/providers/Microsoft.Authorization/policyDefinitions/<name>`, where `definitionScope` is the scope the build's policies are deployed at, such as `/providers/Microsoft.Management/managementGroups/contoso`. It is set with `Build-Bylaw -DefinitionScope` or `definitionScope` in `bylaw.json`. A plain JSON build with an initiative that has a member from the build, and no definition scope, is an error.
+* Amended 2026-12-05: the definition scope can also be a token that a deployment replaces with a scope, written `{name}`: a letter or underscore, then letters, digits and underscores, in braces. [AzPolicyFactory](https://github.com/Azure/AzPolicyFactory) deploys the same definitions to several management groups this way. Its initiatives name their members `{policyLocationResourceId}/providers/Microsoft.Authorization/policyDefinitions/<name>`, and its pipeline replaces the token at deployment. With `definitionScope` set to `{policyLocationResourceId}`, Bylaw writes the same IDs, so the output fits that pipeline unchanged. Only `{name}` is accepted, the form a real repository uses, so a typo in a scope is still an error. Other forms, such as Azure DevOps' `#{name}#`, can be added when one is asked for. ConvertTo-Bylaw reads a member scoped by a token as a member from the build (ADR-0039, BYL6017).
 * Groups keep `displayName`, `category` and `description`.
 
 ### Diagnostics
 
 * BYL4001 and BYL4002 (no `Category` or `Version`) and BYL4009 (a `DateTime` parameter) apply to EPAC initiatives as to policies. BYL4011 is a `DefinitionGroup` with `-DisplayName`, `-Category` or `-Description` in EPAC output.
 * BYL4012 is a plain JSON initiative with a member from the build, and no definition scope.
-* BYL5006 is a `-DefinitionScope` or `definitionScope` that is not a management group or subscription ID. `initiativeOutputPath` follows BYL5005, as the other paths in `bylaw.json` do.
+* BYL5006 is a `-DefinitionScope` or `definitionScope` that is not a management group or subscription ID, or a `{token}`. `initiativeOutputPath` follows BYL5005, as the other paths in `bylaw.json` do.
 * `Build-Bylaw -PassThru` results have a `Kind` of `Policy` or `Initiative`.
 
 ### Consequences
