@@ -338,7 +338,7 @@ Describe 'The landing page (ADR-0048)' {
     }
 }
 
-Describe 'The language on one page and llms.txt (Milestone 11)' {
+Describe 'The language on one page and llms.txt' {
     BeforeAll {
         $script:LlmsOut = Join-Path $TestDrive 'llms-site'
         $script:LlmsConfig = [System.IO.File]::ReadAllText((New-SiteSource -SourceRoot $SourceRoot -OutputPath $LlmsOut))

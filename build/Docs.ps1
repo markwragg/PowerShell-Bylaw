@@ -693,7 +693,7 @@ function New-SiteSource {
     $configPath
 }
 
-# The language on one page, and llms.txt (Milestone 11): generated from the keywords' help, the
+# The language on one page, and llms.txt: generated from the keywords' help, the
 # module's commands and the site's nav, so they follow any rename. The reference page is for people
 # and agents alike; llms-full.txt is the same text, and llms.txt is a map of the site for agents
 # (https://llmstxt.org).
