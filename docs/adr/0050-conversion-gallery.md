@@ -67,7 +67,8 @@ Chosen option: "A static gallery at the site's root, generated at each release".
   * It stops if the repository's licence is no longer MIT.
 * **Community Policy:** `Azure/Community-Policy`'s `policyDefinitions` and `policySetDefinitions`, at a commit pinned in the same file, fetched and licence-checked the same way. Its two-level layout, a folder per definition with the full `azurepolicy.json` beside the split rules and parameters files, is one `ConvertTo-Bylaw` already reads (0.5.0-alpha).
 * **ALZ:** the pinned copy in `tests/Alz`, under its own notice. No second copy.
-* **Moving the pins:** a weekly workflow moves the built-ins and Community Policy pins to their latest commits, through a pull request whose description has the change in the gallery's totals, as `alz-sync.yml` does. The new pins are published with the next release.
+* **AzPolicyFactory:** added on 2026-12-05. `Azure/AzPolicyFactory`'s `policyDefinitions` and `policyInitiatives`, one definition per file, fetched and licence-checked as the built-ins are. It shows custom policies written for a real deployment pipeline: of its 219 policies, 218 convert, 1 with `Condition`. Its initiatives name their members with a `{policyLocationResourceId}` token the pipeline replaces, so 26 of its 28 don't convert, and the gallery says why.
+* **Moving the pins:** a weekly workflow moves the pins of the sources it downloads to their latest commits, through a pull request whose description has the change in the gallery's totals, as `alz-sync.yml` does. The new pins are published with the next release.
 
 ### What is in it
 
@@ -166,5 +167,6 @@ Accepting them is a separate decision, for when there is demand. It rests on the
 
 * Built-in policies: <https://github.com/Azure/azure-policy/tree/master/built-in-policies>, MIT licence.
 * Community Policy: <https://github.com/Azure/Community-Policy>, MIT licence, and its [contribution guide](https://github.com/Azure/Community-Policy/blob/main/CONTRIBUTING.md), the model for contributed Bylaw files.
+* AzPolicyFactory: <https://github.com/Azure/AzPolicyFactory>, MIT licence.
 * Restricted mode, which contributions depend on: ADR-0047.
 * The ALZ copy and its baseline: ADR-0042. The documentation site and its address: ADR-0048. The landing page's highlighting and layout: `build/Docs.ps1`, `docs/landing/`.

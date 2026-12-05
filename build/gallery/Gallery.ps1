@@ -1,6 +1,7 @@
 # The conversion gallery (ADR-0050), for ./build/build.ps1 -Task Gallery: Azure's built-in policies,
-# Community Policy and the ALZ library, each definition shown beside the bylaw ConvertTo-Bylaw writes
-# for it, with an index, category pages, a coverage page and the sources' licence notices.
+# Community Policy, the ALZ library and AzPolicyFactory, each definition shown beside the bylaw
+# ConvertTo-Bylaw writes for it, with an index, category pages, a coverage page and the sources'
+# licence notices.
 #
 # Everything read from a definition is third-party text: it is HTML-encoded where it is written,
 # and the pages load only their own script and style (a content security policy). Build/Docs.ps1
