@@ -71,4 +71,4 @@ Chosen option: "Bylaw's own schemas, describing what Bylaw writes".
 
 ## More Information
 
-* Related: [ADR-0010](0010-definition-names.md), [ADR-0016](0016-properties.md), [ADR-0023](0023-epac-schema-conformance.md), [ADR-0027](0027-plain-json-output.md), [ADR-0035](0035-initiative-output.md)
+* Related: [ADR-0010](0010-definition-name-stability.md), [ADR-0016](0016-properties-mapping-and-defaults.md), [ADR-0023](0023-epac-schema-conformance.md), [ADR-0027](0027-plain-json-output.md), [ADR-0035](0035-initiative-output.md)
