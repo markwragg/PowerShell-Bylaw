@@ -50,7 +50,7 @@ Chosen option: "A bundled snapshot generated from the gallery's pinned commit". 
 
 * **Contents:** each public cloud built-in policy, by name: display name, `version`, `versions`, mode, effects, `preview` and `deprecated` when true, and each parameter's type, default and allowed values. No rules, descriptions or metadata beyond those. Placeholders and policies in built-in-only modes are included: the gallery leaves them out of its listing, but initiatives include them.
 * **Layout:** one policy per line, sorted by name, so a refresh's diff shows the policies that changed. Within a policy, keys are in a fixed order and parameter names are sorted, so the file is the same from any PowerShell version (7.2's `ConvertFrom-Json -AsHashtable` doesn't keep the source's order).
-* **No user cache or setting.** Built-in definitions are the same in every tenant, so there is nothing to fetch for one's own. A newer snapshot comes with a release, as the gallery does.
+* **No user cache or setting,** unlike aliases (ADR-0008) and roles (ADR-0022). A stale snapshot never blocks a build: a built-in newer than the snapshot, or a parameter added since, gives a warning that can be suppressed on the member. A stale alias snapshot gives an error, which can't be (ADR-0054), so `Update-BylawAliasCache` is the way to use a new alias before a release. Here a refresh would unblock nothing, and would need a second source, `Get-AzPolicyDefinition`, that could disagree with the gallery's pin. A newer snapshot comes with each release, as the gallery does.
 * **Generated** by `./build/data/Update-BuiltInSnapshot.ps1`, from the `builtin` source in `build/gallery/sources.psd1`, downloaded and licence-checked by the gallery's own code. A test checks the snapshot's commit is the pinned one.
 * **Kept current** by the gallery sync (ADR-0050): when it moves the `builtin` pin, it regenerates the snapshot in the same pull request, whose description says how many built-ins were added, removed and changed, and which became deprecated.
 
@@ -110,7 +110,7 @@ Unit tests cover each check against a small snapshot written by the test, and th
 ### A user cache with its own update command
 
 * Good, because a user could refresh before a release.
-* Bad, because a command, a setting and a cache path to support, for data that is the same for everyone and comes with each release.
+* Bad, because a command, a setting and a cache path to support, when a stale snapshot gives only warnings that can be suppressed. The alias cache exists because a stale alias snapshot gives errors.
 
 ## More Information
 
