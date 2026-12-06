@@ -83,9 +83,13 @@ An optional settings file. Bylaw looks for it from `-Path` upwards, stopping at 
 
 ```json
 "json.schemas": [
-  { "fileMatch": ["bylaw.json"], "url": "https://bylaw.cloud/latest/schemas/bylaw.json" }
+  { "fileMatch": ["bylaw.json"], "url": "https://bylaw.cloud/latest/schemas/bylaw.json" },
+  { "fileMatch": ["*.policy.json"], "url": "https://bylaw.cloud/latest/schemas/policy.json" },
+  { "fileMatch": ["*.initiative.json"], "url": "https://bylaw.cloud/latest/schemas/initiative.json" }
 ]
 ```
+
+The other two match compiled output, in plain JSON with `"fileSuffix": true`. Hover over a key in a compiled file to see what it is and which keyword wrote it. The schemas describe what Bylaw writes, which is stricter than what Azure accepts: operators and effects in Learn's casing, for example. EPAC output doesn't need them, since each file names EPAC's schema in `$schema`.
 
 `latest` is the schema for the newest release. For the one that matches an older release, use its version in the address, such as `https://bylaw.cloud/0.12/schemas/bylaw.json`.
 

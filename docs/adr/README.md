@@ -62,3 +62,4 @@ Bylaw records significant design decisions as [MADR 4.0.0](https://adr.github.io
 | [0056](0056-network-data-mode.md) | Virtual Network Manager policies: an AddToNetworkGroup keyword for the Microsoft.Network.Data mode | Accepted |
 | [0057](0057-argument-completion.md) | Argument completion for keywords, from native completers that read the syntax tree | Accepted |
 | [0058](0058-built-in-policy-snapshot.md) | A bundled snapshot of the built-in policies, from the gallery's pinned commit, checks initiative members by -Id | Accepted |
+| [0059](0059-output-schemas.md) | JSON schemas for plain JSON output, describing what Bylaw writes | Accepted |
