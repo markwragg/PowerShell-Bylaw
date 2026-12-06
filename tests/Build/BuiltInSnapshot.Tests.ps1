@@ -90,6 +90,26 @@ Describe 'A built-in''s entry' {
         $entry['parameters']['Effect']['defaultValue'] | Should -Be 'audit'
     }
 
+    It 'is the same whatever order its keys were parsed in, as PowerShell 7.2''s unordered hashtables give' {
+        $ordered = [ordered]@{
+            displayName = 'W'; version = '1.0.0'; versions = @('1.0.0'); mode = 'All'; effects = @('Audit')
+            parameters = [ordered]@{
+                b = [ordered]@{ type = 'Object'; defaultValue = [ordered]@{ y = 1; x = 2 } }
+                a = [ordered]@{ type = 'String'; allowedValues = @('one', 'two'); defaultValue = 'one' }
+            }
+        }
+        $unordered = @{
+            parameters = @{
+                a = @{ defaultValue = 'one'; allowedValues = @('one', 'two'); type = 'String' }
+                b = @{ defaultValue = @{ x = 2; y = 1 }; type = 'Object' }
+            }
+            effects = @('Audit'); mode = 'All'; versions = @('1.0.0'); version = '1.0.0'; displayName = 'W'
+        }
+        $expected = '{"displayName":"W","version":"1.0.0","versions":["1.0.0"],"mode":"All","effects":["Audit"],"parameters":{"a":{"type":"String","defaultValue":"one","allowedValues":["one","two"]},"b":{"type":"Object","defaultValue":{"x":2,"y":1}}}}'
+        ConvertTo-Json -InputObject (ConvertTo-BuiltInSnapshotOrder -Entry $ordered) -Depth 20 -Compress | Should -BeExactly $expected
+        ConvertTo-Json -InputObject (ConvertTo-BuiltInSnapshotOrder -Entry $unordered) -Depth 20 -Compress | Should -BeExactly $expected
+    }
+
     It 'keeps a one-version list as a list' {
         $one = @{ name = 'z'; properties = @{ displayName = 'Z'; version = '1.0.0'; versions = @('1.0.0'); mode = 'All' } }
         ConvertTo-Json -InputObject (ConvertTo-BuiltInSnapshotEntry -Definition $one) -Compress | Should -Match '"versions":\["1\.0\.0"\]'

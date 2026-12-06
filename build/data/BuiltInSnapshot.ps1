@@ -17,11 +17,11 @@ function ConvertTo-BuiltInSnapshotEntry {
     $version = if ($properties['version']) { [string] $properties['version'] } elseif ($metadata['version']) { ([string] $metadata['version']) -replace '-deprecated$', '' } else { '1.0.0' }
     $versions = if ($properties['versions']) { [string[]] @($properties['versions']) } else { [string[]] @($version) }
 
-    $parameters = [ordered]@{}
+    $parameters = @{}
     if ($properties['parameters'] -is [System.Collections.IDictionary]) {
         foreach ($name in @($properties['parameters'].Keys)) {
             $declared = $properties['parameters'][$name]
-            $entry = [ordered]@{ type = [string] $declared['type'] }
+            $entry = @{ type = [string] $declared['type'] }
             if ($declared.Contains('defaultValue')) {
                 $entry['defaultValue'] = $declared['defaultValue']
             }
@@ -32,12 +32,13 @@ function ConvertTo-BuiltInSnapshotEntry {
         }
     }
 
-    $result = [ordered]@{
+    $result = @{
         displayName = [string] $properties['displayName']
         version     = $version
         versions    = [string[]] @($versions)
         mode        = [string] $properties['mode']
         effects     = [string[]] @(Get-BuiltInSnapshotEffect -Properties $properties)
+        parameters  = $parameters
     }
     if ($metadata['preview'] -eq $true) {
         $result['preview'] = $true
@@ -45,8 +46,68 @@ function ConvertTo-BuiltInSnapshotEntry {
     if ($metadata['deprecated'] -eq $true) {
         $result['deprecated'] = $true
     }
+    ConvertTo-BuiltInSnapshotOrder -Entry $result
+}
+
+function ConvertTo-BuiltInSnapshotOrder {
+    # An entry with its keys in the snapshot's order, whatever order it was given in: PowerShell 7.2's
+    # ConvertFrom-Json -AsHashtable returns an unordered Hashtable, 7.3's an ordered one, and the
+    # file must be the same from either. The entry's own keys come in a fixed order, as do each
+    # parameter's; parameter names, and the keys of an object in a default value, are sorted.
+    [OutputType([System.Collections.Specialized.OrderedDictionary])]
+    param([Parameter(Mandatory)] [System.Collections.IDictionary] $Entry)
+
+    $parameters = [ordered]@{}
+    if ($Entry['parameters'] -is [System.Collections.IDictionary]) {
+        $names = [string[]] @($Entry['parameters'].Keys)
+        [System.Array]::Sort($names, [System.StringComparer]::Ordinal)
+        foreach ($name in $names) {
+            $declared = $Entry['parameters'][$name]
+            $parameter = [ordered]@{ type = $declared['type'] }
+            if ($declared.Contains('defaultValue')) {
+                $parameter['defaultValue'] = ConvertTo-BuiltInSnapshotSortedValue -Value $declared['defaultValue']
+            }
+            if ($declared.Contains('allowedValues')) {
+                $parameter['allowedValues'] = [object[]] @(@($declared['allowedValues']) | ForEach-Object { ConvertTo-BuiltInSnapshotSortedValue -Value $_ })
+            }
+            $parameters[$name] = $parameter
+        }
+    }
+
+    $result = [ordered]@{}
+    foreach ($key in @('displayName', 'version', 'versions', 'mode', 'effects', 'preview', 'deprecated')) {
+        if (-not $Entry.Contains($key)) {
+            continue
+        }
+        # Assigned in each branch: an if expression would unroll a one-element array.
+        if ($key -in 'versions', 'effects') {
+            $result[$key] = [string[]] @($Entry[$key])
+        }
+        else {
+            $result[$key] = $Entry[$key]
+        }
+    }
     $result['parameters'] = $parameters
     $result
+}
+
+function ConvertTo-BuiltInSnapshotSortedValue {
+    # A value with the keys of every object in it sorted.
+    param([AllowNull()] [object] $Value)
+
+    if ($Value -is [System.Collections.IDictionary]) {
+        $sorted = [ordered]@{}
+        $keys = [string[]] @($Value.Keys)
+        [System.Array]::Sort($keys, [System.StringComparer]::Ordinal)
+        foreach ($key in $keys) {
+            $sorted[$key] = ConvertTo-BuiltInSnapshotSortedValue -Value $Value[$key]
+        }
+        return $sorted
+    }
+    if ($Value -is [System.Collections.IList]) {
+        return , [object[]] @($Value | ForEach-Object { ConvertTo-BuiltInSnapshotSortedValue -Value $_ })
+    }
+    $Value
 }
 
 function Get-BuiltInSnapshotEffect {
@@ -92,7 +153,7 @@ function ConvertTo-BuiltInSnapshotText {
     [System.Array]::Sort($names, [System.StringComparer]::Ordinal)
     for ($index = 0; $index -lt $names.Count; $index++) {
         $comma = if ($index -lt $names.Count - 1) { ',' } else { '' }
-        $entry = ConvertTo-Json -InputObject $Policies[$names[$index]] -Depth 20 -Compress
+        $entry = ConvertTo-Json -InputObject (ConvertTo-BuiltInSnapshotOrder -Entry $Policies[$names[$index]]) -Depth 20 -Compress
         $lines.Add("    $(ConvertTo-Json -InputObject $names[$index]): $entry$comma")
     }
     $lines.Add('  }')
@@ -129,7 +190,7 @@ function Compare-BuiltInSnapshot {
         [Parameter(Mandatory)] [System.Collections.IDictionary] $New
     )
 
-    $text = { param($Entry) ConvertTo-Json -InputObject $Entry -Depth 20 -Compress }
+    $text = { param($Entry) ConvertTo-Json -InputObject (ConvertTo-BuiltInSnapshotOrder -Entry $Entry) -Depth 20 -Compress }
     [pscustomobject]@{
         Added      = [string[]] @($New.Keys | Where-Object { -not $Old.Contains($_) } | Sort-Object)
         Removed    = [string[]] @($Old.Keys | Where-Object { -not $New.Contains($_) } | Sort-Object)
