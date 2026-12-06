@@ -187,9 +187,15 @@ function Get-SourceDiagnostic {
             $severity = ''
             if ($command -is [System.Management.Automation.Language.HashtableAst]) {
                 # A problem record, @{ Code = 'BYL3128'; Warning = $true; Message = ... }: a warning
-                # when it says so, otherwise an error.
+                # when it says so, otherwise an error. Or one with Severity = [BylawSeverity]::...,
+                # which says which.
                 $keys = @($command.KeyValuePairs | ForEach-Object { $_.Item1.Extent.Text })
                 $severity = if ('Warning' -in $keys) { 'Warning' } else { 'Error' }
+                foreach ($pair in $command.KeyValuePairs) {
+                    if ($pair.Item1.Extent.Text -eq 'Severity' -and $pair.Item2.Extent.Text -match '^\[BylawSeverity\]::(?<severity>\w+)$') {
+                        $severity = $Matches['severity']
+                    }
+                }
                 $command = $null
             }
             if ($command -is [System.Management.Automation.Language.InvokeMemberExpressionAst]) {

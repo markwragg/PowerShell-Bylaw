@@ -2,7 +2,7 @@ name: Gallery sync
 
 # Weekly, and by hand from the Actions tab: when Azure's built-in policies or Community Policy have
 # moved on from the commits pinned in build/gallery/sources.psd1, pin their latest commits, record
-# how the definitions that changed convert, and open (or update) one pull request for a person to
+# how the definitions that changed convert, regenerate the snapshot of the built-in policies (ADR-0058), and open (or update) one pull request for a person to
 # review (ADR-0050). Nothing is merged automatically; the gallery is rebuilt at the next release.
 on:
   schedule:
@@ -45,7 +45,7 @@ jobs:
           git config user.name 'github-actions[bot]'
           git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
           git switch -c $env:BRANCH
-          git add build/gallery/sources.psd1
+          git add build/gallery/sources.psd1 src/Data/builtins.json
           git commit -m "Pin the gallery's sources: $summary"
           # One branch, replaced each run, so there is only ever one sync pull request open.
           git push --force origin "HEAD:refs/heads/$env:BRANCH"

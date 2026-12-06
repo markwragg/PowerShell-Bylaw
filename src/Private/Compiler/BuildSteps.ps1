@@ -110,7 +110,13 @@ function Test-BylawBuildPolicySet {
     $initiativeResults = @($Compiled | Where-Object Kind -EQ 'Initiative' | ForEach-Object {
             [pscustomobject]@{ Name = $_.Policy.Name; File = $_.Source.File; Parameters = $_.Policy.Parameters; Members = $_.Policy.Members }
         })
-    foreach ($diagnostic in Test-BylawInitiativeMemberSet -Policies $policyResults -Initiatives $initiativeResults) {
+    # The snapshot of the built-in policies, read only when a member is a built-in (ADR-0058).
+    $builtIns = $null
+    $hasBuiltIn = @($initiativeResults | ForEach-Object { @($_.Members) } | Where-Object { Get-BylawBuiltInPolicyName -DefinitionId $_.DefinitionId }).Count -gt 0
+    if ($hasBuiltIn) {
+        $builtIns = Get-BylawBuiltInSnapshot
+    }
+    foreach ($diagnostic in Test-BylawInitiativeMemberSet -Policies $policyResults -Initiatives $initiativeResults -BuiltIns $builtIns) {
         $diagnostic
         # The initiative a warning is about: the last one in the file that starts at or before the
         # member's line.
