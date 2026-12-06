@@ -1,7 +1,7 @@
 # Golden-file tests (ADR-0009): building each golden folder must reproduce the expected JSON beside
 # each source file byte for byte. The folders and their formats are listed in GoldenRoots.psd1.
-# EPAC golden files must be valid against the EPAC schema; plain JSON ones (ADR-0027) have no
-# published schema, so their structure is checked instead.
+# EPAC golden files must be valid against the EPAC schema; plain JSON ones (ADR-0027) against
+# Bylaw's own output schemas (ADR-0059).
 #
 # After an intentional output change, regenerate with ./build/build.ps1 -Task UpdateGolden and
 # review the diff.
@@ -35,6 +35,8 @@ BeforeAll {
     $PSDefaultParameterValues['ConvertTo-Bylaw:InformationAction'] = 'Ignore'
     $script:Schema = Join-Path $PSScriptRoot '../Schemas/epac-policy-definition-schema.json'
     $script:SetSchema = Join-Path $PSScriptRoot '../Schemas/epac-policy-set-definition-schema.json'
+    $script:PlainPolicySchema = Join-Path $PSScriptRoot '../../docs/site/schemas/policy.json'
+    $script:PlainInitiativeSchema = Join-Path $PSScriptRoot '../../docs/site/schemas/initiative.json'
 }
 
 AfterAll {
@@ -130,36 +132,21 @@ Describe 'Golden files in <Name> (<Format>)' -ForEach $GoldenRoots {
         Test-Json -Json $text -SchemaFile $Schema -ErrorAction SilentlyContinue | Should -BeTrue
     }
 
-    It 'has a golden <Relative> with the plain definition structure' -ForEach @($Golden | Where-Object Format -EQ 'PlainJson') @EmptyForEach {
+    It 'has a golden <Relative> that is valid against Bylaw''s output schema' -ForEach @($Golden | Where-Object Format -EQ 'PlainJson') @EmptyForEach {
         $text = [System.IO.File]::ReadAllText($File)
-        # Key order from System.Text.Json: -AsHashtable only keeps it from PowerShell 7.3.
+        # Key order from System.Text.Json: -AsHashtable only keeps it from PowerShell 7.3, and a
+        # schema can't check it.
         $parsed = [System.Text.Json.JsonDocument]::Parse($text)
         try {
             @($parsed.RootElement.EnumerateObject() | ForEach-Object Name) | Should -Be @('name', 'properties')
+            $members = [System.Text.Json.JsonElement]::new()
+            $isInitiative = $parsed.RootElement.GetProperty('properties').TryGetProperty('policyDefinitions', [ref] $members)
         }
         finally {
             $parsed.Dispose()
         }
-        $properties = ($text | ConvertFrom-Json -AsHashtable)['properties']
-        # An initiative (ADR-0035): members, each with a full ID, and no rule.
-        if ($properties.Contains('policyDefinitions')) {
-            foreach ($key in 'displayName', 'policyDefinitions') {
-                $properties.Contains($key) | Should -BeTrue -Because "plain initiatives need properties.$key"
-            }
-            $allowed = 'displayName', 'description', 'metadata', 'parameters', 'policyDefinitions', 'policyDefinitionGroups'
-            @($properties.Keys | Where-Object { $_ -notin $allowed }) | Should -BeNullOrEmpty
-            foreach ($member in $properties['policyDefinitions']) {
-                $member['policyDefinitionId'] | Should -Match '/providers/Microsoft\.Authorization/policyDefinitions/[^/]+$'
-                $member.Contains('policyDefinitionReferenceId') | Should -BeTrue
-            }
-            return
-        }
-        foreach ($key in 'displayName', 'mode', 'policyRule') {
-            $properties.Contains($key) | Should -BeTrue -Because "plain definitions need properties.$key"
-        }
-        $allowed = 'displayName', 'mode', 'description', 'metadata', 'parameters', 'policyRule'
-        @($properties.Keys | Where-Object { $_ -notin $allowed }) | Should -BeNullOrEmpty
-        @($properties['policyRule'].Keys | Sort-Object) | Should -Be @('if', 'then')
-        $properties['policyRule']['then'].Contains('effect') | Should -BeTrue
+        # docs/site/schemas, published on the site (ADR-0059): an initiative (ADR-0035) against its own.
+        $schemaFile = if ($isInitiative) { $PlainInitiativeSchema } else { $PlainPolicySchema }
+        Test-Json -Json $text -SchemaFile $schemaFile -ErrorAction SilentlyContinue | Should -BeTrue
     }
 }

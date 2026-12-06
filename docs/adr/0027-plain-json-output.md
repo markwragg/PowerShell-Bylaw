@@ -59,4 +59,4 @@ Chosen option: "`{ "name", "properties" }`", because it is the layout Azure itse
 
 * Golden tests compile the policies in `tests/GoldenPlainJson/` to plain JSON and compare them byte for byte. `tests/Golden/GoldenRoots.psd1` lists each golden folder with its format, for the tests and for `build.ps1 -Task UpdateGolden`.
 * A test checks that the plain JSON `policyRule` is identical to the EPAC one wherever the effect is the same, for `Effect` and for `Modify`.
-* Azure doesn't publish a JSON schema for this layout, so a structural test checks the golden files: `name` then `properties`, the required properties, no keys outside the layout, and a `policyRule` with `if` and `then.effect`.
+* Azure doesn't publish a JSON schema for this layout, so a structural test checks the golden files: `name` then `properties`, the required properties, no keys outside the layout, and a `policyRule` with `if` and `then.effect`. Since 2026-12-06, Bylaw's own schema does, with the key order still checked by the test ([ADR-0059](0059-output-schemas.md)).

@@ -57,6 +57,25 @@ Describe 'ALZ converted files' -Tag 'Alz' {
         }
     }
 
+    It 'build, as plain JSON, to files valid against Bylaw''s output schemas (ADR-0059)' {
+        # The converted files came from JSON written by hand, in any casing Azure accepts. The build
+        # writes Learn's casing, which the schemas require.
+        Import-Module -Name (Join-Path $PSScriptRoot '../../src/Bylaw.psd1') -Force
+        $out = Join-Path $TestDrive 'alz-plain'
+        $null = Build-Bylaw -Path (Join-Path $PSScriptRoot 'converted') -OutputPath $out -Format PlainJson -AllowUnknownAlias -DefinitionScope '/providers/Microsoft.Management/managementGroups/alz' -WarningAction SilentlyContinue -InformationAction Ignore
+        $schemas = Join-Path $PSScriptRoot '../../docs/site/schemas'
+        $files = @(Get-ChildItem -LiteralPath $out -Recurse -File -Filter '*.json')
+        $files.Count | Should -BeGreaterThan 100
+        $invalid = @(foreach ($file in $files) {
+                $text = [System.IO.File]::ReadAllText($file.FullName)
+                $schema = if (($text | ConvertFrom-Json -AsHashtable)['properties'].Contains('policyDefinitions')) { 'initiative.json' } else { 'policy.json' }
+                if (-not (Test-Json -Json $text -SchemaFile (Join-Path $schemas $schema) -ErrorAction SilentlyContinue)) {
+                    $file.Name
+                }
+            })
+        $invalid | Should -BeNullOrEmpty
+    }
+
     It 'has no committed files that the conversion no longer writes' {
         $root = Join-Path $PSScriptRoot 'converted'
         $expected = @($Results.Values | ForEach-Object { $_.Files.Keys }) | Sort-Object
