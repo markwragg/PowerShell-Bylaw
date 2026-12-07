@@ -116,7 +116,7 @@
     <span class="k">Resource</span> * {
 
         <span class="k">When</span> {
-            <span class="k">Arm</span> <span class="s">&#39;[contains(requestContext().identity, &#39;&#39;idtyp&#39;&#39;)]&#39;</span> | <span class="k">Must</span> <span class="p">-Be</span> $true
+            <span class="k">Caller</span> Type | <span class="k">Must</span> <span class="p">-Exist</span>
             <span class="k">Arm</span> <span class="s">&#39;[requestContext().identity.idtyp]&#39;</span> | <span class="k">Must</span> <span class="p">-Be</span> <span class="s">&#39;user&#39;</span>
             <span class="k">Condition</span> <span class="s">&#39;{ &quot;value&quot;: &quot;mfa&quot;, &quot;notIn&quot;: &quot;[split(tryGet(requestContext().identity, &#39;&#39;http://schemas.microsoft.com/claims/authnmethodsreferences&#39;&#39;), &#39;&#39;,&#39;&#39;)]&quot; }&#39;</span>
         }

@@ -24,6 +24,7 @@
 <p class="crumbs"><a href="../../">Gallery</a> &rsaquo; <a href="../../categories/privileged-identity-management/">Privileged Identity Management</a> &rsaquo; Azure built-in policies</p>
 <h1>Azure role assignment management should be restricted to Microsoft Entra Privileged Identity Management</h1>
 <p class="badges"><span class="badge status-converted">Converted</span> <span class="badge">Policy</span> <span class="badge">Audit</span> <span class="badge">Deny</span> <span class="badge">Disabled</span> <span class="badge">Mode All</span> <span class="badge">Version 1.0.0</span></p>
+<p class="badges goals"><span class="muted">Protects:</span> <a class="badge goal" href="../../?goal=identity">Entra ID and managed identity</a></p>
 <div class="description"><p>Ensures all Azure role assignments are made via Microsoft Entra PIM or explicitly approved apps; others are denied by default. Admins can allow exceptions for specific roles, users, or groups (e.g., break‑glass access). Existing role assignments are unaffected. Ensure your tenant has the required PIM licensing before enabling this policy; otherwise, access may be unintentionally blocked.</p></div>
 <section class="outcome">
 <p><code>ConvertTo-Bylaw</code> converted this policy, and proved that the file compiles back to the same definition.</p>
@@ -198,7 +199,7 @@
     <span class="k">Resource</span> <span class="s">&#39;Microsoft.Authorization/roleAssignments&#39;</span> {
 
         <span class="k">When</span> {
-            <span class="k">Arm</span> <span class="s">&#39;[contains(requestContext().identity, &#39;&#39;appid&#39;&#39;)]&#39;</span> | <span class="k">Must</span> <span class="p">-Be</span> $true
+            <span class="k">Caller</span> AppId | <span class="k">Must</span> <span class="p">-Exist</span>
             <span class="k">Arm</span> <span class="s">&#39;[toLower(tryGet(requestContext().identity, &#39;&#39;appid&#39;&#39;))]&#39;</span> | <span class="k">Must</span> <span class="p">-Not</span> <span class="p">-Be</span> <span class="s">&#39;01fc33a7-78ba-4d2f-a4b7-768e336e890e&#39;</span>
             <span class="k">Arm</span> <span class="s">&#39;[toLower(last(split(field(&#39;&#39;Microsoft.Authorization/roleAssignments/roleDefinitionId&#39;&#39;), &#39;&#39;/&#39;&#39;)))]&#39;</span> | <span class="k">Must</span> <span class="p">-Not</span> <span class="p">-BeIn</span> (<span class="k">Param</span> ExemptRoleIds)
             <span class="k">Arm</span> <span class="s">&#39;[toLower(tryGet(requestContext().identity, &#39;&#39;idtyp&#39;&#39;))]&#39;</span> | <span class="k">Must</span> <span class="p">-Not</span> <span class="p">-BeIn</span> (<span class="k">Param</span> ExemptRequestorTypes)
