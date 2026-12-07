@@ -404,7 +404,8 @@ Suggested order: accept ADR-0038; the alias snapshot's new format; the evaluator
 
 ### Later (do not build yet, but don't design them out)
 
-- Bicep emitter
+- A Bicep emitter (#202): `-Format Bicep` writing `Microsoft.Authorization/policyDefinitions` and `policySetDefinitions` resources, with an initiative's custom members in the same file referenced by symbol. It writes Bicep as text, so the Bicep CLI is needed only to validate the output in tests, and output stays deterministic (ADR-0009). Needs an ADR first.
+- Gallery filters by protection goal and use case (#203): tags such as public access, Private Link, local authentication, customer-managed keys, TLS, logging, backup, allowed values and tags, from each entry's display name and description, plus presets such as "Close public access". The tags are written into `index.json` when the gallery is generated, and the coverage page counts each one, so the keyword rules can be checked (ADR-0050).
 - YAML: output if a consumer needs it, and possibly reading YAML definitions in `ConvertTo-Bylaw`
 - An MCP server for AI agents writing bylaw files (#102), with tools such as alias lookup, compile, diagnose and convert, only if the Agent Skill (Milestone 11) falls short, for agents with no shell. It is built only on restricted mode, since compiling bylaw a user supplies runs arbitrary script.
 - After restricted mode (Milestone 10): `Build-Bylaw -Check`, which fails when a fresh build differs from the committed JSON, and a signed module, so WDAC can trust Bylaw on locked-down machines.
