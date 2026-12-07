@@ -31,6 +31,22 @@ Each `Must` takes one operator. The violation column is what Bylaw emits: the co
 
 `Must` can also test an expression instead of a field: pipe `ResourceGroupTag`, `Param` or `Arm` into it. For example, `When { ResourceGroupTag CostCenter | Must -Not -Be '' }` applies a policy only to resource groups that have the tag. An expression is never missing, so `-IfPresent`, `-Strict` and `-Exist` don't apply to it, and it can't be used inside `Each` yet (a `Count` can).
 
+### The caller
+
+`Caller` tests the identity making the request, rather than the resource, at the moment the request is made (ADR-0044). It names `Type` (`user` or `app`), `AppId`, `ObjectId`, `Issuer`, `ManagedIdentity` (a managed identity's resource ID), and two lists, `AuthContext` and `AuthMethods`, tested for a member with `-ContainText`. `Caller -Claim 'name'` reads another claim, by the exact name Azure reads. `Caller IpAddress` is the address the request came from: see [IP filtering](effects.md#ip-filtering).
+
+```powershell
+Resource *
+Require 'Only approved apps write resources' {
+    Caller AppId | Must -BeIn (Param AllowedClientAppIds)
+}
+Effect Deny
+```
+
+A request can lack a claim: a user has no `ManagedIdentity`, and an app has no `AuthContext` or `AuthMethods`, for example. Azure denies a request that lacks a claim the condition reads, whatever the condition says, so Bylaw checks for the claim first. As with fields, a request without the claim is a violation in `Require`, unless the `Must` has `-IfPresent`, and in `When` the policy doesn't apply to it. `Caller ManagedIdentity | Must -Not -Exist` tests only whether the claim is there.
+
+Azure accepts a policy that tests the caller only with `Deny`, `Audit`, `DenyAction`, `AuditAction` or `Disabled`, and rejects any other effect when the definition is created, so Bylaw stops with an error for one. Learn also lists `Modify` and `DeployIfNotExists`, but Azure rejects them. Azure tests the caller only when a request is made: a compliance scan marks the policy `NotApplicable`, and Bylaw notes that with an Information diagnostic. With `Audit` or `AuditAction`, each request that matches is recorded in the activity log instead, so `Audit` is a way to see what a `Deny` would block before you turn it on.
+
 ## Missing fields
 
 If a resource doesn't set a property that a `Require` checks, Bylaw treats it as non-compliant. Add `-IfPresent` to `Must` when the property is optional and only matters if it's set.

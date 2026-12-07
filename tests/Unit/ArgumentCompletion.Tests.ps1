@@ -181,6 +181,17 @@ Describe 'Keyword argument completion' {
             Get-Completion "Policy 'p' { Parameter Effect -Type B^ }" | Should -Be @('Boolean')
         }
 
+        It 'completes the claims Caller names, and the claim names Azure accepts in quotes (ADR-0044)' {
+            Get-Completion "Policy 'p' { Resource * { Require 'r' { Caller A^ } } }" | Should -Be @('AppId', 'AuthContext', 'AuthMethods')
+            Get-Completion "Policy 'p' { Resource * { Require 'r' { Caller -Claim xms_a^ } } }" | Should -Be @("'xms_act_fct'")
+        }
+
+        It 'completes the types Caller Type is compared with, and nothing after another claim' {
+            Get-Completion "Policy 'p' { Resource * { Require 'r' { Caller Type | Must -Be ^ } } }" | Should -Be @("'user'", "'app'")
+            Get-Completion "Policy 'p' { Resource * { Require 'r' { Caller Type | Must -BeIn 'user', a^ } } }" | Should -Be @("'app'")
+            Get-Completion "Policy 'p' { Resource * { Require 'r' { Caller AppId | Must -Be ^ } } }" | Should -Not -Contain "'user'"
+        }
+
         It 'completes role names, in quotes' {
             Get-Completion "Policy 'p' { Modify -Role St^ { } }" | Should -Be @("'Storage Account Contributor'")
             Get-Completion "Policy 'p' { DeployIfNotExists 'x' -Role 'T^' { } }" | Should -Be @("'Tag Contributor'")

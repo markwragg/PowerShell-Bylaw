@@ -6,8 +6,8 @@ function Policy {
     .DESCRIPTION
         A top-level block of a .bylaw.ps1 file, like Initiative. The scriptblock describes the
         compliant state of a resource using the inner keywords (Properties, Parameter, Resource,
-        When, Require, Each, AnyOf, AllOf, Field, Element, Tag, ResourceGroupTag, Must, Effect,
-        Modify, AddOrReplace, Add, Remove, Append, DenyAction, Manual, AuditIfNotExists,
+        When, Require, Each, AnyOf, AllOf, Field, Element, Tag, ResourceGroupTag, Caller, Must,
+        Effect, Modify, AddOrReplace, Add, Remove, Append, DenyAction, Manual, AuditIfNotExists,
         DeployIfNotExists, Deployment, Count, Current, Param, Arm), which exist only while the
         block runs.
 

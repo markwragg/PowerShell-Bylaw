@@ -47,7 +47,7 @@ Bylaw records significant design decisions as [MADR 4.0.0](https://adr.github.io
 | [0041](0041-semantic-comparison.md) | Definitions are compared by meaning, through a normal form and a truth table over their conditions | Accepted |
 | [0042](0042-alz-coverage.md) | A pinned copy of the Azure Landing Zones Library is test data, with a coverage report and a regression baseline | Accepted |
 | [0043](0043-key-vault-secret.md) | A KeyVaultSecret keyword passes a Key Vault secret to a deployment template parameter | Accepted |
-| [0044](0044-caller-identity.md) | A Caller keyword tests the identity making the request | Proposed |
+| [0044](0044-caller-identity.md) | A Caller keyword tests the identity making the request | Accepted |
 | [0045](0045-negated-conditions.md) | ConvertTo-Bylaw rewrites negated and `[*]` conditions into forms the language has, rather than the language gaining a Not group or bare `[*]` fields | Accepted |
 | [0046](0046-data-refresh.md) | The bundled role map and alias snapshot are refreshed weekly from a sandbox, signed in by OIDC, through a reviewed pull request | Accepted |
 | [0047](0047-restricted-mode.md) | A restricted mode compiles only policy files made of keywords and literals, checked before they run | Proposed |

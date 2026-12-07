@@ -44,6 +44,13 @@ function Get-BylawRequirementDescription {
             }
         }
     }
+    # The caller's claims (ADR-0044): 'the caller's AppId', or its claim name for Caller -Claim.
+    foreach ($match in [regex]::Matches($text, "(?m)^\s*Caller (?:-Claim '(?<claim>[^']+)'|(?<name>[A-Za-z]+))")) {
+        $name = if ($match.Groups['claim'].Success) { "the caller's $($match.Groups['claim'].Value)" } else { "the caller's $($match.Groups['name'].Value)" }
+        if (-not ($fields | Where-Object { [string]::Equals($_, $name, [System.StringComparison]::OrdinalIgnoreCase) })) {
+            $fields.Add($name)
+        }
+    }
     # A resource group's tags, by name, or all of them when the name is a value such as Current.
     foreach ($match in [regex]::Matches($text, "ResourceGroupTag (?:(?<name>[A-Za-z0-9_.-]+)|\()")) {
         $name = if ($match.Groups['name'].Success) { "resource group tag $($match.Groups['name'].Value)" } else { 'resource group tags' }

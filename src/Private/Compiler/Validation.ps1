@@ -56,6 +56,7 @@ function Invoke-BylawValidation {
         foreach ($statement in $rawStatements) {
             Test-BylawRawConditionParameter -Statement $statement -Policy $Policy -Add $add
         }
+        Test-BylawCallerPolicy -Policy $Policy -Assertions $assertions -RelatedAssertions $relatedAssertions -Add $add
         if ($Policy.Effect -is [BylawIfNotExists]) {
             Test-BylawIfNotExistsEffect -Effect $Policy.Effect -Policy $Policy -Add $add
         }

@@ -25,6 +25,7 @@ A file can hold any number of `Policy` blocks. Bylaw finds every `*.bylaw.ps1` f
     | `AllOf { }` | Inside `AnyOf`, one alternative made of several statements that must all hold. |
     | `Tag name` | A tag field, `tags['name']`. `Tag (Param TagName)` takes the name from a parameter. |
     | `ResourceGroupTag name` | The resource group's value for a tag, for example `Tag CostCenter \| Must -Be (ResourceGroupTag CostCenter)`. |
+    | `Caller name` | A claim of the identity making the request, for example `Caller AppId \| Must -BeIn (Param AllowedClientAppIds)`. See [Operators](operators.md#the-caller). |
     | `Count path[*]`, `Count -Value list` | The number of array elements, or list members, that match `-Where`, piped to `Must`. See [Array properties](array-properties.md#how-many-count). |
     | `Current [name]` | Inside `Count -Where`: the element or member being counted. |
     | `Condition @{ }` | A raw policy condition, for what Bylaw's keywords can't express. In `Require` and `Each` it needs `-Violation` or `-Compliant`. See [Raw conditions](raw-conditions.md#raw-conditions). |

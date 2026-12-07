@@ -1,0 +1,106 @@
+{
+  "$schema": "https://raw.githubusercontent.com/Azure/enterprise-azure-policy-as-code/main/Schemas/policy-definition-schema.json",
+  "name": "golden-caller",
+  "properties": {
+    "displayName": "Golden: caller",
+    "mode": "All",
+    "metadata": {
+      "version": "1.0.0",
+      "category": "Golden"
+    },
+    "parameters": {
+      "allowedClientAppIds": {
+        "type": "Array",
+        "metadata": {
+          "displayName": "Allowed client app ids"
+        },
+        "defaultValue": []
+      },
+      "effect": {
+        "type": "String",
+        "metadata": {
+          "displayName": "Effect",
+          "description": "Enable or disable the execution of the policy"
+        },
+        "allowedValues": [
+          "Deny",
+          "Disabled"
+        ],
+        "defaultValue": "Deny"
+      }
+    },
+    "policyRule": {
+      "if": {
+        "allOf": [
+          {
+            "value": "[contains(requestContext().identity, 'idtyp')]",
+            "equals": true
+          },
+          {
+            "value": "[tryGet(requestContext().identity, 'idtyp')]",
+            "equals": "user"
+          },
+          {
+            "value": "[contains(requestContext().identity, 'xms_mirid')]",
+            "equals": false
+          },
+          {
+            "anyOf": [
+              {
+                "value": "[contains(requestContext().identity, 'appid')]",
+                "equals": false
+              },
+              {
+                "value": "[tryGet(requestContext().identity, 'appid')]",
+                "notIn": "[parameters('allowedClientAppIds')]"
+              },
+              {
+                "allOf": [
+                  {
+                    "value": "[contains(requestContext().identity, 'acrs')]",
+                    "equals": true
+                  },
+                  {
+                    "value": "[contains(split(tryGet(requestContext().identity, 'acrs'), ','), 'p1')]",
+                    "equals": false
+                  }
+                ]
+              },
+              {
+                "allOf": [
+                  {
+                    "anyOf": [
+                      {
+                        "value": "[contains(requestContext().identity, 'iss')]",
+                        "equals": false
+                      },
+                      {
+                        "value": "[tryGet(requestContext().identity, 'iss')]",
+                        "notLike": "https://sts.windows.net/*"
+                      }
+                    ]
+                  },
+                  {
+                    "anyOf": [
+                      {
+                        "value": "[contains(requestContext().identity, 'xms_idrel')]",
+                        "equals": false
+                      },
+                      {
+                        "value": "[tryGet(requestContext().identity, 'xms_idrel')]",
+                        "notEquals": "1"
+                      }
+                    ]
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      "then": {
+        "effect": "[parameters('effect')]"
+      }
+    }
+  }
+}

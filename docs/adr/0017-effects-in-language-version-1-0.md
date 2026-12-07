@@ -99,7 +99,7 @@ So:
 * BYL3054 is an error when the compiled rule contains `requestContext().clientIpAddress`, matched as Azure matches it, and the effect isn't `Deny`, `DenyAction` or `AuditAction`, or an effect parameter allows anything else but `Disabled`. An `Arm` effect isn't checked.
 * In EPAC output, the effect parameter generated for a literal effect (ADR-0023) leaves out the values Azure would reject, so `Effect Deny` gets `Deny` and `Disabled`.
 * No check for mixed IP families: the client's address isn't known at build time, so only a call with two literals could be checked, and IP filtering isn't written that way.
-* A typed value, such as `Caller IpAddress`, belongs with the caller identity values (ADR-0044).
+* A typed value, such as `Caller IpAddress`, belongs with the caller identity values (ADR-0044). Done on 2026-12-06: `Caller IpAddress | Must -BeInRange`, in ADR-0044's amendment.
 
 ### Consequences
 

@@ -715,7 +715,7 @@ function New-SiteSource {
 # so a new keyword can't be left out.
 $script:DslReferenceGroups = [ordered]@{
     'Files and blocks'                    = @('Policy', 'Initiative', 'Properties', 'Parameter', 'Resource', 'When', 'Require')
-    'Conditions'                          = @('Field', 'Tag', 'ResourceGroupTag', 'Must', 'AnyOf', 'AllOf', 'Each', 'Element', 'Count', 'Current', 'Condition')
+    'Conditions'                          = @('Field', 'Tag', 'ResourceGroupTag', 'Caller', 'Must', 'AnyOf', 'AllOf', 'Each', 'Element', 'Count', 'Current', 'Condition')
     'Values'                              = @('Param', 'Arm')
     'Effects'                             = @('Effect', 'DenyAction', 'Manual', 'Modify', 'AddOrReplace', 'Add', 'Remove', 'Append', 'AuditIfNotExists', 'DeployIfNotExists', 'Deployment', 'KeyVaultSecret', 'Kubernetes', 'AddToNetworkGroup')
     'Initiatives'                         = @('PolicyDefinition', 'DefinitionGroup')

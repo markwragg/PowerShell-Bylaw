@@ -164,6 +164,73 @@ class BylawResourceGroupTag : BylawValue {
     }
 }
 
+class BylawCaller : BylawValue {
+    # A claim of the identity making the request (ADR-0044): [tryGet(requestContext().identity,
+    # '<claim>')], or for a list claim [split(tryGet(requestContext().identity, '<claim>'), ',')].
+    # A list claim is tested for a member through BylawCallerMember instead.
+    # Only ever the subject of a Must, whose conditions the inversion pass guards with
+    # [contains(requestContext().identity, '<claim>')]: Azure fails closed on a missing claim.
+    # Name is the DSL name, such as AppId, or '' for Caller -Claim; Claim is the name Azure reads.
+    # Caller IpAddress is requestContext().clientIpAddress instead, with no Claim: it is tested only
+    # with Must -BeInRange, which compiles to BylawIpRange values, and needs no guard.
+    [string] $Name
+    [string] $Claim
+    [bool] $IsList
+    [bool] $IsIpAddress
+
+    BylawCaller() {}
+
+    BylawCaller([string] $name, [string] $claim, [bool] $isList) {
+        $this.Name = $name
+        $this.Claim = $claim
+        $this.IsList = $isList
+    }
+
+    [string] ToString() {
+        if ($this.Name) {
+            return 'Caller {0}' -f $this.Name
+        }
+        return "Caller -Claim '{0}'" -f $this.Claim
+    }
+}
+
+class BylawCallerMember : BylawValue {
+    # Whether a list claim holds a member (ADR-0044):
+    # [contains(split(tryGet(requestContext().identity, '<claim>'), ','), <member>)]. Measured on
+    # 2026-12-06: the contains condition on split(...) is false even for a member, but the function
+    # tests membership exactly. Member is a BylawLiteral string or a BylawParamRef.
+    [BylawCaller] $Caller
+    [BylawValue] $Member
+
+    BylawCallerMember() {}
+
+    BylawCallerMember([BylawCaller] $caller, [BylawValue] $member) {
+        $this.Caller = $caller
+        $this.Member = $member
+    }
+
+    [string] ToString() {
+        return '{0} holds {1}' -f $this.Caller, $this.Member
+    }
+}
+
+class BylawIpRange : BylawValue {
+    # Whether the client's IP address is in a range (ADR-0044):
+    # [ipRangeContains(<range>, requestContext().clientIpAddress)]. Range is a BylawLiteral string
+    # (an address, a CIDR range, or start-end) or a BylawParamRef.
+    [BylawValue] $Range
+
+    BylawIpRange() {}
+
+    BylawIpRange([BylawValue] $range) {
+        $this.Range = $range
+    }
+
+    [string] ToString() {
+        return 'ipRangeContains({0}, clientIpAddress)' -f $this.Range
+    }
+}
+
 class BylawKeyVaultSecret : BylawNode {
     # KeyVaultSecret -VaultId ... -SecretName ... [-SecretVersion ...] (ADR-0043): a secret that
     # Azure Resource Manager reads from Key Vault for a deployment template parameter, emitted as

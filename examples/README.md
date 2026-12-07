@@ -26,6 +26,8 @@ The JSON files are also the golden files for the tests: `tests/Golden/Golden.Tes
 | [storage-set-minimum-tls](storage/storage-set-minimum-tls.bylaw.ps1) | `Modify` on an alias, with `-ConflictEffect Audit`, `-Condition` and an effect parameter |
 | [storage-append-secure-transfer](storage/storage-append-secure-transfer.bylaw.ps1) | `Append`, with a `Require` that checks the added field |
 | [storage-protect-from-deletion](storage/storage-protect-from-deletion.bylaw.ps1) | `DenyAction Delete` with `-CascadeBehavior`, on resources selected by a tag in `When` |
+| [general-allowed-client-apps](general/general-allowed-client-apps.bylaw.ps1) | `Caller`: who makes the request, with `Caller Type` in `When` and `Caller AppId` against an array parameter |
+| [storage-delete-from-trusted-network](storage/storage-delete-from-trusted-network.bylaw.ps1) | `Caller IpAddress` with `-BeInRange`, IPv4 and IPv6 ranges together, and `DenyAction Delete` |
 | [general-attest-access-review](general/general-attest-access-review.bylaw.ps1) | `Manual` with `-DefaultState`, for a control that people attest |
 | [compute-audit-antimalware](compute/compute-audit-antimalware.bylaw.ps1) | `AuditIfNotExists` on a VM extension, and the full alias for a field named like a reserved one |
 | [key-vault-deploy-diagnostics](key-vault/key-vault-deploy-diagnostics.bylaw.ps1) | `DeployIfNotExists` with a template file in [key-vault/templates](key-vault/templates/), roles by ID, and an effect parameter that allows `AuditIfNotExists` |

@@ -1,0 +1,78 @@
+{
+  "$schema": "https://raw.githubusercontent.com/Azure/enterprise-azure-policy-as-code/main/Schemas/policy-definition-schema.json",
+  "name": "golden-caller-ip",
+  "properties": {
+    "displayName": "Golden: caller IP address",
+    "mode": "All",
+    "metadata": {
+      "version": "1.0.0",
+      "category": "Golden"
+    },
+    "parameters": {
+      "allowedRange": {
+        "type": "String",
+        "metadata": {
+          "displayName": "Allowed range",
+          "description": "Storage accounts are written only from this range, such as 203.0.113.0/24."
+        }
+      },
+      "effect": {
+        "type": "String",
+        "metadata": {
+          "displayName": "Effect",
+          "description": "Enable or disable the execution of the policy"
+        },
+        "allowedValues": [
+          "Deny",
+          "Disabled"
+        ],
+        "defaultValue": "Deny"
+      }
+    },
+    "policyRule": {
+      "if": {
+        "allOf": [
+          {
+            "field": "type",
+            "equals": "Microsoft.Storage/storageAccounts"
+          },
+          {
+            "anyOf": [
+              {
+                "value": "[ipRangeContains(parameters('allowedRange'), requestContext().clientIpAddress)]",
+                "equals": false
+              },
+              {
+                "allOf": [
+                  {
+                    "value": "[contains(requestContext().clientIpAddress, ':')]",
+                    "equals": false
+                  },
+                  {
+                    "value": "[ipRangeContains('198.51.100.0/24', requestContext().clientIpAddress)]",
+                    "equals": true
+                  }
+                ]
+              },
+              {
+                "allOf": [
+                  {
+                    "value": "[contains(requestContext().clientIpAddress, ':')]",
+                    "equals": true
+                  },
+                  {
+                    "value": "[ipRangeContains('2001:db8::/32', requestContext().clientIpAddress)]",
+                    "equals": true
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      "then": {
+        "effect": "[parameters('effect')]"
+      }
+    }
+  }
+}

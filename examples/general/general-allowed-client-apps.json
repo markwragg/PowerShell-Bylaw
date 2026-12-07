@@ -1,0 +1,59 @@
+{
+  "name": "general-allowed-client-apps",
+  "properties": {
+    "displayName": "Only approved applications can create or change resources",
+    "mode": "All",
+    "description": "Denies create and update requests from an application whose app ID is not in the approved list. Requests from people are not affected.",
+    "metadata": {
+      "version": "1.0.0",
+      "category": "General"
+    },
+    "parameters": {
+      "allowedClientAppIds": {
+        "type": "Array",
+        "metadata": {
+          "displayName": "Allowed client app IDs",
+          "description": "The app IDs of the applications that may create or change resources."
+        }
+      },
+      "effect": {
+        "type": "String",
+        "allowedValues": [
+          "Deny",
+          "Audit",
+          "Disabled"
+        ],
+        "defaultValue": "Deny"
+      }
+    },
+    "policyRule": {
+      "if": {
+        "allOf": [
+          {
+            "value": "[contains(requestContext().identity, 'idtyp')]",
+            "equals": true
+          },
+          {
+            "value": "[tryGet(requestContext().identity, 'idtyp')]",
+            "equals": "app"
+          },
+          {
+            "anyOf": [
+              {
+                "value": "[contains(requestContext().identity, 'appid')]",
+                "equals": false
+              },
+              {
+                "value": "[tryGet(requestContext().identity, 'appid')]",
+                "notIn": "[parameters('allowedClientAppIds')]"
+              }
+            ]
+          }
+        ]
+      },
+      "then": {
+        "effect": "[parameters('effect')]"
+      }
+    }
+  }
+}

@@ -129,6 +129,19 @@ function Get-BylawKeywordCandidate {
             $roles = @((Read-BylawRoleMapData -Path $path).Roles.Keys | Sort-Object -Culture ([cultureinfo]::InvariantCulture))
             return ConvertTo-BylawCompletionResult -Candidates $roles -Word $word -Quote
         }
+        'Caller.Name' {
+            return ConvertTo-BylawCompletionResult -Candidates $script:BylawCallerNames -Word $word
+        }
+        'Caller.Claim' {
+            # Azure reads these names in their exact casing (ADR-0044).
+            return ConvertTo-BylawCompletionResult -Candidates $script:BylawCallerAcceptedClaims -Word $word -Quote
+        }
+        { $_ -in 'Must.Be', 'Must.BeIn' } {
+            # After Caller Type, the types Learn documents (ADR-0044).
+            if ((Get-BylawCompletionPipedCaller -CommandAst $CommandAst) -eq 'Type') {
+                return ConvertTo-BylawCompletionResult -Candidates $script:BylawCallerTypes -Word $word -Quote
+            }
+        }
         'PolicyDefinition.Id' {
             return Get-BylawCompletionBuiltIn -Word $word
         }
@@ -144,6 +157,30 @@ function Get-BylawKeywordCandidate {
             return ConvertTo-BylawCompletionResult -Candidates $fields.Names -Word $word -ToolTips $fields.ToolTips
         }
     }
+}
+
+function Get-BylawCompletionPipedCaller {
+    # The name given to a Caller piped into this command, such as Type in Caller Type | Must, or
+    # $null when the command before it in the pipeline isn't Caller.
+    param([Parameter(Mandatory)] [System.Management.Automation.Language.CommandAst] $CommandAst)
+
+    $pipeline = $CommandAst.Parent
+    if ($pipeline -isnot [System.Management.Automation.Language.PipelineAst]) {
+        return $null
+    }
+    $index = $pipeline.PipelineElements.IndexOf($CommandAst)
+    if ($index -lt 1) {
+        return $null
+    }
+    $previous = $pipeline.PipelineElements[$index - 1]
+    if ($previous -isnot [System.Management.Automation.Language.CommandAst] -or $previous.GetCommandName() -ne 'Caller' -or $previous.CommandElements.Count -lt 2) {
+        return $null
+    }
+    $name = $previous.CommandElements[1]
+    if ($name -is [System.Management.Automation.Language.StringConstantExpressionAst]) {
+        return $name.Value
+    }
+    $null
 }
 
 function Get-BylawCompletionBinding {

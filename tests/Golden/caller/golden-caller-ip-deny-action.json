@@ -1,0 +1,68 @@
+{
+  "$schema": "https://raw.githubusercontent.com/Azure/enterprise-azure-policy-as-code/main/Schemas/policy-definition-schema.json",
+  "name": "golden-caller-ip-deny-action",
+  "properties": {
+    "displayName": "Golden: caller IP address with DenyAction",
+    "mode": "All",
+    "metadata": {
+      "version": "1.0.0",
+      "category": "Golden"
+    },
+    "parameters": {
+      "effect": {
+        "type": "String",
+        "metadata": {
+          "displayName": "Effect",
+          "description": "Enable or disable the execution of the policy"
+        },
+        "allowedValues": [
+          "DenyAction",
+          "Disabled"
+        ],
+        "defaultValue": "DenyAction"
+      }
+    },
+    "policyRule": {
+      "if": {
+        "allOf": [
+          {
+            "field": "type",
+            "equals": "Microsoft.Storage/storageAccounts"
+          },
+          {
+            "anyOf": [
+              {
+                "value": "[contains(requestContext().clientIpAddress, ':')]",
+                "equals": true
+              },
+              {
+                "value": "[ipRangeContains('10.0.0.0/8', requestContext().clientIpAddress)]",
+                "equals": false
+              }
+            ]
+          },
+          {
+            "anyOf": [
+              {
+                "value": "[contains(requestContext().clientIpAddress, ':')]",
+                "equals": true
+              },
+              {
+                "value": "[ipRangeContains('192.168.0.1-192.168.0.9', requestContext().clientIpAddress)]",
+                "equals": false
+              }
+            ]
+          }
+        ]
+      },
+      "then": {
+        "effect": "[parameters('effect')]",
+        "details": {
+          "actionNames": [
+            "delete"
+          ]
+        }
+      }
+    }
+  }
+}

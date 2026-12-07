@@ -137,6 +137,15 @@ function Get-BylawValueKey {
     if ($Value -is [BylawResourceGroupTag]) {
         return 'rgtag:' + (Get-BylawValueKey -Value $Value.TagName)
     }
+    if ($Value -is [BylawCaller]) {
+        return 'caller:{0}:{1}:{2}' -f $Value.IsIpAddress, $Value.IsList, $Value.Claim
+    }
+    if ($Value -is [BylawCallerMember]) {
+        return 'callermember:{0}:{1}' -f $Value.Caller.Claim, (Get-BylawValueKey -Value $Value.Member)
+    }
+    if ($Value -is [BylawIpRange]) {
+        return 'iprange:' + (Get-BylawValueKey -Value $Value.Range)
+    }
     if ($Value -is [BylawCurrent]) {
         # The emitted expression: Currents of different counts can name the same member (ADR-0032).
         return 'current:' + (Get-BylawCurrentExpression -Current $Value)
