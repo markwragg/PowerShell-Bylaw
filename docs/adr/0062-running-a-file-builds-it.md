@@ -1,5 +1,5 @@
 ---
-status: accepted
+status: proposed
 date: 2026-12-07
 decision-makers: Bylaw maintainers
 ---
@@ -34,7 +34,7 @@ What should running a `.bylaw.ps1` file do?
 
 ## Decision Outcome
 
-Chosen option: "Running the file builds it and returns its JSON", accepted on 2026-12-07. It is what Pester does, and what an author running a file wants to see. Writing files was rejected because running a file shouldn't change the project unasked. A hint was rejected because it is one step short of the result the author was asking for.
+Chosen option: "Running the file builds it and returns its JSON", proposed, since its handling of a `param` block (added 2026-12-07) is under review. It is what Pester does, and what an author running a file wants to see. Writing files was rejected because running a file shouldn't change the project unasked. A hint was rejected because it is one step short of the result the author was asking for.
 
 ### When it happens
 
@@ -59,6 +59,20 @@ On the first `Policy` or `Initiative` of a run, Bylaw builds the whole file:
 * **Diagnostics as a build shows them.** Warnings and Information are written to their streams. Errors fail the run as they fail `Build-Bylaw`: the error blocks are written and a terminating error is thrown, so `./x.bylaw.ps1` returns no JSON, and `$?` is false, for a file that wouldn't build.
 * **Nothing is written to disk**, and `outputPath` in `bylaw.json` is ignored.
 
+### Parameters
+
+A `.bylaw.ps1` file can start with a `param` block, as any script can. A build passes a file no arguments, and nothing in `Build-Bylaw`, `Test-Bylaw` or `bylaw.json` can give it any. Tried on 2026-12-07, with `param` at the top of `examples/network/network-avnm-production-group.bylaw.ps1`:
+
+* An optional parameter with a default builds, with the default in the JSON.
+* A mandatory parameter fails the build with BYL5010: "Cannot process command because of one or more missing mandatory parameters".
+* Restricted mode refuses the `param` block with BYL1068, and each use of its variables too, since they aren't assigned in the file (ADR-0047).
+
+Running a file directly makes arguments look possible (`./x.bylaw.ps1 -Environment Dev`), but the build's run of the file still gets none. So a direct run doesn't accept them:
+
+* **The build runs the file with no arguments**, as `Build-Bylaw` does, so a direct run returns the JSON CI writes, and a `param` block builds as the list above says.
+* **A direct run given arguments fails before it builds.** When the file's frame on the call stack has any bound parameters or unbound arguments, whether typed or entered at PowerShell's prompt for a mandatory parameter, the first `Policy` or `Initiative` throws a new error. The error says that a build passes a file no arguments, so the JSON couldn't reflect them, and that values which change per environment belong in a policy `Parameter` instead. Using the arguments would return JSON that no build can reproduce. Ignoring them would quietly return JSON for values the author didn't ask for.
+* **Builds don't change.** Whether a build should warn about a `param` block, or refuse one outside restricted mode, is left for later.
+
 ### Consequences
 
 * Good, because running a file, or pressing F5 in an editor, shows the JSON it compiles to, or why it doesn't compile.
@@ -67,6 +81,7 @@ On the first `Policy` or `Initiative` of a run, Bylaw builds the whole file:
 * Bad, because the file runs twice: once in the author's session and once in the build's runspace. A file with side effects, such as one that writes a file or reads a counter, does them twice. Pester has the same trade-off.
 * Bad, because the run's first pass is still in the author's session, so variables and functions the file defines are left there, as they would be for any script. The build's own pass is isolated as usual.
 * Bad, because a missing initiative member is only reported by a full build, as with `Test-Bylaw -Partial`.
+* Bad, because a file whose `param` block makes it look reusable can't be run with arguments. The error names the alternative, a policy `Parameter`, which Azure sets for each assignment.
 * Neutral, because each run pays for a fresh runspace and an import of Bylaw, about a second (ADR-0014). That is what a build of one file costs anyway.
 
 ### Confirmation
@@ -78,6 +93,7 @@ On the first `Policy` or `Initiative` of a run, Bylaw builds the whole file:
 * Tests check that `Build-Bylaw`, `Test-Bylaw` and `ConvertTo-Bylaw` don't trigger a direct run, and that a `Policy` called from a Pester test or the prompt doesn't either.
 * A test runs a file under `"restricted": true` that uses a loop, and checks that it is rejected with BYL1068.
 * A test checks that a direct run writes no files.
+* A test runs a file whose `param` block has a default, and checks that it returns the JSON `Build-Bylaw` writes. A test runs the same file with an argument, and checks that it throws the new error and doesn't build.
 
 ## Pros and Cons of the Options
 
@@ -105,6 +121,7 @@ On the first `Policy` or `Initiative` of a run, Bylaw builds the whole file:
 ## Later
 
 * A `Policy` typed at the prompt, outside any file, could compile that one block and return its JSON. It isn't done here, because a block on its own has no file to find `bylaw.json` from, and the unit tests call keywords that way.
+* A build could warn about a `param` block, since only its defaults are ever used, or `bylaw.json` could give a file's parameters values. Neither is done here: nobody has asked for parameterised files, and a policy `Parameter` already covers values that change per environment.
 * The VS Code extension (ADR-0060) could offer a "Show compiled JSON" command that uses the same path.
 
 ## More Information
