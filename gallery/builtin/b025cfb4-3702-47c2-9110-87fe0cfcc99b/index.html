@@ -659,7 +659,7 @@
   <span class="y">&quot;id&quot;</span>: <span class="s">&quot;/providers/Microsoft.Authorization/policyDefinitions/b025cfb4-3702-47c2-9110-87fe0cfcc99b&quot;</span>,
   <span class="y">&quot;name&quot;</span>: <span class="s">&quot;b025cfb4-3702-47c2-9110-87fe0cfcc99b&quot;</span>
 }</code></pre></div>
-<div class="panel"><div class="label"><strong>Bylaw</strong><span>b025cfb4-3702-47c2-9110-87fe0cfcc99b.bylaw.ps1 &middot; 272 lines</span></div><pre><code># Converted from DeployUserCreatedProfile.json by ConvertTo-Bylaw.
+<div class="panel"><div class="label"><strong>Bylaw</strong><span>b025cfb4-3702-47c2-9110-87fe0cfcc99b.bylaw.ps1 &middot; 190 lines</span></div><pre><code># Converted from DeployUserCreatedProfile.json by ConvertTo-Bylaw.
 <span class="k">Policy</span> <span class="s">&#39;b025cfb4-3702-47c2-9110-87fe0cfcc99b&#39;</span> {
 
     <span class="k">Properties</span> @{
@@ -704,219 +704,137 @@
                 <span class="k">Arm</span> <span class="s">&#39;[empty(parameters(&#39;&#39;inclusionTagName&#39;&#39;))]&#39;</span> | <span class="k">Must</span> <span class="p">-Be</span> <span class="s">&#39;true&#39;</span>
             }
             <span class="k">Field</span> location | <span class="k">Must</span> <span class="p">-BeIn</span> @(<span class="s">&#39;eastus&#39;</span>, <span class="s">&#39;eastus2&#39;</span>, <span class="s">&#39;westus&#39;</span>, <span class="s">&#39;westus2&#39;</span>, <span class="s">&#39;centralus&#39;</span>, <span class="s">&#39;southcentralus&#39;</span>, <span class="s">&#39;westcentralus&#39;</span>, <span class="s">&#39;northeurope&#39;</span>, <span class="s">&#39;westeurope&#39;</span>, <span class="s">&#39;canadacentral&#39;</span>, <span class="s">&#39;japaneast&#39;</span>, <span class="s">&#39;uksouth&#39;</span>, <span class="s">&#39;australiaeast&#39;</span>, <span class="s">&#39;australiasoutheast&#39;</span>, <span class="s">&#39;southeastasia&#39;</span>)
-        }
-
-        <span class="k">Require</span> <span class="s">&#39;imagePublisher is not one of 7 values&#39;</span> {
-            <span class="k">Field</span> <span class="s">&#39;Microsoft.Compute/imagePublisher&#39;</span> | <span class="k">Must</span> <span class="p">-Not</span> <span class="p">-BeIn</span> @(<span class="s">&#39;esri&#39;</span>, <span class="s">&#39;incredibuild&#39;</span>, <span class="s">&#39;MicrosoftDynamicsAX&#39;</span>, <span class="s">&#39;MicrosoftSharepoint&#39;</span>, <span class="s">&#39;MicrosoftVisualStudio&#39;</span>, <span class="s">&#39;MicrosoftWindowsDesktop&#39;</span>, <span class="s">&#39;MicrosoftWindowsServerHPCPack&#39;</span>) <span class="p">-IfPresent</span>
-        }
-
-        <span class="k">Require</span> <span class="s">&#39;imagePublisher and imageSKU are as required&#39;</span> {
             <span class="k">AnyOf</span> {
-                <span class="k">Field</span> <span class="s">&#39;Microsoft.Compute/imagePublisher&#39;</span> | <span class="k">Must</span> <span class="p">-Not</span> <span class="p">-Be</span> <span class="s">&#39;MicrosoftWindowsServer&#39;</span> <span class="p">-IfPresent</span>
-                <span class="k">Field</span> <span class="s">&#39;Microsoft.Compute/imageSKU&#39;</span> | <span class="k">Must</span> <span class="p">-BeLike</span> <span class="s">&#39;2008*&#39;</span>
-            }
-        }
-
-        <span class="k">Require</span> <span class="s">&#39;imagePublisher and imageOffer are as required&#39;</span> {
-            <span class="k">AnyOf</span> {
-                <span class="k">Field</span> <span class="s">&#39;Microsoft.Compute/imagePublisher&#39;</span> | <span class="k">Must</span> <span class="p">-Not</span> <span class="p">-Be</span> <span class="s">&#39;MicrosoftSQLServer&#39;</span> <span class="p">-IfPresent</span>
-                <span class="k">Field</span> <span class="s">&#39;Microsoft.Compute/imageOffer&#39;</span> | <span class="k">Must</span> <span class="p">-BeLike</span> <span class="s">&#39;SQL2008*&#39;</span>
-            }
-        }
-
-        <span class="k">Require</span> <span class="s">&#39;imagePublisher and imageOffer are as required&#39;</span> {
-            <span class="k">AnyOf</span> {
-                <span class="k">Field</span> <span class="s">&#39;Microsoft.Compute/imagePublisher&#39;</span> | <span class="k">Must</span> <span class="p">-Not</span> <span class="p">-Be</span> <span class="s">&#39;microsoft-dsvm&#39;</span> <span class="p">-IfPresent</span>
-                <span class="k">Field</span> <span class="s">&#39;Microsoft.Compute/imageOffer&#39;</span> | <span class="k">Must</span> <span class="p">-Not</span> <span class="p">-Be</span> <span class="s">&#39;dsvm-windows&#39;</span> <span class="p">-IfPresent</span>
-            }
-        }
-
-        <span class="k">Require</span> <span class="s">&#39;imagePublisher and imageOffer are as required&#39;</span> {
-            <span class="k">AnyOf</span> {
-                <span class="k">Field</span> <span class="s">&#39;Microsoft.Compute/imagePublisher&#39;</span> | <span class="k">Must</span> <span class="p">-Not</span> <span class="p">-Be</span> <span class="s">&#39;microsoft-ads&#39;</span> <span class="p">-IfPresent</span>
-                <span class="k">Field</span> <span class="s">&#39;Microsoft.Compute/imageOffer&#39;</span> | <span class="k">Must</span> <span class="p">-Not</span> <span class="p">-BeIn</span> @(<span class="s">&#39;standard-data-science-vm&#39;</span>, <span class="s">&#39;windows-data-science-vm&#39;</span>) <span class="p">-IfPresent</span>
-            }
-        }
-
-        <span class="k">Require</span> <span class="s">&#39;imagePublisher and imageOffer are as required&#39;</span> {
-            <span class="k">AnyOf</span> {
-                <span class="k">Field</span> <span class="s">&#39;Microsoft.Compute/imagePublisher&#39;</span> | <span class="k">Must</span> <span class="p">-Not</span> <span class="p">-Be</span> <span class="s">&#39;batch&#39;</span> <span class="p">-IfPresent</span>
-                <span class="k">Field</span> <span class="s">&#39;Microsoft.Compute/imageOffer&#39;</span> | <span class="k">Must</span> <span class="p">-Not</span> <span class="p">-Be</span> <span class="s">&#39;rendering-windows2016&#39;</span> <span class="p">-IfPresent</span>
-            }
-        }
-
-        <span class="k">Require</span> <span class="s">&#39;imagePublisher and imageOffer are as required&#39;</span> {
-            <span class="k">AnyOf</span> {
-                <span class="k">Field</span> <span class="s">&#39;Microsoft.Compute/imagePublisher&#39;</span> | <span class="k">Must</span> <span class="p">-Not</span> <span class="p">-Be</span> <span class="s">&#39;center-for-internet-security-inc&#39;</span> <span class="p">-IfPresent</span>
-                <span class="k">Field</span> <span class="s">&#39;Microsoft.Compute/imageOffer&#39;</span> | <span class="k">Must</span> <span class="p">-Not</span> <span class="p">-BeLike</span> <span class="s">&#39;cis-windows-server-201*&#39;</span> <span class="p">-IfPresent</span>
-            }
-        }
-
-        <span class="k">Require</span> <span class="s">&#39;imagePublisher and imageOffer are as required&#39;</span> {
-            <span class="k">AnyOf</span> {
-                <span class="k">Field</span> <span class="s">&#39;Microsoft.Compute/imagePublisher&#39;</span> | <span class="k">Must</span> <span class="p">-Not</span> <span class="p">-Be</span> <span class="s">&#39;pivotal&#39;</span> <span class="p">-IfPresent</span>
-                <span class="k">Field</span> <span class="s">&#39;Microsoft.Compute/imageOffer&#39;</span> | <span class="k">Must</span> <span class="p">-Not</span> <span class="p">-BeLike</span> <span class="s">&#39;bosh-windows-server*&#39;</span> <span class="p">-IfPresent</span>
-            }
-        }
-
-        <span class="k">Require</span> <span class="s">&#39;imagePublisher and imageOffer are as required&#39;</span> {
-            <span class="k">AnyOf</span> {
-                <span class="k">Field</span> <span class="s">&#39;Microsoft.Compute/imagePublisher&#39;</span> | <span class="k">Must</span> <span class="p">-Not</span> <span class="p">-Be</span> <span class="s">&#39;cloud-infrastructure-services&#39;</span> <span class="p">-IfPresent</span>
-                <span class="k">Field</span> <span class="s">&#39;Microsoft.Compute/imageOffer&#39;</span> | <span class="k">Must</span> <span class="p">-Not</span> <span class="p">-BeLike</span> <span class="s">&#39;ad*&#39;</span> <span class="p">-IfPresent</span>
-            }
-        }
-
-        <span class="k">Require</span> <span class="s">&#39;osProfile.windowsConfiguration, storageProfile.osDisk.osType, storageProfile.imageReference.id and 1 more are as required&#39;</span> {
-            <span class="k">AnyOf</span> {
+                <span class="k">Field</span> <span class="s">&#39;Microsoft.Compute/imagePublisher&#39;</span> | <span class="k">Must</span> <span class="p">-BeIn</span> @(<span class="s">&#39;esri&#39;</span>, <span class="s">&#39;incredibuild&#39;</span>, <span class="s">&#39;MicrosoftDynamicsAX&#39;</span>, <span class="s">&#39;MicrosoftSharepoint&#39;</span>, <span class="s">&#39;MicrosoftVisualStudio&#39;</span>, <span class="s">&#39;MicrosoftWindowsDesktop&#39;</span>, <span class="s">&#39;MicrosoftWindowsServerHPCPack&#39;</span>)
                 <span class="k">AllOf</span> {
-                    <span class="k">Field</span> <span class="s">&#39;Microsoft.Compute/virtualMachines/osProfile.windowsConfiguration&#39;</span> | <span class="k">Must</span> <span class="p">-Not</span> <span class="p">-Exist</span>
-                    <span class="k">Field</span> <span class="s">&#39;Microsoft.Compute/virtualMachines/storageProfile.osDisk.osType&#39;</span> | <span class="k">Must</span> <span class="p">-Not</span> <span class="p">-BeLike</span> <span class="s">&#39;Windows*&#39;</span> <span class="p">-IfPresent</span>
+                    <span class="k">Field</span> <span class="s">&#39;Microsoft.Compute/imagePublisher&#39;</span> | <span class="k">Must</span> <span class="p">-Be</span> <span class="s">&#39;MicrosoftWindowsServer&#39;</span>
+                    <span class="k">Field</span> <span class="s">&#39;Microsoft.Compute/imageSKU&#39;</span> | <span class="k">Must</span> <span class="p">-Not</span> <span class="p">-BeLike</span> <span class="s">&#39;2008*&#39;</span>
                 }
-                <span class="k">Field</span> <span class="s">&#39;Microsoft.Compute/virtualMachines/storageProfile.imageReference.id&#39;</span> | <span class="k">Must</span> <span class="p">-Not</span> <span class="p">-Exist</span>
-                <span class="k">Field</span> <span class="s">&#39;Microsoft.Compute/virtualMachines/storageProfile.imageReference.sku&#39;</span> | <span class="k">Must</span> <span class="p">-Exist</span>
-            }
-        }
-
-        <span class="k">Require</span> <span class="s">&#39;imagePublisher is not one of 8 values&#39;</span> {
-            <span class="k">Field</span> <span class="s">&#39;Microsoft.Compute/imagePublisher&#39;</span> | <span class="k">Must</span> <span class="p">-Not</span> <span class="p">-BeIn</span> @(<span class="s">&#39;microsoft-aks&#39;</span>, <span class="s">&#39;qubole-inc&#39;</span>, <span class="s">&#39;datastax&#39;</span>, <span class="s">&#39;couchbase&#39;</span>, <span class="s">&#39;scalegrid&#39;</span>, <span class="s">&#39;checkpoint&#39;</span>, <span class="s">&#39;paloaltonetworks&#39;</span>, <span class="s">&#39;debian&#39;</span>) <span class="p">-IfPresent</span>
-        }
-
-        <span class="k">Require</span> <span class="s">&#39;imagePublisher, imageOffer and imageSKU are as required&#39;</span> {
-            <span class="k">AnyOf</span> {
-                <span class="k">Field</span> <span class="s">&#39;Microsoft.Compute/imagePublisher&#39;</span> | <span class="k">Must</span> <span class="p">-Not</span> <span class="p">-Be</span> <span class="s">&#39;OpenLogic&#39;</span> <span class="p">-IfPresent</span>
-                <span class="k">Field</span> <span class="s">&#39;Microsoft.Compute/imageOffer&#39;</span> | <span class="k">Must</span> <span class="p">-Not</span> <span class="p">-BeLike</span> <span class="s">&#39;CentOS*&#39;</span> <span class="p">-IfPresent</span>
-                <span class="k">Field</span> <span class="s">&#39;Microsoft.Compute/imageSKU&#39;</span> | <span class="k">Must</span> <span class="p">-BeLike</span> <span class="s">&#39;6*&#39;</span>
-            }
-        }
-
-        <span class="k">Require</span> <span class="s">&#39;imagePublisher, imageOffer and imageSKU are as required&#39;</span> {
-            <span class="k">AnyOf</span> {
-                <span class="k">Field</span> <span class="s">&#39;Microsoft.Compute/imagePublisher&#39;</span> | <span class="k">Must</span> <span class="p">-Not</span> <span class="p">-Be</span> <span class="s">&#39;OpenLogic&#39;</span> <span class="p">-IfPresent</span>
-                <span class="k">Field</span> <span class="s">&#39;Microsoft.Compute/imageOffer&#39;</span> | <span class="k">Must</span> <span class="p">-Not</span> <span class="p">-BeLike</span> <span class="s">&#39;CentOS*&#39;</span> <span class="p">-IfPresent</span>
-                <span class="k">Field</span> <span class="s">&#39;Microsoft.Compute/imageSKU&#39;</span> | <span class="k">Must</span> <span class="p">-BeLike</span> <span class="s">&#39;8*&#39;</span>
-            }
-        }
-
-        <span class="k">Require</span> <span class="s">&#39;imagePublisher, imageOffer and imageSKU are as required&#39;</span> {
-            <span class="k">AnyOf</span> {
-                <span class="k">Field</span> <span class="s">&#39;Microsoft.Compute/imagePublisher&#39;</span> | <span class="k">Must</span> <span class="p">-Not</span> <span class="p">-Be</span> <span class="s">&#39;RedHat&#39;</span> <span class="p">-IfPresent</span>
-                <span class="k">Field</span> <span class="s">&#39;Microsoft.Compute/imageOffer&#39;</span> | <span class="k">Must</span> <span class="p">-Not</span> <span class="p">-BeIn</span> @(<span class="s">&#39;RHEL&#39;</span>, <span class="s">&#39;RHEL-HA&#39;</span>, <span class="s">&#39;RHEL-SAP&#39;</span>, <span class="s">&#39;RHEL-SAP-APPS&#39;</span>, <span class="s">&#39;RHEL-SAP-HA&#39;</span>, <span class="s">&#39;RHEL-SAP-HANA&#39;</span>, <span class="s">&#39;rhel-raw&#39;</span>) <span class="p">-IfPresent</span>
-                <span class="k">Field</span> <span class="s">&#39;Microsoft.Compute/imageSKU&#39;</span> | <span class="k">Must</span> <span class="p">-BeLike</span> <span class="s">&#39;6*&#39;</span>
-            }
-        }
-
-        <span class="k">Require</span> <span class="s">&#39;imagePublisher, imageOffer and imageSKU are as required&#39;</span> {
-            <span class="k">AnyOf</span> {
-                <span class="k">Field</span> <span class="s">&#39;Microsoft.Compute/imagePublisher&#39;</span> | <span class="k">Must</span> <span class="p">-Not</span> <span class="p">-Be</span> <span class="s">&#39;RedHat&#39;</span> <span class="p">-IfPresent</span>
-                <span class="k">Field</span> <span class="s">&#39;Microsoft.Compute/imageOffer&#39;</span> | <span class="k">Must</span> <span class="p">-Not</span> <span class="p">-BeIn</span> @(<span class="s">&#39;RHEL&#39;</span>, <span class="s">&#39;RHEL-HA&#39;</span>, <span class="s">&#39;RHEL-SAP&#39;</span>, <span class="s">&#39;RHEL-SAP-APPS&#39;</span>, <span class="s">&#39;RHEL-SAP-HA&#39;</span>, <span class="s">&#39;RHEL-SAP-HANA&#39;</span>, <span class="s">&#39;rhel-raw&#39;</span>) <span class="p">-IfPresent</span>
-                <span class="k">Field</span> <span class="s">&#39;Microsoft.Compute/imageSKU&#39;</span> | <span class="k">Must</span> <span class="p">-BeLike</span> <span class="s">&#39;8*&#39;</span>
-            }
-        }
-
-        <span class="k">Require</span> <span class="s">&#39;imagePublisher and imageOffer are as required&#39;</span> {
-            <span class="k">AnyOf</span> {
-                <span class="k">Field</span> <span class="s">&#39;Microsoft.Compute/imagePublisher&#39;</span> | <span class="k">Must</span> <span class="p">-Not</span> <span class="p">-Be</span> <span class="s">&#39;RedHat&#39;</span> <span class="p">-IfPresent</span>
-                <span class="k">Field</span> <span class="s">&#39;Microsoft.Compute/imageOffer&#39;</span> | <span class="k">Must</span> <span class="p">-Not</span> <span class="p">-BeIn</span> @(<span class="s">&#39;osa&#39;</span>, <span class="s">&#39;rhel-byos&#39;</span>) <span class="p">-IfPresent</span>
-            }
-        }
-
-        <span class="k">Require</span> <span class="s">&#39;imagePublisher and imageOffer are as required&#39;</span> {
-            <span class="k">AnyOf</span> {
-                <span class="k">Field</span> <span class="s">&#39;Microsoft.Compute/imagePublisher&#39;</span> | <span class="k">Must</span> <span class="p">-Not</span> <span class="p">-Be</span> <span class="s">&#39;center-for-internet-security-inc&#39;</span> <span class="p">-IfPresent</span>
-                <span class="k">Field</span> <span class="s">&#39;Microsoft.Compute/imageOffer&#39;</span> | <span class="k">Must</span> <span class="p">-Not</span> <span class="p">-BeIn</span> @(<span class="s">&#39;cis-centos-7-l1&#39;</span>, <span class="s">&#39;cis-centos-7-v2-1-1-l1&#39;</span>, <span class="s">&#39;cis-nginx-centos-7-v1-1-0-l1&#39;</span>, <span class="s">&#39;cis-oracle-linux-7-v2-0-0-l1&#39;</span>, <span class="s">&#39;cis-postgresql-11-centos-linux-7-level-1&#39;</span>, <span class="s">&#39;cis-rhel-7-l2&#39;</span>, <span class="s">&#39;cis-rhel-7-v2-2-0-l1&#39;</span>, <span class="s">&#39;cis-suse-linux-12-v2-0-0-l1&#39;</span>, <span class="s">&#39;cis-suse15-l1&#39;</span>, <span class="s">&#39;cis-ubuntu-linux-1604-v1-0-0-l1&#39;</span>, <span class="s">&#39;cis-ubuntu-linux-1804-l1&#39;</span>, <span class="s">&#39;cis-ubuntu-linux-2004-l1&#39;</span>) <span class="p">-IfPresent</span>
-            }
-        }
-
-        <span class="k">Require</span> <span class="s">&#39;imagePublisher is as required&#39;</span> {
-            <span class="k">AnyOf</span> {
-                <span class="k">Field</span> <span class="s">&#39;Microsoft.Compute/imagePublisher&#39;</span> | <span class="k">Must</span> <span class="p">-Not</span> <span class="p">-Be</span> <span class="s">&#39;credativ&#39;</span> <span class="p">-IfPresent</span>
-            }
-        }
-
-        <span class="k">Require</span> <span class="s">&#39;imagePublisher, imageOffer and imageSKU are as required&#39;</span> {
-            <span class="k">AnyOf</span> {
-                <span class="k">Field</span> <span class="s">&#39;Microsoft.Compute/imagePublisher&#39;</span> | <span class="k">Must</span> <span class="p">-Not</span> <span class="p">-Be</span> <span class="s">&#39;Suse&#39;</span> <span class="p">-IfPresent</span>
-                <span class="k">Field</span> <span class="s">&#39;Microsoft.Compute/imageOffer&#39;</span> | <span class="k">Must</span> <span class="p">-Not</span> <span class="p">-BeLike</span> <span class="s">&#39;SLES*&#39;</span> <span class="p">-IfPresent</span>
-                <span class="k">Field</span> <span class="s">&#39;Microsoft.Compute/imageSKU&#39;</span> | <span class="k">Must</span> <span class="p">-BeLike</span> <span class="s">&#39;11*&#39;</span>
-            }
-        }
-
-        <span class="k">Require</span> <span class="s">&#39;imagePublisher, imageOffer and imageSKU are as required&#39;</span> {
-            <span class="k">AnyOf</span> {
-                <span class="k">Field</span> <span class="s">&#39;Microsoft.Compute/imagePublisher&#39;</span> | <span class="k">Must</span> <span class="p">-Not</span> <span class="p">-Be</span> <span class="s">&#39;Canonical&#39;</span> <span class="p">-IfPresent</span>
-                <span class="k">Field</span> <span class="s">&#39;Microsoft.Compute/imageOffer&#39;</span> | <span class="k">Must</span> <span class="p">-Not</span> <span class="p">-Be</span> <span class="s">&#39;UbuntuServer&#39;</span> <span class="p">-IfPresent</span>
-                <span class="k">Field</span> <span class="s">&#39;Microsoft.Compute/imageSKU&#39;</span> | <span class="k">Must</span> <span class="p">-BeLike</span> <span class="s">&#39;12*&#39;</span>
-            }
-        }
-
-        <span class="k">Require</span> <span class="s">&#39;imagePublisher and imageOffer are as required&#39;</span> {
-            <span class="k">AnyOf</span> {
-                <span class="k">Field</span> <span class="s">&#39;Microsoft.Compute/imagePublisher&#39;</span> | <span class="k">Must</span> <span class="p">-Not</span> <span class="p">-Be</span> <span class="s">&#39;microsoft-dsvm&#39;</span> <span class="p">-IfPresent</span>
-                <span class="k">Field</span> <span class="s">&#39;Microsoft.Compute/imageOffer&#39;</span> | <span class="k">Must</span> <span class="p">-Not</span> <span class="p">-BeIn</span> @(<span class="s">&#39;linux-data-science-vm-ubuntu&#39;</span>, <span class="s">&#39;azureml&#39;</span>) <span class="p">-IfPresent</span>
-            }
-        }
-
-        <span class="k">Require</span> <span class="s">&#39;imagePublisher, imageOffer and imageSKU are as required&#39;</span> {
-            <span class="k">AnyOf</span> {
-                <span class="k">Field</span> <span class="s">&#39;Microsoft.Compute/imagePublisher&#39;</span> | <span class="k">Must</span> <span class="p">-Not</span> <span class="p">-Be</span> <span class="s">&#39;cloudera&#39;</span> <span class="p">-IfPresent</span>
-                <span class="k">Field</span> <span class="s">&#39;Microsoft.Compute/imageOffer&#39;</span> | <span class="k">Must</span> <span class="p">-Not</span> <span class="p">-Be</span> <span class="s">&#39;cloudera-centos-os&#39;</span> <span class="p">-IfPresent</span>
-                <span class="k">Field</span> <span class="s">&#39;Microsoft.Compute/imageSKU&#39;</span> | <span class="k">Must</span> <span class="p">-BeLike</span> <span class="s">&#39;6*&#39;</span>
-            }
-        }
-
-        <span class="k">Require</span> <span class="s">&#39;imagePublisher and imageOffer are as required&#39;</span> {
-            <span class="k">AnyOf</span> {
-                <span class="k">Field</span> <span class="s">&#39;Microsoft.Compute/imagePublisher&#39;</span> | <span class="k">Must</span> <span class="p">-Not</span> <span class="p">-Be</span> <span class="s">&#39;cloudera&#39;</span> <span class="p">-IfPresent</span>
-                <span class="k">Field</span> <span class="s">&#39;Microsoft.Compute/imageOffer&#39;</span> | <span class="k">Must</span> <span class="p">-Not</span> <span class="p">-Be</span> <span class="s">&#39;cloudera-altus-centos-os&#39;</span> <span class="p">-IfPresent</span>
-            }
-        }
-
-        <span class="k">Require</span> <span class="s">&#39;imagePublisher and imageOffer are as required&#39;</span> {
-            <span class="k">AnyOf</span> {
-                <span class="k">Field</span> <span class="s">&#39;Microsoft.Compute/imagePublisher&#39;</span> | <span class="k">Must</span> <span class="p">-Not</span> <span class="p">-Be</span> <span class="s">&#39;microsoft-ads&#39;</span> <span class="p">-IfPresent</span>
-                <span class="k">Field</span> <span class="s">&#39;Microsoft.Compute/imageOffer&#39;</span> | <span class="k">Must</span> <span class="p">-Not</span> <span class="p">-BeLike</span> <span class="s">&#39;linux*&#39;</span> <span class="p">-IfPresent</span>
-            }
-        }
-
-        <span class="k">Require</span> <span class="s">&#39;osProfile.linuxConfiguration, storageProfile.osDisk.osType, storageProfile.imageReference.id and 1 more are as required&#39;</span> {
-            <span class="k">AnyOf</span> {
                 <span class="k">AllOf</span> {
-                    <span class="k">Field</span> <span class="s">&#39;Microsoft.Compute/virtualMachines/osProfile.linuxConfiguration&#39;</span> | <span class="k">Must</span> <span class="p">-Not</span> <span class="p">-Exist</span>
-                    <span class="k">Field</span> <span class="s">&#39;Microsoft.Compute/virtualMachines/storageProfile.osDisk.osType&#39;</span> | <span class="k">Must</span> <span class="p">-Not</span> <span class="p">-BeLike</span> <span class="s">&#39;Linux*&#39;</span> <span class="p">-IfPresent</span>
+                    <span class="k">Field</span> <span class="s">&#39;Microsoft.Compute/imagePublisher&#39;</span> | <span class="k">Must</span> <span class="p">-Be</span> <span class="s">&#39;MicrosoftSQLServer&#39;</span>
+                    <span class="k">Field</span> <span class="s">&#39;Microsoft.Compute/imageOffer&#39;</span> | <span class="k">Must</span> <span class="p">-Not</span> <span class="p">-BeLike</span> <span class="s">&#39;SQL2008*&#39;</span>
                 }
-                <span class="k">Field</span> <span class="s">&#39;Microsoft.Compute/virtualMachines/storageProfile.imageReference.id&#39;</span> | <span class="k">Must</span> <span class="p">-Not</span> <span class="p">-Exist</span>
-                <span class="k">Field</span> <span class="s">&#39;Microsoft.Compute/virtualMachines/storageProfile.imageReference.sku&#39;</span> | <span class="k">Must</span> <span class="p">-Exist</span>
+                <span class="k">AllOf</span> {
+                    <span class="k">Field</span> <span class="s">&#39;Microsoft.Compute/imagePublisher&#39;</span> | <span class="k">Must</span> <span class="p">-Be</span> <span class="s">&#39;microsoft-dsvm&#39;</span>
+                    <span class="k">Field</span> <span class="s">&#39;Microsoft.Compute/imageOffer&#39;</span> | <span class="k">Must</span> <span class="p">-Be</span> <span class="s">&#39;dsvm-windows&#39;</span>
+                }
+                <span class="k">AllOf</span> {
+                    <span class="k">Field</span> <span class="s">&#39;Microsoft.Compute/imagePublisher&#39;</span> | <span class="k">Must</span> <span class="p">-Be</span> <span class="s">&#39;microsoft-ads&#39;</span>
+                    <span class="k">Field</span> <span class="s">&#39;Microsoft.Compute/imageOffer&#39;</span> | <span class="k">Must</span> <span class="p">-BeIn</span> @(<span class="s">&#39;standard-data-science-vm&#39;</span>, <span class="s">&#39;windows-data-science-vm&#39;</span>)
+                }
+                <span class="k">AllOf</span> {
+                    <span class="k">Field</span> <span class="s">&#39;Microsoft.Compute/imagePublisher&#39;</span> | <span class="k">Must</span> <span class="p">-Be</span> <span class="s">&#39;batch&#39;</span>
+                    <span class="k">Field</span> <span class="s">&#39;Microsoft.Compute/imageOffer&#39;</span> | <span class="k">Must</span> <span class="p">-Be</span> <span class="s">&#39;rendering-windows2016&#39;</span>
+                }
+                <span class="k">AllOf</span> {
+                    <span class="k">Field</span> <span class="s">&#39;Microsoft.Compute/imagePublisher&#39;</span> | <span class="k">Must</span> <span class="p">-Be</span> <span class="s">&#39;center-for-internet-security-inc&#39;</span>
+                    <span class="k">Field</span> <span class="s">&#39;Microsoft.Compute/imageOffer&#39;</span> | <span class="k">Must</span> <span class="p">-BeLike</span> <span class="s">&#39;cis-windows-server-201*&#39;</span>
+                }
+                <span class="k">AllOf</span> {
+                    <span class="k">Field</span> <span class="s">&#39;Microsoft.Compute/imagePublisher&#39;</span> | <span class="k">Must</span> <span class="p">-Be</span> <span class="s">&#39;pivotal&#39;</span>
+                    <span class="k">Field</span> <span class="s">&#39;Microsoft.Compute/imageOffer&#39;</span> | <span class="k">Must</span> <span class="p">-BeLike</span> <span class="s">&#39;bosh-windows-server*&#39;</span>
+                }
+                <span class="k">AllOf</span> {
+                    <span class="k">Field</span> <span class="s">&#39;Microsoft.Compute/imagePublisher&#39;</span> | <span class="k">Must</span> <span class="p">-Be</span> <span class="s">&#39;cloud-infrastructure-services&#39;</span>
+                    <span class="k">Field</span> <span class="s">&#39;Microsoft.Compute/imageOffer&#39;</span> | <span class="k">Must</span> <span class="p">-BeLike</span> <span class="s">&#39;ad*&#39;</span>
+                }
+                <span class="k">AllOf</span> {
+                    <span class="k">AnyOf</span> {
+                        <span class="k">Field</span> <span class="s">&#39;Microsoft.Compute/virtualMachines/osProfile.windowsConfiguration&#39;</span> | <span class="k">Must</span> <span class="p">-Exist</span>
+                        <span class="k">Field</span> <span class="s">&#39;Microsoft.Compute/virtualMachines/storageProfile.osDisk.osType&#39;</span> | <span class="k">Must</span> <span class="p">-BeLike</span> <span class="s">&#39;Windows*&#39;</span>
+                    }
+                    <span class="k">Field</span> <span class="s">&#39;Microsoft.Compute/virtualMachines/storageProfile.imageReference.id&#39;</span> | <span class="k">Must</span> <span class="p">-Exist</span>
+                    <span class="k">Field</span> <span class="s">&#39;Microsoft.Compute/virtualMachines/storageProfile.imageReference.sku&#39;</span> | <span class="k">Must</span> <span class="p">-Not</span> <span class="p">-Exist</span>
+                }
+                <span class="k">Field</span> <span class="s">&#39;Microsoft.Compute/imagePublisher&#39;</span> | <span class="k">Must</span> <span class="p">-BeIn</span> @(<span class="s">&#39;microsoft-aks&#39;</span>, <span class="s">&#39;qubole-inc&#39;</span>, <span class="s">&#39;datastax&#39;</span>, <span class="s">&#39;couchbase&#39;</span>, <span class="s">&#39;scalegrid&#39;</span>, <span class="s">&#39;checkpoint&#39;</span>, <span class="s">&#39;paloaltonetworks&#39;</span>, <span class="s">&#39;debian&#39;</span>)
+                <span class="k">AllOf</span> {
+                    <span class="k">Field</span> <span class="s">&#39;Microsoft.Compute/imagePublisher&#39;</span> | <span class="k">Must</span> <span class="p">-Be</span> <span class="s">&#39;OpenLogic&#39;</span>
+                    <span class="k">Field</span> <span class="s">&#39;Microsoft.Compute/imageOffer&#39;</span> | <span class="k">Must</span> <span class="p">-BeLike</span> <span class="s">&#39;CentOS*&#39;</span>
+                    <span class="k">Field</span> <span class="s">&#39;Microsoft.Compute/imageSKU&#39;</span> | <span class="k">Must</span> <span class="p">-Not</span> <span class="p">-BeLike</span> <span class="s">&#39;6*&#39;</span>
+                }
+                <span class="k">AllOf</span> {
+                    <span class="k">Field</span> <span class="s">&#39;Microsoft.Compute/imagePublisher&#39;</span> | <span class="k">Must</span> <span class="p">-Be</span> <span class="s">&#39;OpenLogic&#39;</span>
+                    <span class="k">Field</span> <span class="s">&#39;Microsoft.Compute/imageOffer&#39;</span> | <span class="k">Must</span> <span class="p">-BeLike</span> <span class="s">&#39;CentOS*&#39;</span>
+                    <span class="k">Field</span> <span class="s">&#39;Microsoft.Compute/imageSKU&#39;</span> | <span class="k">Must</span> <span class="p">-Not</span> <span class="p">-BeLike</span> <span class="s">&#39;8*&#39;</span>
+                }
+                <span class="k">AllOf</span> {
+                    <span class="k">Field</span> <span class="s">&#39;Microsoft.Compute/imagePublisher&#39;</span> | <span class="k">Must</span> <span class="p">-Be</span> <span class="s">&#39;RedHat&#39;</span>
+                    <span class="k">Field</span> <span class="s">&#39;Microsoft.Compute/imageOffer&#39;</span> | <span class="k">Must</span> <span class="p">-BeIn</span> @(<span class="s">&#39;RHEL&#39;</span>, <span class="s">&#39;RHEL-HA&#39;</span>, <span class="s">&#39;RHEL-SAP&#39;</span>, <span class="s">&#39;RHEL-SAP-APPS&#39;</span>, <span class="s">&#39;RHEL-SAP-HA&#39;</span>, <span class="s">&#39;RHEL-SAP-HANA&#39;</span>, <span class="s">&#39;rhel-raw&#39;</span>)
+                    <span class="k">Field</span> <span class="s">&#39;Microsoft.Compute/imageSKU&#39;</span> | <span class="k">Must</span> <span class="p">-Not</span> <span class="p">-BeLike</span> <span class="s">&#39;6*&#39;</span>
+                }
+                <span class="k">AllOf</span> {
+                    <span class="k">Field</span> <span class="s">&#39;Microsoft.Compute/imagePublisher&#39;</span> | <span class="k">Must</span> <span class="p">-Be</span> <span class="s">&#39;RedHat&#39;</span>
+                    <span class="k">Field</span> <span class="s">&#39;Microsoft.Compute/imageOffer&#39;</span> | <span class="k">Must</span> <span class="p">-BeIn</span> @(<span class="s">&#39;RHEL&#39;</span>, <span class="s">&#39;RHEL-HA&#39;</span>, <span class="s">&#39;RHEL-SAP&#39;</span>, <span class="s">&#39;RHEL-SAP-APPS&#39;</span>, <span class="s">&#39;RHEL-SAP-HA&#39;</span>, <span class="s">&#39;RHEL-SAP-HANA&#39;</span>, <span class="s">&#39;rhel-raw&#39;</span>)
+                    <span class="k">Field</span> <span class="s">&#39;Microsoft.Compute/imageSKU&#39;</span> | <span class="k">Must</span> <span class="p">-Not</span> <span class="p">-BeLike</span> <span class="s">&#39;8*&#39;</span>
+                }
+                <span class="k">AllOf</span> {
+                    <span class="k">Field</span> <span class="s">&#39;Microsoft.Compute/imagePublisher&#39;</span> | <span class="k">Must</span> <span class="p">-Be</span> <span class="s">&#39;RedHat&#39;</span>
+                    <span class="k">Field</span> <span class="s">&#39;Microsoft.Compute/imageOffer&#39;</span> | <span class="k">Must</span> <span class="p">-BeIn</span> @(<span class="s">&#39;osa&#39;</span>, <span class="s">&#39;rhel-byos&#39;</span>)
+                }
+                <span class="k">AllOf</span> {
+                    <span class="k">Field</span> <span class="s">&#39;Microsoft.Compute/imagePublisher&#39;</span> | <span class="k">Must</span> <span class="p">-Be</span> <span class="s">&#39;center-for-internet-security-inc&#39;</span>
+                    <span class="k">Field</span> <span class="s">&#39;Microsoft.Compute/imageOffer&#39;</span> | <span class="k">Must</span> <span class="p">-BeIn</span> @(<span class="s">&#39;cis-centos-7-l1&#39;</span>, <span class="s">&#39;cis-centos-7-v2-1-1-l1&#39;</span>, <span class="s">&#39;cis-nginx-centos-7-v1-1-0-l1&#39;</span>, <span class="s">&#39;cis-oracle-linux-7-v2-0-0-l1&#39;</span>, <span class="s">&#39;cis-postgresql-11-centos-linux-7-level-1&#39;</span>, <span class="s">&#39;cis-rhel-7-l2&#39;</span>, <span class="s">&#39;cis-rhel-7-v2-2-0-l1&#39;</span>, <span class="s">&#39;cis-suse-linux-12-v2-0-0-l1&#39;</span>, <span class="s">&#39;cis-suse15-l1&#39;</span>, <span class="s">&#39;cis-ubuntu-linux-1604-v1-0-0-l1&#39;</span>, <span class="s">&#39;cis-ubuntu-linux-1804-l1&#39;</span>, <span class="s">&#39;cis-ubuntu-linux-2004-l1&#39;</span>)
+                }
+                <span class="k">AllOf</span> {
+                    <span class="k">Field</span> <span class="s">&#39;Microsoft.Compute/imagePublisher&#39;</span> | <span class="k">Must</span> <span class="p">-Be</span> <span class="s">&#39;credativ&#39;</span>
+                }
+                <span class="k">AllOf</span> {
+                    <span class="k">Field</span> <span class="s">&#39;Microsoft.Compute/imagePublisher&#39;</span> | <span class="k">Must</span> <span class="p">-Be</span> <span class="s">&#39;Suse&#39;</span>
+                    <span class="k">Field</span> <span class="s">&#39;Microsoft.Compute/imageOffer&#39;</span> | <span class="k">Must</span> <span class="p">-BeLike</span> <span class="s">&#39;SLES*&#39;</span>
+                    <span class="k">Field</span> <span class="s">&#39;Microsoft.Compute/imageSKU&#39;</span> | <span class="k">Must</span> <span class="p">-Not</span> <span class="p">-BeLike</span> <span class="s">&#39;11*&#39;</span>
+                }
+                <span class="k">AllOf</span> {
+                    <span class="k">Field</span> <span class="s">&#39;Microsoft.Compute/imagePublisher&#39;</span> | <span class="k">Must</span> <span class="p">-Be</span> <span class="s">&#39;Canonical&#39;</span>
+                    <span class="k">Field</span> <span class="s">&#39;Microsoft.Compute/imageOffer&#39;</span> | <span class="k">Must</span> <span class="p">-Be</span> <span class="s">&#39;UbuntuServer&#39;</span>
+                    <span class="k">Field</span> <span class="s">&#39;Microsoft.Compute/imageSKU&#39;</span> | <span class="k">Must</span> <span class="p">-Not</span> <span class="p">-BeLike</span> <span class="s">&#39;12*&#39;</span>
+                }
+                <span class="k">AllOf</span> {
+                    <span class="k">Field</span> <span class="s">&#39;Microsoft.Compute/imagePublisher&#39;</span> | <span class="k">Must</span> <span class="p">-Be</span> <span class="s">&#39;microsoft-dsvm&#39;</span>
+                    <span class="k">Field</span> <span class="s">&#39;Microsoft.Compute/imageOffer&#39;</span> | <span class="k">Must</span> <span class="p">-BeIn</span> @(<span class="s">&#39;linux-data-science-vm-ubuntu&#39;</span>, <span class="s">&#39;azureml&#39;</span>)
+                }
+                <span class="k">AllOf</span> {
+                    <span class="k">Field</span> <span class="s">&#39;Microsoft.Compute/imagePublisher&#39;</span> | <span class="k">Must</span> <span class="p">-Be</span> <span class="s">&#39;cloudera&#39;</span>
+                    <span class="k">Field</span> <span class="s">&#39;Microsoft.Compute/imageOffer&#39;</span> | <span class="k">Must</span> <span class="p">-Be</span> <span class="s">&#39;cloudera-centos-os&#39;</span>
+                    <span class="k">Field</span> <span class="s">&#39;Microsoft.Compute/imageSKU&#39;</span> | <span class="k">Must</span> <span class="p">-Not</span> <span class="p">-BeLike</span> <span class="s">&#39;6*&#39;</span>
+                }
+                <span class="k">AllOf</span> {
+                    <span class="k">Field</span> <span class="s">&#39;Microsoft.Compute/imagePublisher&#39;</span> | <span class="k">Must</span> <span class="p">-Be</span> <span class="s">&#39;cloudera&#39;</span>
+                    <span class="k">Field</span> <span class="s">&#39;Microsoft.Compute/imageOffer&#39;</span> | <span class="k">Must</span> <span class="p">-Be</span> <span class="s">&#39;cloudera-altus-centos-os&#39;</span>
+                }
+                <span class="k">AllOf</span> {
+                    <span class="k">Field</span> <span class="s">&#39;Microsoft.Compute/imagePublisher&#39;</span> | <span class="k">Must</span> <span class="p">-Be</span> <span class="s">&#39;microsoft-ads&#39;</span>
+                    <span class="k">Field</span> <span class="s">&#39;Microsoft.Compute/imageOffer&#39;</span> | <span class="k">Must</span> <span class="p">-BeLike</span> <span class="s">&#39;linux*&#39;</span>
+                }
+                <span class="k">AllOf</span> {
+                    <span class="k">AnyOf</span> {
+                        <span class="k">Field</span> <span class="s">&#39;Microsoft.Compute/virtualMachines/osProfile.linuxConfiguration&#39;</span> | <span class="k">Must</span> <span class="p">-Exist</span>
+                        <span class="k">Field</span> <span class="s">&#39;Microsoft.Compute/virtualMachines/storageProfile.osDisk.osType&#39;</span> | <span class="k">Must</span> <span class="p">-BeLike</span> <span class="s">&#39;Linux*&#39;</span>
+                    }
+                    <span class="k">Field</span> <span class="s">&#39;Microsoft.Compute/virtualMachines/storageProfile.imageReference.id&#39;</span> | <span class="k">Must</span> <span class="p">-Exist</span>
+                    <span class="k">Field</span> <span class="s">&#39;Microsoft.Compute/virtualMachines/storageProfile.imageReference.sku&#39;</span> | <span class="k">Must</span> <span class="p">-Not</span> <span class="p">-Exist</span>
+                }
+                <span class="k">AllOf</span> {
+                    <span class="k">Field</span> <span class="s">&#39;Microsoft.HybridCompute/machines/osSku&#39;</span> | <span class="k">Must</span> <span class="p">-BeLike</span> <span class="s">&#39;CentOS*&#39;</span>
+                    <span class="k">Field</span> <span class="s">&#39;Microsoft.HybridCompute/machines/osSku&#39;</span> | <span class="k">Must</span> <span class="p">-Not</span> <span class="p">-BeLike</span> <span class="s">&#39;Linux 6*&#39;</span>
+                }
+                <span class="k">AllOf</span> {
+                    <span class="k">Field</span> <span class="s">&#39;Microsoft.HybridCompute/machines/osSku&#39;</span> | <span class="k">Must</span> <span class="p">-BeLike</span> <span class="s">&#39;Windows Server*&#39;</span>
+                    <span class="k">Field</span> <span class="s">&#39;Microsoft.HybridCompute/machines/osSku&#39;</span> | <span class="k">Must</span> <span class="p">-Not</span> <span class="p">-BeLike</span> <span class="s">&#39;2008*&#39;</span>
+                }
+                <span class="k">AnyOf</span> {
+                    <span class="k">Field</span> <span class="s">&#39;Microsoft.HybridCompute/machines/osSku&#39;</span> | <span class="k">Must</span> <span class="p">-BeLike</span> <span class="s">&#39;Red Hat Enterprise Linux 8.*&#39;</span>
+                    <span class="k">Field</span> <span class="s">&#39;Microsoft.HybridCompute/machines/osSku&#39;</span> | <span class="k">Must</span> <span class="p">-BeLike</span> <span class="s">&#39;Red Hat Enterprise Linux 7.*&#39;</span>
+                }
+                <span class="k">AnyOf</span> {
+                    <span class="k">Field</span> <span class="s">&#39;Microsoft.HybridCompute/machines/osSku&#39;</span> | <span class="k">Must</span> <span class="p">-BeLike</span> <span class="s">&#39;Ubuntu 18.04*&#39;</span>
+                    <span class="k">Field</span> <span class="s">&#39;Microsoft.HybridCompute/machines/osSku&#39;</span> | <span class="k">Must</span> <span class="p">-BeLike</span> <span class="s">&#39;Ubuntu 16.04*&#39;</span>
+                    <span class="k">Field</span> <span class="s">&#39;Microsoft.HybridCompute/machines/osSku&#39;</span> | <span class="k">Must</span> <span class="p">-BeLike</span> <span class="s">&#39;Ubuntu 20.04*&#39;</span>
+                }
+                <span class="k">AnyOf</span> {
+                    <span class="k">Field</span> <span class="s">&#39;Microsoft.HybridCompute/machines/osSku&#39;</span> | <span class="k">Must</span> <span class="p">-BeIn</span> @(<span class="s">&#39;SUSE Linux Enterprise Server 12 SP3&#39;</span>, <span class="s">&#39;SUSE Linux Enterprise Server 12 SP4&#39;</span>, <span class="s">&#39;SUSE Linux Enterprise Server 12 SP5&#39;</span>)
+                    <span class="k">Field</span> <span class="s">&#39;Microsoft.HybridCompute/machines/osSku&#39;</span> | <span class="k">Must</span> <span class="p">-BeLike</span> <span class="s">&#39;SUSE Linux Enterprise Server 15*&#39;</span>
+                }
             }
-        }
-
-        <span class="k">Require</span> <span class="s">&#39;osSku is as required&#39;</span> {
-            <span class="k">AnyOf</span> {
-                <span class="k">Field</span> <span class="s">&#39;Microsoft.HybridCompute/machines/osSku&#39;</span> | <span class="k">Must</span> <span class="p">-Not</span> <span class="p">-BeLike</span> <span class="s">&#39;CentOS*&#39;</span> <span class="p">-IfPresent</span>
-                <span class="k">Field</span> <span class="s">&#39;Microsoft.HybridCompute/machines/osSku&#39;</span> | <span class="k">Must</span> <span class="p">-BeLike</span> <span class="s">&#39;Linux 6*&#39;</span>
-            }
-        }
-
-        <span class="k">Require</span> <span class="s">&#39;osSku is as required&#39;</span> {
-            <span class="k">AnyOf</span> {
-                <span class="k">Field</span> <span class="s">&#39;Microsoft.HybridCompute/machines/osSku&#39;</span> | <span class="k">Must</span> <span class="p">-Not</span> <span class="p">-BeLike</span> <span class="s">&#39;Windows Server*&#39;</span> <span class="p">-IfPresent</span>
-                <span class="k">Field</span> <span class="s">&#39;Microsoft.HybridCompute/machines/osSku&#39;</span> | <span class="k">Must</span> <span class="p">-BeLike</span> <span class="s">&#39;2008*&#39;</span>
-            }
-        }
-
-        <span class="k">Require</span> <span class="s">&#39;osSku is not like Red Hat Enterprise Linux 8.* and is not like Red Hat Enterprise Linux 7.*&#39;</span> {
-            <span class="k">Field</span> <span class="s">&#39;Microsoft.HybridCompute/machines/osSku&#39;</span> | <span class="k">Must</span> <span class="p">-Not</span> <span class="p">-BeLike</span> <span class="s">&#39;Red Hat Enterprise Linux 8.*&#39;</span> <span class="p">-IfPresent</span>
-            <span class="k">Field</span> <span class="s">&#39;Microsoft.HybridCompute/machines/osSku&#39;</span> | <span class="k">Must</span> <span class="p">-Not</span> <span class="p">-BeLike</span> <span class="s">&#39;Red Hat Enterprise Linux 7.*&#39;</span> <span class="p">-IfPresent</span>
-        }
-
-        <span class="k">Require</span> <span class="s">&#39;osSku is not like Ubuntu 18.04*, is not like Ubuntu 16.04* and is not like Ubuntu 20.04*&#39;</span> {
-            <span class="k">Field</span> <span class="s">&#39;Microsoft.HybridCompute/machines/osSku&#39;</span> | <span class="k">Must</span> <span class="p">-Not</span> <span class="p">-BeLike</span> <span class="s">&#39;Ubuntu 18.04*&#39;</span> <span class="p">-IfPresent</span>
-            <span class="k">Field</span> <span class="s">&#39;Microsoft.HybridCompute/machines/osSku&#39;</span> | <span class="k">Must</span> <span class="p">-Not</span> <span class="p">-BeLike</span> <span class="s">&#39;Ubuntu 16.04*&#39;</span> <span class="p">-IfPresent</span>
-            <span class="k">Field</span> <span class="s">&#39;Microsoft.HybridCompute/machines/osSku&#39;</span> | <span class="k">Must</span> <span class="p">-Not</span> <span class="p">-BeLike</span> <span class="s">&#39;Ubuntu 20.04*&#39;</span> <span class="p">-IfPresent</span>
-        }
-
-        <span class="k">Require</span> <span class="s">&#39;osSku is not one of 3 values and is not like SUSE Linux Enterprise Server 15*&#39;</span> {
-            <span class="k">Field</span> <span class="s">&#39;Microsoft.HybridCompute/machines/osSku&#39;</span> | <span class="k">Must</span> <span class="p">-Not</span> <span class="p">-BeIn</span> @(<span class="s">&#39;SUSE Linux Enterprise Server 12 SP3&#39;</span>, <span class="s">&#39;SUSE Linux Enterprise Server 12 SP4&#39;</span>, <span class="s">&#39;SUSE Linux Enterprise Server 12 SP5&#39;</span>) <span class="p">-IfPresent</span>
-            <span class="k">Field</span> <span class="s">&#39;Microsoft.HybridCompute/machines/osSku&#39;</span> | <span class="k">Must</span> <span class="p">-Not</span> <span class="p">-BeLike</span> <span class="s">&#39;SUSE Linux Enterprise Server 15*&#39;</span> <span class="p">-IfPresent</span>
         }
     }
 
@@ -933,12 +851,12 @@
 }</code></pre></div>
 </div>
 <p>Its deployment templates are written beside it:</p><ul><li><code>templates/b025cfb4-3702-47c2-9110-87fe0cfcc99b.json</code></li></ul>
-<p class="source">Source: <a href="https://github.com/Azure/azure-policy/blob/ef6a0f9af504ba0a6171aa4199a0d60065595675/built-in-policies/policyDefinitions/Automanage/DeployUserCreatedProfile.json">built-in-policies/policyDefinitions/Automanage/DeployUserCreatedProfile.json</a> in Azure/azure-policy, under the <a href="../../notices/">MIT licence</a>.</p>
+<p class="source">Source: <a href="https://github.com/Azure/azure-policy/blob/f00a11fea9d0ed9db48f9eed7d1fa04ff7a9810e/built-in-policies/policyDefinitions/Automanage/DeployUserCreatedProfile.json">built-in-policies/policyDefinitions/Automanage/DeployUserCreatedProfile.json</a> in Azure/azure-policy, under the <a href="../../notices/">MIT licence</a>.</p>
 
 </main>
 <footer>
   <div class="wrap">
-    <span>Converted by Bylaw 0.11.0-beta from Azure built-in policies at <a href="https://github.com/Azure/azure-policy/tree/ef6a0f9af504ba0a6171aa4199a0d60065595675">ef6a0f9</a>.</span>
+    <span>Converted by Bylaw 0.12.0-beta from Azure built-in policies at <a href="https://github.com/Azure/azure-policy/tree/f00a11fea9d0ed9db48f9eed7d1fa04ff7a9810e">f00a11f</a>.</span>
     <span><a href="../../notices/">Notices</a> · Bylaw is free and open source under the MIT licence.</span>
   </div>
 </footer>

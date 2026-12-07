@@ -23,12 +23,10 @@
 <main class="wrap">
 <p class="crumbs"><a href="../../">Gallery</a> &rsaquo; <a href="../../categories/guest-configuration/">Guest Configuration</a> &rsaquo; Azure built-in policies</p>
 <h1>[Deprecated]: Deploy prerequisites to audit Linux VMs that do not have the specified applications installed</h1>
-<p class="badges"><span class="badge status-failed">Doesn't convert yet</span> <span class="badge">Policy</span> <span class="badge">DeployIfNotExists</span> <span class="badge">Mode Indexed</span> <span class="badge">Version 4.0.0-deprecated</span> <span class="badge flag">Deprecated</span></p>
+<p class="badges"><span class="badge status-converted">Converted</span> <span class="badge">Policy</span> <span class="badge">DeployIfNotExists</span> <span class="badge">Mode Indexed</span> <span class="badge">Version 4.0.0-deprecated</span> <span class="badge flag">Deprecated</span></p>
 <div class="description"><p>This policy creates a Guest Configuration assignment to audit Linux virtual machines that do not have the specified applications installed. It also creates a system-assigned managed identity and deploys the VM extension for Guest Configuration. This policy should only be used along with its corresponding audit policy in an initiative. For more information on Guest Configuration policies, please visit https://aka.ms/gcpol</p></div>
 <section class="outcome">
-<p><code>ConvertTo-Bylaw</code> can't convert this policy yet:</p><ul class="reasons">
-<li><a href="https://bylaw.cloud/0.11/reference/Diagnostics-BYL6xxx/#byl6004">BYL6004</a> The converted file doesn&#39;t compile to the same definition (Unproven), so it wasn&#39;t kept. properties.policyRule.if: The conditions are written differently, and have 34 distinct leaf conditions, more than the 16 the comparison can check.</li>
-</ul>
+<p><code>ConvertTo-Bylaw</code> converted this policy, and proved that the file compiles back to the same definition.</p>
 </section>
 <div class="panels">
 <div class="panel"><div class="label"><strong>Azure Policy JSON</strong><span>InstalledApplicationLinux_DINE.json &middot; 443 lines</span></div><pre><code>{
@@ -474,13 +472,129 @@
   <span class="y">&quot;id&quot;</span>: <span class="s">&quot;/providers/Microsoft.Authorization/policyDefinitions/4d1c04de-2172-403f-901b-90608c35c721&quot;</span>,
   <span class="y">&quot;name&quot;</span>: <span class="s">&quot;4d1c04de-2172-403f-901b-90608c35c721&quot;</span>
 }</code></pre></div>
+<div class="panel"><div class="label"><strong>Bylaw</strong><span>4d1c04de-2172-403f-901b-90608c35c721.bylaw.ps1 &middot; 115 lines</span></div><pre><code># Converted from InstalledApplicationLinux_DINE.json by ConvertTo-Bylaw.
+<span class="k">Policy</span> <span class="s">&#39;4d1c04de-2172-403f-901b-90608c35c721&#39;</span> {
+
+    <span class="k">Properties</span> @{
+        DisplayName   = <span class="s">&#39;[Deprecated]: Deploy prerequisites to audit Linux VMs that do not have the specified applications installed&#39;</span>
+        Description   = <span class="s">&#39;This policy creates a Guest Configuration assignment to audit Linux virtual machines that do not have the specified applications installed. It also creates a system-assigned managed identity and deploys the VM extension for Guest Configuration. This policy should only be used along with its corresponding audit policy in an initiative. For more information on Guest Configuration policies, please visit https://aka.ms/gcpol&#39;</span>
+        Version       = <span class="s">&#39;4.0.0-deprecated&#39;</span>
+        Category      = <span class="s">&#39;Guest Configuration&#39;</span>
+        Deprecated    = $true
+        PolicyVersion = <span class="s">&#39;4.0.0&#39;</span>
+        Mode          = <span class="s">&#39;Indexed&#39;</span>
+        Metadata      = [ordered]@{ requiredProviders = @(<span class="s">&#39;Microsoft.GuestConfiguration&#39;</span>) }
+    }
+
+    <span class="k">Parameter</span> ApplicationName @{
+        Type        = <span class="s">&#39;string&#39;</span>
+        DisplayName = <span class="s">&#39;Application names&#39;</span>
+        Description = <span class="s">&#39;A semicolon-separated list of the names of the applications that should be installed. e.g. &#39;&#39;python; powershell&#39;&#39;&#39;</span>
+        JsonName    = <span class="s">&#39;ApplicationName&#39;</span>
+    }
+
+    <span class="k">Resource</span> <span class="s">&#39;Microsoft.Compute/virtualMachines&#39;</span> {
+
+        <span class="k">When</span> {
+            <span class="k">AnyOf</span> {
+                <span class="k">Field</span> <span class="s">&#39;Microsoft.Compute/imagePublisher&#39;</span> | <span class="k">Must</span> <span class="p">-BeIn</span> @(<span class="s">&#39;microsoft-aks&#39;</span>, <span class="s">&#39;qubole-inc&#39;</span>, <span class="s">&#39;datastax&#39;</span>, <span class="s">&#39;couchbase&#39;</span>, <span class="s">&#39;scalegrid&#39;</span>, <span class="s">&#39;checkpoint&#39;</span>, <span class="s">&#39;paloaltonetworks&#39;</span>, <span class="s">&#39;debian&#39;</span>)
+                <span class="k">AllOf</span> {
+                    <span class="k">Field</span> <span class="s">&#39;Microsoft.Compute/imagePublisher&#39;</span> | <span class="k">Must</span> <span class="p">-Be</span> <span class="s">&#39;OpenLogic&#39;</span>
+                    <span class="k">Field</span> <span class="s">&#39;Microsoft.Compute/imageOffer&#39;</span> | <span class="k">Must</span> <span class="p">-BeLike</span> <span class="s">&#39;CentOS*&#39;</span>
+                    <span class="k">Field</span> <span class="s">&#39;Microsoft.Compute/imageSKU&#39;</span> | <span class="k">Must</span> <span class="p">-Not</span> <span class="p">-BeLike</span> <span class="s">&#39;6*&#39;</span>
+                }
+                <span class="k">AllOf</span> {
+                    <span class="k">Field</span> <span class="s">&#39;Microsoft.Compute/imagePublisher&#39;</span> | <span class="k">Must</span> <span class="p">-Be</span> <span class="s">&#39;Oracle&#39;</span>
+                    <span class="k">Field</span> <span class="s">&#39;Microsoft.Compute/imageOffer&#39;</span> | <span class="k">Must</span> <span class="p">-Be</span> <span class="s">&#39;Oracle-Linux&#39;</span>
+                    <span class="k">Field</span> <span class="s">&#39;Microsoft.Compute/imageSKU&#39;</span> | <span class="k">Must</span> <span class="p">-Not</span> <span class="p">-BeLike</span> <span class="s">&#39;6*&#39;</span>
+                }
+                <span class="k">AllOf</span> {
+                    <span class="k">Field</span> <span class="s">&#39;Microsoft.Compute/imagePublisher&#39;</span> | <span class="k">Must</span> <span class="p">-Be</span> <span class="s">&#39;RedHat&#39;</span>
+                    <span class="k">Field</span> <span class="s">&#39;Microsoft.Compute/imageOffer&#39;</span> | <span class="k">Must</span> <span class="p">-BeIn</span> @(<span class="s">&#39;RHEL&#39;</span>, <span class="s">&#39;RHEL-HA&#39;</span>, <span class="s">&#39;RHEL-SAP&#39;</span>, <span class="s">&#39;RHEL-SAP-APPS&#39;</span>, <span class="s">&#39;RHEL-SAP-HA&#39;</span>, <span class="s">&#39;RHEL-SAP-HANA&#39;</span>)
+                    <span class="k">Field</span> <span class="s">&#39;Microsoft.Compute/imageSKU&#39;</span> | <span class="k">Must</span> <span class="p">-Not</span> <span class="p">-BeLike</span> <span class="s">&#39;6*&#39;</span>
+                }
+                <span class="k">AllOf</span> {
+                    <span class="k">Field</span> <span class="s">&#39;Microsoft.Compute/imagePublisher&#39;</span> | <span class="k">Must</span> <span class="p">-Be</span> <span class="s">&#39;RedHat&#39;</span>
+                    <span class="k">Field</span> <span class="s">&#39;Microsoft.Compute/imageOffer&#39;</span> | <span class="k">Must</span> <span class="p">-BeIn</span> @(<span class="s">&#39;osa&#39;</span>, <span class="s">&#39;rhel-byos&#39;</span>)
+                }
+                <span class="k">AllOf</span> {
+                    <span class="k">Field</span> <span class="s">&#39;Microsoft.Compute/imagePublisher&#39;</span> | <span class="k">Must</span> <span class="p">-Be</span> <span class="s">&#39;center-for-internet-security-inc&#39;</span>
+                    <span class="k">Field</span> <span class="s">&#39;Microsoft.Compute/imageOffer&#39;</span> | <span class="k">Must</span> <span class="p">-BeIn</span> @(<span class="s">&#39;cis-centos-7-l1&#39;</span>, <span class="s">&#39;cis-centos-7-v2-1-1-l1&#39;</span>, <span class="s">&#39;cis-centos-8-l1&#39;</span>, <span class="s">&#39;cis-debian-linux-8-l1&#39;</span>, <span class="s">&#39;cis-debian-linux-9-l1&#39;</span>, <span class="s">&#39;cis-nginx-centos-7-v1-1-0-l1&#39;</span>, <span class="s">&#39;cis-oracle-linux-7-v2-0-0-l1&#39;</span>, <span class="s">&#39;cis-oracle-linux-8-l1&#39;</span>, <span class="s">&#39;cis-postgresql-11-centos-linux-7-level-1&#39;</span>, <span class="s">&#39;cis-rhel-7-l2&#39;</span>, <span class="s">&#39;cis-rhel-7-v2-2-0-l1&#39;</span>, <span class="s">&#39;cis-rhel-8-l1&#39;</span>, <span class="s">&#39;cis-suse-linux-12-v2-0-0-l1&#39;</span>, <span class="s">&#39;cis-ubuntu-linux-1604-v1-0-0-l1&#39;</span>, <span class="s">&#39;cis-ubuntu-linux-1804-l1&#39;</span>)
+                }
+                <span class="k">AllOf</span> {
+                    <span class="k">Field</span> <span class="s">&#39;Microsoft.Compute/imagePublisher&#39;</span> | <span class="k">Must</span> <span class="p">-Be</span> <span class="s">&#39;credativ&#39;</span>
+                    <span class="k">Field</span> <span class="s">&#39;Microsoft.Compute/imageOffer&#39;</span> | <span class="k">Must</span> <span class="p">-Be</span> <span class="s">&#39;Debian&#39;</span>
+                    <span class="k">Field</span> <span class="s">&#39;Microsoft.Compute/imageSKU&#39;</span> | <span class="k">Must</span> <span class="p">-Not</span> <span class="p">-BeLike</span> <span class="s">&#39;7*&#39;</span>
+                }
+                <span class="k">AllOf</span> {
+                    <span class="k">Field</span> <span class="s">&#39;Microsoft.Compute/imagePublisher&#39;</span> | <span class="k">Must</span> <span class="p">-Be</span> <span class="s">&#39;Suse&#39;</span>
+                    <span class="k">Field</span> <span class="s">&#39;Microsoft.Compute/imageOffer&#39;</span> | <span class="k">Must</span> <span class="p">-BeLike</span> <span class="s">&#39;SLES*&#39;</span>
+                    <span class="k">Field</span> <span class="s">&#39;Microsoft.Compute/imageSKU&#39;</span> | <span class="k">Must</span> <span class="p">-Not</span> <span class="p">-BeLike</span> <span class="s">&#39;11*&#39;</span>
+                }
+                <span class="k">AllOf</span> {
+                    <span class="k">Field</span> <span class="s">&#39;Microsoft.Compute/imagePublisher&#39;</span> | <span class="k">Must</span> <span class="p">-Be</span> <span class="s">&#39;Canonical&#39;</span>
+                    <span class="k">Field</span> <span class="s">&#39;Microsoft.Compute/imageOffer&#39;</span> | <span class="k">Must</span> <span class="p">-ContainText</span> <span class="s">&#39;Ubuntu&#39;</span>
+                    <span class="k">Field</span> <span class="s">&#39;Microsoft.Compute/imageSKU&#39;</span> | <span class="k">Must</span> <span class="p">-Not</span> <span class="p">-BeLike</span> <span class="s">&#39;12*&#39;</span>
+                }
+                <span class="k">AllOf</span> {
+                    <span class="k">Field</span> <span class="s">&#39;Microsoft.Compute/imagePublisher&#39;</span> | <span class="k">Must</span> <span class="p">-Be</span> <span class="s">&#39;microsoft-dsvm&#39;</span>
+                    <span class="k">Field</span> <span class="s">&#39;Microsoft.Compute/imageOffer&#39;</span> | <span class="k">Must</span> <span class="p">-BeIn</span> @(<span class="s">&#39;linux-data-science-vm-ubuntu&#39;</span>, <span class="s">&#39;azureml&#39;</span>, <span class="s">&#39;ubuntu-hpc&#39;</span>, <span class="s">&#39;ubuntu-1804&#39;</span>)
+                }
+                <span class="k">AllOf</span> {
+                    <span class="k">Field</span> <span class="s">&#39;Microsoft.Compute/imagePublisher&#39;</span> | <span class="k">Must</span> <span class="p">-Be</span> <span class="s">&#39;cloudera&#39;</span>
+                    <span class="k">Field</span> <span class="s">&#39;Microsoft.Compute/imageOffer&#39;</span> | <span class="k">Must</span> <span class="p">-Be</span> <span class="s">&#39;cloudera-centos-os&#39;</span>
+                    <span class="k">Field</span> <span class="s">&#39;Microsoft.Compute/imageSKU&#39;</span> | <span class="k">Must</span> <span class="p">-Not</span> <span class="p">-BeLike</span> <span class="s">&#39;6*&#39;</span>
+                }
+                <span class="k">AllOf</span> {
+                    <span class="k">Field</span> <span class="s">&#39;Microsoft.Compute/imagePublisher&#39;</span> | <span class="k">Must</span> <span class="p">-Be</span> <span class="s">&#39;cloudera&#39;</span>
+                    <span class="k">Field</span> <span class="s">&#39;Microsoft.Compute/imageOffer&#39;</span> | <span class="k">Must</span> <span class="p">-Be</span> <span class="s">&#39;cloudera-altus-centos-os&#39;</span>
+                }
+                <span class="k">AllOf</span> {
+                    <span class="k">Field</span> <span class="s">&#39;Microsoft.Compute/imagePublisher&#39;</span> | <span class="k">Must</span> <span class="p">-Be</span> <span class="s">&#39;microsoft-ads&#39;</span>
+                    <span class="k">Field</span> <span class="s">&#39;Microsoft.Compute/imageOffer&#39;</span> | <span class="k">Must</span> <span class="p">-BeLike</span> <span class="s">&#39;linux*&#39;</span>
+                }
+                <span class="k">AllOf</span> {
+                    <span class="k">AnyOf</span> {
+                        <span class="k">Field</span> osProfile.linuxConfiguration | <span class="k">Must</span> <span class="p">-Exist</span>
+                        <span class="k">Field</span> storageProfile.osDisk.osType | <span class="k">Must</span> <span class="p">-BeLike</span> <span class="s">&#39;Linux*&#39;</span>
+                    }
+                    <span class="k">AnyOf</span> {
+                        <span class="k">Field</span> <span class="s">&#39;Microsoft.Compute/imagePublisher&#39;</span> | <span class="k">Must</span> <span class="p">-Not</span> <span class="p">-Exist</span>
+                        <span class="k">Field</span> <span class="s">&#39;Microsoft.Compute/imagePublisher&#39;</span> | <span class="k">Must</span> <span class="p">-Not</span> <span class="p">-BeIn</span> @(<span class="s">&#39;OpenLogic&#39;</span>, <span class="s">&#39;RedHat&#39;</span>, <span class="s">&#39;credativ&#39;</span>, <span class="s">&#39;Suse&#39;</span>, <span class="s">&#39;Canonical&#39;</span>, <span class="s">&#39;microsoft-dsvm&#39;</span>, <span class="s">&#39;cloudera&#39;</span>, <span class="s">&#39;microsoft-ads&#39;</span>, <span class="s">&#39;center-for-internet-security-inc&#39;</span>, <span class="s">&#39;Oracle&#39;</span>, <span class="s">&#39;AzureDatabricks&#39;</span>, <span class="s">&#39;azureopenshift&#39;</span>)
+                    }
+                }
+            }
+        }
+    }
+
+    <span class="k">Resource</span> <span class="s">&#39;Microsoft.HybridCompute/machines&#39;</span> {
+
+        <span class="k">When</span> {
+            <span class="k">Field</span> <span class="s">&#39;Microsoft.HybridCompute/imageOffer&#39;</span> | <span class="k">Must</span> <span class="p">-BeLike</span> <span class="s">&#39;linux*&#39;</span>
+        }
+    }
+
+    <span class="k">DeployIfNotExists</span> <span class="s">&#39;Microsoft.GuestConfiguration/guestConfigurationAssignments&#39;</span> <span class="p">-Role</span> <span class="s">&#39;Contributor&#39;</span> <span class="p">-Name</span> <span class="s">&#39;installed_application_linux&#39;</span> {
+        <span class="k">Require</span> <span class="s">&#39;parameterHash is as required&#39;</span> {
+            <span class="k">Field</span> parameterHash | <span class="k">Must</span> <span class="p">-Be</span> (<span class="k">Arm</span> <span class="s">&#39;[base64(concat(&#39;&#39;[ChefInSpec]InstalledApplicationLinuxResource1;AttributesYmlContent&#39;&#39;, &#39;&#39;=&#39;&#39;, concat(&#39;&#39;packages: [&#39;&#39;, replace(parameters(&#39;&#39;ApplicationName&#39;&#39;), &#39;&#39;;&#39;&#39;, &#39;&#39;,&#39;&#39;), &#39;&#39;]&#39;&#39;)))]&#39;</span>)
+        }
+        <span class="k">Deployment</span> <span class="p">-TemplateFile</span> <span class="s">&#39;./templates/4d1c04de-2172-403f-901b-90608c35c721.json&#39;</span> <span class="p">-Parameters</span> ([ordered]@{
+                vmName            = (<span class="k">Arm</span> <span class="s">&#39;[field(&#39;&#39;name&#39;&#39;)]&#39;</span>)
+                location          = (<span class="k">Arm</span> <span class="s">&#39;[field(&#39;&#39;location&#39;&#39;)]&#39;</span>)
+                type              = (<span class="k">Arm</span> <span class="s">&#39;[field(&#39;&#39;type&#39;&#39;)]&#39;</span>)
+                configurationName = <span class="s">&#39;installed_application_linux&#39;</span>
+                ApplicationName   = (<span class="k">Param</span> ApplicationName)
+            })
+    }
+}</code></pre></div>
 </div>
-<p class="source">Source: <a href="https://github.com/Azure/azure-policy/blob/ef6a0f9af504ba0a6171aa4199a0d60065595675/built-in-policies/policyDefinitions/Guest%20Configuration/InstalledApplicationLinux_DINE.json">built-in-policies/policyDefinitions/Guest Configuration/InstalledApplicationLinux_DINE.json</a> in Azure/azure-policy, under the <a href="../../notices/">MIT licence</a>.</p>
+<p>Its deployment templates are written beside it:</p><ul><li><code>templates/4d1c04de-2172-403f-901b-90608c35c721.json</code></li></ul>
+<p class="source">Source: <a href="https://github.com/Azure/azure-policy/blob/f00a11fea9d0ed9db48f9eed7d1fa04ff7a9810e/built-in-policies/policyDefinitions/Guest%20Configuration/InstalledApplicationLinux_DINE.json">built-in-policies/policyDefinitions/Guest Configuration/InstalledApplicationLinux_DINE.json</a> in Azure/azure-policy, under the <a href="../../notices/">MIT licence</a>.</p>
 
 </main>
 <footer>
   <div class="wrap">
-    <span>Converted by Bylaw 0.11.0-beta from Azure built-in policies at <a href="https://github.com/Azure/azure-policy/tree/ef6a0f9af504ba0a6171aa4199a0d60065595675">ef6a0f9</a>.</span>
+    <span>Converted by Bylaw 0.12.0-beta from Azure built-in policies at <a href="https://github.com/Azure/azure-policy/tree/f00a11fea9d0ed9db48f9eed7d1fa04ff7a9810e">f00a11f</a>.</span>
     <span><a href="../../notices/">Notices</a> · Bylaw is free and open source under the MIT licence.</span>
   </div>
 </footer>

@@ -217,7 +217,7 @@
   },
   <span class="y">&quot;type&quot;</span>: <span class="s">&quot;Microsoft.Authorization/policyDefinitions&quot;</span>
 }</code></pre></div>
-<div class="panel"><div class="label"><strong>Bylaw</strong><span>Deploy-Private-DNS-Generic.bylaw.ps1 &middot; 81 lines</span></div><pre><code># Converted from Deploy-Private-DNS-Generic.alz_policy_definition.json by ConvertTo-Bylaw.
+<div class="panel"><div class="label"><strong>Bylaw</strong><span>Deploy-Private-DNS-Generic.bylaw.ps1 &middot; 77 lines</span></div><pre><code># Converted from Deploy-Private-DNS-Generic.alz_policy_definition.json by ConvertTo-Bylaw.
 <span class="k">Policy</span> <span class="s">&#39;Deploy-Private-DNS-Generic&#39;</span> {
 
     <span class="k">Properties</span> @{
@@ -267,26 +267,22 @@
 
         <span class="k">When</span> {
             <span class="k">Field</span> location | <span class="k">Must</span> <span class="p">-Be</span> (<span class="k">Param</span> Location)
-        }
-
-        <span class="k">Require</span> <span class="s">&#39;privateLinkServiceConnections, privateLinkServiceId and groupIds are as required&#39;</span> {
-            <span class="k">Count</span> <span class="s">&#39;privateLinkServiceConnections[*]&#39;</span> <span class="p">-Where</span> {
-                <span class="k">Field</span> privateLinkServiceId | <span class="k">Must</span> <span class="p">-ContainText</span> (<span class="k">Param</span> ResourceType)
-                <span class="k">Field</span> groupIds | <span class="k">Must</span> <span class="p">-Exist</span>
-                <span class="k">Count</span> <span class="s">&#39;groupIds[*]&#39;</span> <span class="p">-Where</span> {
-                    <span class="k">Element</span> | <span class="k">Must</span> <span class="p">-Not</span> <span class="p">-Be</span> (<span class="k">Param</span> GroupId)
-                } | <span class="k">Must</span> <span class="p">-Be</span> <span class="l">0</span>
-            } | <span class="k">Must</span> <span class="p">-Be</span> <span class="l">0</span>
-        }
-
-        <span class="k">Require</span> <span class="s">&#39;manualPrivateLinkServiceConnections, privateLinkServiceId and groupIds are as required&#39;</span> {
-            <span class="k">Count</span> <span class="s">&#39;manualPrivateLinkServiceConnections[*]&#39;</span> <span class="p">-Where</span> {
-                <span class="k">Field</span> privateLinkServiceId | <span class="k">Must</span> <span class="p">-ContainText</span> (<span class="k">Param</span> ResourceType)
-                <span class="k">Field</span> groupIds | <span class="k">Must</span> <span class="p">-Exist</span>
-                <span class="k">Count</span> <span class="s">&#39;groupIds[*]&#39;</span> <span class="p">-Where</span> {
-                    <span class="k">Element</span> | <span class="k">Must</span> <span class="p">-Not</span> <span class="p">-Be</span> (<span class="k">Param</span> GroupId)
-                } | <span class="k">Must</span> <span class="p">-Be</span> <span class="l">0</span>
-            } | <span class="k">Must</span> <span class="p">-Be</span> <span class="l">0</span>
+            <span class="k">AnyOf</span> {
+                <span class="k">Count</span> <span class="s">&#39;privateLinkServiceConnections[*]&#39;</span> <span class="p">-Where</span> {
+                    <span class="k">Field</span> privateLinkServiceId | <span class="k">Must</span> <span class="p">-ContainText</span> (<span class="k">Param</span> ResourceType)
+                    <span class="k">Field</span> groupIds | <span class="k">Must</span> <span class="p">-Exist</span>
+                    <span class="k">Count</span> <span class="s">&#39;groupIds[*]&#39;</span> <span class="p">-Where</span> {
+                        <span class="k">Element</span> | <span class="k">Must</span> <span class="p">-Not</span> <span class="p">-Be</span> (<span class="k">Param</span> GroupId)
+                    } | <span class="k">Must</span> <span class="p">-Be</span> <span class="l">0</span>
+                } | <span class="k">Must</span> <span class="p">-BeGreaterOrEqual</span> <span class="l">1</span>
+                <span class="k">Count</span> <span class="s">&#39;manualPrivateLinkServiceConnections[*]&#39;</span> <span class="p">-Where</span> {
+                    <span class="k">Field</span> privateLinkServiceId | <span class="k">Must</span> <span class="p">-ContainText</span> (<span class="k">Param</span> ResourceType)
+                    <span class="k">Field</span> groupIds | <span class="k">Must</span> <span class="p">-Exist</span>
+                    <span class="k">Count</span> <span class="s">&#39;groupIds[*]&#39;</span> <span class="p">-Where</span> {
+                        <span class="k">Element</span> | <span class="k">Must</span> <span class="p">-Not</span> <span class="p">-Be</span> (<span class="k">Param</span> GroupId)
+                    } | <span class="k">Must</span> <span class="p">-Be</span> <span class="l">0</span>
+                } | <span class="k">Must</span> <span class="p">-BeGreaterOrEqual</span> <span class="l">1</span>
+            }
         }
     }
 
@@ -305,7 +301,7 @@
 </main>
 <footer>
   <div class="wrap">
-    <span>Converted by Bylaw 0.11.0-beta from Azure Landing Zones Library at <a href="https://github.com/Azure/Azure-Landing-Zones-Library/tree/3ac1ed6753a709b90b9c29b40262d60ae11d6bf3">3ac1ed6</a>.</span>
+    <span>Converted by Bylaw 0.12.0-beta from Azure Landing Zones Library at <a href="https://github.com/Azure/Azure-Landing-Zones-Library/tree/3ac1ed6753a709b90b9c29b40262d60ae11d6bf3">3ac1ed6</a>.</span>
     <span><a href="../../notices/">Notices</a> · Bylaw is free and open source under the MIT licence.</span>
   </div>
 </footer>

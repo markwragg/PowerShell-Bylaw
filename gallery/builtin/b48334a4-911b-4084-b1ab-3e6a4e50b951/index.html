@@ -98,7 +98,7 @@
   <span class="y">&quot;id&quot;</span>: <span class="s">&quot;/providers/Microsoft.Authorization/policyDefinitions/b48334a4-911b-4084-b1ab-3e6a4e50b951&quot;</span>,
   <span class="y">&quot;name&quot;</span>: <span class="s">&quot;b48334a4-911b-4084-b1ab-3e6a4e50b951&quot;</span>
 }</code></pre></div>
-<div class="panel"><div class="label"><strong>Bylaw</strong><span>b48334a4-911b-4084-b1ab-3e6a4e50b951.bylaw.ps1 &middot; 38 lines</span></div><pre><code># Converted from ASC_DisableWebSockets_ApiApp_Audit_Deprecated.json by ConvertTo-Bylaw.
+<div class="panel"><div class="label"><strong>Bylaw</strong><span>b48334a4-911b-4084-b1ab-3e6a4e50b951.bylaw.ps1 &middot; 37 lines</span></div><pre><code># Converted from ASC_DisableWebSockets_ApiApp_Audit_Deprecated.json by ConvertTo-Bylaw.
 <span class="k">Policy</span> <span class="s">&#39;b48334a4-911b-4084-b1ab-3e6a4e50b951&#39;</span> {
 
     <span class="k">Properties</span> @{
@@ -121,12 +121,11 @@
 
     <span class="k">Resource</span> <span class="s">&#39;microsoft.Web/sites&#39;</span> {
 
-        <span class="k">Require</span> <span class="s">&#39;kind is not api&#39;</span> {
-            <span class="k">Field</span> kind | <span class="k">Must</span> <span class="p">-Not</span> <span class="p">-Be</span> <span class="s">&#39;api&#39;</span> <span class="p">-IfPresent</span>
-        }
-
-        <span class="k">Require</span> <span class="s">&#39;kind is not apiApp&#39;</span> {
-            <span class="k">Field</span> kind | <span class="k">Must</span> <span class="p">-Not</span> <span class="p">-Be</span> <span class="s">&#39;apiApp&#39;</span> <span class="p">-IfPresent</span>
+        <span class="k">When</span> {
+            <span class="k">AnyOf</span> {
+                <span class="k">Field</span> kind | <span class="k">Must</span> <span class="p">-Be</span> <span class="s">&#39;api&#39;</span>
+                <span class="k">Field</span> kind | <span class="k">Must</span> <span class="p">-Be</span> <span class="s">&#39;apiApp&#39;</span>
+            }
         }
     }
 
@@ -137,12 +136,12 @@
     }
 }</code></pre></div>
 </div>
-<p class="source">Source: <a href="https://github.com/Azure/azure-policy/blob/ef6a0f9af504ba0a6171aa4199a0d60065595675/built-in-policies/policyDefinitions/Security%20Center/ASC_DisableWebSockets_ApiApp_Audit_Deprecated.json">built-in-policies/policyDefinitions/Security Center/ASC_DisableWebSockets_ApiApp_Audit_Deprecated.json</a> in Azure/azure-policy, under the <a href="../../notices/">MIT licence</a>.</p>
+<p class="source">Source: <a href="https://github.com/Azure/azure-policy/blob/f00a11fea9d0ed9db48f9eed7d1fa04ff7a9810e/built-in-policies/policyDefinitions/Security%20Center/ASC_DisableWebSockets_ApiApp_Audit_Deprecated.json">built-in-policies/policyDefinitions/Security Center/ASC_DisableWebSockets_ApiApp_Audit_Deprecated.json</a> in Azure/azure-policy, under the <a href="../../notices/">MIT licence</a>.</p>
 
 </main>
 <footer>
   <div class="wrap">
-    <span>Converted by Bylaw 0.11.0-beta from Azure built-in policies at <a href="https://github.com/Azure/azure-policy/tree/ef6a0f9af504ba0a6171aa4199a0d60065595675">ef6a0f9</a>.</span>
+    <span>Converted by Bylaw 0.12.0-beta from Azure built-in policies at <a href="https://github.com/Azure/azure-policy/tree/f00a11fea9d0ed9db48f9eed7d1fa04ff7a9810e">f00a11f</a>.</span>
     <span><a href="../../notices/">Notices</a> · Bylaw is free and open source under the MIT licence.</span>
   </div>
 </footer>

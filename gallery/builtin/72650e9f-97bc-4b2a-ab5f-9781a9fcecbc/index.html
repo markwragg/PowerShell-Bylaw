@@ -570,7 +570,7 @@
   <span class="y">&quot;id&quot;</span>: <span class="s">&quot;/providers/Microsoft.Authorization/policyDefinitions/72650e9f-97bc-4b2a-ab5f-9781a9fcecbc&quot;</span>,
   <span class="y">&quot;name&quot;</span>: <span class="s">&quot;72650e9f-97bc-4b2a-ab5f-9781a9fcecbc&quot;</span>
 }</code></pre></div>
-<div class="panel"><div class="label"><strong>Bylaw</strong><span>72650e9f-97bc-4b2a-ab5f-9781a9fcecbc.bylaw.ps1 &middot; 184 lines</span></div><pre><code># Converted from AzureWindowsBaseline_AINE.json by ConvertTo-Bylaw.
+<div class="panel"><div class="label"><strong>Bylaw</strong><span>72650e9f-97bc-4b2a-ab5f-9781a9fcecbc.bylaw.ps1 &middot; 177 lines</span></div><pre><code># Converted from AzureWindowsBaseline_AINE.json by ConvertTo-Bylaw.
 <span class="k">Policy</span> <span class="s">&#39;72650e9f-97bc-4b2a-ab5f-9781a9fcecbc&#39;</span> {
 
     <span class="k">Properties</span> @{
@@ -714,27 +714,20 @@
                 <span class="k">Param</span> ArcKind | <span class="k">Must</span> <span class="p">-Be</span> <span class="s">&#39;None&#39;</span>
                 <span class="k">Field</span> kind | <span class="k">Must</span> <span class="p">-Be</span> (<span class="k">Param</span> ArcKind)
             }
-        }
-
-        <span class="k">Require</span> <span class="s">&#39;Requirement 1&#39;</span> {
-            <span class="k">Arm</span> <span class="s">&#39;[length(parameters(&#39;&#39;tagFilter&#39;&#39;).tags)]&#39;</span> | <span class="k">Must</span> <span class="p">-Not</span> <span class="p">-Be</span> <span class="l">0</span>
-        }
-
-        <span class="k">Require</span> <span class="s">&#39;tags are as required&#39;</span> {
             <span class="k">AnyOf</span> {
-                <span class="k">Arm</span> <span class="s">&#39;[parameters(&#39;&#39;tagFilter&#39;&#39;).mode]&#39;</span> | <span class="k">Must</span> <span class="p">-Not</span> <span class="p">-Be</span> <span class="s">&#39;AnyTags&#39;</span>
-                <span class="k">Count</span> <span class="p">-Value</span> (<span class="k">Arm</span> <span class="s">&#39;[parameters(&#39;&#39;tagFilter&#39;&#39;).tags]&#39;</span>) <span class="p">-Name</span> tagItem <span class="p">-Where</span> {
-                    <span class="k">Arm</span> <span class="s">&#39;[if(contains(string(field(&#39;&#39;tags&#39;&#39;)), concat(&#39;&#39;&quot;&#39;&#39;, current(&#39;&#39;tagItem&#39;&#39;).name, &#39;&#39;&quot;:&quot;&#39;&#39;, current(&#39;&#39;tagItem&#39;&#39;).value, &#39;&#39;&quot;&#39;&#39;)), equals(substring(string(field(&#39;&#39;tags&#39;&#39;)), add(indexOf(string(field(&#39;&#39;tags&#39;&#39;)), concat(&#39;&#39;&quot;&#39;&#39;, current(&#39;&#39;tagItem&#39;&#39;).name, &#39;&#39;&quot;:&quot;&#39;&#39;)), add(length(current(&#39;&#39;tagItem&#39;&#39;).name), 4)), length(current(&#39;&#39;tagItem&#39;&#39;).value)), current(&#39;&#39;tagItem&#39;&#39;).value), false())]&#39;</span> | <span class="k">Must</span> <span class="p">-Be</span> $true
-                } | <span class="k">Must</span> <span class="p">-Be</span> <span class="l">0</span>
-            }
-        }
-
-        <span class="k">Require</span> <span class="s">&#39;tags are as required&#39;</span> {
-            <span class="k">AnyOf</span> {
-                <span class="k">Arm</span> <span class="s">&#39;[parameters(&#39;&#39;tagFilter&#39;&#39;).mode]&#39;</span> | <span class="k">Must</span> <span class="p">-Not</span> <span class="p">-Be</span> <span class="s">&#39;AllTags&#39;</span>
-                <span class="k">Count</span> <span class="p">-Value</span> (<span class="k">Arm</span> <span class="s">&#39;[parameters(&#39;&#39;tagFilter&#39;&#39;).tags]&#39;</span>) <span class="p">-Name</span> tagItem <span class="p">-Where</span> {
-                    <span class="k">Arm</span> <span class="s">&#39;[if(contains(string(field(&#39;&#39;tags&#39;&#39;)), concat(&#39;&#39;&quot;&#39;&#39;, current(&#39;&#39;tagItem&#39;&#39;).name, &#39;&#39;&quot;:&quot;&#39;&#39;, current(&#39;&#39;tagItem&#39;&#39;).value, &#39;&#39;&quot;&#39;&#39;)), equals(substring(string(field(&#39;&#39;tags&#39;&#39;)), add(indexOf(string(field(&#39;&#39;tags&#39;&#39;)), concat(&#39;&#39;&quot;&#39;&#39;, current(&#39;&#39;tagItem&#39;&#39;).name, &#39;&#39;&quot;:&quot;&#39;&#39;)), add(length(current(&#39;&#39;tagItem&#39;&#39;).name), 4)), length(current(&#39;&#39;tagItem&#39;&#39;).value)), current(&#39;&#39;tagItem&#39;&#39;).value), false())]&#39;</span> | <span class="k">Must</span> <span class="p">-Be</span> $true
-                } | <span class="k">Must</span> <span class="p">-Not</span> <span class="p">-Be</span> (<span class="k">Arm</span> <span class="s">&#39;[length(parameters(&#39;&#39;tagFilter&#39;&#39;).tags)]&#39;</span>)
+                <span class="k">Arm</span> <span class="s">&#39;[length(parameters(&#39;&#39;tagFilter&#39;&#39;).tags)]&#39;</span> | <span class="k">Must</span> <span class="p">-Be</span> <span class="l">0</span>
+                <span class="k">AllOf</span> {
+                    <span class="k">Arm</span> <span class="s">&#39;[parameters(&#39;&#39;tagFilter&#39;&#39;).mode]&#39;</span> | <span class="k">Must</span> <span class="p">-Be</span> <span class="s">&#39;AnyTags&#39;</span>
+                    <span class="k">Count</span> <span class="p">-Value</span> (<span class="k">Arm</span> <span class="s">&#39;[parameters(&#39;&#39;tagFilter&#39;&#39;).tags]&#39;</span>) <span class="p">-Name</span> tagItem <span class="p">-Where</span> {
+                        <span class="k">Arm</span> <span class="s">&#39;[if(contains(string(field(&#39;&#39;tags&#39;&#39;)), concat(&#39;&#39;&quot;&#39;&#39;, current(&#39;&#39;tagItem&#39;&#39;).name, &#39;&#39;&quot;:&quot;&#39;&#39;, current(&#39;&#39;tagItem&#39;&#39;).value, &#39;&#39;&quot;&#39;&#39;)), equals(substring(string(field(&#39;&#39;tags&#39;&#39;)), add(indexOf(string(field(&#39;&#39;tags&#39;&#39;)), concat(&#39;&#39;&quot;&#39;&#39;, current(&#39;&#39;tagItem&#39;&#39;).name, &#39;&#39;&quot;:&quot;&#39;&#39;)), add(length(current(&#39;&#39;tagItem&#39;&#39;).name), 4)), length(current(&#39;&#39;tagItem&#39;&#39;).value)), current(&#39;&#39;tagItem&#39;&#39;).value), false())]&#39;</span> | <span class="k">Must</span> <span class="p">-Be</span> $true
+                    } | <span class="k">Must</span> <span class="p">-BeGreaterThan</span> <span class="l">0</span>
+                }
+                <span class="k">AllOf</span> {
+                    <span class="k">Arm</span> <span class="s">&#39;[parameters(&#39;&#39;tagFilter&#39;&#39;).mode]&#39;</span> | <span class="k">Must</span> <span class="p">-Be</span> <span class="s">&#39;AllTags&#39;</span>
+                    <span class="k">Count</span> <span class="p">-Value</span> (<span class="k">Arm</span> <span class="s">&#39;[parameters(&#39;&#39;tagFilter&#39;&#39;).tags]&#39;</span>) <span class="p">-Name</span> tagItem <span class="p">-Where</span> {
+                        <span class="k">Arm</span> <span class="s">&#39;[if(contains(string(field(&#39;&#39;tags&#39;&#39;)), concat(&#39;&#39;&quot;&#39;&#39;, current(&#39;&#39;tagItem&#39;&#39;).name, &#39;&#39;&quot;:&quot;&#39;&#39;, current(&#39;&#39;tagItem&#39;&#39;).value, &#39;&#39;&quot;&#39;&#39;)), equals(substring(string(field(&#39;&#39;tags&#39;&#39;)), add(indexOf(string(field(&#39;&#39;tags&#39;&#39;)), concat(&#39;&#39;&quot;&#39;&#39;, current(&#39;&#39;tagItem&#39;&#39;).name, &#39;&#39;&quot;:&quot;&#39;&#39;)), add(length(current(&#39;&#39;tagItem&#39;&#39;).name), 4)), length(current(&#39;&#39;tagItem&#39;&#39;).value)), current(&#39;&#39;tagItem&#39;&#39;).value), false())]&#39;</span> | <span class="k">Must</span> <span class="p">-Be</span> $true
+                    } | <span class="k">Must</span> <span class="p">-Be</span> (<span class="k">Arm</span> <span class="s">&#39;[length(parameters(&#39;&#39;tagFilter&#39;&#39;).tags)]&#39;</span>)
+                }
             }
         }
     }
@@ -756,12 +749,12 @@
 }</code></pre></div>
 </div>
 <p>Its deployment templates are written beside it:</p><ul><li><code>templates/72650e9f-97bc-4b2a-ab5f-9781a9fcecbc.json</code></li></ul>
-<p class="source">Source: <a href="https://github.com/Azure/azure-policy/blob/ef6a0f9af504ba0a6171aa4199a0d60065595675/built-in-policies/policyDefinitions/Guest%20Configuration/AzureWindowsBaseline_AINE.json">built-in-policies/policyDefinitions/Guest Configuration/AzureWindowsBaseline_AINE.json</a> in Azure/azure-policy, under the <a href="../../notices/">MIT licence</a>.</p>
+<p class="source">Source: <a href="https://github.com/Azure/azure-policy/blob/f00a11fea9d0ed9db48f9eed7d1fa04ff7a9810e/built-in-policies/policyDefinitions/Guest%20Configuration/AzureWindowsBaseline_AINE.json">built-in-policies/policyDefinitions/Guest Configuration/AzureWindowsBaseline_AINE.json</a> in Azure/azure-policy, under the <a href="../../notices/">MIT licence</a>.</p>
 
 </main>
 <footer>
   <div class="wrap">
-    <span>Converted by Bylaw 0.11.0-beta from Azure built-in policies at <a href="https://github.com/Azure/azure-policy/tree/ef6a0f9af504ba0a6171aa4199a0d60065595675">ef6a0f9</a>.</span>
+    <span>Converted by Bylaw 0.12.0-beta from Azure built-in policies at <a href="https://github.com/Azure/azure-policy/tree/f00a11fea9d0ed9db48f9eed7d1fa04ff7a9810e">f00a11f</a>.</span>
     <span><a href="../../notices/">Notices</a> · Bylaw is free and open source under the MIT licence.</span>
   </div>
 </footer>

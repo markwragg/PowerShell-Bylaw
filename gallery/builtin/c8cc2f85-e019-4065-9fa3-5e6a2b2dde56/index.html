@@ -96,7 +96,7 @@
   <span class="y">&quot;id&quot;</span>: <span class="s">&quot;/providers/Microsoft.Authorization/policyDefinitions/c8cc2f85-e019-4065-9fa3-5e6a2b2dde56&quot;</span>,
   <span class="y">&quot;name&quot;</span>: <span class="s">&quot;c8cc2f85-e019-4065-9fa3-5e6a2b2dde56&quot;</span>
 }</code></pre></div>
-<div class="panel"><div class="label"><strong>Bylaw</strong><span>c8cc2f85-e019-4065-9fa3-5e6a2b2dde56.bylaw.ps1 &middot; 36 lines</span></div><pre><code># Converted from PrivateEndpoint_AINE.json by ConvertTo-Bylaw.
+<div class="panel"><div class="label"><strong>Bylaw</strong><span>c8cc2f85-e019-4065-9fa3-5e6a2b2dde56.bylaw.ps1 &middot; 35 lines</span></div><pre><code># Converted from PrivateEndpoint_AINE.json by ConvertTo-Bylaw.
 <span class="k">Policy</span> <span class="s">&#39;c8cc2f85-e019-4065-9fa3-5e6a2b2dde56&#39;</span> {
 
     <span class="k">Properties</span> @{
@@ -117,12 +117,11 @@
 
     <span class="k">Resource</span> <span class="s">&#39;Microsoft.HDInsight/clusters&#39;</span> {
 
-        <span class="k">Require</span> <span class="s">&#39;networkProperties.privateLink is not Enabled&#39;</span> {
-            <span class="k">Field</span> networkProperties.privateLink | <span class="k">Must</span> <span class="p">-Not</span> <span class="p">-Be</span> <span class="s">&#39;Enabled&#39;</span> <span class="p">-IfPresent</span>
-        }
-
-        <span class="k">Require</span> <span class="s">&#39;privateLinkConfigurations is as required&#39;</span> {
-            <span class="k">Count</span> <span class="s">&#39;privateLinkConfigurations[*]&#39;</span> | <span class="k">Must</span> <span class="p">-Be</span> <span class="l">0</span>
+        <span class="k">When</span> {
+            <span class="k">AnyOf</span> {
+                <span class="k">Field</span> networkProperties.privateLink | <span class="k">Must</span> <span class="p">-Be</span> <span class="s">&#39;Enabled&#39;</span>
+                <span class="k">Count</span> <span class="s">&#39;privateLinkConfigurations[*]&#39;</span> | <span class="k">Must</span> <span class="p">-BeGreaterOrEqual</span> <span class="l">1</span>
+            }
         }
     }
 
@@ -133,12 +132,12 @@
     }
 }</code></pre></div>
 </div>
-<p class="source">Source: <a href="https://github.com/Azure/azure-policy/blob/ef6a0f9af504ba0a6171aa4199a0d60065595675/built-in-policies/policyDefinitions/HDInsight/PrivateEndpoint_AINE.json">built-in-policies/policyDefinitions/HDInsight/PrivateEndpoint_AINE.json</a> in Azure/azure-policy, under the <a href="../../notices/">MIT licence</a>.</p>
+<p class="source">Source: <a href="https://github.com/Azure/azure-policy/blob/f00a11fea9d0ed9db48f9eed7d1fa04ff7a9810e/built-in-policies/policyDefinitions/HDInsight/PrivateEndpoint_AINE.json">built-in-policies/policyDefinitions/HDInsight/PrivateEndpoint_AINE.json</a> in Azure/azure-policy, under the <a href="../../notices/">MIT licence</a>.</p>
 
 </main>
 <footer>
   <div class="wrap">
-    <span>Converted by Bylaw 0.11.0-beta from Azure built-in policies at <a href="https://github.com/Azure/azure-policy/tree/ef6a0f9af504ba0a6171aa4199a0d60065595675">ef6a0f9</a>.</span>
+    <span>Converted by Bylaw 0.12.0-beta from Azure built-in policies at <a href="https://github.com/Azure/azure-policy/tree/f00a11fea9d0ed9db48f9eed7d1fa04ff7a9810e">f00a11f</a>.</span>
     <span><a href="../../notices/">Notices</a> · Bylaw is free and open source under the MIT licence.</span>
   </div>
 </footer>

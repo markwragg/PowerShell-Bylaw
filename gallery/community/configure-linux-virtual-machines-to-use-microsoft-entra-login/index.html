@@ -191,7 +191,7 @@
     }
   }
 }</code></pre></div>
-<div class="panel"><div class="label"><strong>Bylaw</strong><span>5fc585fc-9c50-471f-b19e-013cd1bca813.bylaw.ps1 &middot; 59 lines</span></div><pre><code># Converted from azurepolicy.json by ConvertTo-Bylaw.
+<div class="panel"><div class="label"><strong>Bylaw</strong><span>5fc585fc-9c50-471f-b19e-013cd1bca813.bylaw.ps1 &middot; 55 lines</span></div><pre><code># Converted from azurepolicy.json by ConvertTo-Bylaw.
 <span class="k">Policy</span> <span class="s">&#39;5fc585fc-9c50-471f-b19e-013cd1bca813&#39;</span> {
 
     <span class="k">Properties</span> @{
@@ -227,14 +227,10 @@
         <span class="k">When</span> {
             <span class="k">Field</span> storageProfile.osDisk.osType | <span class="k">Must</span> <span class="p">-Be</span> <span class="s">&#39;Linux&#39;</span>
             <span class="k">Field</span> identity.type | <span class="k">Must</span> <span class="p">-ContainText</span> <span class="s">&#39;SystemAssigned&#39;</span>
-        }
-
-        <span class="k">Require</span> <span class="s">&#39;Requirement 1&#39;</span> {
-            <span class="k">Param</span> MatchAllLinuxImages | <span class="k">Must</span> <span class="p">-Not</span> <span class="p">-Be</span> $true
-        }
-
-        <span class="k">Require</span> <span class="s">&#39;storageProfile.imageReference.publisher is not one of the SupportedImagePublishers parameter&#39;</span> {
-            <span class="k">Field</span> storageProfile.imageReference.publisher | <span class="k">Must</span> <span class="p">-Not</span> <span class="p">-BeIn</span> (<span class="k">Param</span> SupportedImagePublishers) <span class="p">-IfPresent</span>
+            <span class="k">AnyOf</span> {
+                <span class="k">Param</span> MatchAllLinuxImages | <span class="k">Must</span> <span class="p">-Be</span> $true
+                <span class="k">Field</span> storageProfile.imageReference.publisher | <span class="k">Must</span> <span class="p">-BeIn</span> (<span class="k">Param</span> SupportedImagePublishers)
+            }
         }
     }
 
@@ -257,7 +253,7 @@
 </main>
 <footer>
   <div class="wrap">
-    <span>Converted by Bylaw 0.11.0-beta from Azure Community Policy at <a href="https://github.com/Azure/Community-Policy/tree/ca750913f24f33a50e285a2a294e682ca4e1c679">ca75091</a>.</span>
+    <span>Converted by Bylaw 0.12.0-beta from Azure Community Policy at <a href="https://github.com/Azure/Community-Policy/tree/ca750913f24f33a50e285a2a294e682ca4e1c679">ca75091</a>.</span>
     <span><a href="../../notices/">Notices</a> · Bylaw is free and open source under the MIT licence.</span>
   </div>
 </footer>

@@ -211,7 +211,7 @@
 	<span class="y">&quot;type&quot;</span>: <span class="s">&quot;Microsoft.Authorization/policyDefinitions&quot;</span>,
 	<span class="y">&quot;name&quot;</span>: <span class="s">&quot;25c202a4-16b4-403f-82d4-0dba3e3e689a&quot;</span>
 }</code></pre></div>
-<div class="panel"><div class="label"><strong>Bylaw</strong><span>25c202a4-16b4-403f-82d4-0dba3e3e689a.bylaw.ps1 &middot; 79 lines</span></div><pre><code># Converted from azurepolicy.json by ConvertTo-Bylaw.
+<div class="panel"><div class="label"><strong>Bylaw</strong><span>25c202a4-16b4-403f-82d4-0dba3e3e689a.bylaw.ps1 &middot; 72 lines</span></div><pre><code># Converted from azurepolicy.json by ConvertTo-Bylaw.
 <span class="k">Policy</span> <span class="s">&#39;25c202a4-16b4-403f-82d4-0dba3e3e689a&#39;</span> {
 
     <span class="k">Properties</span> @{
@@ -257,20 +257,13 @@
 
     <span class="k">Resource</span> <span class="s">&#39;Microsoft.Compute/virtualMachines&#39;</span> {
 
-        <span class="k">Require</span> <span class="s">&#39;storageProfile.osDisk.osType does not contain Windows&#39;</span> {
-            <span class="k">Field</span> storageProfile.osDisk.osType | <span class="k">Must</span> <span class="p">-Not</span> <span class="p">-ContainText</span> <span class="s">&#39;Windows&#39;</span> <span class="p">-IfPresent</span>
-        }
-
-        <span class="k">Require</span> <span class="s">&#39;imageOffer does not contain Windows&#39;</span> {
-            <span class="k">Field</span> <span class="s">&#39;Microsoft.Compute/imageOffer&#39;</span> | <span class="k">Must</span> <span class="p">-Not</span> <span class="p">-ContainText</span> <span class="s">&#39;Windows&#39;</span> <span class="p">-IfPresent</span>
-        }
-
-        <span class="k">Require</span> <span class="s">&#39;imagePublisher does not contain microsoftsqlserver&#39;</span> {
-            <span class="k">Field</span> <span class="s">&#39;Microsoft.Compute/imagePublisher&#39;</span> | <span class="k">Must</span> <span class="p">-Not</span> <span class="p">-ContainText</span> <span class="s">&#39;microsoftsqlserver&#39;</span> <span class="p">-IfPresent</span>
-        }
-
-        <span class="k">Require</span> <span class="s">&#39;imagePublisher does not contain microsoftwindowsdesktop&#39;</span> {
-            <span class="k">Field</span> <span class="s">&#39;Microsoft.Compute/imagePublisher&#39;</span> | <span class="k">Must</span> <span class="p">-Not</span> <span class="p">-ContainText</span> <span class="s">&#39;microsoftwindowsdesktop&#39;</span> <span class="p">-IfPresent</span>
+        <span class="k">When</span> {
+            <span class="k">AnyOf</span> {
+                <span class="k">Field</span> storageProfile.osDisk.osType | <span class="k">Must</span> <span class="p">-ContainText</span> <span class="s">&#39;Windows&#39;</span>
+                <span class="k">Field</span> <span class="s">&#39;Microsoft.Compute/imageOffer&#39;</span> | <span class="k">Must</span> <span class="p">-ContainText</span> <span class="s">&#39;Windows&#39;</span>
+                <span class="k">Field</span> <span class="s">&#39;Microsoft.Compute/imagePublisher&#39;</span> | <span class="k">Must</span> <span class="p">-ContainText</span> <span class="s">&#39;microsoftsqlserver&#39;</span>
+                <span class="k">Field</span> <span class="s">&#39;Microsoft.Compute/imagePublisher&#39;</span> | <span class="k">Must</span> <span class="p">-ContainText</span> <span class="s">&#39;microsoftwindowsdesktop&#39;</span>
+            }
         }
     }
 
@@ -297,7 +290,7 @@
 </main>
 <footer>
   <div class="wrap">
-    <span>Converted by Bylaw 0.11.0-beta from Azure Community Policy at <a href="https://github.com/Azure/Community-Policy/tree/ca750913f24f33a50e285a2a294e682ca4e1c679">ca75091</a>.</span>
+    <span>Converted by Bylaw 0.12.0-beta from Azure Community Policy at <a href="https://github.com/Azure/Community-Policy/tree/ca750913f24f33a50e285a2a294e682ca4e1c679">ca75091</a>.</span>
     <span><a href="../../notices/">Notices</a> · Bylaw is free and open source under the MIT licence.</span>
   </div>
 </footer>

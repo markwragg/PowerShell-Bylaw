@@ -219,7 +219,7 @@
     }
   }
 }</code></pre></div>
-<div class="panel"><div class="label"><strong>Bylaw</strong><span>304dff40-5056-4cbb-986c-58dc7edc8ee3.bylaw.ps1 &middot; 71 lines</span></div><pre><code># Converted from azurepolicy.json by ConvertTo-Bylaw.
+<div class="panel"><div class="label"><strong>Bylaw</strong><span>304dff40-5056-4cbb-986c-58dc7edc8ee3.bylaw.ps1 &middot; 64 lines</span></div><pre><code># Converted from azurepolicy.json by ConvertTo-Bylaw.
 <span class="k">Policy</span> <span class="s">&#39;304dff40-5056-4cbb-986c-58dc7edc8ee3&#39;</span> {
 
     <span class="k">Properties</span> @{
@@ -249,31 +249,24 @@
         <span class="k">When</span> {
             <span class="k">Field</span> storageProfile.osDisk.osType | <span class="k">Must</span> <span class="p">-Be</span> <span class="s">&#39;Windows&#39;</span>
             <span class="k">Field</span> identity.type | <span class="k">Must</span> <span class="p">-ContainText</span> <span class="s">&#39;SystemAssigned&#39;</span>
-        }
-
-        <span class="k">Require</span> <span class="s">&#39;Requirement 1&#39;</span> {
-            <span class="k">Param</span> MatchAllWindowsImages | <span class="k">Must</span> <span class="p">-Not</span> <span class="p">-Be</span> $true
-        }
-
-        <span class="k">Require</span> <span class="s">&#39;storageProfile.imageReference.publisher, storageProfile.imageReference.offer and storageProfile.imageReference.sku are as required&#39;</span> {
             <span class="k">AnyOf</span> {
-                <span class="k">Field</span> storageProfile.imageReference.publisher | <span class="k">Must</span> <span class="p">-Not</span> <span class="p">-Be</span> <span class="s">&#39;MicrosoftWindowsServer&#39;</span> <span class="p">-IfPresent</span>
-                <span class="k">Field</span> storageProfile.imageReference.offer | <span class="k">Must</span> <span class="p">-Not</span> <span class="p">-Be</span> <span class="s">&#39;WindowsServer&#39;</span> <span class="p">-IfPresent</span>
-                <span class="k">Field</span> storageProfile.imageReference.sku | <span class="k">Must</span> <span class="p">-ContainText</span> <span class="s">&#39;core&#39;</span>
+                <span class="k">Param</span> MatchAllWindowsImages | <span class="k">Must</span> <span class="p">-Be</span> $true
                 <span class="k">AllOf</span> {
-                    <span class="k">Field</span> storageProfile.imageReference.sku | <span class="k">Must</span> <span class="p">-Not</span> <span class="p">-BeLike</span> <span class="s">&#39;2022-*&#39;</span> <span class="p">-IfPresent</span>
-                    <span class="k">Field</span> storageProfile.imageReference.sku | <span class="k">Must</span> <span class="p">-Not</span> <span class="p">-BeLike</span> <span class="s">&#39;2025-*&#39;</span> <span class="p">-IfPresent</span>
+                    <span class="k">Field</span> storageProfile.imageReference.publisher | <span class="k">Must</span> <span class="p">-Be</span> <span class="s">&#39;MicrosoftWindowsServer&#39;</span>
+                    <span class="k">Field</span> storageProfile.imageReference.offer | <span class="k">Must</span> <span class="p">-Be</span> <span class="s">&#39;WindowsServer&#39;</span>
+                    <span class="k">Field</span> storageProfile.imageReference.sku | <span class="k">Must</span> <span class="p">-Not</span> <span class="p">-ContainText</span> <span class="s">&#39;core&#39;</span>
+                    <span class="k">AnyOf</span> {
+                        <span class="k">Field</span> storageProfile.imageReference.sku | <span class="k">Must</span> <span class="p">-BeLike</span> <span class="s">&#39;2022-*&#39;</span>
+                        <span class="k">Field</span> storageProfile.imageReference.sku | <span class="k">Must</span> <span class="p">-BeLike</span> <span class="s">&#39;2025-*&#39;</span>
+                    }
                 }
-            }
-        }
-
-        <span class="k">Require</span> <span class="s">&#39;storageProfile.imageReference.publisher and storageProfile.imageReference.sku are as required&#39;</span> {
-            <span class="k">AnyOf</span> {
-                <span class="k">Field</span> storageProfile.imageReference.publisher | <span class="k">Must</span> <span class="p">-Not</span> <span class="p">-Be</span> <span class="s">&#39;MicrosoftWindowsDesktop&#39;</span> <span class="p">-IfPresent</span>
-                <span class="k">Field</span> storageProfile.imageReference.sku | <span class="k">Must</span> <span class="p">-Not</span> <span class="p">-BeLike</span> <span class="s">&#39;win11-*&#39;</span> <span class="p">-IfPresent</span>
-                <span class="k">Field</span> storageProfile.imageReference.sku | <span class="k">Must</span> <span class="p">-BeLike</span> <span class="s">&#39;win11-21h2*&#39;</span>
-                <span class="k">Field</span> storageProfile.imageReference.sku | <span class="k">Must</span> <span class="p">-BeLike</span> <span class="s">&#39;win11-22h2*&#39;</span>
-                <span class="k">Field</span> storageProfile.imageReference.sku | <span class="k">Must</span> <span class="p">-BeLike</span> <span class="s">&#39;win11-23h2*&#39;</span>
+                <span class="k">AllOf</span> {
+                    <span class="k">Field</span> storageProfile.imageReference.publisher | <span class="k">Must</span> <span class="p">-Be</span> <span class="s">&#39;MicrosoftWindowsDesktop&#39;</span>
+                    <span class="k">Field</span> storageProfile.imageReference.sku | <span class="k">Must</span> <span class="p">-BeLike</span> <span class="s">&#39;win11-*&#39;</span>
+                    <span class="k">Field</span> storageProfile.imageReference.sku | <span class="k">Must</span> <span class="p">-Not</span> <span class="p">-BeLike</span> <span class="s">&#39;win11-21h2*&#39;</span>
+                    <span class="k">Field</span> storageProfile.imageReference.sku | <span class="k">Must</span> <span class="p">-Not</span> <span class="p">-BeLike</span> <span class="s">&#39;win11-22h2*&#39;</span>
+                    <span class="k">Field</span> storageProfile.imageReference.sku | <span class="k">Must</span> <span class="p">-Not</span> <span class="p">-BeLike</span> <span class="s">&#39;win11-23h2*&#39;</span>
+                }
             }
         }
     }
@@ -297,7 +290,7 @@
 </main>
 <footer>
   <div class="wrap">
-    <span>Converted by Bylaw 0.11.0-beta from Azure Community Policy at <a href="https://github.com/Azure/Community-Policy/tree/ca750913f24f33a50e285a2a294e682ca4e1c679">ca75091</a>.</span>
+    <span>Converted by Bylaw 0.12.0-beta from Azure Community Policy at <a href="https://github.com/Azure/Community-Policy/tree/ca750913f24f33a50e285a2a294e682ca4e1c679">ca75091</a>.</span>
     <span><a href="../../notices/">Notices</a> · Bylaw is free and open source under the MIT licence.</span>
   </div>
 </footer>

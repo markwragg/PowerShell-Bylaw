@@ -545,7 +545,7 @@
   <span class="y">&quot;id&quot;</span>: <span class="s">&quot;/providers/Microsoft.Authorization/policyDefinitions/27ac9ca0-9bc7-4f82-be36-a9023a132e01&quot;</span>,
   <span class="y">&quot;name&quot;</span>: <span class="s">&quot;27ac9ca0-9bc7-4f82-be36-a9023a132e01&quot;</span>
 }</code></pre></div>
-<div class="panel"><div class="label"><strong>Bylaw</strong><span>27ac9ca0-9bc7-4f82-be36-a9023a132e01.bylaw.ps1 &middot; 224 lines</span></div><pre><code># Converted from MDC_All_Plans_Batch_DINE.json by ConvertTo-Bylaw.
+<div class="panel"><div class="label"><strong>Bylaw</strong><span>27ac9ca0-9bc7-4f82-be36-a9023a132e01.bylaw.ps1 &middot; 190 lines</span></div><pre><code># Converted from MDC_All_Plans_Batch_DINE.json by ConvertTo-Bylaw.
 <span class="k">Policy</span> <span class="s">&#39;27ac9ca0-9bc7-4f82-be36-a9023a132e01&#39;</span> {
 
     <span class="k">Properties</span> @{
@@ -644,56 +644,22 @@
 
     <span class="k">Resource</span> <span class="s">&#39;Microsoft.Resources/subscriptions&#39;</span> {
 
-        <span class="k">Require</span> <span class="s">&#39;Requirement 1&#39;</span> {
-            <span class="k">Param</span> EnableCloudPosture | <span class="k">Must</span> <span class="p">-Not</span> <span class="p">-Be</span> $true
-        }
-
-        <span class="k">Require</span> <span class="s">&#39;Requirement 2&#39;</span> {
-            <span class="k">Param</span> EnableContainers | <span class="k">Must</span> <span class="p">-Not</span> <span class="p">-Be</span> $true
-        }
-
-        <span class="k">Require</span> <span class="s">&#39;Requirement 3&#39;</span> {
-            <span class="k">Param</span> EnableAi | <span class="k">Must</span> <span class="p">-Not</span> <span class="p">-Be</span> $true
-        }
-
-        <span class="k">Require</span> <span class="s">&#39;Requirement 4&#39;</span> {
-            <span class="k">Param</span> EnableStorageAccounts | <span class="k">Must</span> <span class="p">-Not</span> <span class="p">-Be</span> $true
-        }
-
-        <span class="k">Require</span> <span class="s">&#39;Requirement 5&#39;</span> {
-            <span class="k">Param</span> EnableVirtualMachines | <span class="k">Must</span> <span class="p">-Not</span> <span class="p">-Be</span> $true
-        }
-
-        <span class="k">Require</span> <span class="s">&#39;Requirement 6&#39;</span> {
-            <span class="k">Param</span> EnableSqlServerVirtualMachines | <span class="k">Must</span> <span class="p">-Not</span> <span class="p">-Be</span> $true
-        }
-
-        <span class="k">Require</span> <span class="s">&#39;Requirement 7&#39;</span> {
-            <span class="k">Param</span> EnableAppServices | <span class="k">Must</span> <span class="p">-Not</span> <span class="p">-Be</span> $true
-        }
-
-        <span class="k">Require</span> <span class="s">&#39;Requirement 8&#39;</span> {
-            <span class="k">Param</span> EnableSqlServers | <span class="k">Must</span> <span class="p">-Not</span> <span class="p">-Be</span> $true
-        }
-
-        <span class="k">Require</span> <span class="s">&#39;Requirement 9&#39;</span> {
-            <span class="k">Param</span> EnableKeyVaults | <span class="k">Must</span> <span class="p">-Not</span> <span class="p">-Be</span> $true
-        }
-
-        <span class="k">Require</span> <span class="s">&#39;Requirement 10&#39;</span> {
-            <span class="k">Param</span> EnableArm | <span class="k">Must</span> <span class="p">-Not</span> <span class="p">-Be</span> $true
-        }
-
-        <span class="k">Require</span> <span class="s">&#39;Requirement 11&#39;</span> {
-            <span class="k">Param</span> EnableOpenSourceRelationalDatabases | <span class="k">Must</span> <span class="p">-Not</span> <span class="p">-Be</span> $true
-        }
-
-        <span class="k">Require</span> <span class="s">&#39;Requirement 12&#39;</span> {
-            <span class="k">Param</span> EnableCosmosDbs | <span class="k">Must</span> <span class="p">-Not</span> <span class="p">-Be</span> $true
-        }
-
-        <span class="k">Require</span> <span class="s">&#39;Requirement 13&#39;</span> {
-            <span class="k">Param</span> EnableApi | <span class="k">Must</span> <span class="p">-Not</span> <span class="p">-Be</span> $true
+        <span class="k">When</span> {
+            <span class="k">AnyOf</span> {
+                <span class="k">Param</span> EnableCloudPosture | <span class="k">Must</span> <span class="p">-Be</span> $true
+                <span class="k">Param</span> EnableContainers | <span class="k">Must</span> <span class="p">-Be</span> $true
+                <span class="k">Param</span> EnableAi | <span class="k">Must</span> <span class="p">-Be</span> $true
+                <span class="k">Param</span> EnableStorageAccounts | <span class="k">Must</span> <span class="p">-Be</span> $true
+                <span class="k">Param</span> EnableVirtualMachines | <span class="k">Must</span> <span class="p">-Be</span> $true
+                <span class="k">Param</span> EnableSqlServerVirtualMachines | <span class="k">Must</span> <span class="p">-Be</span> $true
+                <span class="k">Param</span> EnableAppServices | <span class="k">Must</span> <span class="p">-Be</span> $true
+                <span class="k">Param</span> EnableSqlServers | <span class="k">Must</span> <span class="p">-Be</span> $true
+                <span class="k">Param</span> EnableKeyVaults | <span class="k">Must</span> <span class="p">-Be</span> $true
+                <span class="k">Param</span> EnableArm | <span class="k">Must</span> <span class="p">-Be</span> $true
+                <span class="k">Param</span> EnableOpenSourceRelationalDatabases | <span class="k">Must</span> <span class="p">-Be</span> $true
+                <span class="k">Param</span> EnableCosmosDbs | <span class="k">Must</span> <span class="p">-Be</span> $true
+                <span class="k">Param</span> EnableApi | <span class="k">Must</span> <span class="p">-Be</span> $true
+            }
         }
     }
 
@@ -771,12 +737,12 @@
 }</code></pre></div>
 </div>
 <p>Its deployment templates are written beside it:</p><ul><li><code>templates/27ac9ca0-9bc7-4f82-be36-a9023a132e01.json</code></li></ul>
-<p class="source">Source: <a href="https://github.com/Azure/azure-policy/blob/ef6a0f9af504ba0a6171aa4199a0d60065595675/built-in-policies/policyDefinitions/Security%20Center/MDC_All_Plans_Batch_DINE.json">built-in-policies/policyDefinitions/Security Center/MDC_All_Plans_Batch_DINE.json</a> in Azure/azure-policy, under the <a href="../../notices/">MIT licence</a>.</p>
+<p class="source">Source: <a href="https://github.com/Azure/azure-policy/blob/f00a11fea9d0ed9db48f9eed7d1fa04ff7a9810e/built-in-policies/policyDefinitions/Security%20Center/MDC_All_Plans_Batch_DINE.json">built-in-policies/policyDefinitions/Security Center/MDC_All_Plans_Batch_DINE.json</a> in Azure/azure-policy, under the <a href="../../notices/">MIT licence</a>.</p>
 
 </main>
 <footer>
   <div class="wrap">
-    <span>Converted by Bylaw 0.11.0-beta from Azure built-in policies at <a href="https://github.com/Azure/azure-policy/tree/ef6a0f9af504ba0a6171aa4199a0d60065595675">ef6a0f9</a>.</span>
+    <span>Converted by Bylaw 0.12.0-beta from Azure built-in policies at <a href="https://github.com/Azure/azure-policy/tree/f00a11fea9d0ed9db48f9eed7d1fa04ff7a9810e">f00a11f</a>.</span>
     <span><a href="../../notices/">Notices</a> · Bylaw is free and open source under the MIT licence.</span>
   </div>
 </footer>
