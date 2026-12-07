@@ -1,0 +1,155 @@
+// The extension's PowerShell session: powershell/server.ps1, started once, which imports Bylaw and
+// answers each check with Test-Bylaw's diagnostics (ADR-0061). Nothing here depends on VS Code, so
+// it can be tested in Node against the module in the same commit.
+
+import { ChildProcessWithoutNullStreams, spawn } from 'child_process';
+import * as readline from 'readline';
+import { BylawDiagnostic } from './diagnostics';
+
+export interface SessionOptions {
+    /** pwsh, or a path to it. */
+    powerShellPath: string;
+    /** powershell/server.ps1. */
+    serverScript: string;
+    /** A module to import instead of the installed Bylaw, such as a repository's src/Bylaw.psd1. */
+    modulePath?: string;
+    /** Called with each line the session writes that isn't an answer, for the output channel. */
+    log?: (line: string) => void;
+}
+
+export interface CheckRequest {
+    paths: string[];
+    /** Leave out the checks that need the rest of the project (Test-Bylaw -Partial). */
+    partial: boolean;
+    /** Run only Bylaw's keywords (Test-Bylaw -Restricted), for files VS Code doesn't trust. */
+    restricted: boolean;
+}
+
+interface Pending {
+    resolve: (diagnostics: BylawDiagnostic[]) => void;
+    reject: (error: Error) => void;
+}
+
+const marker = 'BYLAW:';
+
+export class BylawSession {
+    private process: ChildProcessWithoutNullStreams | undefined;
+    private ready: Promise<string> | undefined;
+    private nextId = 1;
+    private readonly pending = new Map<number, Pending>();
+
+    constructor(private readonly options: SessionOptions) {}
+
+    /** Starts the session, if it isn't running, and resolves with Bylaw's version once it's ready. */
+    start(): Promise<string> {
+        if (this.ready) {
+            return this.ready;
+        }
+        const args = ['-NoLogo', '-NoProfile', '-NonInteractive', '-File', this.options.serverScript];
+        if (this.options.modulePath) {
+            args.push('-ModulePath', this.options.modulePath);
+        }
+        this.ready = new Promise<string>((resolve, reject) => {
+            let child: ChildProcessWithoutNullStreams;
+            try {
+                child = spawn(this.options.powerShellPath, args, { stdio: 'pipe', windowsHide: true });
+            } catch (error) {
+                this.ready = undefined;
+                reject(error as Error);
+                return;
+            }
+            this.process = child;
+            let started = false;
+            // A process's events count only while it is the session's: once dispose() has replaced
+            // it, its exit mustn't stop the new one.
+            const current = () => this.process === child;
+            child.on('error', (error) => {
+                if (current()) {
+                    this.stopped(new Error(`Couldn't start PowerShell (${this.options.powerShellPath}): ${error.message}`));
+                }
+                if (!started) {
+                    reject(error);
+                }
+            });
+            child.on('exit', (code) => {
+                const error = new Error(`The Bylaw PowerShell session ended (exit code ${code}).`);
+                if (current()) {
+                    this.stopped(error);
+                }
+                if (!started) {
+                    reject(error);
+                }
+            });
+            readline.createInterface({ input: child.stderr }).on('line', (line) => this.options.log?.(line));
+            readline.createInterface({ input: child.stdout }).on('line', (line) => {
+                if (!current()) {
+                    return;
+                }
+                if (!line.startsWith(marker)) {
+                    this.options.log?.(line);
+                    return;
+                }
+                let answer: { ready?: boolean; version?: string; error?: string; id?: number; diagnostics?: BylawDiagnostic[] };
+                try {
+                    answer = JSON.parse(line.substring(marker.length));
+                } catch {
+                    this.options.log?.(line);
+                    return;
+                }
+                if (answer.ready !== undefined) {
+                    started = true;
+                    if (answer.ready) {
+                        resolve(answer.version ?? '');
+                    } else {
+                        reject(new Error(answer.error ?? 'Bylaw could not be imported.'));
+                    }
+                    return;
+                }
+                const pending = answer.id === undefined ? undefined : this.pending.get(answer.id);
+                if (!pending || answer.id === undefined) {
+                    return;
+                }
+                this.pending.delete(answer.id);
+                if (answer.error !== undefined) {
+                    pending.reject(new Error(answer.error));
+                } else {
+                    pending.resolve(answer.diagnostics ?? []);
+                }
+            });
+        });
+        return this.ready;
+    }
+
+    /** Checks the paths with Test-Bylaw, starting the session first if it isn't running. */
+    async check(request: CheckRequest): Promise<BylawDiagnostic[]> {
+        await this.start();
+        const child = this.process;
+        if (!child) {
+            throw new Error('The Bylaw PowerShell session isn\'t running.');
+        }
+        const id = this.nextId++;
+        return new Promise<BylawDiagnostic[]>((resolve, reject) => {
+            this.pending.set(id, { resolve, reject });
+            child.stdin.write(JSON.stringify({ id, ...request }) + '\n');
+        });
+    }
+
+    /** Ends the session. The next check starts a new one. */
+    dispose(): void {
+        const child = this.process;
+        this.stopped(new Error('The Bylaw PowerShell session was stopped.'));
+        if (child && child.exitCode === null) {
+            child.stdin.end();
+            child.kill();
+        }
+    }
+
+    private stopped(error: Error): void {
+        this.process = undefined;
+        this.ready = undefined;
+        for (const pending of this.pending.values()) {
+            pending.reject(error);
+        }
+        this.pending.clear();
+    }
+}

@@ -2,20 +2,25 @@ name: VS Code extension
 
 # The VS Code extension in editors/vscode (ADR-0060). Its snippets are tested by the main CI, in
 # tests/Build/VsCodeSnippets.Tests.ps1, since they must hold for the module in the same commit.
-# This workflow packages the extension, which needs Node, only when the extension changes, and
-# publishes it to the Marketplace on a vscode-v<version> tag.
+# This workflow, which needs Node, tests and packages the extension when it changes, or when
+# Test-Bylaw, whose diagnostics it shows (ADR-0061), changes: its tests run its PowerShell session
+# against the module in the same commit. It publishes to the Marketplace on a vscode-v<version> tag.
 on:
   push:
     branches: [main]
     paths:
       - 'editors/vscode/**'
       - '.github/workflows/vscode.yml'
+      - 'src/Public/Test-Bylaw.ps1'
+      - 'src/Private/Compiler/BuildCheck.ps1'
     tags:
       - 'vscode-v*'
   pull_request:
     paths:
       - 'editors/vscode/**'
       - '.github/workflows/vscode.yml'
+      - 'src/Public/Test-Bylaw.ps1'
+      - 'src/Private/Compiler/BuildCheck.ps1'
   workflow_dispatch:
 
 permissions:
@@ -44,6 +49,13 @@ jobs:
           if ("vscode-v$version" -ne $env:GITHUB_REF_NAME) {
               throw "The tag is $env:GITHUB_REF_NAME, but package.json's version is $version."
           }
+
+      - name: Install the tools
+        run: npm ci
+
+      # Unit tests, and the PowerShell session against src/Bylaw.psd1. The runner has pwsh.
+      - name: Test
+        run: npm test
 
       - name: Package
         run: npx --yes @vscode/vsce@4 package --no-dependencies --out bylaw.vsix
