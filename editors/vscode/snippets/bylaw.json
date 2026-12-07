@@ -1,0 +1,292 @@
+{
+  "Policy": {
+    "prefix": "bylaw-policy",
+    "description": "A Bylaw policy: one resource type, a requirement, and an effect the assignment can choose.",
+    "body": [
+      "Policy '${1:${TM_FILENAME_BASE/\\.bylaw$//}}' {",
+      "",
+      "\tProperties @{",
+      "\t\tDisplayName = '${2:Storage accounts should disable public network access}'",
+      "\t\tDescription = '${3:Denies storage accounts that allow public network access.}'",
+      "\t\tCategory    = '${4:Storage}'",
+      "\t\tVersion     = '1.0.0'",
+      "\t\tMode        = '${5|Indexed,All|}'",
+      "\t}",
+      "",
+      "\tParameter Effect -AllowedValues Audit, Deny, Disabled -Default ${6|Deny,Audit|}",
+      "",
+      "\tResource '${7:Microsoft.Storage/storageAccounts}' {",
+      "\t\tRequire '${8:Public network access is disabled}' {",
+      "\t\t\tField ${9:publicNetworkAccess} | Must -Be '${10:Disabled}'$0",
+      "\t\t}",
+      "\t}",
+      "",
+      "\tEffect (Param Effect)",
+      "}"
+    ]
+  },
+  "Policy with AuditIfNotExists": {
+    "prefix": "bylaw-policy-auditifnotexists",
+    "description": "A Bylaw policy that audits a resource with no related resource that meets a requirement.",
+    "body": [
+      "Policy '${1:${TM_FILENAME_BASE/\\.bylaw$//}}' {",
+      "",
+      "\tProperties @{",
+      "\t\tDisplayName = '${2:Windows virtual machines should have the antimalware extension}'",
+      "\t\tCategory    = '${3:Compute}'",
+      "\t\tVersion     = '1.0.0'",
+      "\t\tMode        = 'Indexed'",
+      "\t}",
+      "",
+      "\tParameter Effect -AllowedValues AuditIfNotExists, Disabled -Default AuditIfNotExists",
+      "",
+      "\tResource '${4:Microsoft.Compute/virtualMachines}' {",
+      "\t\tWhen {",
+      "\t\t\tField ${5:storageProfile.osDisk.osType} | Must -Be '${6:Windows}'",
+      "\t\t}",
+      "\t}",
+      "",
+      "\tAuditIfNotExists '${7:Microsoft.Compute/virtualMachines/extensions}' -Effect (Param Effect) {",
+      "\t\tRequire '${8:The antimalware extension is installed}' {",
+      "\t\t\tField ${9:publisher} | Must -Be '${10:Microsoft.Azure.Security}'$0",
+      "\t\t}",
+      "\t}",
+      "}"
+    ]
+  },
+  "Policy with DeployIfNotExists": {
+    "prefix": "bylaw-policy-deployifnotexists",
+    "description": "A Bylaw policy that deploys a template when a related resource is missing.",
+    "body": [
+      "Policy '${1:${TM_FILENAME_BASE/\\.bylaw$//}}' {",
+      "",
+      "\tProperties @{",
+      "\t\tDisplayName = '${2:Key vaults should send logs to a Log Analytics workspace}'",
+      "\t\tCategory    = '${3:Key Vault}'",
+      "\t\tVersion     = '1.0.0'",
+      "\t\tMode        = 'Indexed'",
+      "\t}",
+      "",
+      "\tParameter Effect -AllowedValues DeployIfNotExists, AuditIfNotExists, Disabled -Default DeployIfNotExists",
+      "",
+      "\tResource '${4:Microsoft.KeyVault/vaults}'",
+      "",
+      "\tDeployIfNotExists '${5:Microsoft.Insights/diagnosticSettings}' -Role '${6:Contributor}' -Effect (Param Effect) {",
+      "\t\tRequire '${7:A diagnostic setting sends logs to a workspace}' {",
+      "\t\t\tField ${8:workspaceId} | Must -Exist",
+      "\t\t}",
+      "",
+      "\t\tDeployment -TemplateFile '${9:./templates/deploy.json}' -Parameters ([ordered]@{",
+      "\t\t\t\t${10:resourceName} = Arm \"[field('name')]\"",
+      "\t\t\t})",
+      "\t}",
+      "}"
+    ]
+  },
+  "Policy with Modify": {
+    "prefix": "bylaw-policy-modify",
+    "description": "A Bylaw policy that fixes a non-compliant resource: here, inheriting a tag from the resource group.",
+    "body": [
+      "Policy '${1:${TM_FILENAME_BASE/\\.bylaw$//}}' {",
+      "",
+      "\tProperties @{",
+      "\t\tDisplayName = '${2:Inherit a tag from the resource group if missing}'",
+      "\t\tCategory    = '${3:Tags}'",
+      "\t\tVersion     = '1.0.0'",
+      "\t\tMode        = 'Indexed'",
+      "\t}",
+      "",
+      "\tParameter ${4:TagName} -Type String -DisplayName '${5:Tag name}'",
+      "",
+      "\tResource * {",
+      "\t\tWhen {",
+      "\t\t\tResourceGroupTag (Param ${4}) | Must -Not -Be ''",
+      "\t\t}",
+      "\t\tRequire '${6:The resource has the tag}' {",
+      "\t\t\tTag (Param ${4}) | Must -Exist",
+      "\t\t}",
+      "\t}",
+      "",
+      "\tModify -Role '${7:Tag Contributor}' {",
+      "\t\tTag (Param ${4}) | Add (ResourceGroupTag (Param ${4}))",
+      "\t}",
+      "}"
+    ]
+  },
+  "Initiative": {
+    "prefix": "bylaw-initiative",
+    "description": "A Bylaw initiative: policies from this build by name, and built-ins by ID.",
+    "body": [
+      "Initiative '${1:${TM_FILENAME_BASE/\\.bylaw$//}}' {",
+      "",
+      "\tProperties @{",
+      "\t\tDisplayName = '${2:Storage baseline}'",
+      "\t\tCategory    = '${3:Storage}'",
+      "\t\tVersion     = '1.0.0'",
+      "\t}",
+      "",
+      "\tParameter Effect -AllowedValues Audit, Deny, Disabled -Default Audit",
+      "",
+      "\tPolicyDefinition -Id '${4:/providers/Microsoft.Authorization/policyDefinitions/34c877ad-507e-4c82-993e-3452a6e0ad3c}' -ReferenceId '${5:public-network-access}' -Parameters @{ effect = (Param Effect) }$0",
+      "}"
+    ]
+  },
+  "Properties": {
+    "prefix": "bylaw-properties",
+    "description": "A policy's or initiative's display name, description, category, version and mode.",
+    "body": [
+      "Properties @{",
+      "\tDisplayName = '${1:Display name}'",
+      "\tDescription = '${2:What the policy checks, and why.}'",
+      "\tCategory    = '${3:General}'",
+      "\tVersion     = '${4:1.0.0}'",
+      "\tMode        = '${5|Indexed,All|}'",
+      "}"
+    ]
+  },
+  "Parameter": {
+    "prefix": "bylaw-parameter",
+    "description": "A parameter the assignment sets. Use it with (Param Name).",
+    "body": [
+      "Parameter ${1:AllowedLocations} -Type ${2|Array,String,Object,Boolean,Integer,Float|} -DisplayName '${3:Allowed locations}'"
+    ]
+  },
+  "Effect parameter": {
+    "prefix": "bylaw-parameter-effect",
+    "description": "An effect the assignment can choose. Use it with Effect (Param Effect).",
+    "body": [
+      "Parameter Effect -AllowedValues ${1:Audit, Deny, Disabled} -Default ${2|Audit,Deny|}"
+    ]
+  },
+  "Resource": {
+    "prefix": "bylaw-resource",
+    "description": "The resource type a policy checks, with a requirement.",
+    "body": [
+      "Resource '${1:Microsoft.Storage/storageAccounts}' {",
+      "\tRequire '${2:Public network access is disabled}' {",
+      "\t\tField ${3:publicNetworkAccess} | Must -Be '${4:Disabled}'$0",
+      "\t}",
+      "}"
+    ]
+  },
+  "When": {
+    "prefix": "bylaw-when",
+    "description": "Which resources of the type the policy applies to.",
+    "body": [
+      "When {",
+      "\tField ${1:kind} | Must -Be '${2:StorageV2}'$0",
+      "}"
+    ]
+  },
+  "Require": {
+    "prefix": "bylaw-require",
+    "description": "What a compliant resource has. Every statement inside must hold.",
+    "body": [
+      "Require '${1:TLS 1.2 or later}' {",
+      "\tField ${2:minimumTlsVersion} | Must -Be '${3:TLS1_2}'$0",
+      "}"
+    ]
+  },
+  "Field": {
+    "prefix": "bylaw-field",
+    "description": "A field of the resource, tested with Must.",
+    "body": [
+      "Field ${1:publicNetworkAccess} | Must -Be '${2:Disabled}'"
+    ]
+  },
+  "Tag": {
+    "prefix": "bylaw-tag",
+    "description": "A tag of the resource, tested with Must.",
+    "body": [
+      "Tag ${1:CostCenter} | Must -Exist"
+    ]
+  },
+  "AnyOf": {
+    "prefix": "bylaw-anyof",
+    "description": "Alternatives: holds when one of the statements holds.",
+    "body": [
+      "AnyOf {",
+      "\tField ${1:publicNetworkAccess} | Must -Be '${2:Disabled}'",
+      "\tField ${3:networkAcls.defaultAction} | Must -Be '${4:Deny}'",
+      "}"
+    ]
+  },
+  "AllOf": {
+    "prefix": "bylaw-allof",
+    "description": "Inside AnyOf, one alternative made of several statements.",
+    "body": [
+      "AllOf {",
+      "\tField ${1:publicNetworkAccess} | Must -Be '${2:Enabled}'",
+      "\tField ${3:networkAcls.defaultAction} | Must -Be '${4:Deny}'",
+      "}"
+    ]
+  },
+  "Each": {
+    "prefix": "bylaw-each",
+    "description": "Every element of an array, or every element -Where picks, must meet the block.",
+    "body": [
+      "Each ${1:securityRules[*]} -Where {",
+      "\tField ${2:direction} | Must -Be '${3:Inbound}'",
+      "} {",
+      "\tField ${4:sourceAddressPrefix} | Must -Not -BeIn ${5:'*', 'Internet'}$0",
+      "}"
+    ]
+  },
+  "Count": {
+    "prefix": "bylaw-count",
+    "description": "How many elements of an array match, tested with Must.",
+    "body": [
+      "Count ${1:networkAcls.ipRules[*]} -Where {",
+      "\tField ${2:action} | Must -Be '${3:Allow}'",
+      "} | Must -BeLessOrEqual ${4:5}"
+    ]
+  },
+  "Caller": {
+    "prefix": "bylaw-caller",
+    "description": "A claim of the identity making the request, tested with Must. Only with Deny, Audit, DenyAction, AuditAction or Disabled.",
+    "body": [
+      "Caller ${1|AppId,ObjectId,Issuer,Type|} | Must -BeIn (Param ${2:AllowedClientApps})"
+    ]
+  },
+  "Effect": {
+    "prefix": "bylaw-effect",
+    "description": "The policy's effect: Audit, Deny or Disabled, or (Param Effect).",
+    "body": [
+      "Effect ${1|Deny,Audit,Disabled,(Param Effect)|}"
+    ]
+  },
+  "Modify": {
+    "prefix": "bylaw-modify",
+    "description": "Changes a resource that breaks the requirements. Needs a role that can make the change.",
+    "body": [
+      "Modify -Role '${1:Tag Contributor}' {",
+      "\tTag ${2:Environment} | AddOrReplace '${3:Production}'$0",
+      "}"
+    ]
+  },
+  "AuditIfNotExists": {
+    "prefix": "bylaw-auditifnotexists",
+    "description": "Audits a resource with no related resource that meets the requirements inside.",
+    "body": [
+      "AuditIfNotExists '${1:Microsoft.Compute/virtualMachines/extensions}' {",
+      "\tRequire '${2:The antimalware extension is installed}' {",
+      "\t\tField ${3:publisher} | Must -Be '${4:Microsoft.Azure.Security}'$0",
+      "\t}",
+      "}"
+    ]
+  },
+  "PolicyDefinition": {
+    "prefix": "bylaw-policydefinition",
+    "description": "An initiative member: a policy from this build by name, or any definition by -Id.",
+    "body": [
+      "PolicyDefinition -Id '${1:/providers/Microsoft.Authorization/policyDefinitions/404c3081-a854-4457-ae30-26a93ef643f9}' -ReferenceId '${2:secure-transfer}'"
+    ]
+  },
+  "DefinitionGroup": {
+    "prefix": "bylaw-definitiongroup",
+    "description": "A group of an initiative's members, such as a compliance control. Members join it with -Group.",
+    "body": [
+      "DefinitionGroup '${1:control-1}' -DisplayName '${2:Control 1}'"
+    ]
+  }
+}

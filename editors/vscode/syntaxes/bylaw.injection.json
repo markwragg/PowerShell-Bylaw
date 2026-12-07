@@ -1,0 +1,20 @@
+{
+  "scopeName": "bylaw.injection",
+  "injectionSelector": "L:source.powershell -string -comment",
+  "patterns": [
+    {
+      "include": "#keyword"
+    }
+  ],
+  "repository": {
+    "keyword": {
+      "comment": "A Bylaw keyword in command position: at the start of a line, or after |, {, ;, ( or =. Param only before a name, since Param ( starts a PowerShell param block. Not before - or a word character, so Add-Type isn't Add, nor before =, so a hashtable key isn't a keyword. tests/Build/VsCodeSnippets.Tests.ps1 checks the list is Bylaw's keywords.",
+      "match": "(?:^|(?<=[|{;(=]))\\s*(Param(?=\\s+[A-Za-z_])|Policy|Initiative|Properties|Parameter|Resource|When|Require|Each|AnyOf|AllOf|Field|Element|Tag|ResourceGroupTag|Must|Effect|Arm|Modify|AddOrReplace|Add|Remove|DenyAction|Manual|Append|AuditIfNotExists|DeployIfNotExists|Deployment|KeyVaultSecret|Count|Current|PolicyDefinition|DefinitionGroup|Condition|Kubernetes|AddToNetworkGroup|Caller)(?![\\w-])(?!\\s*=)",
+      "captures": {
+        "1": {
+          "name": "support.function.bylaw.powershell"
+        }
+      }
+    }
+  }
+}
