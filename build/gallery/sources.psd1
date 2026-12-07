@@ -20,12 +20,12 @@
             Name       = 'builtin'
             Title      = 'Azure built-in policies'
             Repository = 'Azure/azure-policy'
-            Commit     = 'ef6a0f9af504ba0a6171aa4199a0d60065595675'
+            Commit     = 'f00a11fea9d0ed9db48f9eed7d1fa04ff7a9810e'
             Folders    = @('built-in-policies/policyDefinitions', 'built-in-policies/policySetDefinitions')
             Layout     = 'Files'
             # Copies for Azure Government; the gallery shows the public cloud.
             Exclude    = @('/Azure Government/')
-            Url        = 'https://github.com/Azure/azure-policy/blob/ef6a0f9af504ba0a6171aa4199a0d60065595675/{path}'
+            Url        = 'https://github.com/Azure/azure-policy/blob/f00a11fea9d0ed9db48f9eed7d1fa04ff7a9810e/{path}'
         }
         @{
             Name       = 'community'
