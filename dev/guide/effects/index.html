@@ -1201,6 +1201,8 @@
       
         
       
+        
+      
     
     
     
@@ -1500,6 +1502,33 @@
     
   
   AuditIfNotExists
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../reference/Caller/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Caller
 
     
   </span>
@@ -4256,7 +4285,7 @@
     
   
   
-    <span class="md-status md-status--proposed" title="Proposed">
+    <span class="md-status md-status--accepted" title="Accepted">
     </span>
   
 
@@ -5036,15 +5065,17 @@ An assignment of a Modify policy needs a managed identity with the roles in <cod
 <li><strong><code>AuditAction</code></strong>: a DenyAction policy's effect parameter can allow it. It isn't in Learn's list of effects, but Azure accepts it: it lets the action through and records it in the activity log, rather than blocking it.</li>
 </ul>
 <h3 id="ip-filtering">IP filtering<a class="headerlink" href="#ip-filtering" title="Permanent link">&para;</a></h3>
-<p><code>requestContext().clientIpAddress</code>, <a href="https://learn.microsoft.com/azure/governance/policy/concepts/definition-structure-policy-rule#ip-filtering-policy-rule-examples-preview">in preview</a>, is the IP address of the client that sent the request. Test it with <code>ipRangeContains</code> in an <code>Arm</code> value:</p>
+<p><code>Caller IpAddress</code> is the IP address of the client that sent the request, <code>requestContext().clientIpAddress</code>, <a href="https://learn.microsoft.com/azure/governance/policy/concepts/definition-structure-policy-rule#ip-filtering-policy-rule-examples-preview">in preview</a>. Test it with <code>Must -BeInRange</code>, which compiles to <code>ipRangeContains</code>:</p>
 <div class="highlight"><pre><span></span><code><span class="n">Resource</span> <span class="s1">'Microsoft.Storage/storageAccounts'</span> <span class="p">{</span>
-    <span class="n">When</span> <span class="p">{</span>
-        <span class="n">Arm</span> <span class="s2">"[ipRangeContains(parameters('allowedIPAddressRange'), requestContext().clientIpAddress)]"</span> <span class="p">|</span> <span class="n">Must</span> <span class="n">-Be</span> <span class="nv">$false</span>
+    <span class="n">Require</span> <span class="s1">'Deleted only from an allowed IP range'</span> <span class="p">{</span>
+        <span class="n">Caller</span> <span class="n">IpAddress</span> <span class="p">|</span> <span class="n">Must</span> <span class="n">-BeInRange</span> <span class="p">(</span><span class="k">Param</span> <span class="n">AllowedIPAddressRange</span><span class="p">)</span>
     <span class="p">}</span>
 <span class="p">}</span>
 <span class="n">DenyAction</span> <span class="n">Delete</span>
 </code></pre></div>
-<p>Azure rejects a definition that uses it unless the effect is <code>Deny</code>, <code>DenyAction</code> or <code>AuditAction</code>, so any other effect is an error (BYL3054). An effect parameter may also allow <code>Disabled</code>. In EPAC output, the effect parameter generated for a literal <code>Effect Deny</code> allows <code>Deny</code> and <code>Disabled</code>, without <code>Audit</code>. <code>ipRangeContains</code> takes one range, so test an IPv4 range and an IPv6 range in separate conditions: mixing the two fails when the policy is evaluated.</p>
+<p><code>Require</code> says which requests are allowed, and the effect applies to the others. The same rule written as <code>When { Caller IpAddress | Must -Not -BeInRange ... }</code> compiles to the same JSON, but it reads backwards.</p>
+<p>A range is an address, a CIDR range such as <code>203.0.113.0/24</code>, or a start and end address, such as <code>192.168.0.1-192.168.0.9</code>. <code>-BeInRange</code> takes several, of either IP family: <code>Must -BeInRange '203.0.113.0/24', '2001:db8::/32'</code>. Testing an address against a range of the other family fails evaluation, which denies the request, so Bylaw tests each range you list only for clients of its family. It can't know a parameter's family, so a parameter holds one range, in a <code>String</code>, and is tested as written: use one parameter for IPv4 and one for IPv6, as Learn does.</p>
+<p>Azure rejects a definition that uses it unless the effect is <code>Deny</code>, <code>DenyAction</code> or <code>AuditAction</code>, so any other effect is an error (BYL3054). An effect parameter may also allow <code>Disabled</code>. In EPAC output, the effect parameter generated for a literal <code>Effect Deny</code> allows <code>Deny</code> and <code>Disabled</code>, without <code>Audit</code>. <code>ConvertTo-Bylaw</code> writes Learn's examples with <code>Caller IpAddress</code>.</p>
 <h2 id="kubernetes">Kubernetes<a class="headerlink" href="#kubernetes" title="Permanent link">&para;</a></h2>
 <p>A policy on what runs in AKS and Arc-enabled Kubernetes clusters has <code>Mode = 'Microsoft.Kubernetes.Data'</code>, and <code>Kubernetes</code> in place of <code>Effect</code>. Its rule is an <a href="https://open-policy-agent.github.io/gatekeeper/">OPA Gatekeeper</a> constraint template, or for <code>Mutate</code> a Gatekeeper mutation, and the policy says which clusters, and what in them, it applies to:</p>
 <div class="highlight"><pre><span></span><code><span class="n">Policy</span> <span class="s1">'kubernetes-block-host-namespace'</span> <span class="p">{</span>
