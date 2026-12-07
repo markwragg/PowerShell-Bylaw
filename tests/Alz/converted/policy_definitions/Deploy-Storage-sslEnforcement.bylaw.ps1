@@ -25,12 +25,11 @@ Policy 'Deploy-Storage-sslEnforcement' {
 
     Resource 'Microsoft.Storage/storageAccounts' {
 
-        Require 'supportsHttpsTrafficOnly is true' {
-            Field supportsHttpsTrafficOnly | Must -Be 'true'
-        }
-
-        Require 'minimumTlsVersion is at least the MinimumTlsVersion parameter' {
-            Field minimumTlsVersion | Must -BeGreaterOrEqual (Param MinimumTlsVersion) -IfPresent
+        When {
+            AnyOf {
+                Field supportsHttpsTrafficOnly | Must -Not -Be 'true'
+                Field minimumTlsVersion | Must -BeLessThan (Param MinimumTlsVersion)
+            }
         }
     }
 

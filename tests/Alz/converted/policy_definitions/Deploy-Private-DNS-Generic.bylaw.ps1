@@ -48,26 +48,22 @@ Policy 'Deploy-Private-DNS-Generic' {
 
         When {
             Field location | Must -Be (Param Location)
-        }
-
-        Require 'privateLinkServiceConnections, privateLinkServiceId and groupIds are as required' {
-            Count 'privateLinkServiceConnections[*]' -Where {
-                Field privateLinkServiceId | Must -ContainText (Param ResourceType)
-                Field groupIds | Must -Exist
-                Count 'groupIds[*]' -Where {
-                    Element | Must -Not -Be (Param GroupId)
-                } | Must -Be 0
-            } | Must -Be 0
-        }
-
-        Require 'manualPrivateLinkServiceConnections, privateLinkServiceId and groupIds are as required' {
-            Count 'manualPrivateLinkServiceConnections[*]' -Where {
-                Field privateLinkServiceId | Must -ContainText (Param ResourceType)
-                Field groupIds | Must -Exist
-                Count 'groupIds[*]' -Where {
-                    Element | Must -Not -Be (Param GroupId)
-                } | Must -Be 0
-            } | Must -Be 0
+            AnyOf {
+                Count 'privateLinkServiceConnections[*]' -Where {
+                    Field privateLinkServiceId | Must -ContainText (Param ResourceType)
+                    Field groupIds | Must -Exist
+                    Count 'groupIds[*]' -Where {
+                        Element | Must -Not -Be (Param GroupId)
+                    } | Must -Be 0
+                } | Must -BeGreaterOrEqual 1
+                Count 'manualPrivateLinkServiceConnections[*]' -Where {
+                    Field privateLinkServiceId | Must -ContainText (Param ResourceType)
+                    Field groupIds | Must -Exist
+                    Count 'groupIds[*]' -Where {
+                        Element | Must -Not -Be (Param GroupId)
+                    } | Must -Be 0
+                } | Must -BeGreaterOrEqual 1
+            }
         }
     }
 

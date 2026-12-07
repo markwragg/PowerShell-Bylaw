@@ -40,8 +40,8 @@ Policy 'Deploy-Custom-Route-Table' {
 
     Resource 'Microsoft.Network/virtualNetworks' {
 
-        Require 'location is not the VnetRegion parameter' {
-            Field location | Must -Not -Be (Param VnetRegion) -IfPresent
+        When {
+            Field location | Must -Be (Param VnetRegion)
         }
     }
 

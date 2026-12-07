@@ -42,30 +42,14 @@ Policy 'Deploy-Windows-DomainJoin' {
         When {
             Field 'Microsoft.Compute/imagePublisher' | Must -Be 'MicrosoftWindowsServer'
             Field 'Microsoft.Compute/imageOffer' | Must -Be 'WindowsServer'
-        }
-
-        Require 'imageSku is not like 2008-R2-SP1*' {
-            Field 'Microsoft.Compute/imageSku' | Must -Not -BeLike '2008-R2-SP1*' -IfPresent
-        }
-
-        Require 'imageSku is not like 2012-*' {
-            Field 'Microsoft.Compute/imageSku' | Must -Not -BeLike '2012-*' -IfPresent
-        }
-
-        Require 'imageSku is not like 2016-*' {
-            Field 'Microsoft.Compute/imageSku' | Must -Not -BeLike '2016-*' -IfPresent
-        }
-
-        Require 'imageSku is not like 2019-*' {
-            Field 'Microsoft.Compute/imageSku' | Must -Not -BeLike '2019-*' -IfPresent
-        }
-
-        Require 'imageSku is not like 2022-*' {
-            Field 'Microsoft.Compute/imageSku' | Must -Not -BeLike '2022-*' -IfPresent
-        }
-
-        Require 'imageSku is not like 2025-*' {
-            Field 'Microsoft.Compute/imageSku' | Must -Not -BeLike '2025-*' -IfPresent
+            AnyOf {
+                Field 'Microsoft.Compute/imageSku' | Must -BeLike '2008-R2-SP1*'
+                Field 'Microsoft.Compute/imageSku' | Must -BeLike '2012-*'
+                Field 'Microsoft.Compute/imageSku' | Must -BeLike '2016-*'
+                Field 'Microsoft.Compute/imageSku' | Must -BeLike '2019-*'
+                Field 'Microsoft.Compute/imageSku' | Must -BeLike '2022-*'
+                Field 'Microsoft.Compute/imageSku' | Must -BeLike '2025-*'
+            }
         }
     }
 

@@ -25,12 +25,11 @@ Policy 'Deploy-MySQL-sslEnforcement' {
 
     Resource 'Microsoft.DBforMySQL/servers' {
 
-        Require 'sslEnforcement is Enabled' {
-            Field sslEnforcement | Must -Be 'Enabled'
-        }
-
-        Require 'minimalTlsVersion is at least the MinimalTlsVersion parameter' {
-            Field minimalTlsVersion | Must -BeGreaterOrEqual (Param MinimalTlsVersion) -IfPresent
+        When {
+            AnyOf {
+                Field sslEnforcement | Must -Not -Be 'Enabled'
+                Field minimalTlsVersion | Must -BeLessThan (Param MinimalTlsVersion)
+            }
         }
     }
 

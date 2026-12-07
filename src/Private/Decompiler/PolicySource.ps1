@@ -139,14 +139,19 @@ function ConvertTo-BylawPolicySource {
     }
     $result.Templates = $effect.Templates
 
-    # 6. The file: each block's statements resolve against its own types.
+    # 6. The file: each block's statements resolve against its own types. The if of
+    # AddToNetworkGroup, AuditIfNotExists and DeployIfNotExists only selects resources: the first
+    # chooses what to add to the group, and the others check a related resource, so the requirement
+    # is the existence condition. Their conditions are all When, which reads as they work; as
+    # Require on the Resource, negated, a condition that picks resources reads as one forbidding them.
+    $selectOnly = $mode -eq $script:BylawNetworkDataMode -or $effect.Keyword -in 'AuditIfNotExists', 'DeployIfNotExists'
     $bodyLines = [System.Collections.Generic.List[string]]::new()
     foreach ($split in $splits) {
         $blockContext = $context.PSObject.Copy()
         $blockContext.Type = $split.Type
         $blockContext.TypeKnown = [bool] ($split.Type -and $Snapshot.GetTypeName($split.Type))
         $blockContext.Types = @($split.Types)
-        foreach ($line in @(Get-BylawPolicyBodySource -Types $split.Types -Conjuncts $split.Conjuncts -Context $blockContext -SelectOnly:($mode -eq $script:BylawNetworkDataMode))) {
+        foreach ($line in @(Get-BylawPolicyBodySource -Types $split.Types -Conjuncts $split.Conjuncts -Context $blockContext -SelectOnly:$selectOnly)) {
             $bodyLines.Add($line)
         }
         # The copy started from the count so far, so its count is the total.
@@ -437,8 +442,8 @@ function Get-BylawPolicyBodySource {
         [string[]] $Types = @(),
         [Parameter(Mandatory)] [AllowEmptyCollection()] [System.Collections.Generic.List[object]] $Conjuncts,
         [Parameter(Mandatory)] [object] $Context,
-        # Every conjunct is a When, with no violation: for AddToNetworkGroup, whose if selects what
-        # to add to the group (ADR-0056).
+        # Every conjunct is a When, with no violation: for AddToNetworkGroup (ADR-0056),
+        # AuditIfNotExists and DeployIfNotExists, whose if only selects resources.
         [switch] $SelectOnly
     )
 

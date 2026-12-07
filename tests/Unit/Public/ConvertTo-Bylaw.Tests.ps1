@@ -280,6 +280,17 @@ Describe 'ConvertTo-Bylaw' {
             $result.Script | Should -BeLike "*    Resource 'Microsoft.Compute/virtualMachines'`n`n    AuditIfNotExists 'Microsoft.Compute/virtualMachines/extensions'`n}*"
         }
 
+        It 'writes every condition of an IfNotExists policy as When, since its if only picks resources (<Effect>)' -ForEach @(
+            @{ Effect = 'AuditIfNotExists'; Details = '"type": "Microsoft.Compute/virtualMachines/extensions"' }
+            @{ Effect = 'DeployIfNotExists'; Details = '"type": "Microsoft.Compute/virtualMachines/extensions", "roleDefinitionIds": [ "/providers/Microsoft.Authorization/roleDefinitions/9980e02c-c2be-4d73-94e8-173b1dc7cf3c" ], "deployment": { "properties": { "mode": "incremental", "template": { "resources": [] } } }' }
+        ) {
+            $json = Format-TestDefinition -Name 'select-only' -Type 'Microsoft.Compute/virtualMachines' -Parameters '"region": { "type": "String" }' -Effect """$Effect"", ""details"": { $Details }" -If '{ "allOf": [ { "field": "Microsoft.Compute/imagePublisher", "equals": "MicrosoftWindowsServer" }, { "field": "location", "equals": "[parameters(''region'')]" } ] }'
+            $result = $json | ConvertTo-Bylaw -WarningAction SilentlyContinue
+            $result.Status | Should -Be 'Converted' -Because (($result.Diagnostics | ForEach-Object { "$_" }) -join '; ')
+            $result.Script | Should -BeLike "*When {`n            Field 'Microsoft.Compute/imagePublisher' | Must -Be 'MicrosoftWindowsServer'`n            Field location | Must -Be (Param Region)`n        }*"
+            $result.Script | Should -Not -BeLike "*Resource 'Microsoft.Compute/virtualMachines' {*Require*$Effect*"
+        }
+
         It 'leaves out the effect parameter''s display name and description when EPAC output gives it them' {
             $result = ConvertTo-Bylaw -Path (Join-Path $PSScriptRoot '../../../examples/key-vault/key-vault-deploy-diagnostics.json') -WarningAction SilentlyContinue
             $result.Status | Should -Be 'Converted' -Because (($result.Diagnostics | ForEach-Object { "$_" }) -join '; ')
