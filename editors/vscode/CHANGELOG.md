@@ -2,7 +2,7 @@
 
 The Bylaw extension for VS Code. A `vscode-v<version>` tag publishes it to the Marketplace (ADR-0060); the version is the one in `package.json`, which the release checks matches the tag.
 
-## Unreleased: 0.1.0
+## 0.1.0 - 2026-12-07
 
 * A preview of a file's compiled JSON: **Bylaw: Show Compiled JSON**, or the button on a `.bylaw.ps1` file's editor, opens what `Build-Bylaw` would write beside it, in the format `bylaw.json` sets, and compiles it again on save. While the file has errors, it shows them above the JSON it last compiled to. An initiative with members in other files is compiled with its project.
 * BYL diagnostics in the Problems panel. Opening or saving a `.bylaw.ps1` file checks it with `Test-Bylaw -Partial` (ADR-0061), in one PowerShell session that imports Bylaw once, and underlines each problem from its column, with its code linked to its documentation. **Bylaw: Check Workspace** checks every file with every check. In a workspace you haven't trusted, files are checked in restricted mode, and the workspace's `bylaw.powerShellPath` and `bylaw.modulePath` are ignored. Needs Bylaw 0.12.0-beta or later.
