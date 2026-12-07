@@ -1,5 +1,6 @@
 // The extension's PowerShell session: powershell/server.ps1, started once, which imports Bylaw and
-// answers each check with Test-Bylaw's diagnostics (ADR-0061). Nothing here depends on VS Code, so
+// answers each check with Test-Bylaw's diagnostics (ADR-0061), and each compile with Build-Bylaw's
+// JSON for the preview. Nothing here depends on VS Code, so
 // it can be tested in Node against the module in the same commit.
 
 import { ChildProcessWithoutNullStreams, spawn } from 'child_process';
@@ -25,8 +26,34 @@ export interface CheckRequest {
     restricted: boolean;
 }
 
+export interface CompileRequest {
+    /** The .bylaw.ps1 file to compile. */
+    path: string;
+    /** Built in its place when the file alone fails only for an initiative member defined elsewhere (BYL3120). */
+    project?: string;
+    /** Run only Bylaw's keywords (Build-Bylaw -Restricted), for files VS Code doesn't trust. */
+    restricted: boolean;
+}
+
+/** A policy or initiative the file compiles to, as Build-Bylaw writes it. */
+export interface CompiledResult {
+    kind: 'Policy' | 'Initiative';
+    name: string;
+    line: number;
+    json: string;
+}
+
+interface Answer {
+    ready?: boolean;
+    version?: string;
+    error?: string;
+    id?: number;
+    diagnostics?: BylawDiagnostic[];
+    results?: CompiledResult[];
+}
+
 interface Pending {
-    resolve: (diagnostics: BylawDiagnostic[]) => void;
+    resolve: (answer: Answer) => void;
     reject: (error: Error) => void;
 }
 
@@ -89,7 +116,7 @@ export class BylawSession {
                     this.options.log?.(line);
                     return;
                 }
-                let answer: { ready?: boolean; version?: string; error?: string; id?: number; diagnostics?: BylawDiagnostic[] };
+                let answer: Answer;
                 try {
                     answer = JSON.parse(line.substring(marker.length));
                 } catch {
@@ -113,7 +140,7 @@ export class BylawSession {
                 if (answer.error !== undefined) {
                     pending.reject(new Error(answer.error));
                 } else {
-                    pending.resolve(answer.diagnostics ?? []);
+                    pending.resolve(answer);
                 }
             });
         });
@@ -122,13 +149,22 @@ export class BylawSession {
 
     /** Checks the paths with Test-Bylaw, starting the session first if it isn't running. */
     async check(request: CheckRequest): Promise<BylawDiagnostic[]> {
+        return (await this.send({ ...request })).diagnostics ?? [];
+    }
+
+    /** Compiles a file in memory with Build-Bylaw -PassThru. Rejects with the build's errors, one a line. */
+    async compile(request: CompileRequest): Promise<CompiledResult[]> {
+        return (await this.send({ command: 'compile', ...request })).results ?? [];
+    }
+
+    private async send(request: object): Promise<Answer> {
         await this.start();
         const child = this.process;
         if (!child) {
             throw new Error('The Bylaw PowerShell session isn\'t running.');
         }
         const id = this.nextId++;
-        return new Promise<BylawDiagnostic[]>((resolve, reject) => {
+        return new Promise<Answer>((resolve, reject) => {
             this.pending.set(id, { resolve, reject });
             child.stdin.write(JSON.stringify({ id, ...request }) + '\n');
         });

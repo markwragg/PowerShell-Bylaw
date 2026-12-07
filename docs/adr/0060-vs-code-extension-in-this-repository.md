@@ -20,7 +20,7 @@ The Agent Skill has the same problem, and it was kept in this repository, "versi
 The extension also brings what the repository doesn't have:
 
 * A Node and TypeScript toolchain. CI today is PowerShell only, plus Python for the documentation site, and runs on every pull request (`ci.yml`).
-* A release to the VS Code Marketplace, with its own version numbers and a publishing token. The module is released to the PowerShell Gallery by a `## !Deploy` heading in `CHANGELOG.md` (ADR-0036).
+* A release to the VS Code Marketplace, with its own version numbers and its own way to publish. The module is released to the PowerShell Gallery by a `## !Deploy` heading in `CHANGELOG.md` (ADR-0036).
 
 ## Decision Drivers
 
@@ -28,7 +28,7 @@ The extension also brings what the repository doesn't have:
 * A change to the diagnostics or the output, and the extension's fix for it, can land together.
 * A pull request that doesn't touch the extension doesn't wait for a Node build.
 * The extension can be released without a module release, and a module release doesn't need an extension release.
-* The Marketplace token can be used only by the extension's release.
+* Only the extension's release can publish to the Marketplace.
 
 ## Considered Options
 
@@ -53,7 +53,7 @@ Chosen option: "In this repository, in `editors/vscode`, with its own workflow a
 ### Release
 
 * An `editors/vscode` release is a `vscode-v<version>` tag, such as `vscode-v0.1.0`, made after its `CHANGELOG.md` and `package.json` have the version. `vscode.yml` publishes on that tag, and only on that tag.
-* The Marketplace token is a secret of a GitHub environment, `vscode-marketplace`, that only `vscode-v*` tags can deploy to. No other workflow can read it.
+* It publishes as the Marketplace publisher `Bylaw`, verified for bylaw.cloud, with Trusted Publishing: the publisher trusts GitHub's OIDC token from `vscode.yml` in this repository, in a GitHub environment, `vscode-marketplace`, that only `vscode-v*` tags can deploy to. No token is stored, and no other workflow, or this one from a branch, can publish. Azure DevOps retired the global personal access tokens the Marketplace used on 1 December 2026.
 * The extension's version numbers are its own. Its `CHANGELOG.md` gives the oldest Bylaw version it supports, and the extension says so when the installed module is older.
 * The module's release process (ADR-0036) is unchanged. A `vscode-v*` tag doesn't publish the module, and `## !Deploy` doesn't publish the extension.
 
@@ -66,7 +66,7 @@ Chosen option: "In this repository, in `editors/vscode`, with its own workflow a
 
 * Good, because a keyword change that breaks a snippet fails its own pull request, and the extension can never teach syntax the language doesn't have.
 * Good, because a change to diagnostics or output and the extension's fix are one pull request, reviewed together.
-* Good, because pull requests that don't touch the extension don't pay for Node, and the token is reachable only from a tag release.
+* Good, because pull requests that don't touch the extension don't pay for Node, and only a tag release can publish.
 * Bad, because the repository has two toolchains and two release processes. Contributors to the extension need Node, and the release notes for each live apart.
 * Bad, because the extension's issues and the module's share one tracker. A label, `vscode`, separates them.
 * Neutral, because it can still move to a repository of its own if it gains contributors of its own, or its CI comes to dominate. The folder and the separate workflow keep that move simple.
@@ -79,7 +79,7 @@ The snippet test in the main CI, `vscode.yml` running only on changes to `editor
 
 ### A repository of its own
 
-* Good, because its toolchain, issues and releases are wholly separate, and the Marketplace token is in a repository with nothing else in it.
+* Good, because its toolchain, issues and releases are wholly separate, and publishing is trusted for a repository with nothing else in it.
 * Bad, because its snippets are tested against a released module, so a rename is found only after it ships, when the extension is already wrong.
 * Bad, because a change to diagnostics or output and the extension's fix are two pull requests in two repositories, released in an order someone has to remember.
 * Bad, because the deferred move to an organisation would move two repositories rather than one.

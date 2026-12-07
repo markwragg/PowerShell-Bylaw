@@ -1,9 +1,9 @@
 {
   "name": "bylaw",
   "displayName": "Bylaw",
-  "description": "Problems, snippets and keyword highlighting for writing Azure Policy with Bylaw, a PowerShell DSL that compiles to Azure Policy JSON.",
+  "description": "Problems, a compiled JSON preview, snippets and keyword highlighting for writing Azure Policy with Bylaw, a PowerShell DSL that compiles to Azure Policy JSON.",
   "version": "0.1.0",
-  "publisher": "markwragg",
+  "publisher": "Bylaw",
   "license": "MIT",
   "icon": "images/icon.png",
   "homepage": "https://bylaw.cloud",
@@ -56,8 +56,36 @@
         "command": "bylaw.restartSession",
         "title": "Restart Session",
         "category": "Bylaw"
+      },
+      {
+        "command": "bylaw.showPreview",
+        "title": "Show Compiled JSON",
+        "category": "Bylaw",
+        "icon": "$(open-preview)"
       }
     ],
+    "menus": {
+      "editor/title": [
+        {
+          "command": "bylaw.showPreview",
+          "when": "resourceScheme == file && resourceFilename =~ /\\.bylaw\\.ps1$/i",
+          "group": "navigation"
+        }
+      ],
+      "explorer/context": [
+        {
+          "command": "bylaw.showPreview",
+          "when": "resourceScheme == file && resourceFilename =~ /\\.bylaw\\.ps1$/i",
+          "group": "navigation"
+        }
+      ],
+      "commandPalette": [
+        {
+          "command": "bylaw.showPreview",
+          "when": "resourceScheme == file && resourceFilename =~ /\\.bylaw\\.ps1$/i"
+        }
+      ]
+    },
     "configuration": {
       "title": "Bylaw",
       "properties": {

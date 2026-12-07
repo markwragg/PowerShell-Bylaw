@@ -3,8 +3,9 @@ name: VS Code extension
 # The VS Code extension in editors/vscode (ADR-0060). Its snippets are tested by the main CI, in
 # tests/Build/VsCodeSnippets.Tests.ps1, since they must hold for the module in the same commit.
 # This workflow, which needs Node, tests and packages the extension when it changes, or when
-# Test-Bylaw, whose diagnostics it shows (ADR-0061), changes: its tests run its PowerShell session
-# against the module in the same commit. It publishes to the Marketplace on a vscode-v<version> tag.
+# Test-Bylaw, whose diagnostics it shows (ADR-0061), or Build-Bylaw, whose JSON it previews, changes:
+# its tests run its PowerShell session against the module in the same commit. It publishes to the
+# Marketplace on a vscode-v<version> tag, with Trusted Publishing.
 on:
   push:
     branches: [main]
@@ -12,6 +13,7 @@ on:
       - 'editors/vscode/**'
       - '.github/workflows/vscode.yml'
       - 'src/Public/Test-Bylaw.ps1'
+      - 'src/Public/Build-Bylaw.ps1'
       - 'src/Private/Compiler/BuildCheck.ps1'
     tags:
       - 'vscode-v*'
@@ -20,6 +22,7 @@ on:
       - 'editors/vscode/**'
       - '.github/workflows/vscode.yml'
       - 'src/Public/Test-Bylaw.ps1'
+      - 'src/Public/Build-Bylaw.ps1'
       - 'src/Private/Compiler/BuildCheck.ps1'
   workflow_dispatch:
 
@@ -71,8 +74,12 @@ jobs:
     needs: package
     if: startsWith(github.ref, 'refs/tags/vscode-v')
     runs-on: ubuntu-latest
-    # The token is a secret of this environment, which only vscode-v* tags can deploy to.
+    # Trusted Publishing (OIDC): the Bylaw publisher's policy trusts this repository's vscode.yml in
+    # this environment, which only vscode-v* tags can deploy to, so no token is stored.
     environment: vscode-marketplace
+    permissions:
+      contents: read
+      id-token: write
     steps:
       - uses: actions/download-artifact@v7
         with:
@@ -83,6 +90,4 @@ jobs:
           node-version: '24'
 
       - name: Publish
-        env:
-          VSCE_PAT: ${{ secrets.VSCE_PAT }}
-        run: npx --yes @vscode/vsce@4 publish --packagePath bylaw.vsix
+        run: npx --yes @vscode/vsce@4 publish --oidc --packagePath bylaw.vsix

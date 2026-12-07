@@ -8,6 +8,9 @@
 #   BYLAW:{"ready":true,"version":"0.12.0"}          or {"ready":false,"error":"..."}, then it exits
 #   request:  {"id":1,"paths":["C:/p/a.bylaw.ps1"],"partial":true,"restricted":false}
 #   answer:   BYLAW:{"id":1,"diagnostics":[...]}     or {"id":1,"error":"..."}
+#
+#   request:  {"id":2,"command":"compile","path":"C:/p/a.bylaw.ps1","project":"C:/p","restricted":false}
+#   answer:   BYLAW:{"id":2,"results":[{"kind":"Policy","name":"a","json":"{...}"}]}   or {"id":2,"error":"..."}
 
 param(
     # A module to import, such as a repository's src/Bylaw.psd1. Bylaw, as installed, by default.
@@ -22,6 +25,30 @@ $WarningPreference = 'SilentlyContinue'
 function Write-Answer([hashtable] $Answer) {
     [Console]::Out.WriteLine('BYLAW:' + ($Answer | ConvertTo-Json -Depth 6 -Compress))
     [Console]::Out.Flush()
+}
+
+function Get-CompiledJson([string] $Path, [string] $Project, [bool] $Restricted) {
+    # The file's policies and initiatives, as Build-Bylaw writes them, compiled in memory. A file
+    # compiles alone, with the settings of the bylaw.json above it, except an initiative whose
+    # members are defined in other files (BYL3120): then its project is built, and this file's
+    # results are kept. A build that fails throws its errors, one a line. Build-Bylaw's blocks and
+    # summary, written to the host, are dropped: the check shows the same diagnostics.
+    try {
+        $results = Build-Bylaw -Path $Path -PassThru -Restricted:$Restricted 6>$null 3>$null
+    }
+    catch {
+        $codes = @($_.Exception.Diagnostics | ForEach-Object Code | Select-Object -Unique)
+        if (-not $Project -or $codes.Count -eq 0 -or @($codes | Where-Object { $_ -ne 'BYL3120' }).Count -gt 0) {
+            throw
+        }
+        $full = [System.IO.Path]::GetFullPath($Path)
+        $comparison = if ($IsWindows) { [System.StringComparison]::OrdinalIgnoreCase } else { [System.StringComparison]::Ordinal }
+        $results = Build-Bylaw -Path $Project -PassThru -Restricted:$Restricted 6>$null 3>$null |
+            Where-Object { [string]::Equals([System.IO.Path]::GetFullPath($_.SourceFile), $full, $comparison) }
+    }
+    foreach ($result in @($results)) {
+        [ordered]@{ kind = $result.Kind; name = $result.Name; line = $result.SourceLine; json = $result.Json }
+    }
 }
 
 try {
@@ -46,6 +73,10 @@ while ($null -ne ($line = [Console]::In.ReadLine())) {
     try {
         $request = $line | ConvertFrom-Json -AsHashtable
         $id = $request['id']
+        if ($request['command'] -eq 'compile') {
+            Write-Answer @{ id = $id; results = @(Get-CompiledJson -Path $request['path'] -Project $request['project'] -Restricted ([bool] $request['restricted'])) }
+            continue
+        }
         $found = @(Test-Bylaw -Path ([string[]] $request['paths']) -Partial:([bool] $request['partial']) -Restricted:([bool] $request['restricted']))
         $diagnostics = @($found | ForEach-Object {
                 [ordered]@{

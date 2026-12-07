@@ -104,6 +104,40 @@ describe('BylawSession, with this commit\'s module', function () {
         assert.deepStrictEqual(second.map((diagnostic) => diagnostic.code), ['BYL2001']);
     });
 
+    it('compiles a file to the JSON Build-Bylaw writes', async () => {
+        const root = project({ 'clean.bylaw.ps1': clean });
+        const results = await session.compile({ path: path.join(root, 'clean.bylaw.ps1'), restricted: false });
+        assert.strictEqual(results.length, 1);
+        assert.strictEqual(results[0].kind, 'Policy');
+        assert.strictEqual(results[0].name, 'clean');
+        assert.strictEqual(results[0].line, 1);
+        const json = JSON.parse(results[0].json);
+        assert.strictEqual(json.name, 'clean');
+        assert.strictEqual(json.properties.policyRule.then.effect, 'Deny');
+    });
+
+    it('compiles with the format in bylaw.json', async () => {
+        const epac = clean.replace("DisplayName = 'Clean'", "DisplayName = 'Clean'; Category = 'Storage'; Version = '1.0.0'");
+        const root = project({ 'clean.bylaw.ps1': epac, 'bylaw.json': '{ "languageVersion": "1.0", "format": "Epac" }' });
+        const [result] = await session.compile({ path: path.join(root, 'clean.bylaw.ps1'), restricted: false });
+        assert.match(JSON.parse(result.json).$schema, /enterprise-azure-policy-as-code/);
+    });
+
+    it('rejects a file that doesn\'t compile with its errors', async () => {
+        const root = project({ 'a.bylaw.ps1': clean.replace('publicNetworkAccess', 'publicNetworkAccez') });
+        await assert.rejects(session.compile({ path: path.join(root, 'a.bylaw.ps1'), restricted: false }), /BYL2001/);
+    });
+
+    it('builds the project for an initiative whose member is in another file, and returns only the initiative', async () => {
+        const initiative = "Initiative 'set' {\n    Properties @{ DisplayName = 'Set' }\n    PolicyDefinition 'clean'\n}\n";
+        const root = project({ 'set.bylaw.ps1': initiative, 'clean.bylaw.ps1': clean, 'bylaw.json': '{ "languageVersion": "1.0", "definitionScope": "/providers/Microsoft.Management/managementGroups/contoso" }' });
+        const file = path.join(root, 'set.bylaw.ps1');
+        await assert.rejects(session.compile({ path: file, restricted: false }), /BYL3120/);
+        const results = await session.compile({ path: file, project: root, restricted: false });
+        assert.deepStrictEqual(results.map((result) => result.name), ['set']);
+        assert.match(JSON.parse(results[0].json).properties.policyDefinitions[0].policyDefinitionId, /managementGroups\/contoso.*\/clean$/);
+    });
+
     it('starts again after being stopped', async () => {
         session.dispose();
         const root = project({ 'clean.bylaw.ps1': clean });
