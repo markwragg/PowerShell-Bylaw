@@ -1,13 +1,16 @@
 // The Bylaw extension (ADR-0060): BYL diagnostics in the Problems panel, from Test-Bylaw
-// (ADR-0061). Snippets and keyword highlighting are contributed in package.json.
+// (ADR-0061), and a preview of a file's compiled JSON. Snippets and keyword highlighting are
+// contributed in package.json.
 
 import * as fs from 'fs';
 import * as path from 'path';
 import * as vscode from 'vscode';
 import { BylawDiagnostic, groupByFile, PlacedDiagnostic, placeDiagnostic } from './diagnostics';
+import { PreviewState, previewText, projectFolder } from './preview';
 import { BylawSession } from './session';
 
 const bylawFile = /\.bylaw\.ps1$/i;
+const previewScheme = 'bylaw-preview';
 
 let session: BylawSession | undefined;
 let output: vscode.OutputChannel;
@@ -23,6 +26,11 @@ export function activate(context: vscode.ExtensionContext): void {
             if (setting<boolean>('checkOnSave') && isBylawFile(document)) {
                 void checkFile(context, document);
             }
+            // Saving a file, or bylaw.json, can change any file's JSON, such as an initiative's
+            // member's parameters, so every open preview compiles again.
+            if (isBylawFile(document) || path.basename(document.fileName).toLowerCase() === 'bylaw.json') {
+                refreshPreviews();
+            }
         }),
         vscode.workspace.onDidOpenTextDocument((document) => {
             if (setting<boolean>('checkOnOpen') && isBylawFile(document)) {
@@ -35,7 +43,16 @@ export function activate(context: vscode.ExtensionContext): void {
             if (isBylawFile(document) && !checkedWorkspace) {
                 collection.delete(document.uri);
             }
+            if (document.uri.scheme === previewScheme) {
+                previews.delete(document.uri.toString());
+            }
         }),
+        vscode.workspace.registerTextDocumentContentProvider(previewScheme, {
+            onDidChange: previewChanged.event,
+            provideTextDocumentContent: (uri) => compilePreview(context, uri),
+        }),
+        previewChanged,
+        vscode.commands.registerCommand('bylaw.showPreview', (uri?: vscode.Uri) => showPreview(uri)),
         vscode.workspace.onDidChangeConfiguration((event) => {
             if (event.affectsConfiguration('bylaw.powerShellPath') || event.affectsConfiguration('bylaw.modulePath')) {
                 restartSession();
@@ -73,6 +90,61 @@ function setting<T>(name: string): T | undefined {
 function restartSession(): void {
     session?.dispose();
     session = undefined;
+    refreshPreviews();
+}
+
+// The previews open, by their URI, each with the JSON it last compiled to.
+const previews = new Map<string, PreviewState>();
+const previewChanged = new vscode.EventEmitter<vscode.Uri>();
+
+/** A preview's URI: the source's path with .json for .bylaw.ps1, so its tab is named for the output, and the source in the query. */
+function previewUri(source: vscode.Uri): vscode.Uri {
+    return vscode.Uri.from({ scheme: previewScheme, path: source.path.replace(bylawFile, '.json'), query: source.toString() });
+}
+
+/** Opens the compiled JSON of a .bylaw.ps1 file beside it: the one given, or the active editor's. */
+async function showPreview(uri?: vscode.Uri): Promise<void> {
+    const source = uri ?? vscode.window.activeTextEditor?.document.uri;
+    if (!source || source.scheme !== 'file' || !bylawFile.test(source.fsPath)) {
+        void vscode.window.showInformationMessage('Open a .bylaw.ps1 file to see its compiled JSON.');
+        return;
+    }
+    const document = await vscode.workspace.openTextDocument(previewUri(source));
+    // JSON with comments, for the comments the preview adds while a file has errors.
+    await vscode.languages.setTextDocumentLanguage(document, 'jsonc');
+    await vscode.window.showTextDocument(document, { viewColumn: vscode.ViewColumn.Beside, preserveFocus: true, preview: true });
+}
+
+function refreshPreviews(): void {
+    for (const document of vscode.workspace.textDocuments) {
+        if (document.uri.scheme === previewScheme) {
+            previewChanged.fire(document.uri);
+        }
+    }
+}
+
+/** A preview's text: its source compiled in memory, as saved, with Build-Bylaw -PassThru. */
+async function compilePreview(context: vscode.ExtensionContext, uri: vscode.Uri): Promise<string> {
+    const key = uri.toString();
+    const state = previews.get(key) ?? {};
+    previews.set(key, state);
+    const file = vscode.Uri.parse(uri.query).fsPath;
+    const folders = (vscode.workspace.workspaceFolders ?? []).filter((folder) => folder.uri.scheme === 'file').map((folder) => folder.uri.fsPath);
+    try {
+        await getSession(context).start();
+    } catch (error) {
+        return `// Bylaw can't compile files: ${(error as Error).message}\n// The Bylaw output channel says more. Bylaw: Restart Session tries again.\n`;
+    }
+    try {
+        const results = await getSession(context).compile({
+            path: file,
+            project: projectFolder(file, folders, (candidate) => fs.existsSync(candidate)),
+            restricted: !vscode.workspace.isTrusted,
+        });
+        return previewText(file, state, results);
+    } catch (error) {
+        return previewText(file, state, undefined, (error as Error).message);
+    }
 }
 
 function getSession(context: vscode.ExtensionContext): BylawSession {

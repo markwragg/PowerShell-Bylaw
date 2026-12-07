@@ -1,6 +1,6 @@
 # Bylaw for VS Code
 
-Problems, snippets and keyword highlighting for [Bylaw](https://bylaw.cloud), a PowerShell DSL that compiles to Azure Policy JSON. Bylaw files are `.bylaw.ps1`, so the [PowerShell extension](https://marketplace.visualstudio.com/items?itemName=ms-vscode.PowerShell) handles them, with completion, its session and the debugger. This extension adds what it doesn't have.
+Problems, a compiled JSON preview, snippets and keyword highlighting for [Bylaw](https://bylaw.cloud), a PowerShell DSL that compiles to Azure Policy JSON. Bylaw files are `.bylaw.ps1`, so the [PowerShell extension](https://marketplace.visualstudio.com/items?itemName=ms-vscode.PowerShell) handles them, with completion, its session and the debugger. This extension adds what it doesn't have.
 
 ## Problems
 
@@ -16,6 +16,12 @@ When you open or save a `.bylaw.ps1` file, the extension checks it with Bylaw's 
 | `bylaw.checkOnSave`, `bylaw.checkOnOpen` | When to check a file. Both on by default. |
 | `bylaw.powerShellPath` | PowerShell 7 to check with: `pwsh` by default, or a path to it. |
 | `bylaw.modulePath` | A Bylaw module to use instead of the installed one, such as a clone's `src/Bylaw.psd1`. |
+
+## Compiled JSON
+
+**Bylaw: Show Compiled JSON**, or the preview button at the top right of a `.bylaw.ps1` file, opens the JSON the file compiles to beside it, as `Build-Bylaw` would write it, in the format your `bylaw.json` sets. It compiles in memory and writes nothing, and compiles again whenever you save a Bylaw file or `bylaw.json`. A file with several policies shows each one, named.
+
+While a file doesn't compile, the preview shows its errors, above the JSON it last compiled to. An initiative whose members are defined in other files is compiled with its project, the folder holding the nearest `bylaw.json`, or the workspace, so their IDs and parameters are filled in. In a workspace you haven't trusted, it compiles in restricted mode, as checking does.
 
 ## Keyword highlighting
 
