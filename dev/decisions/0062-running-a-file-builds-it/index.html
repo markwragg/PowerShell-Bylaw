@@ -4840,7 +4840,7 @@
     
   
   
-    <span class="md-status md-status--accepted" title="Accepted">
+    <span class="md-status md-status--proposed" title="Proposed">
     </span>
   
 
@@ -4865,7 +4865,7 @@
     
   
   
-    <span class="md-status md-status--accepted" title="Accepted">
+    <span class="md-status md-status--proposed" title="Proposed">
     </span>
   
 
@@ -4961,6 +4961,17 @@
     <span class="md-ellipsis">
       <span class="md-typeset">
         What it returns
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#parameters" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Parameters
       </span>
     </span>
   </a>
@@ -5222,6 +5233,17 @@
 </li>
         
           <li class="md-nav__item">
+  <a href="#parameters" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Parameters
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
   <a href="#consequences" class="md-nav__link">
     <span class="md-ellipsis">
       <span class="md-typeset">
@@ -5373,7 +5395,7 @@
 <li>Leave it as it is</li>
 </ul>
 <h2 id="decision-outcome">Decision Outcome<a class="headerlink" href="#decision-outcome" title="Permanent link">&para;</a></h2>
-<p>Chosen option: "Running the file builds it and returns its JSON", accepted on 2026-12-07. It is what Pester does, and what an author running a file wants to see. Writing files was rejected because running a file shouldn't change the project unasked. A hint was rejected because it is one step short of the result the author was asking for.</p>
+<p>Chosen option: "Running the file builds it and returns its JSON", proposed, since its handling of a <code>param</code> block (added 2026-12-07) is under review. It is what Pester does, and what an author running a file wants to see. Writing files was rejected because running a file shouldn't change the project unasked. A hint was rejected because it is one step short of the result the author was asking for.</p>
 <h3 id="when-it-happens">When it happens<a class="headerlink" href="#when-it-happens" title="Permanent link">&para;</a></h3>
 <p><code>Policy</code> and <code>Initiative</code> treat a call as a direct run when both of these hold:</p>
 <ul>
@@ -5395,6 +5417,19 @@
 <li><strong>Diagnostics as a build shows them.</strong> Warnings and Information are written to their streams. Errors fail the run as they fail <code>Build-Bylaw</code>: the error blocks are written and a terminating error is thrown, so <code>./x.bylaw.ps1</code> returns no JSON, and <code>$?</code> is false, for a file that wouldn't build.</li>
 <li><strong>Nothing is written to disk</strong>, and <code>outputPath</code> in <code>bylaw.json</code> is ignored.</li>
 </ul>
+<h3 id="parameters">Parameters<a class="headerlink" href="#parameters" title="Permanent link">&para;</a></h3>
+<p>A <code>.bylaw.ps1</code> file can start with a <code>param</code> block, as any script can. A build passes a file no arguments, and nothing in <code>Build-Bylaw</code>, <code>Test-Bylaw</code> or <code>bylaw.json</code> can give it any. Tried on 2026-12-07, with <code>param</code> at the top of <code>examples/network/network-avnm-production-group.bylaw.ps1</code>:</p>
+<ul>
+<li>An optional parameter with a default builds, with the default in the JSON.</li>
+<li>A mandatory parameter fails the build with BYL5010: "Cannot process command because of one or more missing mandatory parameters".</li>
+<li>Restricted mode refuses the <code>param</code> block with BYL1068, and each use of its variables too, since they aren't assigned in the file (ADR-0047).</li>
+</ul>
+<p>Running a file directly makes arguments look possible (<code>./x.bylaw.ps1 -Environment Dev</code>), but the build's run of the file still gets none. So a direct run doesn't accept them:</p>
+<ul>
+<li><strong>The build runs the file with no arguments</strong>, as <code>Build-Bylaw</code> does, so a direct run returns the JSON CI writes, and a <code>param</code> block builds as the list above says.</li>
+<li><strong>A direct run given arguments fails before it builds.</strong> When the file's frame on the call stack has any bound parameters or unbound arguments, whether typed or entered at PowerShell's prompt for a mandatory parameter, the first <code>Policy</code> or <code>Initiative</code> throws a new error. The error says that a build passes a file no arguments, so the JSON couldn't reflect them, and that values which change per environment belong in a policy <code>Parameter</code> instead. Using the arguments would return JSON that no build can reproduce. Ignoring them would quietly return JSON for values the author didn't ask for.</li>
+<li><strong>Builds don't change.</strong> Whether a build should warn about a <code>param</code> block, or refuse one outside restricted mode, is left for later.</li>
+</ul>
 <h3 id="consequences">Consequences<a class="headerlink" href="#consequences" title="Permanent link">&para;</a></h3>
 <ul>
 <li>Good, because running a file, or pressing F5 in an editor, shows the JSON it compiles to, or why it doesn't compile.</li>
@@ -5403,6 +5438,7 @@
 <li>Bad, because the file runs twice: once in the author's session and once in the build's runspace. A file with side effects, such as one that writes a file or reads a counter, does them twice. Pester has the same trade-off.</li>
 <li>Bad, because the run's first pass is still in the author's session, so variables and functions the file defines are left there, as they would be for any script. The build's own pass is isolated as usual.</li>
 <li>Bad, because a missing initiative member is only reported by a full build, as with <code>Test-Bylaw -Partial</code>.</li>
+<li>Bad, because a file whose <code>param</code> block makes it look reusable can't be run with arguments. The error names the alternative, a policy <code>Parameter</code>, which Azure sets for each assignment.</li>
 <li>Neutral, because each run pays for a fresh runspace and an import of Bylaw, about a second (ADR-0014). That is what a build of one file costs anyway.</li>
 </ul>
 <h3 id="confirmation">Confirmation<a class="headerlink" href="#confirmation" title="Permanent link">&para;</a></h3>
@@ -5414,6 +5450,7 @@
 <li>Tests check that <code>Build-Bylaw</code>, <code>Test-Bylaw</code> and <code>ConvertTo-Bylaw</code> don't trigger a direct run, and that a <code>Policy</code> called from a Pester test or the prompt doesn't either.</li>
 <li>A test runs a file under <code>"restricted": true</code> that uses a loop, and checks that it is rejected with BYL1068.</li>
 <li>A test checks that a direct run writes no files.</li>
+<li>A test runs a file whose <code>param</code> block has a default, and checks that it returns the JSON <code>Build-Bylaw</code> writes. A test runs the same file with an argument, and checks that it throws the new error and doesn't build.</li>
 </ul>
 <h2 id="pros-and-cons-of-the-options">Pros and Cons of the Options<a class="headerlink" href="#pros-and-cons-of-the-options" title="Permanent link">&para;</a></h2>
 <h3 id="running-the-file-builds-it-and-returns-its-json">Running the file builds it and returns its JSON<a class="headerlink" href="#running-the-file-builds-it-and-returns-its-json" title="Permanent link">&para;</a></h3>
@@ -5440,6 +5477,7 @@
 <h2 id="later">Later<a class="headerlink" href="#later" title="Permanent link">&para;</a></h2>
 <ul>
 <li>A <code>Policy</code> typed at the prompt, outside any file, could compile that one block and return its JSON. It isn't done here, because a block on its own has no file to find <code>bylaw.json</code> from, and the unit tests call keywords that way.</li>
+<li>A build could warn about a <code>param</code> block, since only its defaults are ever used, or <code>bylaw.json</code> could give a file's parameters values. Neither is done here: nobody has asked for parameterised files, and a policy <code>Parameter</code> already covers values that change per environment.</li>
 <li>The VS Code extension (ADR-0060) could offer a "Show compiled JSON" command that uses the same path.</li>
 </ul>
 <h2 id="more-information">More Information<a class="headerlink" href="#more-information" title="Permanent link">&para;</a></h2>
