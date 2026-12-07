@@ -202,7 +202,7 @@ AuditIfNotExists 'Microsoft.Compute/virtualMachines/extensions' {
 - **Reserved names** such as `name` and `type` are the related resource's own. A property with the same name as a reserved field, like an extension's `type`, needs its full alias, as above.
 - **`-Name`, `-ResourceGroupName`, `-ExistenceScope` and `-EvaluationDelay`** narrow which related resources are checked, and when. `-EvaluationDelay` takes a delay such as `PT30M`, or a parameter, `(Param EvaluationDelay)`, whose values are checked. When `-Type` is the `Resource` type, `-Name` must be `(Arm "[field('name')]")`.
 - **`Resource` still says which resources are evaluated.** `-Type` is the related resource, not the one the policy applies to. When every resource of the type is evaluated, leave out the block: `Resource 'Microsoft.KeyVault/vaults'`.
-- `Require` blocks in `Resource` still work, and are inverted as usual: a resource that meets them is compliant whatever its related resources are.
+- **Choose resources with `When`.** `Resource` only picks which resources have their related resources checked, so its conditions read best as `When`: `When { Field location | Must -Be (Param Location) }`. `Require` blocks in `Resource` still work, and are inverted as usual: a resource that meets them is compliant whatever its related resources are. That can suit a policy that fixes the resource's own settings, but for a condition that picks resources it reads backwards: `Require { Field location | Must -Not -Be (Param Location) }` compiles to the same rule as the `When` above. `ConvertTo-Bylaw` writes every condition of these policies as `When`.
 
 `DeployIfNotExists` also deploys an ARM template to fix a non-compliant resource. It needs `-Role`, like `Modify`, and a `Deployment`:
 

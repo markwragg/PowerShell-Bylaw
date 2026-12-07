@@ -10,8 +10,8 @@ $script:BylawDecompileRoleNames = $null
 function Get-BylawEffectSource {
     # The effect statement: Effect for Audit, Deny and Disabled, or the keyword whose details the
     # rule has (ADR-0017, ADR-0024, ADR-0029 to ADR-0031), with -Effect (Param X) when an effect parameter
-    # isn't the one EPAC output generates. Returns Lines, Templates (DeployIfNotExists templates,
-    # by path relative to the file) and Problem.
+    # isn't the one EPAC output generates. Returns Keyword (the effect keyword written), Lines,
+    # Templates (DeployIfNotExists templates, by path relative to the file) and Problem.
     param(
         [Parameter(Mandatory)] [System.Collections.IDictionary] $Then,
         [Parameter(Mandatory)] [AllowEmptyCollection()] [System.Collections.Generic.List[object]] $Parameters,
@@ -20,7 +20,7 @@ function Get-BylawEffectSource {
         [Parameter(Mandatory)] [string] $Name
     )
 
-    $result = [pscustomobject]@{ Lines = @(); Templates = [ordered]@{}; Problem = $null }
+    $result = [pscustomobject]@{ Keyword = $null; Lines = @(); Templates = [ordered]@{}; Problem = $null }
     $effectValue = Get-BylawDictionaryValue -Dictionary $Then -Key 'effect'
     $details = Get-BylawDictionaryValue -Dictionary $Then -Key 'details'
 
@@ -61,6 +61,7 @@ function Get-BylawEffectSource {
         $result.Problem = 'Its effect''s details aren''t a shape ConvertTo-Bylaw recognises.'
         return $result
     }
+    $result.Keyword = $keyword
 
     # The effect option: nothing for the keyword's own literal effect, or for EPAC's generated
     # parameter; otherwise the parameter.
@@ -282,7 +283,7 @@ function Get-BylawKubernetesSource {
         [Parameter(Mandatory)] [string] $Name
     )
 
-    $result = [pscustomobject]@{ Lines = @(); Templates = [ordered]@{}; Problem = $null }
+    $result = [pscustomobject]@{ Keyword = $null; Lines = @(); Templates = [ordered]@{}; Problem = $null }
     $known = @('templateInfo', 'mutationInfo', 'values') + @($script:BylawKubernetesMatchOptions.Values)
     $unknown = @($Details.Keys | Where-Object { [string] $_ -cnotin $known })
     if ($unknown.Count -gt 0) {
@@ -373,7 +374,7 @@ function Get-BylawDeploymentSource {
     # (ADR-0031). The template is written beside the converted file.
     param([Parameter(Mandatory)] [System.Collections.IDictionary] $Details, [Parameter(Mandatory)] [pscustomobject] $Context, [Parameter(Mandatory)] [string] $Name)
 
-    $result = [pscustomobject]@{ Lines = @(); Templates = [ordered]@{}; Problem = $null }
+    $result = [pscustomobject]@{ Keyword = $null; Lines = @(); Templates = [ordered]@{}; Problem = $null }
     $deployment = Get-BylawDictionaryValue -Dictionary $Details -Key 'deployment'
     $properties = Get-BylawDictionaryValue -Dictionary $deployment -Key 'properties'
     $mode = [string] (Get-BylawDictionaryValue -Dictionary $properties -Key 'mode')

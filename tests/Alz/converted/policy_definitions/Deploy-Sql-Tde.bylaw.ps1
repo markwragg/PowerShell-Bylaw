@@ -26,8 +26,8 @@ Policy 'Deploy-Sql-Tde' {
 
     Resource 'Microsoft.Sql/servers/databases' {
 
-        Require 'name is one of the ExcludedDatabases parameter' {
-            Field name | Must -BeIn (Param ExcludedDatabases)
+        When {
+            Field name | Must -Not -BeIn (Param ExcludedDatabases)
         }
     }
 

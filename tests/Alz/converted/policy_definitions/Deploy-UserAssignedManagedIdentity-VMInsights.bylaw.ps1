@@ -41,8 +41,8 @@ Policy 'Deploy-UserAssignedManagedIdentity-VMInsights' {
 
     Resource 'Microsoft.Compute/virtualMachines' {
 
-        Require 'Requirement 1' {
-            Arm '[requestContext().apiVersion]' | Must -BeLessThan '2018-10-01'
+        When {
+            Arm '[requestContext().apiVersion]' | Must -BeGreaterOrEqual '2018-10-01'
         }
     }
 

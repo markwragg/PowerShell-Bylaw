@@ -19,8 +19,8 @@ Policy 'Deploy-LogicApp-TLS' {
 
     Resource 'Microsoft.Web/sites' {
 
-        Require 'kind does not contain workflowapp' {
-            Field kind | Must -Not -ContainText 'workflowapp' -IfPresent
+        When {
+            Field kind | Must -ContainText 'workflowapp'
         }
     }
 

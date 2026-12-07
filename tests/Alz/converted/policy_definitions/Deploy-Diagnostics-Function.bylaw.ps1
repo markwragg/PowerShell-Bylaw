@@ -43,8 +43,8 @@ Policy 'Deploy-Diagnostics-Function' {
 
     Resource 'Microsoft.Web/sites' {
 
-        Require 'kind is as required' {
-            Arm '[field(''kind'')]' | Must -Not -ContainText 'functionapp'
+        When {
+            Arm '[field(''kind'')]' | Must -ContainText 'functionapp'
         }
     }
 
