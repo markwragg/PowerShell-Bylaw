@@ -189,6 +189,65 @@ function Get-GalleryDefinition {
     }
 }
 
+function Get-GalleryGoalList {
+    # The protection goals and use-case presets (build/gallery/goals.psd1), with each goal's
+    # patterns compiled once.
+    param([Parameter(Mandatory)] [string] $Path)
+
+    $data = Import-PowerShellDataFile -Path $Path
+    $options = [System.Text.RegularExpressions.RegexOptions]::IgnoreCase -bor [System.Text.RegularExpressions.RegexOptions]::CultureInvariant
+    $goals = foreach ($goal in $data.Goals) {
+        [pscustomobject]@{
+            Id       = $goal.Id
+            Label    = $goal.Label
+            Match    = @($goal.Match | ForEach-Object { [regex]::new($_, $options) })
+            NotMatch = @($goal.NotMatch | ForEach-Object { [regex]::new($_, $options) })
+            Description = $goal.Description -eq $true
+        }
+    }
+    $ids = @($goals.Id)
+    foreach ($preset in $data.Presets) {
+        if ($preset.Goal -notin $ids) {
+            throw "Preset '$($preset.Id)' names goal '$($preset.Goal)', which $Path doesn't have."
+        }
+        foreach ($effect in $preset.Effects) {
+            if ($effect -cnotin $script:GalleryEffectNames) {
+                throw "Preset '$($preset.Id)' names effect '$effect', which isn't one of Azure's: $($script:GalleryEffectNames -join ', ')."
+            }
+        }
+    }
+    [pscustomobject]@{ Goals = @($goals); Presets = @($data.Presets) }
+}
+
+function Get-GalleryGoal {
+    # The ids of a definition's goals, in the goals' order: those its display name matches, or, when
+    # it matches none, those its description matches, of the goals that read descriptions.
+    param(
+        [Parameter(Mandatory)] [AllowEmptyCollection()] [object[]] $Goal,
+        [AllowEmptyString()] [string] $DisplayName,
+        [AllowEmptyString()] [string] $Description
+    )
+
+    $matching = {
+        param([string] $Text, [object[]] $Candidates)
+        foreach ($g in $Candidates) {
+            $hit = @($g.Match | Where-Object { $_.IsMatch($Text) }).Count -gt 0
+            if ($hit -and @($g.NotMatch | Where-Object { $_.IsMatch($Text) }).Count -eq 0) {
+                $g.Id
+            }
+        }
+    }
+    $byName = @(& $matching $DisplayName $Goal)
+    if ($byName.Count -gt 0) {
+        return $byName
+    }
+    # A description says more than the policy does, such as the private endpoints a policy that
+    # closes public access recommends, so it is read only when the name says nothing. Links are
+    # left out: an aka.ms or learn.microsoft.com address names topics the policy isn't about.
+    $text = $Description -replace 'https?://\S+', ' '
+    @(& $matching $text @($Goal | Where-Object Description))
+}
+
 function Invoke-GalleryConversion {
     # Converts a source's definitions in memory, in one batch, and returns each one's result keyed
     # by its file's full path.
@@ -271,7 +330,9 @@ function Get-GalleryEntryBody {
     param(
         [Parameter(Mandatory)] [object] $Entry,
         [Parameter(Mandatory)] [hashtable] $Source,
-        [Parameter(Mandatory)] [hashtable] $Links
+        [Parameter(Mandatory)] [hashtable] $Links,
+        # Each goal's label, by id.
+        [hashtable] $GoalLabel = @{}
     )
 
     $result = $Entry.Result
@@ -295,6 +356,11 @@ function Get-GalleryEntryBody {
     if ($Entry.Preview) { $badges.Add('<span class="badge flag">Preview</span>') }
     if ($Entry.Deprecated) { $badges.Add('<span class="badge flag">Deprecated</span>') }
     $null = $html.AppendLine("<p class=`"badges`">$($badges -join ' ')</p>")
+    # Its protection goals, each linking to the index filtered by it.
+    $goals = @($Entry.Goals | Where-Object { $GoalLabel.ContainsKey($_) } | ForEach-Object { "<a class=`"badge goal`" href=`"../../?goal=$_`">$(ConvertTo-GalleryHtml $GoalLabel[$_])</a>" })
+    if ($goals.Count -gt 0) {
+        $null = $html.AppendLine("<p class=`"badges goals`"><span class=`"muted`">Protects:</span> $($goals -join ' ')</p>")
+    }
     if ($Entry.Description) {
         $null = $html.AppendLine("<div class=`"description`">$(ConvertTo-GalleryParagraph $Entry.Description)</div>")
     }
@@ -369,6 +435,7 @@ function New-GallerySite {
         [Parameter(Mandatory)] [string] $CachePath,
         [string] $SourcesPath = (Join-Path $RepositoryRoot 'build/gallery/sources.psd1'),
         [string] $TemplatePath = (Join-Path $RepositoryRoot 'docs/gallery'),
+        [string] $GoalsPath = (Join-Path $RepositoryRoot 'build/gallery/goals.psd1'),
         # Only these sources, by name; all of them by default.
         [string[]] $SourceName
     )
@@ -385,6 +452,9 @@ function New-GallerySite {
         throw "No gallery source is named $($SourceName -join ', ')."
     }
     $template = [System.IO.File]::ReadAllText((Join-Path $TemplatePath 'page.html')).Replace("`r`n", "`n")
+    $goalList = Get-GalleryGoalList -Path $GoalsPath
+    $goalLabel = @{}
+    foreach ($goal in $goalList.Goals) { $goalLabel[$goal.Id] = $goal.Label }
     if (Test-Path -LiteralPath $OutputPath) {
         Remove-Item -LiteralPath $OutputPath -Recurse -Force
     }
@@ -419,6 +489,7 @@ function New-GallerySite {
             $used[$slug] = $true
             $definition | Add-Member -NotePropertyName Result -NotePropertyValue $result
             $definition | Add-Member -NotePropertyName Slug -NotePropertyValue $slug
+            $definition | Add-Member -NotePropertyName Goals -NotePropertyValue @(Get-GalleryGoal -Goal $goalList.Goals -DisplayName $definition.DisplayName -Description $definition.Description)
             $entries.Add($definition)
         }
         $licence = if ($source['Path']) {
@@ -448,7 +519,7 @@ function New-GallerySite {
         $source = $sourceByName[$entry.Source]
         $folder = Join-Path $OutputPath "$($entry.Source)/$($entry.Slug)"
         $null = New-Item -ItemType Directory -Path $folder -Force
-        $page = Format-GalleryPage -Template $template -Title $entry.DisplayName -Depth 2 -Description $entry.Description -Body (Get-GalleryEntryBody -Entry $entry -Source $source -Links $links) -Provenance (& $provenanceFor $source)
+        $page = Format-GalleryPage -Template $template -Title $entry.DisplayName -Depth 2 -Description $entry.Description -Body (Get-GalleryEntryBody -Entry $entry -Source $source -Links $links -GoalLabel $goalLabel) -Provenance (& $provenanceFor $source)
         [System.IO.File]::WriteAllText((Join-Path $folder 'index.html'), $page, $utf8NoBom)
     }
 
@@ -465,10 +536,13 @@ function New-GallerySite {
             m = $entry.Mode
             r = $entry.Result.Status
             f = @($(if ($entry.Preview) { 'preview' }) + $(if ($entry.Deprecated) { 'deprecated' }) | Where-Object { $_ })
+            g = @($entry.Goals)
         }
     }
     $index = [ordered]@{
         sources = @($sources | ForEach-Object { [ordered]@{ name = $_.Name; title = $_.Title } })
+        goals   = @($goalList.Goals | ForEach-Object { [ordered]@{ id = $_.Id; label = $_.Label } })
+        presets = @($goalList.Presets | ForEach-Object { [ordered]@{ id = $_.Id; label = $_.Label; goal = $_.Goal; effects = @($_.Effects) } })
         entries = @($records)
     }
     [System.IO.File]::WriteAllText((Join-Path $OutputPath 'index.json'), ($index | ConvertTo-Json -Depth 6 -Compress), $utf8NoBom)
@@ -531,6 +605,12 @@ function New-GallerySite {
         $examples = @($group.Group | Select-Object -First 5 | ForEach-Object { "<a href=`"../$($_.Entry.Source)/$($_.Entry.Slug)/`">$(ConvertTo-GalleryHtml $_.Entry.DisplayName)</a>" })
         "<li><strong>$($group.Count)</strong> $(ConvertTo-GalleryHtml $group.Name)<br><span class=`"muted`">For example: $($examples -join ', ')</span></li>"
     }
+    # Protection goals: each one's entries, so a change to build/gallery/goals.psd1 can be checked.
+    $goalRows = foreach ($goal in $goalList.Goals) {
+        $count = @($entries | Where-Object { $_.Goals -contains $goal.Id }).Count
+        "<tr><td><a href=`"../?goal=$($goal.Id)`">$(ConvertTo-GalleryHtml $goal.Label)</a></td><td>$count</td></tr>"
+    }
+    $noGoal = @($entries | Where-Object { $_.Goals.Count -eq 0 }).Count
     $body = @"
 <p class="crumbs"><a href="../">Gallery</a></p>
 <h1>Coverage</h1>
@@ -548,6 +628,11 @@ $(if ($leftOut) { "<h2>Left out</h2><ul>$($leftOut -join "`n")</ul>" })
 <h2>What doesn't convert yet</h2>
 <p>Grouped by the first reason <code>ConvertTo-Bylaw</code> gives. Each code links to what it means.</p>
 <ul class="reasons">$($reasonItems -join "`n")</ul>
+<h2>Protection goals</h2>
+<p>What each definition protects, such as public access or TLS, from the words in its display name, or in its description when the name says nothing. A definition can have several goals, or none: $noGoal have none. The index filters by them.</p>
+<table><thead><tr><th>Goal</th><th>Definitions</th></tr></thead><tbody>
+$($goalRows -join "`n")
+</tbody></table>
 "@
     $folder = Join-Path $OutputPath 'coverage'
     $null = New-Item -ItemType Directory -Path $folder -Force

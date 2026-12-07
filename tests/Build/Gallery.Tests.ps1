@@ -69,6 +69,21 @@ Describe 'New-GallerySite' {
         $tls.e | Should -Be @('Deny')
         $tls.r | Should -Be 'Converted'
         $tls.p | Should -Be 'fixture/fixture-tls/'
+        $tls.g | Should -Be @('tls')
+    }
+
+    It 'lists the protection goals and presets for the index''s filters (#203)' {
+        $Index.goals.id | Should -Contain 'tls'
+        @($Index.goals | Where-Object id -EQ 'tls')[0].label | Should -Be 'TLS and HTTPS'
+        $preset = @($Index.presets | Where-Object id -EQ 'require-tls')[0]
+        $preset.goal | Should -Be 'tls'
+        $preset.effects | Should -Contain 'Deny'
+        @($Index.entries | Where-Object t -EQ 'Fixture example data')[0].g | Should -BeNullOrEmpty -Because 'it names no goal'
+    }
+
+    It 'shows an entry''s protection goals, each linking to the index filtered by it (#203)' {
+        Get-Entry 'Fixture TLS' | Should -Match '<a class="badge goal" href="\.\./\.\./\?goal=tls">TLS and HTTPS</a>'
+        Get-Entry 'Fixture example data' | Should -Not -Match 'class="badge goal"'
     }
 
     It 'shows a converted definition''s JSON beside its bylaw, and links its source' {
@@ -141,6 +156,8 @@ Describe 'New-GallerySite' {
         $coverage | Should -Match 'BYL6002'
         $coverage | Should -Match '1 placeholders whose rule can never match'
         $coverage | Should -Match '1 policies in a mode Azure allows only in built-in definitions'
+        $coverage | Should -Match '<tr><td><a href="\.\./\?goal=tls">TLS and HTTPS</a></td><td>\d+</td></tr>'
+        $coverage | Should -Match '\d+ have none'
         Test-Path (Join-Path $Out 'categories/storage/index.html') | Should -BeTrue
         [System.IO.File]::ReadAllText((Join-Path $Out 'notices/index.html')) | Should -Match 'Copyright \(c\) Fixture'
         foreach ($file in 'index.html', 'gallery.js', 'gallery.css', 'bylaw-logo.png') {
