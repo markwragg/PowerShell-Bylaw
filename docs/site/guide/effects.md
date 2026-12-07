@@ -112,12 +112,14 @@ Manual -DefaultState NonCompliant
 
 ```powershell
 Resource 'Microsoft.Storage/storageAccounts' {
-    When {
-        Caller IpAddress | Must -Not -BeInRange (Param AllowedIPAddressRange)
+    Require 'Deleted only from an allowed IP range' {
+        Caller IpAddress | Must -BeInRange (Param AllowedIPAddressRange)
     }
 }
 DenyAction Delete
 ```
+
+`Require` says which requests are allowed, and the effect applies to the others. The same rule written as `When { Caller IpAddress | Must -Not -BeInRange ... }` compiles to the same JSON, but it reads backwards.
 
 A range is an address, a CIDR range such as `203.0.113.0/24`, or a start and end address, such as `192.168.0.1-192.168.0.9`. `-BeInRange` takes several, of either IP family: `Must -BeInRange '203.0.113.0/24', '2001:db8::/32'`. Testing an address against a range of the other family fails evaluation, which denies the request, so Bylaw tests each range you list only for clients of its family. It can't know a parameter's family, so a parameter holds one range, in a `String`, and is tested as written: use one parameter for IPv4 and one for IPv6, as Learn does.
 

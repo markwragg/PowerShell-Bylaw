@@ -13,8 +13,8 @@ Policy 'storage-delete-from-trusted-network' {
     }
 
     Resource 'Microsoft.Storage/storageAccounts' {
-        When {
-            Caller IpAddress | Must -Not -BeInRange '203.0.113.0/24', '198.51.100.10-198.51.100.20', '2001:db8::/32'
+        Require 'Deleted only from a trusted network' {
+            Caller IpAddress | Must -BeInRange '203.0.113.0/24', '198.51.100.10-198.51.100.20', '2001:db8::/32'
         }
     }
 

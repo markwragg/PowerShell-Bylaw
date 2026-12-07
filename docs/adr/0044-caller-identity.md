@@ -112,7 +112,9 @@ Added on 2026-12-06. `requestContext().clientIpAddress` (IP filtering, in previe
 
 ```powershell
 Resource 'Microsoft.Storage/storageAccounts' {
-    When { Caller IpAddress | Must -Not -BeInRange (Param AllowedIPAddressRange) }
+    Require 'Deleted only from an allowed IP range' {
+        Caller IpAddress | Must -BeInRange (Param AllowedIPAddressRange)
+    }
 }
 DenyAction Delete
 ```
