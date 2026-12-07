@@ -4,5 +4,6 @@ The Bylaw extension for VS Code. A `vscode-v<version>` tag publishes it to the M
 
 ## Unreleased: 0.1.0
 
+* BYL diagnostics in the Problems panel. Opening or saving a `.bylaw.ps1` file checks it with `Test-Bylaw -Partial` (ADR-0061), in one PowerShell session that imports Bylaw once, and underlines each problem from its column, with its code linked to its documentation. **Bylaw: Check Workspace** checks every file with every check. In a workspace you haven't trusted, files are checked in restricted mode, and the workspace's `bylaw.powerShellPath` and `bylaw.modulePath` are ignored. Needs Bylaw 0.12.0-beta or later.
 * Snippets for Bylaw's keywords and common policies, each starting `bylaw-`: whole policies with `Effect`, `AuditIfNotExists`, `DeployIfNotExists` and `Modify`, an initiative, and the keywords that go inside them. Each one compiles with Bylaw 0.12.0-beta or later in restricted mode, with no errors or warnings.
 * Bylaw's keywords are highlighted in PowerShell files, as your theme colours commands, without waiting for the PowerShell extension's session, which until now was the only thing that coloured them. A grammar injected into PowerShell's colours a keyword only where a command would be, spelt as Bylaw writes it, so ordinary scripts are barely affected.

@@ -1,7 +1,7 @@
 {
   "name": "bylaw",
   "displayName": "Bylaw",
-  "description": "Snippets and keyword highlighting for writing Azure Policy with Bylaw, a PowerShell DSL that compiles to Azure Policy JSON.",
+  "description": "Problems, snippets and keyword highlighting for writing Azure Policy with Bylaw, a PowerShell DSL that compiles to Azure Policy JSON.",
   "version": "0.1.0",
   "publisher": "markwragg",
   "license": "MIT",
@@ -20,7 +20,8 @@
   },
   "categories": [
     "Snippets",
-    "Programming Languages"
+    "Programming Languages",
+    "Linters"
   ],
   "keywords": [
     "azure policy",
@@ -28,7 +29,60 @@
     "powershell",
     "policy as code"
   ],
+  "main": "./out/src/extension.js",
+  "activationEvents": [
+    "workspaceContains:**/*.bylaw.ps1",
+    "onLanguage:powershell"
+  ],
+  "capabilities": {
+    "untrustedWorkspaces": {
+      "supported": "limited",
+      "description": "In a workspace you haven't trusted, Bylaw checks files in restricted mode, which runs only Bylaw's keywords, and ignores the workspace's settings for which PowerShell and module to run.",
+      "restrictedConfigurations": [
+        "bylaw.powerShellPath",
+        "bylaw.modulePath"
+      ]
+    },
+    "virtualWorkspaces": false
+  },
   "contributes": {
+    "commands": [
+      {
+        "command": "bylaw.checkWorkspace",
+        "title": "Check Workspace",
+        "category": "Bylaw"
+      },
+      {
+        "command": "bylaw.restartSession",
+        "title": "Restart Session",
+        "category": "Bylaw"
+      }
+    ],
+    "configuration": {
+      "title": "Bylaw",
+      "properties": {
+        "bylaw.checkOnSave": {
+          "type": "boolean",
+          "default": true,
+          "description": "Check a .bylaw.ps1 file when it is saved, and show its problems."
+        },
+        "bylaw.checkOnOpen": {
+          "type": "boolean",
+          "default": true,
+          "description": "Check a .bylaw.ps1 file when it is opened."
+        },
+        "bylaw.powerShellPath": {
+          "type": "string",
+          "default": "pwsh",
+          "description": "PowerShell 7 to check files with: pwsh, or a path to it."
+        },
+        "bylaw.modulePath": {
+          "type": "string",
+          "default": "",
+          "description": "A Bylaw module to check files with, such as a clone's src/Bylaw.psd1. Empty uses Bylaw as installed."
+        }
+      }
+    },
     "snippets": [
       {
         "language": "powershell",
@@ -44,5 +98,17 @@
         ]
       }
     ]
+  },
+  "scripts": {
+    "compile": "tsc -p ./",
+    "test": "npm run compile && mocha \"out/test/**/*.test.js\"",
+    "vscode:prepublish": "npm run compile"
+  },
+  "devDependencies": {
+    "@types/mocha": "^10.0.10",
+    "@types/node": "^22.20.7",
+    "@types/vscode": "~1.75.1",
+    "mocha": "^12.0.3",
+    "typescript": "~5.9.3"
   }
 }

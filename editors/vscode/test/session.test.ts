@@ -1,0 +1,128 @@
+// The PowerShell session against the module in this commit, src/Bylaw.psd1, so the extension and
+// Test-Bylaw can't drift apart. Needs PowerShell 7 as pwsh, or BYLAW_PWSH.
+
+import * as assert from 'assert';
+import * as fs from 'fs';
+import * as os from 'os';
+import * as path from 'path';
+import { BylawSession } from '../src/session';
+
+const extensionRoot = path.resolve(__dirname, '..', '..');
+const modulePath = path.resolve(extensionRoot, '..', '..', 'src', 'Bylaw.psd1');
+const powerShellPath = process.env.BYLAW_PWSH || 'pwsh';
+
+function project(files: Record<string, string>): string {
+    const root = fs.mkdtempSync(path.join(os.tmpdir(), 'bylaw-session-'));
+    // A repository root, so no bylaw.json above it is found.
+    fs.mkdirSync(path.join(root, '.git'));
+    for (const [name, text] of Object.entries(files)) {
+        fs.writeFileSync(path.join(root, name), text);
+    }
+    return root;
+}
+
+const clean = [
+    "Policy 'clean' {",
+    "    Properties @{ DisplayName = 'Clean' }",
+    "    Resource 'Microsoft.Storage/storageAccounts' {",
+    "        Require 'r' { Field publicNetworkAccess | Must -Be 'Disabled' }",
+    '    }',
+    '    Effect Deny',
+    '}',
+    '',
+].join('\n');
+
+describe('BylawSession, with this commit\'s module', function () {
+    // Importing the module takes a few seconds, and more on a CI runner.
+    this.timeout(120000);
+    let session: BylawSession;
+    const logged: string[] = [];
+
+    before(() => {
+        session = new BylawSession({ powerShellPath, serverScript: path.join(extensionRoot, 'powershell', 'server.ps1'), modulePath, log: (line) => logged.push(line) });
+    });
+
+    after(() => session.dispose());
+
+    it('starts, and says which Bylaw it imported', async () => {
+        const version = await session.start();
+        assert.match(version, /^\d+\.\d+\.\d+/);
+    });
+
+    it('returns nothing for a file with no problems', async () => {
+        const root = project({ 'clean.bylaw.ps1': clean });
+        const found = await session.check({ paths: [path.join(root, 'clean.bylaw.ps1')], partial: true, restricted: false });
+        assert.deepStrictEqual(found, []);
+    });
+
+    it('returns each problem with its code, place and link', async () => {
+        const root = project({ 'a.bylaw.ps1': clean.replace('publicNetworkAccess', 'publicNetworkAccez') });
+        const file = path.join(root, 'a.bylaw.ps1');
+        const found = await session.check({ paths: [file], partial: true, restricted: false });
+        assert.strictEqual(found.length, 1);
+        const [field] = found;
+        assert.strictEqual(field.code, 'BYL2001');
+        assert.strictEqual(field.severity, 'Error');
+        assert.strictEqual(path.resolve(field.file).toLowerCase(), path.resolve(file).toLowerCase());
+        assert.strictEqual(field.line, 4);
+        assert.strictEqual(field.column, 23);
+        assert.strictEqual(field.keyword, 'Field');
+        assert.match(field.helpUri, /#byl2001$/);
+    });
+
+    it('gives a syntax error its line and column', async () => {
+        const root = project({ 'b.bylaw.ps1': clean.replace("'Disabled' }", "'Disabled }") });
+        const found = await session.check({ paths: [path.join(root, 'b.bylaw.ps1')], partial: true, restricted: false });
+        const syntax = found.find((diagnostic) => diagnostic.code === 'BYL5010');
+        assert.ok(syntax, JSON.stringify(found));
+        assert.strictEqual(syntax.line, 4);
+        assert.ok(syntax.column > 1);
+    });
+
+    it('leaves out a member defined in another file with partial, and reports it without', async () => {
+        const initiative = "Initiative 'set' {\n    Properties @{ DisplayName = 'Set' }\n    PolicyDefinition 'defined-elsewhere'\n}\n";
+        const root = project({ 'set.bylaw.ps1': initiative, 'bylaw.json': '{ "languageVersion": "1.0", "definitionScope": "/providers/Microsoft.Management/managementGroups/contoso" }' });
+        const file = path.join(root, 'set.bylaw.ps1');
+        assert.deepStrictEqual(await session.check({ paths: [file], partial: true, restricted: false }), []);
+        const full = await session.check({ paths: [file], partial: false, restricted: false });
+        assert.deepStrictEqual(full.map((diagnostic) => diagnostic.code), ['BYL3120']);
+    });
+
+    it('checks in restricted mode when asked, running only Bylaw\'s keywords', async () => {
+        const root = project({ 'c.bylaw.ps1': '$names = Get-ChildItem\n' + clean });
+        const found = await session.check({ paths: [path.join(root, 'c.bylaw.ps1')], partial: true, restricted: true });
+        assert.ok(found.some((diagnostic) => diagnostic.code === 'BYL1068'), JSON.stringify(found));
+    });
+
+    it('answers several checks at once, each with its own', async () => {
+        const root = project({ 'clean.bylaw.ps1': clean, 'a.bylaw.ps1': clean.replace("'clean'", "'a'").replace('publicNetworkAccess', 'publicNetworkAccez') });
+        const [first, second] = await Promise.all([
+            session.check({ paths: [path.join(root, 'clean.bylaw.ps1')], partial: true, restricted: false }),
+            session.check({ paths: [path.join(root, 'a.bylaw.ps1')], partial: true, restricted: false }),
+        ]);
+        assert.deepStrictEqual(first, []);
+        assert.deepStrictEqual(second.map((diagnostic) => diagnostic.code), ['BYL2001']);
+    });
+
+    it('starts again after being stopped', async () => {
+        session.dispose();
+        const root = project({ 'clean.bylaw.ps1': clean });
+        assert.deepStrictEqual(await session.check({ paths: [path.join(root, 'clean.bylaw.ps1')], partial: true, restricted: false }), []);
+    });
+});
+
+describe('BylawSession, without a module it can use', function () {
+    this.timeout(60000);
+
+    it('says why it can\'t start', async () => {
+        const session = new BylawSession({ powerShellPath, serverScript: path.join(extensionRoot, 'powershell', 'server.ps1'), modulePath: path.join(os.tmpdir(), 'no-such-module', 'Bylaw.psd1') });
+        await assert.rejects(session.start(), /no-such-module|not loaded|was not/i);
+        session.dispose();
+    });
+
+    it('says when PowerShell can\'t be found', async () => {
+        const session = new BylawSession({ powerShellPath: path.join(os.tmpdir(), 'no-such-pwsh'), serverScript: path.join(extensionRoot, 'powershell', 'server.ps1') });
+        await assert.rejects(session.start());
+        session.dispose();
+    });
+});
