@@ -13,7 +13,7 @@ $script:BylawKeywordNames = @(
     'Field', 'Element', 'Tag', 'ResourceGroupTag', 'Must', 'Effect', 'Param', 'Arm',
     'Modify', 'AddOrReplace', 'Add', 'Remove', 'DenyAction', 'Manual', 'Append', 'AuditIfNotExists',
     'DeployIfNotExists', 'Deployment', 'KeyVaultSecret', 'Count', 'Current', 'PolicyDefinition', 'DefinitionGroup', 'Condition',
-    'Kubernetes', 'AddToNetworkGroup'
+    'Kubernetes', 'AddToNetworkGroup', 'Caller'
 )
 
 # Keywords that set the effect. A policy has exactly one (ADR-0017).
@@ -106,6 +106,9 @@ function Exit-BylawFrame {
     foreach ($field in $Frame.PendingFields) {
         $message = if ($field -is [BylawCount]) {
             "'{0}' is not piped to Must. A count is a number to test, e.g. {0} | Must -BeGreaterThan 0" -f $field
+        }
+        elseif ($field -is [BylawCaller]) {
+            "'{0}' is not piped to Must. A claim of the caller is only tested, never used as a value, e.g. {0} | Must -BeIn (Param AllowedValues) (ADR-0044)." -f $field
         }
         elseif ($Frame.Keyword -eq 'Modify') {
             "Field '{0}' is not piped to an operation. Write: {0} | AddOrReplace ..., | Add ... or | Remove" -f $field

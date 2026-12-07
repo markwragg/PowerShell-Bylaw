@@ -67,9 +67,14 @@ function Get-BylawLeafCondition {
 
 function Get-BylawGuardPattern {
     # A missing-field guard as Bylaw writes one (ADR-0004): anyOf[ exists:false, C ] or
-    # allOf[ exists:true, C ] on the same field. Returns Leaf (C) and Exists, or $null.
+    # allOf[ exists:true, C ] on the same field, or the same for a claim of the caller (ADR-0044).
+    # Returns Leaf (C), Exists, and Caller (the claim C reads, or $null for a field), or $null.
     param([AllowNull()] [object] $Condition)
 
+    $caller = Get-BylawCallerGuardPattern -Condition $Condition
+    if ($null -ne $caller) {
+        return [pscustomobject]@{ Leaf = $caller.Leaf; Exists = $caller.Present; Caller = $caller.Read }
+    }
     foreach ($kind in 'anyOf', 'allOf') {
         if (-not (Test-BylawGroupCondition -Condition $Condition -Kind $kind)) {
             continue
@@ -91,9 +96,288 @@ function Get-BylawGuardPattern {
         if ($exists -ne $expected) {
             return $null
         }
-        return [pscustomobject]@{ Leaf = $leaf; Exists = $exists }
+        return [pscustomobject]@{ Leaf = $leaf; Exists = $exists; Caller = $null }
     }
     $null
+}
+
+# The expressions the compiler writes for Caller (ADR-0044), with function names in any case, as
+# Azure reads them, but otherwise exactly: the proof compares the rest as text (ADR-0041).
+$script:BylawCallerGuardExpression = "^\[(?i:contains)\((?i:requestContext)\(\)\.identity, '([^']+)'\)\]$"
+$script:BylawCallerReadExpression = "^\[(?i:tryGet)\((?i:requestContext)\(\)\.identity, '([^']+)'\)\]$"
+# A member of a list claim: contains(split(<claim>, ','), <member>), with equals true or false.
+$script:BylawCallerListExpression = "^\[(?i:contains)\((?i:split)\((?i:tryGet)\((?i:requestContext)\(\)\.identity, '([^']+)'\), ','\), (?<member>'(?:[^']|'')*'|(?i:parameters)\('[^']+'\))\)\]$"
+
+function Get-BylawCallerGuardLeaf {
+    # { value: [contains(requestContext().identity, '<claim>')], equals: true or false }, whether
+    # the request has the claim. Returns Claim and Present, or $null.
+    param([AllowNull()] [object] $Leaf)
+
+    if ($null -eq $Leaf -or $Leaf.Subject -ne 'value' -or $Leaf.Operator -ne 'equals' -or $Leaf.Value -isnot [bool] -or [string] $Leaf.Target -cnotmatch $script:BylawCallerGuardExpression) {
+        return $null
+    }
+    [pscustomobject]@{ Claim = $Matches[1]; Present = $Leaf.Value }
+}
+
+function Get-BylawCallerReadLeaf {
+    # A value condition that reads a claim: [tryGet(requestContext().identity, '<claim>')], or
+    # whether a list claim holds a member, with equals true or false. Returns Claim, IsList and
+    # Member (the member's expression text, for a list claim), or $null.
+    param([AllowNull()] [object] $Leaf)
+
+    if ($null -eq $Leaf -or $Leaf.Subject -ne 'value' -or $Leaf.Operator -eq 'exists') {
+        return $null
+    }
+    $target = [string] $Leaf.Target
+    if ($target -cmatch $script:BylawCallerReadExpression) {
+        return [pscustomobject]@{ Claim = $Matches[1]; IsList = $false; Member = $null }
+    }
+    if ($target -cmatch $script:BylawCallerListExpression -and $Leaf.Operator -eq 'equals' -and $Leaf.Value -is [bool]) {
+        return [pscustomobject]@{ Claim = $Matches[1]; IsList = $true; Member = $Matches['member'] }
+    }
+    $null
+}
+
+function Get-BylawCallerGuardPattern {
+    # A claim test with the guard the compiler writes ahead of it (ADR-0044): anyOf[ guard false, C ]
+    # or allOf[ guard true, C ], where C reads the guarded claim. Returns Leaf (C), Read and Present,
+    # or $null.
+    param([AllowNull()] [object] $Condition)
+
+    foreach ($kind in 'anyOf', 'allOf') {
+        if (-not (Test-BylawGroupCondition -Condition $Condition -Kind $kind)) {
+            continue
+        }
+        $children = (Get-BylawDictionaryValue -Dictionary $Condition -Key $kind)
+        if ($children.Count -ne 2) {
+            return $null
+        }
+        $guard = Get-BylawCallerGuardLeaf -Leaf (Get-BylawLeafCondition -Condition $children[0])
+        $leaf = Get-BylawLeafCondition -Condition $children[1]
+        $read = Get-BylawCallerReadLeaf -Leaf $leaf
+        if ($null -eq $guard -or $null -eq $read -or $guard.Claim -cne $read.Claim -or $guard.Present -ne ($kind -eq 'allOf')) {
+            return $null
+        }
+        return [pscustomobject]@{ Leaf = $leaf; Read = $read; Present = $guard.Present }
+    }
+    $null
+}
+
+function ConvertTo-BylawCallerSource {
+    # Caller with the claim's name, or Caller -Claim for another, without a list; $null for a list
+    # claim Bylaw doesn't name. -AnyForm, for -Exist, takes a named claim whether or not it's a list.
+    param([Parameter(Mandatory)] [string] $Claim, [bool] $IsList, [switch] $AnyForm)
+
+    foreach ($name in $script:BylawCallerClaims.Keys) {
+        $entry = $script:BylawCallerClaims[$name]
+        if ($entry.Claim -ceq $Claim -and ($AnyForm -or $entry.IsList -eq $IsList)) {
+            return "Caller $name"
+        }
+    }
+    if ($IsList) {
+        return $null
+    }
+    "Caller -Claim $(ConvertTo-BylawSourceString -Text $Claim)"
+}
+
+function Get-BylawCallerStatement {
+    # 'Caller ... | Must ...' for a guarded claim test: the violation of a strict Must or of one with
+    # -IfPresent, or a When condition as written. $null when no Must compiles to it.
+    param(
+        [Parameter(Mandatory)] [object] $Leaf,
+        [Parameter(Mandatory)] [object] $Read,
+        [Parameter(Mandatory)] [pscustomobject] $Context,
+        [Parameter(Mandatory)] [ValidateSet('Strict', 'IfPresent', 'AsWritten')] [string] $Mode
+    )
+
+    $subject = ConvertTo-BylawCallerSource -Claim $Read.Claim -IsList $Read.IsList
+    if ($null -eq $subject) {
+        return $null
+    }
+    $suffix = if ($Mode -eq 'IfPresent') { ' -IfPresent' } else { '' }
+    if ($Read.IsList) {
+        # Must -ContainText on a list claim (ADR-0044): holds the member, or with -Not doesn't.
+        $holds = if ($Mode -eq 'AsWritten') { $Leaf.Value } else { -not $Leaf.Value }
+        $member = if ($Read.Member.StartsWith("'")) {
+            ConvertTo-BylawSourceString -Text $Read.Member.Substring(1, $Read.Member.Length - 2).Replace("''", "'")
+        }
+        else {
+            $dsl = $Context.ParameterMap[$Read.Member.Substring(12, $Read.Member.Length - 14)]
+            if (-not $dsl) { return $null }
+            "(Param $dsl)"
+        }
+        $not = if ($holds) { '' } else { '-Not ' }
+        return "$subject | Must $not-ContainText $member$suffix"
+    }
+    $compliant = if ($Mode -eq 'AsWritten') { $Leaf.Operator } else { Get-BylawInverseOperator -Operator $Leaf.Operator }
+    if (-not $script:BylawDecompileOperators.ContainsKey($compliant)) {
+        return $null
+    }
+    $operator, $negated = $script:BylawDecompileOperators[$compliant]
+    $not = if ($negated) { '-Not ' } else { '' }
+    $value = ConvertTo-BylawSourceValue -Value $Leaf.Value -Context $Context -InWhere $false
+    "$subject | Must $not-$operator $value$suffix"
+}
+
+function Get-BylawCallerExistStatement {
+    # 'Caller ... | Must -Exist', or -Not -Exist, for a guard on its own: a violation, or a When
+    # condition as written.
+    param([Parameter(Mandatory)] [object] $Guard, [Parameter(Mandatory)] [bool] $Violation)
+
+    $present = if ($Violation) { -not $Guard.Present } else { $Guard.Present }
+    $not = if ($present) { '' } else { '-Not ' }
+    "$(ConvertTo-BylawCallerSource -Claim $Guard.Claim -AnyForm) | Must $not-Exist"
+}
+
+# What the compiler writes for Caller IpAddress | Must -BeInRange (ADR-0044).
+$script:BylawIpRangeExpression = "^\[(?i:ipRangeContains)\((?<range>.+), (?i:requestContext)\(\)\.clientIpAddress\)\]$"
+$script:BylawIpFamilyExpression = "^\[(?i:contains)\((?i:requestContext)\(\)\.clientIpAddress, ':'\)\]$"
+
+function Get-BylawIpRangeLeaf {
+    # { value: [ipRangeContains(<range>, requestContext().clientIpAddress)], equals: true or false },
+    # with a literal range or a parameter. Returns Source (as Bylaw writes the range), IsLiteral,
+    # IsIpv6 (for a literal) and InRange, or $null.
+    param([AllowNull()] [object] $Leaf, [Parameter(Mandatory)] [pscustomobject] $Context)
+
+    if ($null -eq $Leaf -or $Leaf.Subject -ne 'value' -or $Leaf.Operator -ne 'equals' -or $Leaf.Value -isnot [bool] -or [string] $Leaf.Target -cnotmatch $script:BylawIpRangeExpression) {
+        return $null
+    }
+    $range = $Matches['range']
+    if ($range -cmatch "^'((?:[^']|'')*)'$") {
+        $text = $Matches[1].Replace("''", "'")
+        return [pscustomobject]@{ Source = ConvertTo-BylawSourceString -Text $text; IsLiteral = $true; IsIpv6 = $text.Contains(':'); InRange = $Leaf.Value }
+    }
+    if ($range -cmatch "^(?i:parameters)\('([^']+)'\)$") {
+        $dsl = $Context.ParameterMap[$Matches[1]]
+        if ($dsl) {
+            return [pscustomobject]@{ Source = "(Param $dsl)"; IsLiteral = $false; IsIpv6 = $false; InRange = $Leaf.Value }
+        }
+    }
+    $null
+}
+
+function Get-BylawIpFamilyLeaf {
+    # { value: [contains(requestContext().clientIpAddress, ':')], equals: true or false }: whether
+    # the client is IPv6. Returns IsIpv6, or $null.
+    param([AllowNull()] [object] $Leaf)
+
+    if ($null -eq $Leaf -or $Leaf.Subject -ne 'value' -or $Leaf.Operator -ne 'equals' -or $Leaf.Value -isnot [bool] -or [string] $Leaf.Target -cnotmatch $script:BylawIpFamilyExpression) {
+        return $null
+    }
+    [pscustomobject]@{ IsIpv6 = $Leaf.Value }
+}
+
+function Get-BylawIpRangeTest {
+    # One range test as the compiler writes it: a parameter's, alone, or a literal's with its family
+    # check ahead of it, allOf[ family is r's, contains(r) equals true ] or anyOf[ family isn't r's,
+    # contains(r) equals false ]. Returns Source and InRange, or $null.
+    param([AllowNull()] [object] $Condition, [Parameter(Mandatory)] [pscustomobject] $Context)
+
+    $range = Get-BylawIpRangeLeaf -Leaf (Get-BylawLeafCondition -Condition $Condition) -Context $Context
+    if ($null -ne $range) {
+        # A literal range without its family check fails evaluation for a client of the other
+        # family, which a Must -BeInRange doesn't, so it isn't one.
+        if ($range.IsLiteral) { return $null }
+        return $range
+    }
+    foreach ($kind in 'allOf', 'anyOf') {
+        if (-not (Test-BylawGroupCondition -Condition $Condition -Kind $kind)) {
+            continue
+        }
+        $children = (Get-BylawDictionaryValue -Dictionary $Condition -Key $kind)
+        if ($children.Count -ne 2) {
+            return $null
+        }
+        $family = Get-BylawIpFamilyLeaf -Leaf (Get-BylawLeafCondition -Condition $children[0])
+        $range = Get-BylawIpRangeLeaf -Leaf (Get-BylawLeafCondition -Condition $children[1]) -Context $Context
+        $inRange = $kind -eq 'allOf'
+        if ($null -eq $family -or $null -eq $range -or -not $range.IsLiteral -or $range.InRange -ne $inRange -or $family.IsIpv6 -ne ($range.IsIpv6 -eq $inRange)) {
+            return $null
+        }
+        return $range
+    }
+    $null
+}
+
+function Get-BylawIpRangeStatement {
+    # 'Caller IpAddress | Must -BeInRange <range>', or -Not, for one range test: the violation of
+    # the Must, or a When condition as written. $null when it isn't one.
+    param([AllowNull()] [object] $Condition, [Parameter(Mandatory)] [pscustomobject] $Context, [Parameter(Mandatory)] [bool] $Violation)
+
+    $test = Get-BylawIpRangeTest -Condition $Condition -Context $Context
+    if ($null -eq $test) {
+        return $null
+    }
+    $inRange = if ($Violation) { -not $test.InRange } else { $test.InRange }
+    $not = if ($inRange) { '' } else { '-Not ' }
+    "Caller IpAddress | Must $not-BeInRange $($test.Source)"
+}
+
+function Join-BylawCallerConjunct {
+    # The children of a group with each claim test put back with its guard (ADR-0044). The compiler
+    # writes allOf[ guard true, C ] in When and for -IfPresent, and anyOf[ guard false, C ] for a
+    # strict Require, and flattening merges these into a group of the same kind, removing a guard
+    # that repeats one before it. -Present $true is for an allOf, $false for an anyOf. Each test of
+    # a claim after its guard becomes a group with the guard again, which compiles back to the same
+    # children.
+    # Caller IpAddress's family checks are put back with the literal range tests after them in the
+    # same way: allOf[ family is r's, contains(r) equals true ] and anyOf[ family isn't r's,
+    # contains(r) equals false ].
+    param(
+        [Parameter(Mandatory)] [AllowEmptyCollection()] [object[]] $Conditions,
+        [Parameter(Mandatory)] [bool] $Present,
+        [pscustomobject] $Context
+    )
+
+    $kind = if ($Present) { 'allOf' } else { 'anyOf' }
+    $guards = @{}
+    $families = @{}
+    $joined = [System.Collections.Generic.List[object]]::new()
+    for ($index = 0; $index -lt $Conditions.Count; $index++) {
+        $condition = $Conditions[$index]
+        $leaf = Get-BylawLeafCondition -Condition $condition
+        if ($null -ne $Context) {
+            $family = Get-BylawIpFamilyLeaf -Leaf $leaf
+            if ($null -ne $family) {
+                if (-not $families.ContainsKey($family.IsIpv6)) {
+                    $families[$family.IsIpv6] = $condition
+                }
+                $next = if ($index + 1 -lt $Conditions.Count) { Get-BylawIpRangeLeaf -Leaf (Get-BylawLeafCondition -Condition $Conditions[$index + 1]) -Context $Context } else { $null }
+                if ($null -eq $next -or -not $next.IsLiteral -or $next.InRange -ne $Present -or ($next.IsIpv6 -eq $Present) -ne $family.IsIpv6) {
+                    $joined.Add($condition)
+                }
+                continue
+            }
+            $range = Get-BylawIpRangeLeaf -Leaf $leaf -Context $Context
+            if ($null -ne $range -and $range.IsLiteral -and $range.InRange -eq $Present) {
+                # The family check it needs: the range's family in an allOf, the other in an anyOf.
+                $needed = $range.IsIpv6 -eq $Present
+                if ($families.ContainsKey($needed)) {
+                    $joined.Add([ordered]@{ $kind = @($families[$needed], $condition) })
+                    continue
+                }
+            }
+        }
+        $guard = Get-BylawCallerGuardLeaf -Leaf $leaf
+        if ($null -ne $guard -and $guard.Present -eq $Present) {
+            if (-not $guards.ContainsKey($guard.Claim)) {
+                $guards[$guard.Claim] = $condition
+            }
+            # A guard with no test after it is Must -Exist, or -Not -Exist, of its own.
+            $next = if ($index + 1 -lt $Conditions.Count) { Get-BylawCallerReadLeaf -Leaf (Get-BylawLeafCondition -Condition $Conditions[$index + 1]) } else { $null }
+            if ($null -eq $next -or $next.Claim -cne $guard.Claim) {
+                $joined.Add($condition)
+            }
+            continue
+        }
+        $read = Get-BylawCallerReadLeaf -Leaf $leaf
+        if ($null -ne $read -and $guards.ContainsKey($read.Claim)) {
+            $joined.Add([ordered]@{ $kind = @($guards[$read.Claim], $condition) })
+            continue
+        }
+        $joined.Add($condition)
+    }
+    $joined
 }
 
 function Get-BylawViolationStatement {
@@ -111,8 +395,23 @@ function Get-BylawViolationStatement {
 
     $form = if ($Compliance) { 'Compliant' } else { 'Violation' }
     $recurse = @{ Context = $Context; ArrayAlias = $ArrayAlias; InEach = $InEach; Compliance = $Compliance }
+    if (-not $ArrayAlias -and -not $Compliance) {
+        $ipStatement = Get-BylawIpRangeStatement -Condition $Condition -Context $Context -Violation $true
+        if ($ipStatement) {
+            return $ipStatement
+        }
+    }
     $guard = Get-BylawGuardPattern -Condition $Condition
-    if ($null -ne $guard) {
+    if ($null -ne $guard -and $null -ne $guard.Caller) {
+        # Caller is only tested in a Require or When of the policy's own (BYL1002, BYL3171).
+        if (-not $ArrayAlias -and -not $Compliance) {
+            $statement = Get-BylawCallerStatement -Leaf $guard.Leaf -Read $guard.Caller -Context $Context -Mode $(if ($guard.Exists) { 'IfPresent' } else { 'Strict' })
+            if ($statement) {
+                return $statement
+            }
+        }
+    }
+    elseif ($null -ne $guard) {
         $statement = Get-BylawMustStatement -Leaf $guard.Leaf -Context $Context -ArrayAlias $ArrayAlias -InEach $InEach -Guard $(if ($guard.Exists) { 'ExistsTrue' } else { 'ExistsFalse' }) -Compliance:$Compliance
         if ($statement) {
             return $statement
@@ -126,7 +425,15 @@ function Get-BylawViolationStatement {
     $andGroup = if ($Compliance) { 'allOf' } else { 'anyOf' }
     $orGroup = if ($Compliance) { 'anyOf' } else { 'allOf' }
     if ($Container -eq 'And' -and (Test-BylawGroupCondition -Condition $Condition -Kind $andGroup)) {
-        foreach ($child in (Get-BylawDictionaryValue -Dictionary $Condition -Key $andGroup)) {
+        # The list itself: Get-BylawDictionaryValue returns it as one object.
+        $list = Get-BylawDictionaryValue -Dictionary $Condition -Key $andGroup
+        $children = @($list)
+        # Not when it is itself a claim test no Caller statement compiles to, which would be joined
+        # again into the same group.
+        if (-not $Compliance -and -not $ArrayAlias -and -not ($null -ne $guard -and $null -ne $guard.Caller) -and $null -eq (Get-BylawIpRangeTest -Condition $Condition -Context $Context)) {
+            $children = @(Join-BylawCallerConjunct -Conditions $children -Present $false -Context $Context)
+        }
+        foreach ($child in $children) {
             Get-BylawViolationStatement -Condition $child -Container 'And' @recurse
         }
         return
@@ -158,6 +465,10 @@ function Get-BylawViolationStatement {
     }
 
     $leaf = Get-BylawLeafCondition -Condition $Condition
+    $callerGuard = Get-BylawCallerGuardLeaf -Leaf $leaf
+    if ($null -ne $callerGuard -and -not $ArrayAlias -and -not $Compliance) {
+        return Get-BylawCallerExistStatement -Guard $callerGuard -Violation $true
+    }
     if ($null -ne $leaf) {
         $statement = Get-BylawMustStatement -Leaf $leaf -Context $Context -ArrayAlias $ArrayAlias -InEach $InEach -Guard 'None' -Compliance:$Compliance
         if ($statement) {
@@ -574,8 +885,32 @@ function Get-BylawSelectionStatement {
     # Statements emitted as written, for When and Count -Where: the operator as it is, no guards.
     param([Parameter(Mandatory)] [AllowNull()] [object] $Condition, [Parameter(Mandatory)] [pscustomobject] $Context, [AllowNull()] [string] $ArrayAlias, [Parameter(Mandatory)] [bool] $InWhere, [string] $Container = 'And', [string] $CurrentArray = '')
 
+    # A claim of the caller, in When only: allOf[ guard true, C ], or a guard alone (ADR-0044).
+    $inWhen = -not $ArrayAlias -and -not $InWhere
+    $caller = $null
+    if ($inWhen) {
+        $ipStatement = Get-BylawIpRangeStatement -Condition $Condition -Context $Context -Violation $false
+        if ($ipStatement) {
+            return $ipStatement
+        }
+        $caller = Get-BylawCallerGuardPattern -Condition $Condition
+        if ($null -ne $caller -and $caller.Present) {
+            $statement = Get-BylawCallerStatement -Leaf $caller.Leaf -Read $caller.Read -Context $Context -Mode 'AsWritten'
+            if ($statement) {
+                return $statement
+            }
+        }
+        $callerGuard = Get-BylawCallerGuardLeaf -Leaf (Get-BylawLeafCondition -Condition $Condition)
+        if ($null -ne $callerGuard) {
+            return Get-BylawCallerExistStatement -Guard $callerGuard -Violation $false
+        }
+    }
     if (Test-BylawGroupCondition -Condition $Condition -Kind 'allOf') {
-        $children = (Get-BylawDictionaryValue -Dictionary $Condition -Key 'allOf')
+        $list = Get-BylawDictionaryValue -Dictionary $Condition -Key 'allOf'
+        $children = @($list)
+        if ($inWhen -and $null -eq $caller) {
+            $children = @(Join-BylawCallerConjunct -Conditions $children -Present $true -Context $Context)
+        }
         if ($Container -eq 'And') {
             foreach ($child in $children) {
                 Get-BylawSelectionStatement -Condition $child -Context $Context -ArrayAlias $ArrayAlias -InWhere $InWhere -Container 'And' -CurrentArray $CurrentArray

@@ -442,7 +442,9 @@ function Get-BylawPolicyBodySource {
         [switch] $SelectOnly
     )
 
-    $when = [System.Collections.Generic.List[object]]::new($Conjuncts)
+    # A claim test and its guard are one statement (ADR-0044). A single Require with -IfPresent
+    # on a claim is allOf[ guard true, C ] in the rule's allOf, so it is the last pair.
+    $when = [System.Collections.Generic.List[object]]::new([object[]] @(Join-BylawCallerConjunct -Conditions @($Conjuncts) -Present $true -Context $Context))
     $violation = $null
     if ($when.Count -gt 0 -and -not $SelectOnly) {
         $violation = $when[$when.Count - 1]
@@ -480,7 +482,15 @@ function Get-BylawPolicyBodySource {
     }
     if ($null -ne $violation) {
         # A guard, anyOf[ exists: false, C ], is one statement, not an alternative for each part.
-        $alternatives = if ((Test-BylawGroupCondition -Condition $violation -Kind 'anyOf') -and $null -eq (Get-BylawGuardPattern -Condition $violation)) { (Get-BylawDictionaryValue -Dictionary $violation -Key 'anyOf') } else { @($violation) }
+        # So is a claim test with its guard, anyOf[ guard false, C ], even when other Require blocks'
+        # violations are in the same anyOf (ADR-0044).
+        $alternatives = if ((Test-BylawGroupCondition -Condition $violation -Kind 'anyOf') -and $null -eq (Get-BylawGuardPattern -Condition $violation)) {
+            $list = Get-BylawDictionaryValue -Dictionary $violation -Key 'anyOf'
+            @(Join-BylawCallerConjunct -Conditions @($list) -Present $false -Context $Context)
+        }
+        else {
+            @($violation)
+        }
         $number = 0
         foreach ($alternative in $alternatives) {
             $number++

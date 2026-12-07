@@ -37,6 +37,7 @@ What Bylaw gives you over writing Azure Policy JSON by hand:
 - **Short field names, checked when you build.** `minimumTlsVersion` becomes `Microsoft.Storage/storageAccounts/minimumTlsVersion`, and a misspelling fails the build instead of producing a policy that never matches.
 - **Checks across the whole definition.** Arrays, remediation, related resources and initiatives are checked against the rule and the policies they use.
 - **The same input always gives the same files**, so a diff shows only real changes.
+- **Rules on who makes a request.** `Caller` tests the identity or IP address a request comes from, with the behaviour Azure doesn't document handled for you: a missing claim, the effects Azure accepts, and mixed IP families.
 - **Existing policies convert.** `ConvertTo-Bylaw` turns your current JSON into Bylaw files, and proves each one matches.
 
 Bylaw only compiles. Deploy the output with EPAC, or any other tool that takes policy definition files.

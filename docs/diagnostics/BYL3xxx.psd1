@@ -1006,5 +1006,84 @@ Resource 'Microsoft.Network/virtualNetworks' {
             Fix         = 'Remove the repeated block, or change its types or what it checks.'
             Adr         = '0055'
         }
+        @{
+            Code        = 'BYL3168'
+            Severity    = 'Error'
+            Title       = 'Caller with an effect Azure rejects'
+            Explanation = 'Azure accepts requestContext().identity only with the Deny, Audit, DenyAction, AuditAction and Disabled effects, and rejects a definition with any other when it is created (InvalidRequestContextIdentityExpression), measured on 2026-12-06: Modify, Append, AuditIfNotExists, DeployIfNotExists and Manual. Learn lists Modify and DeployIfNotExists, but Azure rejects them (ADR-0044).'
+            Fix         = 'Use Deny or DenyAction to block the request, or Audit or AuditAction to let it through.'
+            Example     = @'
+Require 'Only approved apps write resources' {
+    Caller AppId | Must -BeIn (Param AllowedClientAppIds)
+}
+Effect Deny
+'@
+            Adr         = '0044'
+        }
+        @{
+            Code        = 'BYL3169'
+            Severity    = 'Error'
+            Title       = 'Effect parameter allows an effect Azure rejects with Caller'
+            Explanation = 'Azure rejects a definition that uses requestContext().identity if its effect parameter allows an effect other than Deny, Audit, DenyAction, AuditAction and Disabled, measured on 2026-12-06 with Modify and Disabled (ADR-0044).'
+            Fix         = 'Allow only Deny, Audit, DenyAction, AuditAction and Disabled.'
+            Example     = @'
+Parameter Effect -AllowedValues Audit, Deny, Disabled -Default Deny
+'@
+            Adr         = '0044'
+        }
+        @{
+            Code        = 'BYL3170'
+            Severity    = 'Information'
+            Title       = 'Tests the caller, so compliance is NotApplicable'
+            Explanation = 'Azure tests the identity making the request only when a request is made. A compliance scan has no request to test, so it marks the policy NotApplicable. That is how Azure works, not a mistake. With Audit or AuditAction, each request that matches is recorded in the activity log, as a Microsoft.Authorization/policies/audit/action event, measured on 2026-12-06 (ADR-0044).'
+            Fix         = 'Nothing to fix. To see what an Audit policy found, read the activity log. To report on resources too, write a separate policy that tests them.'
+            Adr         = '0044'
+        }
+        @{
+            Code        = 'BYL3171'
+            Severity    = 'Error'
+            Title       = 'Caller in an existence condition'
+            Explanation = 'The Require blocks of AuditIfNotExists and DeployIfNotExists describe the related resource, which Azure checks after the request, so there is no caller to test. Azure rejects requestContext().identity with either effect anyway (BYL3168) (ADR-0044).'
+            Fix         = 'Test the caller in the policy''s own When or Require.'
+            Example     = @'
+When { Caller Type | Must -Be 'user' }
+'@
+            Adr         = '0044'
+        }
+        @{
+            Code        = 'BYL3172'
+            Severity    = 'Warning'
+            Title       = 'Caller Type that never matches'
+            Explanation = 'Learn documents user and app as the values of the idtyp claim, which Caller Type reads, so another value would never match. It is a warning, in case Azure adds types (ADR-0044).'
+            Fix         = 'Compare with user or app.'
+            Example     = @'
+Caller Type | Must -Be 'app'
+'@
+            Adr         = '0044'
+        }
+        @{
+            Code        = 'BYL3173'
+            Severity    = 'Error'
+            Title       = 'Not an IP range'
+            Explanation = 'ipRangeContains takes an IPv4 or IPv6 address, a CIDR range, or a start and end address of one family. Anything else fails when the policy is evaluated, which denies the request (ADR-0044).'
+            Fix         = 'Write the range as an address, a CIDR range or start-end.'
+            Example     = @'
+Caller IpAddress | Must -BeInRange '203.0.113.0/24', '192.168.0.1-192.168.0.9', '2001:db8::/32'
+'@
+            Adr         = '0044'
+        }
+        @{
+            Code        = 'BYL3174'
+            Severity    = 'Error'
+            Title       = '-BeInRange parameter that isn''t a String'
+            Explanation = 'ipRangeContains takes one range, so -BeInRange takes one range from a parameter. A list of ranges in an Array parameter could mix IPv4 and IPv6, and testing an address against a range of the other family fails evaluation, which denies the request. Bylaw checks the family of ranges you list, but can''t check a parameter''s (ADR-0044).'
+            Fix         = 'Declare the parameter as a String, and use one parameter for each range, or list the ranges themselves.'
+            Example     = @'
+Parameter AllowedRange -Type String
+...
+Caller IpAddress | Must -BeInRange (Param AllowedRange)
+'@
+            Adr         = '0044'
+        }
     )
 }

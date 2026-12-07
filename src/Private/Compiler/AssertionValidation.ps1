@@ -17,6 +17,10 @@ function Test-BylawAssertionValue {
         Test-BylawCountAssertion -Assertion $Assertion -Policy $Policy -Add $Add
         return
     }
+    if ($Assertion.DslOperator -eq 'BeInRange') {
+        Test-BylawIpRangeAssertion -Assertion $Assertion -Policy $Policy -Add $Add
+        return
+    }
     if ($Assertion.Subject -is [BylawParamLength]) {
         Test-BylawParamLength -Length $Assertion.Subject -DslOperator $Assertion.DslOperator -AsSubject -Policy $Policy -Add $Add
     }

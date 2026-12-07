@@ -24,6 +24,25 @@
 # A value condition (ResourceGroupTag, Param or Arm piped into Must) is inverted like a field
 # condition, but never guarded: an expression has no missing state (ADR-0025).
 #
+# A Caller claim (ADR-0044) can be missing, and Azure fails closed when a condition reads a missing
+# claim, so every test of one is guarded with contains(requestContext().identity, '<claim>'), ahead
+# of the claim:
+#
+#   strict  (default in Require):  anyOf[ contains equals false, inv(P) ]
+#   lenient (-IfPresent):           allOf[ contains equals true,  inv(P) ]
+#   When:                           allOf[ contains equals true,  P ]
+#
+# Must -Exist is the guard alone.
+#
+# Caller IpAddress | Must -BeInRange (ADR-0044) tests [ipRangeContains(<range>, clientIpAddress)].
+# ipRangeContains fails evaluation, which denies, when the range and the address are of different
+# IP families, so a literal range is tested only for a client of its family, with
+# contains(clientIpAddress, ':') ahead of it. A parameter's family isn't known, so its range is
+# tested as Learn writes it.
+#
+#   in a range:       anyOf[ allOf[ family is r's, contains(r) equals true ] for each range r ]
+#   in none of them:  allOf[ anyOf[ family isn't r's, contains(r) equals false ] for each range r ]
+#
 # Count (ADR-0032) is a value condition on a number: inverted like one and never guarded. Its
 # -Where statements select what to count and are emitted as written.
 #
@@ -165,8 +184,19 @@ function ConvertTo-BylawCompliance {
     }
 
     $assertion = [BylawAssertion] $Node
+    if ($assertion.DslOperator -eq 'BeInRange') {
+        return New-BylawIpRangeCondition -Assertion $assertion -InRange (-not $assertion.Negated)
+    }
     $operator, $value = Get-BylawAssertedOperator -Assertion $assertion -Invert $false
     $condition = New-BylawAssertionCondition -Assertion $assertion -Operator $operator -Value $value
+
+    # A missing claim is unmet unless -IfPresent, as in the violation form (ADR-0044).
+    if ($assertion.Subject -is [BylawCaller] -and $operator -ne 'exists') {
+        if ($assertion.MissingMode -eq [BylawMissingMode]::IfPresent) {
+            return New-BylawCallerGuardedCondition -Kind AnyOf -Present $false -Condition $condition
+        }
+        return New-BylawCallerGuardedCondition -Kind AllOf -Present $true -Condition $condition
+    }
 
     # As for the violation form: expressions, exists conditions, Element and fields every resource
     # has need no guard.
@@ -228,8 +258,16 @@ function ConvertTo-BylawApplicabilityCondition {
         return $group
     }
 
+    if ($Node.DslOperator -eq 'BeInRange') {
+        return New-BylawIpRangeCondition -Assertion $Node -InRange (-not $Node.Negated)
+    }
     $operator, $value = Get-BylawAssertedOperator -Assertion $Node -Invert $false
-    New-BylawAssertionCondition -Assertion $Node -Operator $operator -Value $value
+    $condition = New-BylawAssertionCondition -Assertion $Node -Operator $operator -Value $value
+    if ($Node.Subject -is [BylawCaller] -and $operator -ne 'exists') {
+        # Applies only to requests that have the claim (ADR-0044).
+        return New-BylawCallerGuardedCondition -Kind AllOf -Present $true -Condition $condition
+    }
+    $condition
 }
 
 function New-BylawAssertionCondition {
@@ -244,6 +282,14 @@ function New-BylawAssertionCondition {
 
     $condition = if ($Assertion.Subject -is [BylawCount]) {
         New-BylawCountCondition -Count $Assertion.Subject -Operator $Operator -Value $Value
+    }
+    elseif ($Assertion.Subject -is [BylawCaller] -and $Assertion.Subject.IsList -and $Operator -in 'contains', 'notContains') {
+        # A member of a list claim: the contains function on the split claim (ADR-0044).
+        [BylawValueCondition]::new([BylawCallerMember]::new($Assertion.Subject, $Value), 'equals', [BylawLiteral]::new($Operator -eq 'contains'))
+    }
+    elseif ($Assertion.Subject -is [BylawCaller] -and $Operator -eq 'exists') {
+        # Whether the request has the claim: the guard alone, which reads nothing (ADR-0044).
+        New-BylawCallerGuard -Caller $Assertion.Subject -Present ([bool] $Value.Value)
     }
     elseif ($null -ne $Assertion.Subject) {
         [BylawValueCondition]::new($Assertion.Subject, $Operator, $Value)
@@ -312,8 +358,20 @@ function ConvertTo-BylawViolation {
     }
 
     $assertion = [BylawAssertion] $Node
+    if ($assertion.DslOperator -eq 'BeInRange') {
+        # The violation of being in a range is being in none of them, and the reverse for -Not.
+        return New-BylawIpRangeCondition -Assertion $assertion -InRange $assertion.Negated
+    }
     $operator, $value = Get-BylawAssertedOperator -Assertion $assertion -Invert $true
     $inverted = New-BylawAssertionCondition -Assertion $assertion -Operator $operator -Value $value
+
+    # A missing claim is a violation unless -IfPresent (ADR-0044).
+    if ($assertion.Subject -is [BylawCaller] -and $operator -ne 'exists') {
+        if ($assertion.MissingMode -eq [BylawMissingMode]::IfPresent) {
+            return New-BylawCallerGuardedCondition -Kind AllOf -Present $true -Condition $inverted
+        }
+        return New-BylawCallerGuardedCondition -Kind AnyOf -Present $false -Condition $inverted
+    }
 
     # An expression has no missing state (ADR-0025), exists conditions need no guard, and Element
     # (the array element itself) and the fields every resource has, such as type, are never missing.
@@ -388,6 +446,90 @@ function New-BylawGuardedCondition {
     $group.Location = $Condition.Location
     $group.Origin = $Condition.Origin
     $group
+}
+
+function New-BylawCallerGuard {
+    # contains(requestContext().identity, '<claim>') equals true or false: whether the request has
+    # the claim, without reading it (ADR-0044).
+    [Diagnostics.CodeAnalysis.SuppressMessageAttribute('PSUseShouldProcessForStateChangingFunctions', '', Justification = 'Creates an in-memory IR node only.')]
+    param(
+        [Parameter(Mandatory)] [BylawCaller] $Caller,
+        [Parameter(Mandatory)] [bool] $Present
+    )
+
+    $expression = [BylawExpr]::new("[contains(requestContext().identity, '$($Caller.Claim)')]")
+    $expression.Location = $Caller.Location
+    $guard = [BylawValueCondition]::new($expression, 'equals', [BylawLiteral]::new($Present))
+    $guard.Location = $Caller.Location
+    $guard
+}
+
+function New-BylawCallerGuardedCondition {
+    # A condition on a claim with the guard ahead of it, so that Azure reads the claim only when
+    # the request has it (ADR-0044).
+    [Diagnostics.CodeAnalysis.SuppressMessageAttribute('PSUseShouldProcessForStateChangingFunctions', '', Justification = 'Creates an in-memory IR node only.')]
+    param(
+        [Parameter(Mandatory)] [BylawGroupKind] $Kind,
+        [Parameter(Mandatory)] [bool] $Present,
+        [Parameter(Mandatory)] [BylawValueCondition] $Condition
+    )
+
+    $caller = if ($Condition.Subject -is [BylawCallerMember]) { $Condition.Subject.Caller } else { $Condition.Subject }
+    $guard = New-BylawCallerGuard -Caller $caller -Present $Present
+    $guard.Location = $Condition.Location
+    $guard.Origin = $Condition.Origin
+    $group = [BylawGroup]::new($Kind, [object[]] @($guard, $Condition))
+    $group.Location = $Condition.Location
+    $group.Origin = $Condition.Origin
+    $group
+}
+
+function New-BylawIpRangeCondition {
+    # Caller IpAddress | Must -BeInRange (ADR-0044): with -InRange, true when the client's address
+    # is in one of the ranges; otherwise true when it is in none. Each literal range is tested only
+    # for a client of its IP family.
+    [Diagnostics.CodeAnalysis.SuppressMessageAttribute('PSUseShouldProcessForStateChangingFunctions', '', Justification = 'Creates an in-memory IR node only.')]
+    param(
+        [Parameter(Mandatory)] [BylawAssertion] $Assertion,
+        [Parameter(Mandatory)] [bool] $InRange
+    )
+
+    $ranges = if ($Assertion.Value -is [BylawLiteral]) {
+        foreach ($item in @($Assertion.Value.Value)) {
+            $literal = [BylawLiteral]::new([string] $item)
+            $literal.Location = $Assertion.Location
+            $literal
+        }
+    }
+    else {
+        $Assertion.Value
+    }
+    $tests = foreach ($range in @($ranges)) {
+        $test = [BylawValueCondition]::new([BylawIpRange]::new($range), 'equals', [BylawLiteral]::new($InRange))
+        $test.Location = $Assertion.Location
+        $test.Origin = $Assertion
+        if ($range -isnot [BylawLiteral]) {
+            # A parameter: its family isn't known, so it is tested as Learn writes it.
+            $test
+            continue
+        }
+        # The family check: true when the client is of the range's family, for allOf, or of the other
+        # one, for anyOf, so that ipRangeContains is reached only for a client of the same family.
+        $isIpv6 = ([string] $range.Value).Contains(':')
+        $family = [BylawValueCondition]::new([BylawExpr]::new('[contains(requestContext().clientIpAddress, '':'')]'), 'equals', [BylawLiteral]::new($(if ($InRange) { $isIpv6 } else { -not $isIpv6 })))
+        $family.Location = $Assertion.Location
+        $family.Origin = $Assertion
+        $kind = if ($InRange) { [BylawGroupKind]::AllOf } else { [BylawGroupKind]::AnyOf }
+        $group = [BylawGroup]::new($kind, [object[]] @($family, $test))
+        $group.Location = $Assertion.Location
+        $group.Origin = $Assertion
+        $group
+    }
+    $kind = if ($InRange) { [BylawGroupKind]::AnyOf } else { [BylawGroupKind]::AllOf }
+    $all = [BylawGroup]::new($kind, [object[]] @($tests))
+    $all.Location = $Assertion.Location
+    $all.Origin = $Assertion
+    $all
 }
 
 function Get-BylawRawConditionForm {

@@ -108,18 +108,22 @@ Manual -DefaultState NonCompliant
 
 ### IP filtering
 
-`requestContext().clientIpAddress`, [in preview](https://learn.microsoft.com/azure/governance/policy/concepts/definition-structure-policy-rule#ip-filtering-policy-rule-examples-preview), is the IP address of the client that sent the request. Test it with `ipRangeContains` in an `Arm` value:
+`Caller IpAddress` is the IP address of the client that sent the request, `requestContext().clientIpAddress`, [in preview](https://learn.microsoft.com/azure/governance/policy/concepts/definition-structure-policy-rule#ip-filtering-policy-rule-examples-preview). Test it with `Must -BeInRange`, which compiles to `ipRangeContains`:
 
 ```powershell
 Resource 'Microsoft.Storage/storageAccounts' {
-    When {
-        Arm "[ipRangeContains(parameters('allowedIPAddressRange'), requestContext().clientIpAddress)]" | Must -Be $false
+    Require 'Deleted only from an allowed IP range' {
+        Caller IpAddress | Must -BeInRange (Param AllowedIPAddressRange)
     }
 }
 DenyAction Delete
 ```
 
-Azure rejects a definition that uses it unless the effect is `Deny`, `DenyAction` or `AuditAction`, so any other effect is an error (BYL3054). An effect parameter may also allow `Disabled`. In EPAC output, the effect parameter generated for a literal `Effect Deny` allows `Deny` and `Disabled`, without `Audit`. `ipRangeContains` takes one range, so test an IPv4 range and an IPv6 range in separate conditions: mixing the two fails when the policy is evaluated.
+`Require` says which requests are allowed, and the effect applies to the others. The same rule written as `When { Caller IpAddress | Must -Not -BeInRange ... }` compiles to the same JSON, but it reads backwards.
+
+A range is an address, a CIDR range such as `203.0.113.0/24`, or a start and end address, such as `192.168.0.1-192.168.0.9`. `-BeInRange` takes several, of either IP family: `Must -BeInRange '203.0.113.0/24', '2001:db8::/32'`. Testing an address against a range of the other family fails evaluation, which denies the request, so Bylaw tests each range you list only for clients of its family. It can't know a parameter's family, so a parameter holds one range, in a `String`, and is tested as written: use one parameter for IPv4 and one for IPv6, as Learn does.
+
+Azure rejects a definition that uses it unless the effect is `Deny`, `DenyAction` or `AuditAction`, so any other effect is an error (BYL3054). An effect parameter may also allow `Disabled`. In EPAC output, the effect parameter generated for a literal `Effect Deny` allows `Deny` and `Disabled`, without `Audit`. `ConvertTo-Bylaw` writes Learn's examples with `Caller IpAddress`.
 
 ## Kubernetes
 

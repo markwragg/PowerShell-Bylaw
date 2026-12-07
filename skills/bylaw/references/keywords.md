@@ -21,7 +21,8 @@ Every keyword, what it takes, and where it goes. `Policy` and `Initiative` are t
 | `Field name` | A short alias name under `Resource 'type'`, a full alias, or a standard field: `name`, `fullName`, `kind`, `type`, `location`, `id`, `tags`, `identity.type`. `-AllowUnknownAlias` accepts one the snapshot lacks. `-Resource`, in a `-Where`, means the resource's field, not the element's. Pipe it to `Must`. | Conditions, `Modify`, `Append` |
 | `Tag name` | `tags['name']`. `Tag (Param TagName)` takes the name from a parameter. Pipe it to `Must`, or in `Modify` to an operation. | Conditions, `Modify`, `Append` |
 | `ResourceGroupTag name` | The resource group's value for a tag, as a value or piped to `Must`. | Anywhere, as a value |
-| `Must` | One operator, below. | After `Field`, `Tag`, `Element`, `Count` or a value |
+| `Caller name` | A claim of the identity making the request: `Type`, `AppId`, `ObjectId`, `Issuer`, `AuthContext`, `AuthMethods` or `ManagedIdentity`, or `-Claim 'name'`. Pipe it to `Must`. A request without the claim is a violation unless `-IfPresent`; `Must -Exist` tests for the claim. Only with `Deny`, `Audit`, `DenyAction`, `AuditAction` or `Disabled`. `Caller IpAddress` is the client's address, tested with `-BeInRange`, only with `Deny`, `DenyAction` or `AuditAction`. | `When`, `Require`, `AnyOf`, `AllOf` |
+| `Must` | One operator, below. | After `Field`, `Tag`, `Element`, `Count`, `Caller` or a value |
 | `AnyOf { }` | Alternatives: holds when one statement holds. | `When`, `Require`, `Each`, `AnyOf`, `AllOf`, `-Where` |
 | `AllOf { }` | Inside `AnyOf`, one alternative of several statements. | `AnyOf` |
 | `Each path[*] { }` | Every element must meet the block. `-Where { }` before the block picks the elements it applies to. Field names inside are relative to the element. A missing or empty array passes. Nest one `Each` per array level. | `Require`, `Each`, `AnyOf`, `AllOf` |
@@ -40,6 +41,7 @@ Every keyword, what it takes, and where it goes. `Policy` and `Initiative` are t
 | `-Match p`, `-MatchCase p` | matches an Azure match pattern (`#` a digit, `?` a letter, `.` any character; not a regular expression) |
 | `-ContainText s` | contains the text |
 | `-ContainKey k` | has the key, such as a tag name |
+| `-BeInRange r, ...` | for `Caller IpAddress`: is in one of the IP ranges, or in a `String` parameter's |
 | `-Exist` | is present |
 | `-BeGreaterThan n`, `-BeGreaterOrEqual n`, `-BeLessThan n`, `-BeLessOrEqual n` | compares so |
 

@@ -145,6 +145,39 @@ function ConvertTo-BylawValueObject {
         }
         return "[resourceGroup().tags['$($Value.TagName.Value)']]"
     }
+    if ($Value -is [BylawIpRange]) {
+        # [ipRangeContains('<range>', requestContext().clientIpAddress)], or with a parameter as
+        # Learn writes it, [ipRangeContains(parameters('x'), requestContext().clientIpAddress)].
+        $range = if ($Value.Range -is [BylawParamRef]) {
+            $parameterValue = ConvertTo-BylawValueObject -Value $Value.Range -Policy $Policy
+            $parameterValue.Substring(1, $parameterValue.Length - 2)
+        }
+        else {
+            "'$(([string] $Value.Range.Value).Replace("'", "''"))'"
+        }
+        return "[ipRangeContains($range, requestContext().clientIpAddress)]"
+    }
+    if ($Value -is [BylawCallerMember]) {
+        $member = if ($Value.Member -is [BylawParamRef]) {
+            $parameterValue = ConvertTo-BylawValueObject -Value $Value.Member -Policy $Policy
+            $parameterValue.Substring(1, $parameterValue.Length - 2)
+        }
+        else {
+            "'$(([string] $Value.Member.Value).Replace("'", "''"))'"
+        }
+        return "[contains(split(tryGet(requestContext().identity, '$($Value.Caller.Claim)'), ','), $member)]"
+    }
+    if ($Value -is [BylawCaller] -and $Value.IsIpAddress) {
+        return '[requestContext().clientIpAddress]'
+    }
+    if ($Value -is [BylawCaller]) {
+        # A claim of the caller (ADR-0044); a list claim is split on commas.
+        $claim = "tryGet(requestContext().identity, '$($Value.Claim)')"
+        if ($Value.IsList) {
+            return "[split($claim, ',')]"
+        }
+        return "[$claim]"
+    }
     # Keep arrays as arrays even when they have one element.
     , $Value.Value
 }

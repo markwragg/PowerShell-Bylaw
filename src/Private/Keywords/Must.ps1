@@ -2,6 +2,8 @@
 $script:BylawMustOperators = [ordered]@{
     Be               = 'equals'
     BeIn             = 'in'
+    # Not an Azure operator: a value condition with ipRangeContains, for Caller IpAddress (ADR-0044).
+    BeInRange        = 'ipRangeContains'
     BeLike           = 'like'
     Match            = 'matchInsensitively'
     MatchCase        = 'match'
@@ -40,6 +42,11 @@ function Must {
 
         # Compliant when the value is one of these. Emits in; the violation is notIn.
         [object[]] $BeIn,
+
+        # For Caller IpAddress: compliant when the address is in one of these ranges, each an
+        # address, a CIDR range or start-end, or in the range a String parameter holds. Emits
+        # ipRangeContains.
+        [object[]] $BeInRange,
 
         # Compliant when the value matches this wildcard pattern, with at most one *. Emits like.
         [object] $BeLike,
@@ -127,12 +134,13 @@ function New-BylawAssertion {
     $isSubject = $InputObject -is [BylawValue] -and $InputObject -isnot [BylawLiteral]
     if ($InputObject -isnot [BylawFieldRef] -and -not $isSubject) {
         Add-BylawDiagnostic -Severity Error -Code 'BYL1008' -Location $Location -Message (
-            'Must needs a Field, Tag or Element, or an expression (ResourceGroupTag, Param or Arm), from the pipeline, e.g. Field publicNetworkAccess | Must -Be Disabled.'
+            'Must needs a Field, Tag or Element, a Caller claim, or an expression (ResourceGroupTag, Param or Arm), from the pipeline, e.g. Field publicNetworkAccess | Must -Be Disabled.'
         )
         return $null
     }
     $isCount = $InputObject -is [BylawCount]
-    if (-not $isSubject -or $isCount) {
+    $isCaller = $InputObject -is [BylawCaller]
+    if (-not $isSubject -or $isCount -or $isCaller) {
         $null = $Frame.PendingFields.Remove($InputObject)
     }
 
@@ -165,6 +173,35 @@ function New-BylawAssertion {
         }
         if ($countError) {
             Add-BylawDiagnostic -Severity Error -Code 'BYL1051' -Location $Location -Message $countError
+            return $null
+        }
+    }
+    elseif ($isCaller -and $InputObject.IsIpAddress) {
+        # The client's address is tested for a range, and is never missing (ADR-0044).
+        $ipError = if ($dslOperator -ne 'BeInRange') {
+            "Caller IpAddress is tested with -BeInRange, e.g. Caller IpAddress | Must -BeInRange '203.0.113.0/24', not -$dslOperator. A single address is a range too."
+        }
+        elseif ($ifPresent -or $strict) {
+            "-IfPresent and -Strict don't apply to Caller IpAddress: every request has an address."
+        }
+        if ($ipError) {
+            Add-BylawDiagnostic -Severity Error -Code 'BYL1076' -Location $Location -Message $ipError
+            return $null
+        }
+    }
+    elseif ($dslOperator -eq 'BeInRange') {
+        Add-BylawDiagnostic -Severity Error -Code 'BYL1076' -Location $Location -Message (
+            "-BeInRange tests the IP address a request came from, so only Caller IpAddress can be piped to it, e.g. Caller IpAddress | Must -BeInRange '203.0.113.0/24'."
+        )
+        return $null
+    }
+    elseif ($isCaller) {
+        # A claim can be missing, like a field, so -Exist and -IfPresent apply (ADR-0044). A list
+        # claim is tested for one of its members.
+        if ($InputObject.IsList -and $dslOperator -ne 'ContainText' -and $dslOperator -ne 'Exist') {
+            Add-BylawDiagnostic -Severity Error -Code 'BYL1075' -Location $Location -Message (
+                "$InputObject is a list, so test it for a member with -ContainText, e.g. $InputObject | Must -ContainText 'p1', not -$dslOperator."
+            )
             return $null
         }
     }
@@ -234,7 +271,7 @@ function New-BylawAssertion {
     else {
         $raw = $Bound[$dslOperator]
         # -BeIn binds as object[]; a single Param/Arm reference stays a reference, not an array.
-        if ($dslOperator -eq 'BeIn' -and $raw.Count -eq 1 -and $raw[0] -is [BylawValue]) {
+        if ($dslOperator -in 'BeIn', 'BeInRange' -and $raw.Count -eq 1 -and $raw[0] -is [BylawValue]) {
             $raw = $raw[0]
         }
         $value = ConvertTo-BylawValue -Value $raw -Location $Location
