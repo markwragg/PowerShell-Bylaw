@@ -16,8 +16,8 @@ The betas, from 0.11.0-beta, are meant to hold to this page too, so you can depe
 
 ### Your scripts and pipelines
 
-- **The commands.** `Build-Bylaw`, `ConvertTo-Bylaw`, `Get-BylawAlias`, `Update-BylawAliasCache` and `Update-BylawRoleCache`, with their parameters, names and positions. New parameters may be added, never required ones.
-- **What they return.** The properties of `Build-Bylaw -PassThru`'s results, `ConvertTo-Bylaw`'s results and `Get-BylawAlias`'s results, and of the diagnostics in them: `Code`, `Severity`, `Message`, `Location` and `HelpUri`. New properties may be added.
+- **The commands.** `Build-Bylaw`, `ConvertTo-Bylaw`, `Get-BylawAlias`, `Test-Bylaw`, `Update-BylawAliasCache` and `Update-BylawRoleCache`, with their parameters, names and positions. New parameters may be added, never required ones.
+- **What they return.** The properties of `Build-Bylaw -PassThru`'s results, `ConvertTo-Bylaw`'s results and `Get-BylawAlias`'s results, and of the diagnostics in them: `Code`, `Severity`, `Message`, `Location` and `HelpUri`. The properties of `Test-Bylaw`'s diagnostics: `Severity`, `Code`, `Message`, `File`, `Line`, `Column`, `Keyword`, `HelpUri`, `Suppressed` and `SuppressionReason`, and that `-Quiet` returns whether a build would succeed. New properties may be added.
 - **`bylaw.json`.** Every key and what it means. New keys may be added. An unknown key stays an error, so a misspelling is never ignored.
 - **Diagnostic codes.** A code always means the same check. Codes are never reused or renumbered. A check that is removed keeps its code retired. Each code's `HelpUri` keeps leading to its page.
 - **Severities.** A warning or Information never becomes an error, so a build that passes keeps passing, unless you use `-WarningsAsErrors` (see below). An error may become a warning, when Azure is found to accept what it reported, which only lets more builds pass.

@@ -158,13 +158,14 @@ function ConvertTo-KeywordPage {
 }
 
 function Test-RetiredCodeList {
-    # Whether a string is in the module's list of retired codes, $script:BylawRetiredDiagnostics, which
-    # names codes so a suppression of one can say it's retired, not codes the module emits.
+    # Whether a string is in one of the module's lists that name codes rather than emit them:
+    # $script:BylawRetiredDiagnostics, so a suppression of one can say it's retired, and
+    # $script:BylawBuildWideDiagnostics, which says which codes Test-Bylaw -Partial leaves out.
     param([Parameter(Mandatory)] [System.Management.Automation.Language.Ast] $Node)
 
     for ($parent = $Node.Parent; $parent; $parent = $parent.Parent) {
         if ($parent -is [System.Management.Automation.Language.AssignmentStatementAst]) {
-            return $parent.Left.Extent.Text -eq '$script:BylawRetiredDiagnostics'
+            return $parent.Left.Extent.Text -in '$script:BylawRetiredDiagnostics', '$script:BylawBuildWideDiagnostics'
         }
     }
     $false

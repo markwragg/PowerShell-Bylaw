@@ -165,117 +165,53 @@ function Build-Bylaw {
             $paths.Add('.')
         }
 
-        # 1. The files to build (ADR-0013).
-        $discovery = Find-BylawSourceFile -Path $paths.ToArray()
-        if ($discovery.Diagnostics.Count -gt 0) {
-            Write-BylawDiagnosticBlock -Diagnostics $discovery.Diagnostics
-            $PSCmdlet.ThrowTerminatingError((New-BylawBuildErrorRecord -Diagnostics $discovery.Diagnostics))
+        # 1. The files to build (ADR-0013), the settings (ADR-0012) and the format (ADR-0011). Each
+        # step is checked before any file is compiled, so a problem fails fast. Test-Bylaw makes
+        # the same steps (ADR-0061).
+        $source = Resolve-BylawBuildSource -Path $paths.ToArray() -SettingsPath $SettingsPath -Format $Format
+        if ($source.Diagnostics.Count -gt 0) {
+            Write-BylawDiagnosticBlock -Diagnostics $source.Diagnostics
+            $PSCmdlet.ThrowTerminatingError((New-BylawBuildErrorRecord -Diagnostics $source.Diagnostics))
         }
-        $sources = $discovery.Files
+        $sources = $source.Sources
         if ($sources.Count -eq 0) {
             Write-Warning "No *.bylaw.ps1 files found in: $($paths -join ', ')"
             return
         }
+        $settings = $source.Settings
+        $emitter = $source.Emitter
 
-        # 2. What the whole build reads once: settings (ADR-0012), the format (ADR-0011), the output
-        # folders, the alias snapshot (ADR-0008), the role map (ADR-0022) and the definition scope
-        # (ADR-0035). Each is checked before any file is compiled, so a problem fails fast.
-        $settingsPath = if ($SettingsPath) { $SettingsPath } else { Find-BylawSettingsFile -StartPath $sources[0].Root }
-        $settingsResult = Read-BylawSettingsFile -Path $settingsPath
-        if ($settingsResult.Diagnostics.Count -gt 0) {
-            Write-BylawDiagnosticBlock -Diagnostics $settingsResult.Diagnostics
-            $PSCmdlet.ThrowTerminatingError((New-BylawBuildErrorRecord -Diagnostics $settingsResult.Diagnostics))
-        }
-        if ($settingsResult.Settings.Path) {
-            Write-Verbose "Settings: $($settingsResult.Settings.Path) (language version $($settingsResult.Settings.LanguageVersion))"
-        }
-        # -Format, then format in bylaw.json, then plain JSON.
-        $formatName = if ($Format) { $Format } elseif ($settingsResult.Settings.Format) { $settingsResult.Settings.Format } else { 'PlainJson' }
-        $emitter = Get-BylawEmitter -Format $formatName
-        Write-Verbose "Format: $formatName"
-
-        $folders = Resolve-BylawBuildOutputFolder -Cmdlet $PSCmdlet -OutputPath $OutputPath -InitiativeOutputPath $InitiativeOutputPath -Settings $settingsResult.Settings
+        # 2. The output folders, then what the whole build reads once: the alias snapshot, the role
+        # map and the definition scope.
+        $folders = Resolve-BylawBuildOutputFolder -Cmdlet $PSCmdlet -OutputPath $OutputPath -InitiativeOutputPath $InitiativeOutputPath -Settings $settings
         if ($folders.Diagnostics.Count -gt 0) {
             Write-BylawDiagnosticBlock -Diagnostics $folders.Diagnostics
             $PSCmdlet.ThrowTerminatingError((New-BylawBuildErrorRecord -Diagnostics $folders.Diagnostics))
         }
         $outputRoot = $folders.OutputRoot
         $initiativeRoot = $folders.InitiativeRoot
-
-        try {
-            $snapshotPath = Resolve-BylawAliasSnapshotPath -AliasCachePath $AliasCachePath -SettingsAliasCache $settingsResult.Settings.AliasCache
-            $snapshotData = Read-BylawAliasSnapshotData -Path $snapshotPath
-        }
-        catch {
-            $PSCmdlet.ThrowTerminatingError((New-BylawErrorRecord -Message $_.Exception.Message -Id 'BylawAliasSnapshot' -Category ObjectNotFound))
-        }
-        Write-Verbose "Alias snapshot: $($snapshotData.Description)"
-        try {
-            $roleMapPath = Resolve-BylawRoleMapPath -RoleCachePath $RoleCachePath -SettingsRoleCache $settingsResult.Settings.RoleCache
-            $roleData = Read-BylawRoleMapData -Path $roleMapPath
-        }
-        catch {
-            $PSCmdlet.ThrowTerminatingError((New-BylawErrorRecord -Message $_.Exception.Message -Id 'BylawRoleMap' -Category ObjectNotFound))
-        }
-        Write-Verbose "Role map: $($roleData.Path)"
-
-        # The scope for plain JSON initiatives' member IDs: -DefinitionScope, then bylaw.json.
-        $scope = $settingsResult.Settings.DefinitionScope
-        if ($PSBoundParameters.ContainsKey('DefinitionScope')) {
-            $problem = Get-BylawDefinitionScopeProblem -Scope $DefinitionScope
-            if ($problem) {
-                $scopeError = [BylawDiagnostic]::new([BylawSeverity]::Error, 'BYL5006', "-DefinitionScope $problem", $null)
-                Write-BylawDiagnosticBlock -Diagnostics $scopeError
-                $record = New-BylawErrorRecord -Message $scopeError.ToString() -Id 'BylawDefinitionScope' -Category InvalidArgument
-                $record.ErrorDetails = [System.Management.Automation.ErrorDetails]::new('Build failed with 1 error, shown above.')
-                $PSCmdlet.ThrowTerminatingError($record)
-            }
-            $scope = $DefinitionScope
+        $data = Resolve-BylawBuildData -Cmdlet $PSCmdlet -Settings $settings -AliasCachePath $AliasCachePath -RoleCachePath $RoleCachePath -DefinitionScope $DefinitionScope -HasDefinitionScope $PSBoundParameters.ContainsKey('DefinitionScope')
+        if ($data.ScopeDiagnostic) {
+            Write-BylawDiagnosticBlock -Diagnostics $data.ScopeDiagnostic
+            $record = New-BylawErrorRecord -Message $data.ScopeDiagnostic.ToString() -Id 'BylawDefinitionScope' -Category InvalidArgument
+            $record.ErrorDetails = [System.Management.Automation.ErrorDetails]::new('Build failed with 1 error, shown above.')
+            $PSCmdlet.ThrowTerminatingError($record)
         }
 
-        # 3. Compile every file, each in its own runspace (ADR-0014).
-        $throttle = if ($PSBoundParameters.ContainsKey('ThrottleLimit')) { $ThrottleLimit } else { Get-BylawDefaultThrottleLimit }
-        $throttle = [Math]::Min($throttle, $sources.Count)
-        # Restricted mode, from -Restricted or bylaw.json; neither can turn the other off (ADR-0047).
-        $isRestricted = $Restricted.IsPresent -or $settingsResult.Settings.Restricted
-        if ($isRestricted) {
-            Write-Verbose 'Restricted mode: files may use only Bylaw''s keywords and literals'
-        }
-        $compile = Invoke-BylawBuildCompile -Sources @($sources) -SnapshotData $snapshotData -RoleData $roleData -AllowUnknownAlias $AllowUnknownAlias.IsPresent -Format $emitter.Name -DefinitionScope $scope -ThrottleLimit $throttle -Restricted $isRestricted -SettingsPath $settingsResult.Settings.Path -Provenance $settingsResult.Settings.Provenance
-        $compiled = $compile.Compiled
-        $diagnostics = $compile.Diagnostics
-
-        # 4. The checks across the build: unique names, then, when every file compiled cleanly,
-        # initiative members and resource checks against the build's policies.
-        foreach ($diagnostic in Test-BylawBuildNameSet -Compiled @($compiled)) {
-            $diagnostics.Add($diagnostic)
-        }
-        if (@($diagnostics | Where-Object Severity -EQ ([BylawSeverity]::Error)).Count -eq 0) {
-            foreach ($diagnostic in Test-BylawBuildPolicySet -Compiled @($compiled)) {
-                $diagnostics.Add($diagnostic)
-            }
-        }
-
-        # 5. Suppressions (ADR-0054): bylaw-suppress comments in the files, and bylaw.json's suppress.
-        # A comment that suppressed nothing is reported only when every file compiled cleanly.
-        $comments = @(foreach ($source in $sources) { Get-BylawSuppressionComment -File $source.File })
-        $clean = @($diagnostics | Where-Object Severity -EQ ([BylawSeverity]::Error)).Count -eq 0
-        $suppression = Invoke-BylawSuppression -Diagnostics $diagnostics.ToArray() -Comments $comments -Project $settingsResult.Settings.Suppress -ProjectPath $settingsResult.Settings.Path -Report:$clean
-        $suppressedSet = [System.Collections.Generic.HashSet[object]]::new([System.Collections.Generic.ReferenceEqualityComparer]::Instance)
-        foreach ($item in $suppression.Suppressed) {
-            $null = $suppressedSet.Add($item.Diagnostic)
-        }
-        foreach ($diagnostic in $suppression.Added) {
-            $diagnostics.Add($diagnostic)
-        }
-        $reported = @($diagnostics | Where-Object { -not $suppressedSet.Contains($_) })
+        # 3-5. Compile every file, each in its own runspace (ADR-0014); the checks across the build;
+        # and suppressions (ADR-0054).
+        $check = Invoke-BylawBuildCheck -Sources @($sources) -Settings $settings -Emitter $emitter -Data $data -AllowUnknownAlias $AllowUnknownAlias.IsPresent -ThrottleLimit $ThrottleLimit -Restricted $Restricted.IsPresent
+        $compiled = $check.Compiled
+        $suppression = $check.Suppression
+        $suppressedSet = $check.SuppressedSet
+        $reported = $check.Reported
 
         # 6. Report what remains, and stop on any error: nothing is written when any file fails.
         $warnings = @($reported | Where-Object Severity -EQ ([BylawSeverity]::Warning))
         $errors = @($reported | Where-Object Severity -EQ ([BylawSeverity]::Error))
         # -WarningsAsErrors, or warningsAsErrors in bylaw.json: a warning that remains fails the build,
         # shown once, as an error (ADR-0054).
-        $asErrors = ($WarningsAsErrors -or $settingsResult.Settings.WarningsAsErrors) -and $warnings.Count -gt 0
+        $asErrors = ($WarningsAsErrors -or $settings.WarningsAsErrors) -and $warnings.Count -gt 0
         if ($asErrors) {
             $errors = @($errors) + @($warnings | ForEach-Object { [BylawDiagnostic]::new([BylawSeverity]::Error, $_.Code, "$($_.Message) This is a warning, which fails the build with -WarningsAsErrors.", $_.Location) })
         }
@@ -292,10 +228,10 @@ function Build-Bylaw {
         }
 
         # 7. The output: a file for each policy and initiative, unless only -PassThru was asked for.
-        Set-BylawBuildOutputFile -Compiled @($compiled) -OutputRoot $outputRoot -InitiativeRoot $initiativeRoot -Extension $emitter.FileExtension -FileSuffix:$settingsResult.Settings.FileSuffix
+        Set-BylawBuildOutputFile -Compiled @($compiled) -OutputRoot $outputRoot -InitiativeRoot $initiativeRoot -Extension $emitter.FileExtension -FileSuffix:$settings.FileSuffix
         $output = [pscustomobject]@{ Written = 0; Unchanged = 0; Stale = 0 }
         if ($outputRoot) {
-            $output = Write-BylawBuildOutput -Compiled @($compiled) -OutputRoot $outputRoot -InitiativeRoot $initiativeRoot -Extension $emitter.FileExtension -SettingsPath $settingsResult.Settings.Path -FileSuffix:$settingsResult.Settings.FileSuffix
+            $output = Write-BylawBuildOutput -Compiled @($compiled) -OutputRoot $outputRoot -InitiativeRoot $initiativeRoot -Extension $emitter.FileExtension -SettingsPath $settings.Path -FileSuffix:$settings.FileSuffix
             $warningCount += $output.Stale
         }
         if ($PassThru) {
