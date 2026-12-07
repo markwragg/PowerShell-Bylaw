@@ -1,12 +1,11 @@
 # Third-party notices
 
-The JSON files in `policy_definitions/` and `policy_set_definitions/` are copied, as they are, from
-the Azure Landing Zones Library for testing only (ADR-0042). The files in `converted/` are generated
-from those copies by `ConvertTo-Bylaw`, so they are derived from the same MIT-licensed source.
-Everything else in this folder belongs to this project. None of it is part of the published module.
+The files in this folder, except this notice, `baseline.json` and `snapshot.json`, are copied from
+the Azure Landing Zones Library, as they are, for testing only (ADR-0042). They aren't part of the
+published module.
 
 - Source: https://github.com/Azure/Azure-Landing-Zones-Library, folders `platform/alz/policy_definitions` and `platform/alz/policy_set_definitions`
-- Commit: [3ac1ed6753a709b90b9c29b40262d60ae11d6bf3](https://github.com/Azure/Azure-Landing-Zones-Library/tree/3ac1ed6753a709b90b9c29b40262d60ae11d6bf3) (2026-11-21)
+- Commit: [8f5b9db5c624b2e16666ca57af87fbf3cc3b4a67](https://github.com/Azure/Azure-Landing-Zones-Library/tree/8f5b9db5c624b2e16666ca57af87fbf3cc3b4a67) (2026-12-05)
 - Licence: MIT
 
 ## Licence

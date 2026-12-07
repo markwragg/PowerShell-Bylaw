@@ -1,13 +1,12 @@
-# Converted from Enforce-Backup.1.0.0.alz_policy_set_definition.json by ConvertTo-Bylaw.
+# Converted from Enforce-Backup.alz_policy_set_definition.json by ConvertTo-Bylaw.
 Initiative 'Enforce-Backup' {
 
     Properties @{
-        DisplayName   = 'Enforce enhanced recovery and backup policies'
-        Description   = 'Enforce enhanced recovery and backup policies on assigned scopes.'
-        Category      = 'Backup'
-        Version       = '1.1.0'
-        PolicyVersion = '1.0.0'
-        Metadata      = [ordered]@{ alzCloudEnvironments = @('AzureCloud', 'AzureChinaCloud', 'AzureUSGovernment'); source = 'https://github.com/Azure/Enterprise-Scale/' }
+        DisplayName = 'Enforce enhanced recovery and backup policies'
+        Description = 'Enforce enhanced recovery and backup policies on assigned scopes.'
+        Category    = 'Backup'
+        Version     = '1.1.0'
+        Metadata    = [ordered]@{ alzCloudEnvironments = @('AzureCloud', 'AzureChinaCloud', 'AzureUSGovernment'); source = 'https://github.com/Azure/Enterprise-Scale/' }
     }
 
     Parameter CheckAlwaysOnSoftDeleteOnly @{

@@ -5,14 +5,28 @@ Initiative 'Deploy-Private-DNS-Zones' {
         DisplayName = 'Configure Azure PaaS services to use private DNS zones'
         Description = 'This policy initiative is a group of policies that ensures private endpoints to Azure PaaS services are integrated with Azure Private DNS zones'
         Category    = 'Network'
-        Version     = '2.5.0'
+        Version     = '2.6.1'
         Metadata    = [ordered]@{ alzCloudEnvironments = @('AzureCloud'); source = 'https://github.com/Azure/Enterprise-Scale/' }
     }
 
+    Parameter AzureAIServicesPrivateDnsZoneId @{
+        Type        = 'string'
+        Default     = ''
+        DisplayName = 'azureAIServicesPrivateDnsZoneId'
+        Description = 'Private DNS Zone Identifier'
+        Metadata    = [ordered]@{ strongType = 'Microsoft.Network/privateDnsZones' }
+    }
     Parameter AzureAcrPrivateDnsZoneId @{
         Type        = 'string'
         Default     = ''
         DisplayName = 'azureAcrPrivateDnsZoneId'
+        Description = 'Private DNS Zone Identifier'
+        Metadata    = [ordered]@{ strongType = 'Microsoft.Network/privateDnsZones' }
+    }
+    Parameter AzureApiManagementPrivateDnsZoneId @{
+        Type        = 'string'
+        Default     = ''
+        DisplayName = 'azureApiManagementPrivateDnsZoneId'
         Description = 'Private DNS Zone Identifier'
         Metadata    = [ordered]@{ strongType = 'Microsoft.Network/privateDnsZones' }
     }
@@ -86,6 +100,13 @@ Initiative 'Deploy-Private-DNS-Zones' {
         Description = 'Private DNS Zone Identifier'
         Metadata    = [ordered]@{ strongType = 'Microsoft.Network/privateDnsZones' }
     }
+    Parameter AzureBotServiceTokenPrivateDnsZoneId @{
+        Type        = 'string'
+        Default     = ''
+        DisplayName = 'azureBotServiceTokenPrivateDnsZoneId'
+        Description = 'Private DNS Zone Identifier'
+        Metadata    = [ordered]@{ strongType = 'Microsoft.Network/privateDnsZones' }
+    }
     Parameter AzureCognitiveSearchPrivateDnsZoneId @{
         Type        = 'string'
         Default     = ''
@@ -121,6 +142,13 @@ Initiative 'Deploy-Private-DNS-Zones' {
         Description = 'Private DNS Zone Identifier'
         Metadata    = [ordered]@{ strongType = 'Microsoft.Network/privateDnsZones' }
     }
+    Parameter AzureCosmosPostgreSQLPrivateDnsZoneId @{
+        Type        = 'string'
+        Default     = ''
+        DisplayName = 'azureCosmosPostgreSQLPrivateDnsZoneId'
+        Description = 'Private DNS Zone Identifier'
+        Metadata    = [ordered]@{ strongType = 'Microsoft.Network/privateDnsZones' }
+    }
     Parameter AzureCosmosSQLPrivateDnsZoneId @{
         Type        = 'string'
         Default     = ''
@@ -153,6 +181,13 @@ Initiative 'Deploy-Private-DNS-Zones' {
         Type        = 'string'
         Default     = ''
         DisplayName = 'azureDatabricksPrivateDnsZoneId'
+        Description = 'Private DNS Zone Identifier'
+        Metadata    = [ordered]@{ strongType = 'Microsoft.Network/privateDnsZones' }
+    }
+    Parameter AzureDigitalTwinsPrivateDnsZoneId @{
+        Type        = 'string'
+        Default     = ''
+        DisplayName = 'azureDigitalTwinsPrivateDnsZoneId'
         Description = 'Private DNS Zone Identifier'
         Metadata    = [ordered]@{ strongType = 'Microsoft.Network/privateDnsZones' }
     }
@@ -195,6 +230,20 @@ Initiative 'Deploy-Private-DNS-Zones' {
         Type        = 'string'
         Default     = ''
         DisplayName = 'azureHDInsightPrivateDnsZoneId'
+        Description = 'Private DNS Zone Identifier'
+        Metadata    = [ordered]@{ strongType = 'Microsoft.Network/privateDnsZones' }
+    }
+    Parameter AzureHealthDataServicesDicomPrivateDnsZoneId @{
+        Type        = 'string'
+        Default     = ''
+        DisplayName = 'azureHealthDataServicesDicomPrivateDnsZoneId'
+        Description = 'Private DNS Zone Identifier'
+        Metadata    = [ordered]@{ strongType = 'Microsoft.Network/privateDnsZones' }
+    }
+    Parameter AzureHealthDataServicesPrivateDnsZoneId @{
+        Type        = 'string'
+        Default     = ''
+        DisplayName = 'azureHealthDataServicesPrivateDnsZoneId'
         Description = 'Private DNS Zone Identifier'
         Metadata    = [ordered]@{ strongType = 'Microsoft.Network/privateDnsZones' }
     }
@@ -251,6 +300,13 @@ Initiative 'Deploy-Private-DNS-Zones' {
         Type        = 'string'
         Default     = ''
         DisplayName = 'azureManagedGrafanaWorkspacePrivateDnsZoneId'
+        Description = 'Private DNS Zone Identifier'
+        Metadata    = [ordered]@{ strongType = 'Microsoft.Network/privateDnsZones' }
+    }
+    Parameter AzureManagedHSMPrivateDnsZoneId @{
+        Type        = 'string'
+        Default     = ''
+        DisplayName = 'azureManagedHSMPrivateDnsZoneId'
         Description = 'Private DNS Zone Identifier'
         Metadata    = [ordered]@{ strongType = 'Microsoft.Network/privateDnsZones' }
     }
@@ -317,6 +373,62 @@ Initiative 'Deploy-Private-DNS-Zones' {
         Description = 'Private DNS Zone Identifier'
         Metadata    = [ordered]@{ strongType = 'Microsoft.Network/privateDnsZones' }
     }
+    Parameter AzureMySQLPrivateDnsZoneId @{
+        Type        = 'string'
+        Default     = ''
+        DisplayName = 'azureMySQLPrivateDnsZoneId'
+        Description = 'Private DNS Zone Identifier'
+        Metadata    = [ordered]@{ strongType = 'Microsoft.Network/privateDnsZones' }
+    }
+    Parameter AzureOpenAIPrivateDnsZoneId @{
+        Type        = 'string'
+        Default     = ''
+        DisplayName = 'azureOpenAIPrivateDnsZoneId'
+        Description = 'Private DNS Zone Identifier'
+        Metadata    = [ordered]@{ strongType = 'Microsoft.Network/privateDnsZones' }
+    }
+    Parameter AzurePostgreSQLPrivateDnsZoneId @{
+        Type        = 'string'
+        Default     = ''
+        DisplayName = 'azurePostgreSQLPrivateDnsZoneId'
+        Description = 'Private DNS Zone Identifier'
+        Metadata    = [ordered]@{ strongType = 'Microsoft.Network/privateDnsZones' }
+    }
+    Parameter AzurePowerBIAnalysisPrivateDnsZoneId @{
+        Type        = 'string'
+        Default     = ''
+        DisplayName = 'azurePowerBIAnalysisPrivateDnsZoneId'
+        Description = 'Private DNS Zone Identifier'
+        Metadata    = [ordered]@{ strongType = 'Microsoft.Network/privateDnsZones' }
+    }
+    Parameter AzurePowerBIDedicatedPrivateDnsZoneId @{
+        Type        = 'string'
+        Default     = ''
+        DisplayName = 'azurePowerBIDedicatedPrivateDnsZoneId'
+        Description = 'Private DNS Zone Identifier'
+        Metadata    = [ordered]@{ strongType = 'Microsoft.Network/privateDnsZones' }
+    }
+    Parameter AzurePowerBIPowerQueryPrivateDnsZoneId @{
+        Type        = 'string'
+        Default     = ''
+        DisplayName = 'azurePowerBIPowerQueryPrivateDnsZoneId'
+        Description = 'Private DNS Zone Identifier. Optional: privatelink.prod.powerquery.microsoft.com is not included in the default dnsZoneNames because not every hub module creates it. If you pass zone IDs but don''t create this zone, set this parameter to '''', also in place of the placeholder ID of the Azure Landing Zones Library assignment: the ID of a zone that doesn''t exist makes the Power BI private DNS zone group deployment fail.'
+        Metadata    = [ordered]@{ strongType = 'Microsoft.Network/privateDnsZones' }
+    }
+    Parameter AzurePurviewAccountPrivateDnsZoneId @{
+        Type        = 'string'
+        Default     = ''
+        DisplayName = 'azurePurviewAccountPrivateDnsZoneId'
+        Description = 'Private DNS Zone Identifier'
+        Metadata    = [ordered]@{ strongType = 'Microsoft.Network/privateDnsZones' }
+    }
+    Parameter AzurePurviewPortalPrivateDnsZoneId @{
+        Type        = 'string'
+        Default     = ''
+        DisplayName = 'azurePurviewPortalPrivateDnsZoneId'
+        Description = 'Private DNS Zone Identifier'
+        Metadata    = [ordered]@{ strongType = 'Microsoft.Network/privateDnsZones' }
+    }
     Parameter AzureRedisCachePrivateDnsZoneId @{
         Type        = 'string'
         Default     = ''
@@ -356,6 +468,13 @@ Initiative 'Deploy-Private-DNS-Zones' {
         Type        = 'string'
         Default     = ''
         DisplayName = 'azureSiteRecoveryQueuePrivateDnsZoneId'
+        Description = 'Private DNS Zone Identifier'
+        Metadata    = [ordered]@{ strongType = 'Microsoft.Network/privateDnsZones' }
+    }
+    Parameter AzureSqlServerPrivateDnsZoneId @{
+        Type        = 'string'
+        Default     = ''
+        DisplayName = 'azureSqlServerPrivateDnsZoneId'
         Description = 'Private DNS Zone Identifier'
         Metadata    = [ordered]@{ strongType = 'Microsoft.Network/privateDnsZones' }
     }
@@ -480,7 +599,7 @@ Initiative 'Deploy-Private-DNS-Zones' {
     }
     Parameter DnsZoneNames @{
         Type        = 'object'
-        Default     = [ordered]@{ azureAcrDataPrivateDnsZoneId = '{regionName}.data.privatelink.azurecr.io'; azureAcrPrivateDnsZoneId = 'privatelink.azurecr.io'; azureAppPrivateDnsZoneId = 'privatelink.azconfig.io'; azureAppServicesPrivateDnsZoneId = 'privatelink.azurewebsites.net'; azureArcGuestconfigurationPrivateDnsZoneId = 'privatelink.guestconfiguration.azure.com'; azureArcHybridResourceProviderPrivateDnsZoneId = 'privatelink.his.arc.azure.com'; azureArcKubernetesConfigurationPrivateDnsZoneId = 'privatelink.dp.kubernetesconfiguration.azure.com'; azureAsrPrivateDnsZoneId = 'privatelink.siterecovery.windowsazure.com'; azureAutomationDSCHybridPrivateDnsZoneId = 'privatelink.azure-automation.net'; azureAutomationWebhookPrivateDnsZoneId = 'privatelink.azure-automation.net'; azureBatchPrivateDnsZoneId = 'privatelink.batch.azure.com'; azureBotServicePrivateDnsZoneId = 'privatelink.directline.botframework.com'; azureCognitiveSearchPrivateDnsZoneId = 'privatelink.search.windows.net'; azureCognitiveServicesPrivateDnsZoneId = 'privatelink.cognitiveservices.azure.com'; azureCosmosCassandraPrivateDnsZoneId = 'privatelink.cassandra.cosmos.azure.com'; azureCosmosGremlinPrivateDnsZoneId = 'privatelink.gremlin.cosmos.azure.com'; azureCosmosMongoPrivateDnsZoneId = 'privatelink.mongo.cosmos.azure.com'; azureCosmosSQLPrivateDnsZoneId = 'privatelink.documents.azure.com'; azureCosmosTablePrivateDnsZoneId = 'privatelink.table.cosmos.azure.com'; azureDataExplorerPrivateDnsZoneId = 'privatelink.{regionName}.kusto.windows.net'; azureDataFactoryPortalPrivateDnsZoneId = 'privatelink.adf.azure.com'; azureDataFactoryPrivateDnsZoneId = 'privatelink.datafactory.azure.net'; azureDatabricksPrivateDnsZoneId = 'privatelink.azuredatabricks.net'; azureDiskAccessPrivateDnsZoneId = 'privatelink.blob.core.windows.net'; azureEventGridDomainsPrivateDnsZoneId = 'privatelink.eventgrid.azure.net'; azureEventGridTopicsPrivateDnsZoneId = 'privatelink.eventgrid.azure.net'; azureEventHubNamespacePrivateDnsZoneId = 'privatelink.servicebus.windows.net'; azureFilePrivateDnsZoneId = 'privatelink.afs.azure.net'; azureHDInsightPrivateDnsZoneId = 'privatelink.azurehdinsight.net'; azureIotCentralPrivateDnsZoneId = 'privatelink.azureiotcentral.com'; azureIotDeviceupdatePrivateDnsZoneId = 'privatelink.azure-devices.net'; azureIotHubsPrivateDnsZoneId = 'privatelink.azure-devices.net'; azureIotPrivateDnsZoneId = 'privatelink.azure-devices-provisioning.net'; azureKeyVaultPrivateDnsZoneId = 'privatelink.vaultcore.azure.net'; azureKubernetesManagementPrivateDnsZoneId = 'privatelink.{regionName}.azmk8s.io'; azureMachineLearningWorkspacePrivateDnsZoneId = 'privatelink.api.azureml.ms'; azureMachineLearningWorkspaceSecondPrivateDnsZoneId = 'privatelink.notebooks.azure.net'; azureManagedGrafanaWorkspacePrivateDnsZoneId = 'privatelink.grafana.azure.com'; azureMediaServicesKeyPrivateDnsZoneId = 'privatelink.media.azure.net'; azureMediaServicesLivePrivateDnsZoneId = 'privatelink.media.azure.net'; azureMediaServicesStreamPrivateDnsZoneId = 'privatelink.media.azure.net'; azureMigratePrivateDnsZoneId = 'privatelink.prod.migration.windowsazure.com'; azureMonitorPrivateDnsZoneId1 = 'privatelink.monitor.azure.com'; azureMonitorPrivateDnsZoneId2 = 'privatelink.oms.opinsights.azure.com'; azureMonitorPrivateDnsZoneId3 = 'privatelink.ods.opinsights.azure.com'; azureMonitorPrivateDnsZoneId4 = 'privatelink.agentsvc.azure-automation.net'; azureMonitorPrivateDnsZoneId5 = 'privatelink.blob.core.windows.net'; azureRedisCachePrivateDnsZoneId = 'privatelink.redis.cache.windows.net'; azureServiceBusNamespacePrivateDnsZoneId = 'privatelink.servicebus.windows.net'; azureSignalRPrivateDnsZoneId = 'privatelink.service.signalr.net'; azureSiteRecoveryBackupPrivateDnsZoneId = 'privatelink.{regionCode}.backup.windowsazure.com'; azureSiteRecoveryBlobPrivateDnsZoneId = 'privatelink.blob.core.windows.net'; azureSiteRecoveryQueuePrivateDnsZoneId = 'privatelink.queue.core.windows.net'; azureStorageBlobPrivateDnsZoneId = 'privatelink.blob.core.windows.net'; azureStorageBlobSecPrivateDnsZoneId = 'privatelink.blob.core.windows.net'; azureStorageDFSPrivateDnsZoneId = 'privatelink.dfs.core.windows.net'; azureStorageDFSSecPrivateDnsZoneId = 'privatelink.dfs.core.windows.net'; azureStorageFilePrivateDnsZoneId = 'privatelink.file.core.windows.net'; azureStorageQueuePrivateDnsZoneId = 'privatelink.queue.core.windows.net'; azureStorageQueueSecPrivateDnsZoneId = 'privatelink.queue.core.windows.net'; azureStorageStaticWebPrivateDnsZoneId = 'privatelink.web.core.windows.net'; azureStorageStaticWebSecPrivateDnsZoneId = 'privatelink.web.core.windows.net'; azureStorageTablePrivateDnsZoneId = 'privatelink.table.core.windows.net'; azureStorageTableSecondaryPrivateDnsZoneId = 'privatelink.table.core.windows.net'; azureSynapseDevPrivateDnsZoneId = 'privatelink.dev.azuresynapse.net'; azureSynapseSQLODPrivateDnsZoneId = 'privatelink.sql.azuresynapse.net'; azureSynapseSQLPrivateDnsZoneId = 'privatelink.sql.azuresynapse.net'; azureVirtualDesktopHostpoolPrivateDnsZoneId = 'privatelink.wvd.microsoft.com'; azureVirtualDesktopWorkspacePrivateDnsZoneId = 'privatelink.wvd.microsoft.com'; azureWebPrivateDnsZoneId = 'privatelink.webpubsub.azure.com' }
+        Default     = [ordered]@{ azureAIServicesPrivateDnsZoneId = 'privatelink.services.ai.azure.com'; azureAcrDataPrivateDnsZoneId = '{regionName}.data.privatelink.azurecr.io'; azureAcrPrivateDnsZoneId = 'privatelink.azurecr.io'; azureApiManagementPrivateDnsZoneId = 'privatelink.azure-api.net'; azureAppPrivateDnsZoneId = 'privatelink.azconfig.io'; azureAppServicesPrivateDnsZoneId = 'privatelink.azurewebsites.net'; azureArcGuestconfigurationPrivateDnsZoneId = 'privatelink.guestconfiguration.azure.com'; azureArcHybridResourceProviderPrivateDnsZoneId = 'privatelink.his.arc.azure.com'; azureArcKubernetesConfigurationPrivateDnsZoneId = 'privatelink.dp.kubernetesconfiguration.azure.com'; azureAsrPrivateDnsZoneId = 'privatelink.siterecovery.windowsazure.com'; azureAutomationDSCHybridPrivateDnsZoneId = 'privatelink.azure-automation.net'; azureAutomationWebhookPrivateDnsZoneId = 'privatelink.azure-automation.net'; azureBatchPrivateDnsZoneId = 'privatelink.batch.azure.com'; azureBotServicePrivateDnsZoneId = 'privatelink.directline.botframework.com'; azureBotServiceTokenPrivateDnsZoneId = 'privatelink.token.botframework.com'; azureCognitiveSearchPrivateDnsZoneId = 'privatelink.search.windows.net'; azureCognitiveServicesPrivateDnsZoneId = 'privatelink.cognitiveservices.azure.com'; azureCosmosCassandraPrivateDnsZoneId = 'privatelink.cassandra.cosmos.azure.com'; azureCosmosGremlinPrivateDnsZoneId = 'privatelink.gremlin.cosmos.azure.com'; azureCosmosMongoPrivateDnsZoneId = 'privatelink.mongo.cosmos.azure.com'; azureCosmosPostgreSQLPrivateDnsZoneId = 'privatelink.postgres.cosmos.azure.com'; azureCosmosSQLPrivateDnsZoneId = 'privatelink.documents.azure.com'; azureCosmosTablePrivateDnsZoneId = 'privatelink.table.cosmos.azure.com'; azureDataExplorerPrivateDnsZoneId = 'privatelink.{regionName}.kusto.windows.net'; azureDataFactoryPortalPrivateDnsZoneId = 'privatelink.adf.azure.com'; azureDataFactoryPrivateDnsZoneId = 'privatelink.datafactory.azure.net'; azureDatabricksPrivateDnsZoneId = 'privatelink.azuredatabricks.net'; azureDigitalTwinsPrivateDnsZoneId = 'privatelink.digitaltwins.azure.net'; azureDiskAccessPrivateDnsZoneId = 'privatelink.blob.core.windows.net'; azureEventGridDomainsPrivateDnsZoneId = 'privatelink.eventgrid.azure.net'; azureEventGridTopicsPrivateDnsZoneId = 'privatelink.eventgrid.azure.net'; azureEventHubNamespacePrivateDnsZoneId = 'privatelink.servicebus.windows.net'; azureFilePrivateDnsZoneId = 'privatelink.afs.azure.net'; azureHDInsightPrivateDnsZoneId = 'privatelink.azurehdinsight.net'; azureHealthDataServicesDicomPrivateDnsZoneId = 'privatelink.dicom.azurehealthcareapis.com'; azureHealthDataServicesPrivateDnsZoneId = 'privatelink.azurehealthcareapis.com'; azureIotCentralPrivateDnsZoneId = 'privatelink.azureiotcentral.com'; azureIotDeviceupdatePrivateDnsZoneId = 'privatelink.azure-devices.net'; azureIotHubsPrivateDnsZoneId = 'privatelink.azure-devices.net'; azureIotPrivateDnsZoneId = 'privatelink.azure-devices-provisioning.net'; azureKeyVaultPrivateDnsZoneId = 'privatelink.vaultcore.azure.net'; azureKubernetesManagementPrivateDnsZoneId = 'privatelink.{regionName}.azmk8s.io'; azureMachineLearningWorkspacePrivateDnsZoneId = 'privatelink.api.azureml.ms'; azureMachineLearningWorkspaceSecondPrivateDnsZoneId = 'privatelink.notebooks.azure.net'; azureManagedGrafanaWorkspacePrivateDnsZoneId = 'privatelink.grafana.azure.com'; azureManagedHSMPrivateDnsZoneId = 'privatelink.managedhsm.azure.net'; azureMediaServicesKeyPrivateDnsZoneId = 'privatelink.media.azure.net'; azureMediaServicesLivePrivateDnsZoneId = 'privatelink.media.azure.net'; azureMediaServicesStreamPrivateDnsZoneId = 'privatelink.media.azure.net'; azureMigratePrivateDnsZoneId = 'privatelink.prod.migration.windowsazure.com'; azureMonitorPrivateDnsZoneId1 = 'privatelink.monitor.azure.com'; azureMonitorPrivateDnsZoneId2 = 'privatelink.oms.opinsights.azure.com'; azureMonitorPrivateDnsZoneId3 = 'privatelink.ods.opinsights.azure.com'; azureMonitorPrivateDnsZoneId4 = 'privatelink.agentsvc.azure-automation.net'; azureMonitorPrivateDnsZoneId5 = 'privatelink.blob.core.windows.net'; azureMySQLPrivateDnsZoneId = 'privatelink.mysql.database.azure.com'; azureOpenAIPrivateDnsZoneId = 'privatelink.openai.azure.com'; azurePostgreSQLPrivateDnsZoneId = 'privatelink.postgres.database.azure.com'; azurePowerBIAnalysisPrivateDnsZoneId = 'privatelink.analysis.windows.net'; azurePowerBIDedicatedPrivateDnsZoneId = 'privatelink.pbidedicated.windows.net'; azurePowerBIPowerQueryPrivateDnsZoneId = ''; azurePurviewAccountPrivateDnsZoneId = 'privatelink.purview.azure.com'; azurePurviewPortalPrivateDnsZoneId = 'privatelink.purviewstudio.azure.com'; azureRedisCachePrivateDnsZoneId = 'privatelink.redis.cache.windows.net'; azureServiceBusNamespacePrivateDnsZoneId = 'privatelink.servicebus.windows.net'; azureSignalRPrivateDnsZoneId = 'privatelink.service.signalr.net'; azureSiteRecoveryBackupPrivateDnsZoneId = 'privatelink.{regionCode}.backup.windowsazure.com'; azureSiteRecoveryBlobPrivateDnsZoneId = 'privatelink.blob.core.windows.net'; azureSiteRecoveryQueuePrivateDnsZoneId = 'privatelink.queue.core.windows.net'; azureSqlServerPrivateDnsZoneId = 'privatelink.database.windows.net'; azureStorageBlobPrivateDnsZoneId = 'privatelink.blob.core.windows.net'; azureStorageBlobSecPrivateDnsZoneId = 'privatelink.blob.core.windows.net'; azureStorageDFSPrivateDnsZoneId = 'privatelink.dfs.core.windows.net'; azureStorageDFSSecPrivateDnsZoneId = 'privatelink.dfs.core.windows.net'; azureStorageFilePrivateDnsZoneId = 'privatelink.file.core.windows.net'; azureStorageQueuePrivateDnsZoneId = 'privatelink.queue.core.windows.net'; azureStorageQueueSecPrivateDnsZoneId = 'privatelink.queue.core.windows.net'; azureStorageStaticWebPrivateDnsZoneId = 'privatelink.web.core.windows.net'; azureStorageStaticWebSecPrivateDnsZoneId = 'privatelink.web.core.windows.net'; azureStorageTablePrivateDnsZoneId = 'privatelink.table.core.windows.net'; azureStorageTableSecondaryPrivateDnsZoneId = 'privatelink.table.core.windows.net'; azureSynapseDevPrivateDnsZoneId = 'privatelink.dev.azuresynapse.net'; azureSynapseSQLODPrivateDnsZoneId = 'privatelink.sql.azuresynapse.net'; azureSynapseSQLPrivateDnsZoneId = 'privatelink.sql.azuresynapse.net'; azureVirtualDesktopHostpoolPrivateDnsZoneId = 'privatelink.wvd.microsoft.com'; azureVirtualDesktopWorkspacePrivateDnsZoneId = 'privatelink.wvd.microsoft.com'; azureWebPrivateDnsZoneId = 'privatelink.webpubsub.azure.com' }
         DisplayName = 'DNS Zone Names'
         Description = 'The list of private DNS zone names to be used for the Azure PaaS services.'
     }
@@ -952,12 +1071,14 @@ Initiative 'Deploy-Private-DNS-Zones' {
     }
 
     PolicyDefinition @{
-        Id          = 'c4bc6f10-cb41-49eb-b000-d5ab82e2a091'
+        Id          = '/providers/Microsoft.Management/managementGroups/contoso/providers/Microsoft.Authorization/policyDefinitions/Deploy-Private-DNS-CognitiveServices'
         ReferenceId = 'DINE-Private-DNS-Azure-CognitiveServices'
         Version     = '1.*.*'
         Parameters  = [ordered]@{
-            effect           = (Param Effect)
-            privateDnsZoneId = (Arm '[if(equals(parameters(''dnsZoneSubscriptionId''), ''''), parameters(''azureCognitiveServicesPrivateDnsZoneId''), format(''/subscriptions/{0}/resourceGroups/{1}/providers/{2}/{3}'', parameters(''dnsZoneSubscriptionId''), toLower(parameters(''dnsZoneResourceGroupName'')), parameters(''dnsZoneResourceType''), replace(replace(parameters(''dnsZoneNames'').azureCognitiveServicesPrivateDnsZoneId, ''{regionName}'', parameters(''dnsZoneRegion'')), ''{regionCode}'', parameters(''dnzZoneRegionShortNames'')[parameters(''dnsZoneRegion'')])))]')
+            effect                     = (Param Effect)
+            privateDnsZoneId           = (Arm '[if(equals(parameters(''dnsZoneSubscriptionId''), ''''), parameters(''azureCognitiveServicesPrivateDnsZoneId''), format(''/subscriptions/{0}/resourceGroups/{1}/providers/{2}/{3}'', parameters(''dnsZoneSubscriptionId''), toLower(parameters(''dnsZoneResourceGroupName'')), parameters(''dnsZoneResourceType''), replace(replace(parameters(''dnsZoneNames'').azureCognitiveServicesPrivateDnsZoneId, ''{regionName}'', parameters(''dnsZoneRegion'')), ''{regionCode}'', parameters(''dnzZoneRegionShortNames'')[parameters(''dnsZoneRegion'')])))]')
+            privateDnsZoneIdAIServices = (Arm '[if(equals(parameters(''dnsZoneSubscriptionId''), ''''), parameters(''azureAIServicesPrivateDnsZoneId''), if(empty(parameters(''dnsZoneNames'').azureAIServicesPrivateDnsZoneId), '''', format(''/subscriptions/{0}/resourceGroups/{1}/providers/{2}/{3}'', parameters(''dnsZoneSubscriptionId''), toLower(parameters(''dnsZoneResourceGroupName'')), parameters(''dnsZoneResourceType''), replace(replace(parameters(''dnsZoneNames'').azureAIServicesPrivateDnsZoneId, ''{regionName}'', parameters(''dnsZoneRegion'')), ''{regionCode}'', parameters(''dnzZoneRegionShortNames'')[parameters(''dnsZoneRegion'')]))))]')
+            privateDnsZoneIdOpenAI     = (Arm '[if(equals(parameters(''dnsZoneSubscriptionId''), ''''), parameters(''azureOpenAIPrivateDnsZoneId''), if(empty(parameters(''dnsZoneNames'').azureOpenAIPrivateDnsZoneId), '''', format(''/subscriptions/{0}/resourceGroups/{1}/providers/{2}/{3}'', parameters(''dnsZoneSubscriptionId''), toLower(parameters(''dnsZoneResourceGroupName'')), parameters(''dnsZoneResourceType''), replace(replace(parameters(''dnsZoneNames'').azureOpenAIPrivateDnsZoneId, ''{regionName}'', parameters(''dnsZoneRegion'')), ''{regionCode}'', parameters(''dnzZoneRegionShortNames'')[parameters(''dnsZoneRegion'')]))))]')
         }
     }
 
@@ -1049,6 +1170,17 @@ Initiative 'Deploy-Private-DNS-Zones' {
         Parameters  = [ordered]@{
             effect           = (Param Effect)
             privateDnsZoneId = (Arm '[if(equals(parameters(''dnsZoneSubscriptionId''), ''''), parameters(''azureBotServicePrivateDnsZoneId''), format(''/subscriptions/{0}/resourceGroups/{1}/providers/{2}/{3}'', parameters(''dnsZoneSubscriptionId''), toLower(parameters(''dnsZoneResourceGroupName'')), parameters(''dnsZoneResourceType''), replace(replace(parameters(''dnsZoneNames'').azureBotServicePrivateDnsZoneId, ''{regionName}'', parameters(''dnsZoneRegion'')), ''{regionCode}'', parameters(''dnzZoneRegionShortNames'')[parameters(''dnsZoneRegion'')])))]')
+        }
+    }
+
+    PolicyDefinition @{
+        Id          = '6a4e6f44-f2af-4082-9702-033c9e88b9f8'
+        ReferenceId = 'DINE-Private-DNS-Azure-BotService-Token'
+        Version     = '1.*.*'
+        Parameters  = [ordered]@{
+            effect                 = (Arm '[if(empty(if(equals(parameters(''dnsZoneSubscriptionId''), ''''), parameters(''azureBotServiceTokenPrivateDnsZoneId''), parameters(''dnsZoneNames'').azureBotServiceTokenPrivateDnsZoneId)), ''Disabled'', parameters(''effect''))]')
+            privateDnsZoneId       = (Arm '[if(equals(parameters(''dnsZoneSubscriptionId''), ''''), parameters(''azureBotServiceTokenPrivateDnsZoneId''), if(empty(parameters(''dnsZoneNames'').azureBotServiceTokenPrivateDnsZoneId), '''', format(''/subscriptions/{0}/resourceGroups/{1}/providers/{2}/{3}'', parameters(''dnsZoneSubscriptionId''), toLower(parameters(''dnsZoneResourceGroupName'')), parameters(''dnsZoneResourceType''), replace(replace(parameters(''dnsZoneNames'').azureBotServiceTokenPrivateDnsZoneId, ''{regionName}'', parameters(''dnsZoneRegion'')), ''{regionCode}'', parameters(''dnzZoneRegionShortNames'')[parameters(''dnsZoneRegion'')]))))]')
+            privateEndpointGroupId = 'Token'
         }
     }
 
@@ -1145,6 +1277,155 @@ Initiative 'Deploy-Private-DNS-Zones' {
             'privateDnsZone-Backup' = (Arm '[if(equals(parameters(''dnsZoneSubscriptionId''), ''''), parameters(''azureSiteRecoveryBackupPrivateDnsZoneId''), format(''/subscriptions/{0}/resourceGroups/{1}/providers/{2}/{3}'', parameters(''dnsZoneSubscriptionId''), toLower(parameters(''dnsZoneResourceGroupName'')), parameters(''dnsZoneResourceType''), replace(replace(parameters(''dnsZoneNames'').azureSiteRecoveryBackupPrivateDnsZoneId, ''{regionName}'', parameters(''dnsZoneRegion'')), ''{regionCode}'', parameters(''dnzZoneRegionShortNames'')[parameters(''dnsZoneRegion'')])))]')
             'privateDnsZone-Blob'   = (Arm '[if(equals(parameters(''dnsZoneSubscriptionId''), ''''), parameters(''azureSiteRecoveryBlobPrivateDnsZoneId''), format(''/subscriptions/{0}/resourceGroups/{1}/providers/{2}/{3}'', parameters(''dnsZoneSubscriptionId''), toLower(parameters(''dnsZoneResourceGroupName'')), parameters(''dnsZoneResourceType''), replace(replace(parameters(''dnsZoneNames'').azureSiteRecoveryBlobPrivateDnsZoneId, ''{regionName}'', parameters(''dnsZoneRegion'')), ''{regionCode}'', parameters(''dnzZoneRegionShortNames'')[parameters(''dnsZoneRegion'')])))]')
             'privateDnsZone-Queue'  = (Arm '[if(equals(parameters(''dnsZoneSubscriptionId''), ''''), parameters(''azureSiteRecoveryQueuePrivateDnsZoneId''), format(''/subscriptions/{0}/resourceGroups/{1}/providers/{2}/{3}'', parameters(''dnsZoneSubscriptionId''), toLower(parameters(''dnsZoneResourceGroupName'')), parameters(''dnsZoneResourceType''), replace(replace(parameters(''dnsZoneNames'').azureSiteRecoveryQueuePrivateDnsZoneId, ''{regionName}'', parameters(''dnsZoneRegion'')), ''{regionCode}'', parameters(''dnzZoneRegionShortNames'')[parameters(''dnsZoneRegion'')])))]')
+        }
+    }
+
+    PolicyDefinition @{
+        Id          = '/providers/Microsoft.Management/managementGroups/contoso/providers/Microsoft.Authorization/policyDefinitions/Deploy-Private-DNS-Generic'
+        ReferenceId = 'DINE-Private-DNS-Azure-SqlServer'
+        Version     = '1.*.*'
+        Parameters  = [ordered]@{
+            effect           = (Arm '[if(empty(if(equals(parameters(''dnsZoneSubscriptionId''), ''''), parameters(''azureSqlServerPrivateDnsZoneId''), parameters(''dnsZoneNames'').azureSqlServerPrivateDnsZoneId)), ''Disabled'', parameters(''effect''))]')
+            groupId          = 'sqlServer'
+            location         = '*'
+            privateDnsZoneId = (Arm '[if(equals(parameters(''dnsZoneSubscriptionId''), ''''), parameters(''azureSqlServerPrivateDnsZoneId''), if(empty(parameters(''dnsZoneNames'').azureSqlServerPrivateDnsZoneId), '''', format(''/subscriptions/{0}/resourceGroups/{1}/providers/{2}/{3}'', parameters(''dnsZoneSubscriptionId''), toLower(parameters(''dnsZoneResourceGroupName'')), parameters(''dnsZoneResourceType''), replace(replace(parameters(''dnsZoneNames'').azureSqlServerPrivateDnsZoneId, ''{regionName}'', parameters(''dnsZoneRegion'')), ''{regionCode}'', parameters(''dnzZoneRegionShortNames'')[parameters(''dnsZoneRegion'')]))))]')
+            resourceType     = 'Microsoft.Sql/servers'
+        }
+    }
+
+    PolicyDefinition @{
+        Id          = '/providers/Microsoft.Management/managementGroups/contoso/providers/Microsoft.Authorization/policyDefinitions/Deploy-Private-DNS-Generic'
+        ReferenceId = 'DINE-Private-DNS-Azure-ApiManagement'
+        Version     = '1.*.*'
+        Parameters  = [ordered]@{
+            effect           = (Arm '[if(empty(if(equals(parameters(''dnsZoneSubscriptionId''), ''''), parameters(''azureApiManagementPrivateDnsZoneId''), parameters(''dnsZoneNames'').azureApiManagementPrivateDnsZoneId)), ''Disabled'', parameters(''effect''))]')
+            groupId          = 'Gateway'
+            location         = '*'
+            privateDnsZoneId = (Arm '[if(equals(parameters(''dnsZoneSubscriptionId''), ''''), parameters(''azureApiManagementPrivateDnsZoneId''), if(empty(parameters(''dnsZoneNames'').azureApiManagementPrivateDnsZoneId), '''', format(''/subscriptions/{0}/resourceGroups/{1}/providers/{2}/{3}'', parameters(''dnsZoneSubscriptionId''), toLower(parameters(''dnsZoneResourceGroupName'')), parameters(''dnsZoneResourceType''), replace(replace(parameters(''dnsZoneNames'').azureApiManagementPrivateDnsZoneId, ''{regionName}'', parameters(''dnsZoneRegion'')), ''{regionCode}'', parameters(''dnzZoneRegionShortNames'')[parameters(''dnsZoneRegion'')]))))]')
+            resourceType     = 'Microsoft.ApiManagement/service'
+        }
+    }
+
+    PolicyDefinition @{
+        Id          = '/providers/Microsoft.Management/managementGroups/contoso/providers/Microsoft.Authorization/policyDefinitions/Deploy-Private-DNS-Generic'
+        ReferenceId = 'DINE-Private-DNS-Azure-MySQL'
+        Version     = '1.*.*'
+        Parameters  = [ordered]@{
+            effect           = (Arm '[if(empty(if(equals(parameters(''dnsZoneSubscriptionId''), ''''), parameters(''azureMySQLPrivateDnsZoneId''), parameters(''dnsZoneNames'').azureMySQLPrivateDnsZoneId)), ''Disabled'', parameters(''effect''))]')
+            groupId          = 'mysqlServer'
+            location         = '*'
+            privateDnsZoneId = (Arm '[if(equals(parameters(''dnsZoneSubscriptionId''), ''''), parameters(''azureMySQLPrivateDnsZoneId''), if(empty(parameters(''dnsZoneNames'').azureMySQLPrivateDnsZoneId), '''', format(''/subscriptions/{0}/resourceGroups/{1}/providers/{2}/{3}'', parameters(''dnsZoneSubscriptionId''), toLower(parameters(''dnsZoneResourceGroupName'')), parameters(''dnsZoneResourceType''), replace(replace(parameters(''dnsZoneNames'').azureMySQLPrivateDnsZoneId, ''{regionName}'', parameters(''dnsZoneRegion'')), ''{regionCode}'', parameters(''dnzZoneRegionShortNames'')[parameters(''dnsZoneRegion'')]))))]')
+            resourceType     = 'Microsoft.DBforMySQL/flexibleServers'
+        }
+    }
+
+    PolicyDefinition @{
+        Id          = '/providers/Microsoft.Management/managementGroups/contoso/providers/Microsoft.Authorization/policyDefinitions/Deploy-Private-DNS-Generic'
+        ReferenceId = 'DINE-Private-DNS-Azure-PostgreSQL'
+        Version     = '1.*.*'
+        Parameters  = [ordered]@{
+            effect           = (Arm '[if(empty(if(equals(parameters(''dnsZoneSubscriptionId''), ''''), parameters(''azurePostgreSQLPrivateDnsZoneId''), parameters(''dnsZoneNames'').azurePostgreSQLPrivateDnsZoneId)), ''Disabled'', parameters(''effect''))]')
+            groupId          = 'postgresqlServer'
+            location         = '*'
+            privateDnsZoneId = (Arm '[if(equals(parameters(''dnsZoneSubscriptionId''), ''''), parameters(''azurePostgreSQLPrivateDnsZoneId''), if(empty(parameters(''dnsZoneNames'').azurePostgreSQLPrivateDnsZoneId), '''', format(''/subscriptions/{0}/resourceGroups/{1}/providers/{2}/{3}'', parameters(''dnsZoneSubscriptionId''), toLower(parameters(''dnsZoneResourceGroupName'')), parameters(''dnsZoneResourceType''), replace(replace(parameters(''dnsZoneNames'').azurePostgreSQLPrivateDnsZoneId, ''{regionName}'', parameters(''dnsZoneRegion'')), ''{regionCode}'', parameters(''dnzZoneRegionShortNames'')[parameters(''dnsZoneRegion'')]))))]')
+            resourceType     = 'Microsoft.DBforPostgreSQL/flexibleServers'
+        }
+    }
+
+    PolicyDefinition @{
+        Id          = '/providers/Microsoft.Management/managementGroups/contoso/providers/Microsoft.Authorization/policyDefinitions/Deploy-Private-DNS-Generic'
+        ReferenceId = 'DINE-Private-DNS-Azure-CosmosPostgreSQL'
+        Version     = '1.*.*'
+        Parameters  = [ordered]@{
+            effect           = (Arm '[if(empty(if(equals(parameters(''dnsZoneSubscriptionId''), ''''), parameters(''azureCosmosPostgreSQLPrivateDnsZoneId''), parameters(''dnsZoneNames'').azureCosmosPostgreSQLPrivateDnsZoneId)), ''Disabled'', parameters(''effect''))]')
+            groupId          = 'coordinator'
+            location         = '*'
+            privateDnsZoneId = (Arm '[if(equals(parameters(''dnsZoneSubscriptionId''), ''''), parameters(''azureCosmosPostgreSQLPrivateDnsZoneId''), if(empty(parameters(''dnsZoneNames'').azureCosmosPostgreSQLPrivateDnsZoneId), '''', format(''/subscriptions/{0}/resourceGroups/{1}/providers/{2}/{3}'', parameters(''dnsZoneSubscriptionId''), toLower(parameters(''dnsZoneResourceGroupName'')), parameters(''dnsZoneResourceType''), replace(replace(parameters(''dnsZoneNames'').azureCosmosPostgreSQLPrivateDnsZoneId, ''{regionName}'', parameters(''dnsZoneRegion'')), ''{regionCode}'', parameters(''dnzZoneRegionShortNames'')[parameters(''dnsZoneRegion'')]))))]')
+            resourceType     = 'Microsoft.DBforPostgreSQL/serverGroupsv2'
+        }
+    }
+
+    PolicyDefinition @{
+        Id          = '/providers/Microsoft.Management/managementGroups/contoso/providers/Microsoft.Authorization/policyDefinitions/Deploy-Private-DNS-Generic'
+        ReferenceId = 'DINE-Private-DNS-Azure-DigitalTwins'
+        Version     = '1.*.*'
+        Parameters  = [ordered]@{
+            effect           = (Arm '[if(empty(if(equals(parameters(''dnsZoneSubscriptionId''), ''''), parameters(''azureDigitalTwinsPrivateDnsZoneId''), parameters(''dnsZoneNames'').azureDigitalTwinsPrivateDnsZoneId)), ''Disabled'', parameters(''effect''))]')
+            groupId          = 'API'
+            location         = '*'
+            privateDnsZoneId = (Arm '[if(equals(parameters(''dnsZoneSubscriptionId''), ''''), parameters(''azureDigitalTwinsPrivateDnsZoneId''), if(empty(parameters(''dnsZoneNames'').azureDigitalTwinsPrivateDnsZoneId), '''', format(''/subscriptions/{0}/resourceGroups/{1}/providers/{2}/{3}'', parameters(''dnsZoneSubscriptionId''), toLower(parameters(''dnsZoneResourceGroupName'')), parameters(''dnsZoneResourceType''), replace(replace(parameters(''dnsZoneNames'').azureDigitalTwinsPrivateDnsZoneId, ''{regionName}'', parameters(''dnsZoneRegion'')), ''{regionCode}'', parameters(''dnzZoneRegionShortNames'')[parameters(''dnsZoneRegion'')]))))]')
+            resourceType     = 'Microsoft.DigitalTwins/digitalTwinsInstances'
+        }
+    }
+
+    PolicyDefinition @{
+        Id          = '/providers/Microsoft.Management/managementGroups/contoso/providers/Microsoft.Authorization/policyDefinitions/Deploy-Private-DNS-Generic'
+        ReferenceId = 'DINE-Private-DNS-Azure-ManagedHSM'
+        Version     = '1.*.*'
+        Parameters  = [ordered]@{
+            effect           = (Arm '[if(empty(if(equals(parameters(''dnsZoneSubscriptionId''), ''''), parameters(''azureManagedHSMPrivateDnsZoneId''), parameters(''dnsZoneNames'').azureManagedHSMPrivateDnsZoneId)), ''Disabled'', parameters(''effect''))]')
+            groupId          = 'managedhsm'
+            location         = '*'
+            privateDnsZoneId = (Arm '[if(equals(parameters(''dnsZoneSubscriptionId''), ''''), parameters(''azureManagedHSMPrivateDnsZoneId''), if(empty(parameters(''dnsZoneNames'').azureManagedHSMPrivateDnsZoneId), '''', format(''/subscriptions/{0}/resourceGroups/{1}/providers/{2}/{3}'', parameters(''dnsZoneSubscriptionId''), toLower(parameters(''dnsZoneResourceGroupName'')), parameters(''dnsZoneResourceType''), replace(replace(parameters(''dnsZoneNames'').azureManagedHSMPrivateDnsZoneId, ''{regionName}'', parameters(''dnsZoneRegion'')), ''{regionCode}'', parameters(''dnzZoneRegionShortNames'')[parameters(''dnsZoneRegion'')]))))]')
+            resourceType     = 'Microsoft.KeyVault/managedHSMs'
+        }
+    }
+
+    PolicyDefinition @{
+        Id          = '/providers/Microsoft.Management/managementGroups/contoso/providers/Microsoft.Authorization/policyDefinitions/Deploy-Private-DNS-Generic'
+        ReferenceId = 'DINE-Private-DNS-Azure-Purview-Account'
+        Version     = '1.*.*'
+        Parameters  = [ordered]@{
+            effect           = (Arm '[if(empty(if(equals(parameters(''dnsZoneSubscriptionId''), ''''), parameters(''azurePurviewAccountPrivateDnsZoneId''), parameters(''dnsZoneNames'').azurePurviewAccountPrivateDnsZoneId)), ''Disabled'', parameters(''effect''))]')
+            groupId          = 'account'
+            location         = '*'
+            privateDnsZoneId = (Arm '[if(equals(parameters(''dnsZoneSubscriptionId''), ''''), parameters(''azurePurviewAccountPrivateDnsZoneId''), if(empty(parameters(''dnsZoneNames'').azurePurviewAccountPrivateDnsZoneId), '''', format(''/subscriptions/{0}/resourceGroups/{1}/providers/{2}/{3}'', parameters(''dnsZoneSubscriptionId''), toLower(parameters(''dnsZoneResourceGroupName'')), parameters(''dnsZoneResourceType''), replace(replace(parameters(''dnsZoneNames'').azurePurviewAccountPrivateDnsZoneId, ''{regionName}'', parameters(''dnsZoneRegion'')), ''{regionCode}'', parameters(''dnzZoneRegionShortNames'')[parameters(''dnsZoneRegion'')]))))]')
+            resourceType     = 'Microsoft.Purview/accounts'
+        }
+    }
+
+    PolicyDefinition @{
+        Id          = '/providers/Microsoft.Management/managementGroups/contoso/providers/Microsoft.Authorization/policyDefinitions/Deploy-Private-DNS-Generic'
+        ReferenceId = 'DINE-Private-DNS-Azure-Purview-Portal'
+        Version     = '1.*.*'
+        Parameters  = [ordered]@{
+            effect           = (Arm '[if(empty(if(equals(parameters(''dnsZoneSubscriptionId''), ''''), parameters(''azurePurviewPortalPrivateDnsZoneId''), parameters(''dnsZoneNames'').azurePurviewPortalPrivateDnsZoneId)), ''Disabled'', parameters(''effect''))]')
+            groupId          = 'portal'
+            location         = '*'
+            privateDnsZoneId = (Arm '[if(equals(parameters(''dnsZoneSubscriptionId''), ''''), parameters(''azurePurviewPortalPrivateDnsZoneId''), if(empty(parameters(''dnsZoneNames'').azurePurviewPortalPrivateDnsZoneId), '''', format(''/subscriptions/{0}/resourceGroups/{1}/providers/{2}/{3}'', parameters(''dnsZoneSubscriptionId''), toLower(parameters(''dnsZoneResourceGroupName'')), parameters(''dnsZoneResourceType''), replace(replace(parameters(''dnsZoneNames'').azurePurviewPortalPrivateDnsZoneId, ''{regionName}'', parameters(''dnsZoneRegion'')), ''{regionCode}'', parameters(''dnzZoneRegionShortNames'')[parameters(''dnsZoneRegion'')]))))]')
+            resourceType     = 'Microsoft.Purview/accounts'
+        }
+    }
+
+    PolicyDefinition @{
+        Id          = '/providers/Microsoft.Management/managementGroups/contoso/providers/Microsoft.Authorization/policyDefinitions/Deploy-Private-DNS-Generic-MultiZone'
+        ReferenceId = 'DINE-Private-DNS-Azure-HealthDataServices'
+        Version     = '1.*.*'
+        Parameters  = [ordered]@{
+            effect            = (Arm '[if(empty(if(equals(parameters(''dnsZoneSubscriptionId''), ''''), concat(parameters(''azureHealthDataServicesPrivateDnsZoneId''), parameters(''azureHealthDataServicesDicomPrivateDnsZoneId'')), concat(parameters(''dnsZoneNames'').azureHealthDataServicesPrivateDnsZoneId, parameters(''dnsZoneNames'').azureHealthDataServicesDicomPrivateDnsZoneId))), ''Disabled'', parameters(''effect''))]')
+            groupId           = 'healthcareworkspace'
+            location          = '*'
+            privateDnsZoneId  = (Arm '[if(equals(parameters(''dnsZoneSubscriptionId''), ''''), parameters(''azureHealthDataServicesPrivateDnsZoneId''), if(empty(parameters(''dnsZoneNames'').azureHealthDataServicesPrivateDnsZoneId), '''', format(''/subscriptions/{0}/resourceGroups/{1}/providers/{2}/{3}'', parameters(''dnsZoneSubscriptionId''), toLower(parameters(''dnsZoneResourceGroupName'')), parameters(''dnsZoneResourceType''), replace(replace(parameters(''dnsZoneNames'').azureHealthDataServicesPrivateDnsZoneId, ''{regionName}'', parameters(''dnsZoneRegion'')), ''{regionCode}'', parameters(''dnzZoneRegionShortNames'')[parameters(''dnsZoneRegion'')]))))]')
+            privateDnsZoneId2 = (Arm '[if(equals(parameters(''dnsZoneSubscriptionId''), ''''), parameters(''azureHealthDataServicesDicomPrivateDnsZoneId''), if(empty(parameters(''dnsZoneNames'').azureHealthDataServicesDicomPrivateDnsZoneId), '''', format(''/subscriptions/{0}/resourceGroups/{1}/providers/{2}/{3}'', parameters(''dnsZoneSubscriptionId''), toLower(parameters(''dnsZoneResourceGroupName'')), parameters(''dnsZoneResourceType''), replace(replace(parameters(''dnsZoneNames'').azureHealthDataServicesDicomPrivateDnsZoneId, ''{regionName}'', parameters(''dnsZoneRegion'')), ''{regionCode}'', parameters(''dnzZoneRegionShortNames'')[parameters(''dnsZoneRegion'')]))))]')
+            privateDnsZoneId3 = (Arm '['''']')
+            privateDnsZoneId4 = (Arm '['''']')
+            resourceType      = 'Microsoft.HealthcareApis/workspaces'
+        }
+    }
+
+    PolicyDefinition @{
+        Id          = '/providers/Microsoft.Management/managementGroups/contoso/providers/Microsoft.Authorization/policyDefinitions/Deploy-Private-DNS-Generic-MultiZone'
+        ReferenceId = 'DINE-Private-DNS-Azure-PowerBI'
+        Version     = '1.*.*'
+        Parameters  = [ordered]@{
+            effect            = (Arm '[if(empty(if(equals(parameters(''dnsZoneSubscriptionId''), ''''), concat(parameters(''azurePowerBIAnalysisPrivateDnsZoneId''), parameters(''azurePowerBIDedicatedPrivateDnsZoneId''), parameters(''azurePowerBIPowerQueryPrivateDnsZoneId'')), concat(parameters(''dnsZoneNames'').azurePowerBIAnalysisPrivateDnsZoneId, parameters(''dnsZoneNames'').azurePowerBIDedicatedPrivateDnsZoneId, parameters(''dnsZoneNames'').azurePowerBIPowerQueryPrivateDnsZoneId))), ''Disabled'', parameters(''effect''))]')
+            groupId           = 'tenant'
+            location          = '*'
+            privateDnsZoneId  = (Arm '[if(equals(parameters(''dnsZoneSubscriptionId''), ''''), parameters(''azurePowerBIAnalysisPrivateDnsZoneId''), if(empty(parameters(''dnsZoneNames'').azurePowerBIAnalysisPrivateDnsZoneId), '''', format(''/subscriptions/{0}/resourceGroups/{1}/providers/{2}/{3}'', parameters(''dnsZoneSubscriptionId''), toLower(parameters(''dnsZoneResourceGroupName'')), parameters(''dnsZoneResourceType''), replace(replace(parameters(''dnsZoneNames'').azurePowerBIAnalysisPrivateDnsZoneId, ''{regionName}'', parameters(''dnsZoneRegion'')), ''{regionCode}'', parameters(''dnzZoneRegionShortNames'')[parameters(''dnsZoneRegion'')]))))]')
+            privateDnsZoneId2 = (Arm '[if(equals(parameters(''dnsZoneSubscriptionId''), ''''), parameters(''azurePowerBIDedicatedPrivateDnsZoneId''), if(empty(parameters(''dnsZoneNames'').azurePowerBIDedicatedPrivateDnsZoneId), '''', format(''/subscriptions/{0}/resourceGroups/{1}/providers/{2}/{3}'', parameters(''dnsZoneSubscriptionId''), toLower(parameters(''dnsZoneResourceGroupName'')), parameters(''dnsZoneResourceType''), replace(replace(parameters(''dnsZoneNames'').azurePowerBIDedicatedPrivateDnsZoneId, ''{regionName}'', parameters(''dnsZoneRegion'')), ''{regionCode}'', parameters(''dnzZoneRegionShortNames'')[parameters(''dnsZoneRegion'')]))))]')
+            privateDnsZoneId3 = (Arm '[if(equals(parameters(''dnsZoneSubscriptionId''), ''''), parameters(''azurePowerBIPowerQueryPrivateDnsZoneId''), if(empty(parameters(''dnsZoneNames'').azurePowerBIPowerQueryPrivateDnsZoneId), '''', format(''/subscriptions/{0}/resourceGroups/{1}/providers/{2}/{3}'', parameters(''dnsZoneSubscriptionId''), toLower(parameters(''dnsZoneResourceGroupName'')), parameters(''dnsZoneResourceType''), replace(replace(parameters(''dnsZoneNames'').azurePowerBIPowerQueryPrivateDnsZoneId, ''{regionName}'', parameters(''dnsZoneRegion'')), ''{regionCode}'', parameters(''dnzZoneRegionShortNames'')[parameters(''dnsZoneRegion'')]))))]')
+            privateDnsZoneId4 = (Arm '['''']')
+            resourceType      = 'Microsoft.PowerBI/privateLinkServicesForPowerBI'
         }
     }
 }

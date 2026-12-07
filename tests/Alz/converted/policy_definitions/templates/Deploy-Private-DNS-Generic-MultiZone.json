@@ -1,0 +1,61 @@
+{
+  "$schema": "https://schema.management.azure.com/schemas/2019-04-01/deploymentTemplate.json#",
+  "contentVersion": "1.0.0.0",
+  "parameters": {
+    "location": {
+      "type": "string"
+    },
+    "privateDnsZoneId": {
+      "type": "string"
+    },
+    "privateDnsZoneId2": {
+      "type": "string"
+    },
+    "privateDnsZoneId3": {
+      "type": "string"
+    },
+    "privateDnsZoneId4": {
+      "type": "string"
+    },
+    "privateEndpointName": {
+      "type": "string"
+    }
+  },
+  "resources": [
+    {
+      "apiVersion": "2020-03-01",
+      "location": "[parameters('location')]",
+      "name": "[concat(parameters('privateEndpointName'), '/deployedByPolicy')]",
+      "properties": {
+        "privateDnsZoneConfigs": "[concat(if(empty(parameters('privateDnsZoneId')), createArray(), createArray(variables('zoneConfig1'))), if(empty(parameters('privateDnsZoneId2')), createArray(), createArray(variables('zoneConfig2'))), if(empty(parameters('privateDnsZoneId3')), createArray(), createArray(variables('zoneConfig3'))), if(empty(parameters('privateDnsZoneId4')), createArray(), createArray(variables('zoneConfig4'))))]"
+      },
+      "type": "Microsoft.Network/privateEndpoints/privateDnsZoneGroups"
+    }
+  ],
+  "variables": {
+    "zoneConfig1": {
+      "name": "[replace(last(split(parameters('privateDnsZoneId'), '/')), '.', '-')]",
+      "properties": {
+        "privateDnsZoneId": "[parameters('privateDnsZoneId')]"
+      }
+    },
+    "zoneConfig2": {
+      "name": "[replace(last(split(parameters('privateDnsZoneId2'), '/')), '.', '-')]",
+      "properties": {
+        "privateDnsZoneId": "[parameters('privateDnsZoneId2')]"
+      }
+    },
+    "zoneConfig3": {
+      "name": "[replace(last(split(parameters('privateDnsZoneId3'), '/')), '.', '-')]",
+      "properties": {
+        "privateDnsZoneId": "[parameters('privateDnsZoneId3')]"
+      }
+    },
+    "zoneConfig4": {
+      "name": "[replace(last(split(parameters('privateDnsZoneId4'), '/')), '.', '-')]",
+      "properties": {
+        "privateDnsZoneId": "[parameters('privateDnsZoneId4')]"
+      }
+    }
+  }
+}
