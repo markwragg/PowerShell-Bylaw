@@ -5,6 +5,8 @@
   var pageSize = 100;
   var shown = pageSize;
   var data = null;
+  // The use-case preset chosen, if any: a protection goal and the effects that achieve it (#203).
+  var preset = null;
   var statusText = { Converted: 'Converted', EscapeHatch: 'Uses Condition', Failed: "Doesn't convert yet" };
   var $ = function (id) { return document.getElementById(id); };
 
@@ -21,10 +23,16 @@
     return list.filter(function (value, index) { return value && list.indexOf(value) === index; }).sort();
   }
 
+  function goalsOf(entry) {
+    return entry.g || [];
+  }
+
   function matches(entry, filter) {
     if (filter.source && entry.s !== filter.source) { return false; }
     if (filter.kind && entry.k !== filter.kind) { return false; }
     if (filter.category && entry.c !== filter.category) { return false; }
+    if (filter.goal && goalsOf(entry).indexOf(filter.goal) < 0) { return false; }
+    if (filter.preset && !filter.preset.effects.some(function (e) { return entry.e.indexOf(e) >= 0; })) { return false; }
     if (filter.effect && entry.e.indexOf(filter.effect) < 0) { return false; }
     if (filter.status && entry.r !== filter.status) { return false; }
     if (filter.hideDeprecated && entry.f.indexOf('deprecated') >= 0) { return false; }
@@ -43,6 +51,8 @@
       source: $('source').value,
       kind: $('kind').value,
       category: $('category').value,
+      goal: $('goal').value,
+      preset: preset,
       effect: $('effect').value,
       status: $('status').value,
       hideDeprecated: $('hide-deprecated').checked
@@ -54,6 +64,13 @@
       if (data.sources[i].name === name) { return data.sources[i].title; }
     }
     return name;
+  }
+
+  function find(list, id) {
+    for (var i = 0; i < list.length; i++) {
+      if (list[i].id === id) { return list[i]; }
+    }
+    return null;
   }
 
   function render() {
@@ -87,6 +104,29 @@
     $('more').hidden = found.length <= shown;
   }
 
+  // The goal or preset chosen is kept in the address, so a link can share it.
+  function remember() {
+    var query = preset ? '?preset=' + encodeURIComponent(preset.id) : ($('goal').value ? '?goal=' + encodeURIComponent($('goal').value) : '');
+    if (window.history && window.history.replaceState) {
+      window.history.replaceState(null, '', window.location.pathname + query);
+    }
+  }
+
+  function showPresets() {
+    var buttons = $('presets').getElementsByTagName('button');
+    for (var i = 0; i < buttons.length; i++) {
+      buttons[i].setAttribute('aria-pressed', preset && buttons[i].getAttribute('data-preset') === preset.id ? 'true' : 'false');
+    }
+  }
+
+  function choosePreset(chosen) {
+    preset = chosen;
+    $('goal').value = chosen ? chosen.goal : '';
+    showPresets();
+    remember();
+    reset();
+  }
+
   function reset() {
     shown = pageSize;
     render();
@@ -100,16 +140,47 @@
       return;
     }
     data = JSON.parse(request.responseText);
+    var goals = data.goals || [];
+    var presets = data.presets || [];
     addOptions($('source'), data.sources.map(function (s) { return { value: s.name, label: s.title }; }));
     addOptions($('category'), unique(data.entries.map(function (e) { return e.c; })).map(function (c) { return { value: c, label: c }; }));
+    addOptions($('goal'), goals.map(function (g) { return { value: g.id, label: g.label }; }));
     var effects = [];
     data.entries.forEach(function (e) { effects = effects.concat(e.e); });
     addOptions($('effect'), unique(effects).map(function (e) { return { value: e, label: e }; }));
+    presets.forEach(function (p) {
+      var button = document.createElement('button');
+      button.type = 'button';
+      button.textContent = p.label;
+      button.setAttribute('data-preset', p.id);
+      button.setAttribute('aria-pressed', 'false');
+      button.title = (find(goals, p.goal) || { label: p.goal }).label + ', with ' + p.effects.join(', ');
+      button.addEventListener('click', function () { choosePreset(preset && preset.id === p.id ? null : p); });
+      $('presets').appendChild(button);
+    });
+    $('presets').hidden = presets.length === 0;
     ['q', 'source', 'kind', 'category', 'effect', 'status', 'hide-deprecated'].forEach(function (id) {
       $(id).addEventListener(id === 'q' ? 'input' : 'change', reset);
     });
+    // Choosing a goal by hand leaves the preset, whose effects would otherwise still apply.
+    $('goal').addEventListener('change', function () {
+      preset = null;
+      showPresets();
+      remember();
+      reset();
+    });
     $('filters').addEventListener('submit', function (event) { event.preventDefault(); });
     $('more').addEventListener('click', function () { shown += pageSize; render(); });
+    var params = new URLSearchParams(window.location.search);
+    var linked = find(presets, params.get('preset'));
+    if (linked) {
+      preset = linked;
+      $('goal').value = linked.goal;
+      showPresets();
+    }
+    else if (find(goals, params.get('goal'))) {
+      $('goal').value = params.get('goal');
+    }
     render();
   };
   request.onerror = function () { $('count').textContent = 'The index could not be loaded.'; };
