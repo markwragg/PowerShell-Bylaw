@@ -1,5 +1,5 @@
 ---
-status: proposed
+status: accepted
 date: 2026-12-07
 decision-makers: Bylaw maintainers
 ---
@@ -34,7 +34,7 @@ What should running a `.bylaw.ps1` file do?
 
 ## Decision Outcome
 
-Chosen option: "Running the file builds it and returns its JSON". It is what Pester does, and what an author running a file wants to see. Writing files was rejected because running a file shouldn't change the project unasked. A hint was rejected because it is one step short of the result the author was asking for.
+Chosen option: "Running the file builds it and returns its JSON", accepted on 2026-12-07. It is what Pester does, and what an author running a file wants to see. Writing files was rejected because running a file shouldn't change the project unasked. A hint was rejected because it is one step short of the result the author was asking for.
 
 ### When it happens
 
