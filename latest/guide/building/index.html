@@ -12,7 +12,7 @@
       
       
       
-        <link rel="canonical" href="https://bylaw.cloud/0.11/guide/building/">
+        <link rel="canonical" href="https://bylaw.cloud/0.12/guide/building/">
       
       
       
@@ -607,6 +607,17 @@
     <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
       
         <li class="md-nav__item">
+  <a href="#checking-without-building" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Checking without building
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#aliases" class="md-nav__link">
     <span class="md-ellipsis">
       <span class="md-typeset">
@@ -918,6 +929,8 @@
       
         
       
+        
+      
     
     
     
@@ -1028,6 +1041,33 @@
     
   
   Get-BylawAlias
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../reference/Test-Bylaw/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Test-Bylaw
 
     
   </span>
@@ -2581,6 +2621,8 @@
   
     
     
+      
+        
       
         
       
@@ -4842,6 +4884,41 @@
 
                 
               
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../decisions/0061-diagnostics-as-data/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  0061: Test-Bylaw checks files without building them, and returns every diagnostic as an object
+
+    
+  </span>
+  
+  
+    
+  
+  
+    <span class="md-status md-status--accepted" title="Accepted">
+    </span>
+  
+
+  
+
+      </a>
+    </li>
+  
+
+                
+              
             </ul>
           </nav>
         
@@ -4898,6 +4975,17 @@
       On this page
     </label>
     <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
+      
+        <li class="md-nav__item">
+  <a href="#checking-without-building" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Checking without building
+      </span>
+    </span>
+  </a>
+  
+</li>
       
         <li class="md-nav__item">
   <a href="#aliases" class="md-nav__link">
@@ -4988,6 +5076,37 @@
 <li><strong><code>-PassThru</code></strong> returns a result for each policy and initiative, with its <code>Kind</code>, <code>Name</code>, source, output file, JSON, warnings and information.</li>
 <li><strong><code>-Restricted</code></strong> compiles only files made of Bylaw's keywords and literals, for pipelines that build files they can't trust. See <a href="#bylaw-in-a-pipeline">Bylaw in a pipeline</a>.</li>
 </ul>
+<h2 id="checking-without-building">Checking without building<a class="headerlink" href="#checking-without-building" title="Permanent link">&para;</a></h2>
+<div class="highlight"><pre><span></span><code><span class="nb">Test-Bylaw</span> <span class="p">[[</span><span class="n">-Path</span><span class="p">]</span> <span class="p">&lt;</span><span class="n">string</span><span class="p">[]&gt;]</span> <span class="p">[</span><span class="n">-Quiet</span><span class="p">]</span> <span class="p">[</span><span class="n">-Partial</span><span class="p">]</span> <span class="p">[</span><span class="n">-Restricted</span><span class="p">]</span> <span class="p">[</span><span class="n">-WarningsAsErrors</span><span class="p">]</span>
+           <span class="p">[</span><span class="n">-IncludeSuppressed</span><span class="p">]</span> <span class="p">[</span><span class="n">-Format</span> <span class="p">&lt;</span><span class="n">Epac</span><span class="p">|</span><span class="n">PlainJson</span><span class="p">&gt;]</span> <span class="p">[</span><span class="n">-DefinitionScope</span> <span class="p">&lt;</span><span class="n">string</span><span class="p">&gt;]</span>
+           <span class="p">[</span><span class="n">-SettingsPath</span> <span class="p">&lt;</span><span class="n">string</span><span class="p">&gt;]</span> <span class="p">[</span><span class="n">-AliasCachePath</span> <span class="p">&lt;</span><span class="n">string</span><span class="p">&gt;]</span> <span class="p">[</span><span class="n">-RoleCachePath</span> <span class="p">&lt;</span><span class="n">string</span><span class="p">&gt;]</span>
+           <span class="p">[</span><span class="n">-AllowUnknownAlias</span><span class="p">]</span> <span class="p">[</span><span class="n">-ThrottleLimit</span> <span class="p">&lt;</span><span class="n">int</span><span class="p">&gt;]</span>
+</code></pre></div>
+<p><code>Test-Bylaw</code> makes every check <code>Build-Bylaw</code> makes, with the same code, but writes nothing and doesn't stop at the first failure (ADR-0061). It returns each problem as an object: errors, warnings and information alike, from every file, ordered by file and line.</p>
+<div class="highlight"><pre><span></span><code><span class="nb">Test-Bylaw</span> <span class="p">./</span><span class="n">policies</span>
+</code></pre></div>
+<div class="highlight"><pre><span></span><code>Severity Code    Line Message
+-------- ----    ---- -------
+Error    BYL2001    5 Field 'publicNetworkAccez' of 'Microsoft.Storage/storageAccounts' is not in the alias snapshot. …
+Warning  BYL3029    3 Parameter 'Spare' is declared but never used.
+</code></pre></div>
+<ul>
+<li><strong>Each object</strong> has <code>Severity</code>, <code>Code</code>, <code>Message</code>, <code>File</code>, <code>Line</code>, <code>Column</code>, <code>Keyword</code> and <code>HelpUri</code>. <code>Line</code> and <code>Column</code> start at 1, and are 0 when they aren't known. It prints as the line the console shows for it, and <code>ConvertTo-Json</code> gives flat JSON.</li>
+<li><strong><code>-Quiet</code></strong> returns <code>$true</code> when a build of the same files would succeed, and <code>$false</code> when it would fail: on an error, or, with <code>-WarningsAsErrors</code> or <code>warningsAsErrors</code> in <code>bylaw.json</code>, on a warning.</li>
+</ul>
+<div class="highlight"><pre><span></span><code><span class="k">if</span> <span class="p">(</span><span class="o">-not</span> <span class="p">(</span><span class="nb">Test-Bylaw</span> <span class="p">./</span><span class="n">policies</span> <span class="n">-Quiet</span> <span class="n">-WarningsAsErrors</span><span class="p">))</span> <span class="p">{</span> <span class="k">throw</span> <span class="s1">'Fix the policies first.'</span> <span class="p">}</span>
+</code></pre></div>
+<ul>
+<li><strong><code>-Partial</code></strong> checks some of a project's files, such as the one an editor has just saved. It leaves out the checks that need the rest of the project: an initiative's member by name that isn't in the build (BYL3120), and a policy whose partner, checking the other way, would be in another file (BYL3145, BYL3146). A full check makes them.</li>
+<li><strong><code>-IncludeSuppressed</code></strong> also returns what a suppression hid, with <code>Suppressed</code> set and its reason.</li>
+<li><strong>In a pull request,</strong> each problem can become an annotation on the changed line, in a GitHub Actions step:</li>
+</ul>
+<div class="highlight"><pre><span></span><code><span class="nb">Test-Bylaw</span> <span class="p">./</span><span class="n">policies</span> <span class="n">-Restricted</span> <span class="p">|</span> <span class="k">ForEach</span><span class="n">-Object</span> <span class="p">{</span>
+    <span class="nv">$level</span> <span class="p">=</span> <span class="p">@{</span> <span class="n">Error</span> <span class="p">=</span> <span class="s1">'error'</span><span class="p">;</span> <span class="n">Warning</span> <span class="p">=</span> <span class="s1">'warning'</span><span class="p">;</span> <span class="n">Information</span> <span class="p">=</span> <span class="s1">'notice'</span> <span class="p">}[</span><span class="nv">$_</span><span class="p">.</span><span class="n">Severity</span><span class="p">]</span>
+    <span class="s2">"::$level file=</span><span class="p">$(</span><span class="nv">$_</span><span class="p">.</span><span class="n">File</span><span class="p">)</span><span class="s2">,line=</span><span class="p">$(</span><span class="nv">$_</span><span class="p">.</span><span class="n">Line</span><span class="p">)</span><span class="s2">,col=</span><span class="p">$(</span><span class="nv">$_</span><span class="p">.</span><span class="n">Column</span><span class="p">)</span><span class="s2">::</span><span class="p">$(</span><span class="nv">$_</span><span class="p">.</span><span class="n">Code</span><span class="p">)</span><span class="s2"> </span><span class="p">$(</span><span class="nv">$_</span><span class="p">.</span><span class="n">Message</span><span class="p">)</span><span class="s2">"</span>
+<span class="p">}</span>
+</code></pre></div>
+<p>Checking a file runs it, as building it does, so use <code>-Restricted</code> for files you don't control.</p>
 <h2 id="aliases">Aliases<a class="headerlink" href="#aliases" title="Permanent link">&para;</a></h2>
 <p>Bylaw checks field names against an alias snapshot, offline: every resource type's aliases at one point in time. The <strong>bundled snapshot</strong> ships with the module, so most policies need nothing more. For types or aliases Azure has added since, write a fresh snapshot from Azure, your <strong>alias cache</strong>, which builds then use instead. This needs <code>Az.Resources</code> and a signed-in account, and only reads alias metadata:</p>
 <div class="highlight"><pre><span></span><code><span class="nb">Connect-AzAccount</span>

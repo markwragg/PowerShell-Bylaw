@@ -12,7 +12,7 @@
       
       
       
-        <link rel="canonical" href="https://bylaw.cloud/0.11/decisions/0039-decompiler/">
+        <link rel="canonical" href="https://bylaw.cloud/0.12/decisions/0039-decompiler/">
       
       
       
@@ -814,6 +814,8 @@
       
         
       
+        
+      
     
     
     
@@ -924,6 +926,33 @@
     
   
   Get-BylawAlias
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../reference/Test-Bylaw/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Test-Bylaw
 
     
   </span>
@@ -2481,6 +2510,8 @@
   
     
     
+      
+        
       
         
       
@@ -4963,6 +4994,41 @@
 
                 
               
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../0061-diagnostics-as-data/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  0061: Test-Bylaw checks files without building them, and returns every diagnostic as an object
+
+    
+  </span>
+  
+  
+    
+  
+  
+    <span class="md-status md-status--accepted" title="Accepted">
+    </span>
+  
+
+  
+
+      </a>
+    </li>
+  
+
+                
+              
             </ul>
           </nav>
         
@@ -5284,7 +5350,7 @@
 <li><strong>Read</strong> the JSON into the IR, which can hold any supported condition, including <code>not</code> and generic groups.</li>
 <li><strong>Recognise</strong> each part, and choose the Bylaw form for it:</li>
 <li><strong>Resource:</strong> a top-level <code>type equals</code> becomes <code>Resource '&lt;type&gt;'</code>; with no type condition, <code>Resource *</code>. Field names are shortened to the form <code>Field</code> resolves back to the same alias, and kept in full when the short form would be ambiguous (ADR-0008).</li>
-<li><strong>When and Require:</strong> the top-level conjuncts other than the type are applicability conditions, written in <code>When</code> as they are, except one, which is the violation: an <code>anyOf</code>, if there is one, or otherwise the last conjunct. Each alternative of the violation becomes a <code>Require</code>, inverted back into its compliant form. Any split compiles to the same rule, so this is a readability choice, and the proof in step 4 checks it.</li>
+<li><strong>When and Require:</strong> the top-level conjuncts other than the type are applicability conditions, written in <code>When</code> as they are, except one, which is the violation: an <code>anyOf</code>, if there is one, or otherwise the last conjunct. Each alternative of the violation becomes a <code>Require</code>, inverted back into its compliant form. Any split compiles to the same rule, so this is a readability choice, and the proof in step 4 checks it. Changed on 2026-12-07: for <code>AuditIfNotExists</code> and <code>DeployIfNotExists</code>, as for <code>AddToNetworkGroup</code> (ADR-0056), every conjunct is <code>When</code>. Their <code>if</code> only picks the resources whose related resources are checked, and the requirement is the existence condition, so a picking condition written as a <code>Require</code> read as forbidding what it picks: <code>Require 'location is not the VnetRegion parameter'</code> for a policy that deploys to virtual networks in <code>VnetRegion</code>. Measured on the gallery's sources, this affected 1,080 of 1,396 built-in <code>IfNotExists</code> policies, 145 of 239 in Community Policy and 13 of 74 in the Azure Landing Zones Library.</li>
 <li><strong>Statements:</strong> each condition is matched against the forms the compiler emits. A violation <code>notEquals</code> with no guard is <code>Must -Be</code>; an <code>equals</code> with no guard is <code>Must -Not -Be -IfPresent</code>; an <code>equals</code> inside <code>anyOf</code> with <code>exists: false</code> is the strict <code>Must -Not -Be</code>; and so on through ADR-0004's table. To stay exact, candidate statements are compiled with Bylaw's own inversion, and the one that reproduces the condition is chosen. A guard that changes nothing, such as <code>anyOf[ exists: false, notEquals ]</code>, where <code>notEquals</code> is already true on a missing field, or <code>allOf[ exists: true, less ]</code>, where <code>less</code> is already false, is dropped: the condition is written as if unguarded, <code>Must -Be</code> or <code>Must -BeGreaterOrEqual -IfPresent</code>, and the comparison proves the two equivalent (ADR-0041). A guarded violation at the top is one <code>Require</code>, not one for each part. Until 2026-12-04, such a guard was written as its parts, <code>Must -Exist</code> beside <code>Must -Be</code> (added 2026-11-29).</li>
 <li><strong>Arrays:</strong> <code>count</code> with <code>where</code> becomes <code>Each</code> when it's the form <code>Each</code> emits, and <code>Count -Where</code> otherwise (ADR-0032).</li>
 <li><strong>Values:</strong> <code>[parameters('x')]</code> becomes <code>Param X</code>, recognised tag and resource group expressions become <code>Tag</code> and <code>ResourceGroupTag</code>, and other expressions <code>Arm</code>.</li>

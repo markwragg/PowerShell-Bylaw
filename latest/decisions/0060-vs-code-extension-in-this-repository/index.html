@@ -12,13 +12,15 @@
       
       
       
-        <link rel="canonical" href="https://bylaw.cloud/0.11/decisions/0060-vs-code-extension-in-this-repository/">
+        <link rel="canonical" href="https://bylaw.cloud/0.12/decisions/0060-vs-code-extension-in-this-repository/">
       
       
       
       
         <link rel="prev" href="../0059-output-schemas/">
       
+      
+        <link rel="next" href="../0061-diagnostics-as-data/">
       
       
         
@@ -812,6 +814,8 @@
       
         
       
+        
+      
     
     
     
@@ -922,6 +926,33 @@
     
   
   Get-BylawAlias
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../reference/Test-Bylaw/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Test-Bylaw
 
     
   </span>
@@ -2479,6 +2510,8 @@
   
     
     
+      
+        
       
         
       
@@ -4961,6 +4994,41 @@
 
                 
               
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../0061-diagnostics-as-data/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  0061: Test-Bylaw checks files without building them, and returns every diagnostic as an object
+
+    
+  </span>
+  
+  
+    
+  
+  
+    <span class="md-status md-status--accepted" title="Accepted">
+    </span>
+  
+
+  
+
+      </a>
+    </li>
+  
+
+                
+              
             </ul>
           </nav>
         
@@ -5213,7 +5281,7 @@
 <p>The extension also brings what the repository doesn't have:</p>
 <ul>
 <li>A Node and TypeScript toolchain. CI today is PowerShell only, plus Python for the documentation site, and runs on every pull request (<code>ci.yml</code>).</li>
-<li>A release to the VS Code Marketplace, with its own version numbers and a publishing token. The module is released to the PowerShell Gallery by a <code>## !Deploy</code> heading in <code>CHANGELOG.md</code> (ADR-0036).</li>
+<li>A release to the VS Code Marketplace, with its own version numbers and its own way to publish. The module is released to the PowerShell Gallery by a <code>## !Deploy</code> heading in <code>CHANGELOG.md</code> (ADR-0036).</li>
 </ul>
 <h2 id="decision-drivers">Decision Drivers<a class="headerlink" href="#decision-drivers" title="Permanent link">&para;</a></h2>
 <ul>
@@ -5221,7 +5289,7 @@
 <li>A change to the diagnostics or the output, and the extension's fix for it, can land together.</li>
 <li>A pull request that doesn't touch the extension doesn't wait for a Node build.</li>
 <li>The extension can be released without a module release, and a module release doesn't need an extension release.</li>
-<li>The Marketplace token can be used only by the extension's release.</li>
+<li>Only the extension's release can publish to the Marketplace.</li>
 </ul>
 <h2 id="considered-options">Considered Options<a class="headerlink" href="#considered-options" title="Permanent link">&para;</a></h2>
 <ul>
@@ -5244,7 +5312,7 @@
 <h3 id="release">Release<a class="headerlink" href="#release" title="Permanent link">&para;</a></h3>
 <ul>
 <li>An <code>editors/vscode</code> release is a <code>vscode-v&lt;version&gt;</code> tag, such as <code>vscode-v0.1.0</code>, made after its <code>CHANGELOG.md</code> and <code>package.json</code> have the version. <code>vscode.yml</code> publishes on that tag, and only on that tag.</li>
-<li>The Marketplace token is a secret of a GitHub environment, <code>vscode-marketplace</code>, that only <code>vscode-v*</code> tags can deploy to. No other workflow can read it.</li>
+<li>It publishes as the Marketplace publisher <code>Bylaw</code>, verified for bylaw.cloud, with Trusted Publishing: the publisher trusts GitHub's OIDC token from <code>vscode.yml</code> in this repository, in a GitHub environment, <code>vscode-marketplace</code>, that only <code>vscode-v*</code> tags can deploy to. No token is stored, and no other workflow, or this one from a branch, can publish. Azure DevOps retired the global personal access tokens the Marketplace used on 1 December 2026.</li>
 <li>The extension's version numbers are its own. Its <code>CHANGELOG.md</code> gives the oldest Bylaw version it supports, and the extension says so when the installed module is older.</li>
 <li>The module's release process (ADR-0036) is unchanged. A <code>vscode-v*</code> tag doesn't publish the module, and <code>## !Deploy</code> doesn't publish the extension.</li>
 </ul>
@@ -5257,7 +5325,7 @@
 <ul>
 <li>Good, because a keyword change that breaks a snippet fails its own pull request, and the extension can never teach syntax the language doesn't have.</li>
 <li>Good, because a change to diagnostics or output and the extension's fix are one pull request, reviewed together.</li>
-<li>Good, because pull requests that don't touch the extension don't pay for Node, and the token is reachable only from a tag release.</li>
+<li>Good, because pull requests that don't touch the extension don't pay for Node, and only a tag release can publish.</li>
 <li>Bad, because the repository has two toolchains and two release processes. Contributors to the extension need Node, and the release notes for each live apart.</li>
 <li>Bad, because the extension's issues and the module's share one tracker. A label, <code>vscode</code>, separates them.</li>
 <li>Neutral, because it can still move to a repository of its own if it gains contributors of its own, or its CI comes to dominate. The folder and the separate workflow keep that move simple.</li>
@@ -5267,7 +5335,7 @@
 <h2 id="pros-and-cons-of-the-options">Pros and Cons of the Options<a class="headerlink" href="#pros-and-cons-of-the-options" title="Permanent link">&para;</a></h2>
 <h3 id="a-repository-of-its-own">A repository of its own<a class="headerlink" href="#a-repository-of-its-own" title="Permanent link">&para;</a></h3>
 <ul>
-<li>Good, because its toolchain, issues and releases are wholly separate, and the Marketplace token is in a repository with nothing else in it.</li>
+<li>Good, because its toolchain, issues and releases are wholly separate, and publishing is trusted for a repository with nothing else in it.</li>
 <li>Bad, because its snippets are tested against a released module, so a rename is found only after it ships, when the extension is already wrong.</li>
 <li>Bad, because a change to diagnostics or output and the extension's fix are two pull requests in two repositories, released in an order someone has to remember.</li>
 <li>Bad, because the deferred move to an organisation would move two repositories rather than one.</li>
@@ -5338,6 +5406,22 @@
             </div>
           </a>
         
+        
+          
+          <a href="../0061-diagnostics-as-data/" class="md-footer__link md-footer__link--next" aria-label="Next: 0061: Test-Bylaw checks files without building them, and returns every diagnostic as an object">
+            <div class="md-footer__title">
+              <span class="md-footer__direction">
+                Next
+              </span>
+              <div class="md-ellipsis">
+                0061: Test-Bylaw checks files without building them, and returns every diagnostic as an object
+              </div>
+            </div>
+            <div class="md-footer__button md-icon">
+              
+              <svg xmlns="http://www.w3.org/2000/svg" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" class="lucide lucide-arrow-right" viewBox="0 0 24 24"><path d="M5 12h14M12 5l7 7-7 7"/></svg>
+            </div>
+          </a>
         
       </nav>
     
