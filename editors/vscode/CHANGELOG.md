@@ -2,6 +2,10 @@
 
 The Bylaw extension for VS Code. A `vscode-v<version>` tag publishes it to the Marketplace (ADR-0060); the version is the one in `package.json`, which the release checks matches the tag.
 
+## 0.1.1 - 2026-12-07
+
+* The description and README say what the extension does first, and what it needs: PowerShell 7.2 or later and the Bylaw module, 0.12.0-beta or later, with how to install it. Errors and warnings are no longer headed "Problems", which read like the extension's own.
+
 ## 0.1.0 - 2026-12-07
 
 * A preview of a file's compiled JSON: **Bylaw: Show Compiled JSON**, or the button on a `.bylaw.ps1` file's editor, opens what `Build-Bylaw` would write beside it, in the format `bylaw.json` sets, and compiles it again on save. While the file has errors, it shows them above the JSON it last compiled to. An initiative with members in other files is compiled with its project.

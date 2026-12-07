@@ -1,12 +1,25 @@
 # Bylaw for VS Code
 
-Problems, a compiled JSON preview, snippets and keyword highlighting for [Bylaw](https://bylaw.cloud), a PowerShell DSL that compiles to Azure Policy JSON. Bylaw files are `.bylaw.ps1`, so the [PowerShell extension](https://marketplace.visualstudio.com/items?itemName=ms-vscode.PowerShell) handles them, with completion, its session and the debugger. This extension adds what it doesn't have.
+Write Azure Policy in PowerShell with [Bylaw](https://bylaw.cloud). This extension shows errors and warnings in your Bylaw files as you save them, previews the Azure Policy JSON each one compiles to, and adds snippets and keyword highlighting.
 
-## Problems
+Bylaw files are `.bylaw.ps1`, so the [PowerShell extension](https://marketplace.visualstudio.com/items?itemName=ms-vscode.PowerShell) still handles them, with completion, its session and the debugger. This extension adds what it doesn't have.
 
-When you open or save a `.bylaw.ps1` file, the extension checks it with Bylaw's `Test-Bylaw`, and shows each error, warning and piece of information in the Problems panel and under the code. Each problem's code links to its page in the documentation, which explains it and how to fix it.
+## Getting started
 
-- **It needs Bylaw 0.12.0-beta or later, and PowerShell 7.** The extension uses the Bylaw you have installed (`Install-PSResource Bylaw -Prerelease`). The **Bylaw** output channel says which version it found, or why it couldn't start.
+Checking files and the JSON preview need [PowerShell 7.2 or later](https://learn.microsoft.com/powershell/scripting/install/installing-powershell), as `pwsh` on your path or set in `bylaw.powerShellPath`, and the Bylaw PowerShell module, 0.12.0-beta or later. Windows PowerShell 5.1 can't run Bylaw. Install the module from the PowerShell Gallery:
+
+```powershell
+Install-PSResource Bylaw -Prerelease
+```
+
+Or, with PowerShellGet 2, `Install-Module Bylaw -AllowPrerelease`. Then open a folder with `.bylaw.ps1` files, and the extension finds Bylaw when you open or save one. The **Bylaw** output channel says which version it found, or why it couldn't start. Snippets and keyword highlighting work without the module.
+
+New to Bylaw? [Getting started](https://bylaw.cloud/latest/) walks through writing and building a first policy.
+
+## Errors and warnings as you save
+
+When you open or save a `.bylaw.ps1` file, the extension checks it with Bylaw's `Test-Bylaw`, and shows each error, warning and piece of information in VS Code's Problems panel and underlined in the code. Each one's code links to its page in the documentation, which explains it and how to fix it.
+
 - **A saved file is checked as part of its project**, with `Test-Bylaw -Partial`. Checks that need the rest of the project are left out: an initiative's member defined in another file, and a policy whose partner checking the other way is in another file. **Bylaw: Check Workspace**, from the command palette, checks every file with every check, as a build does.
 - **Checking a file runs it,** as building it does, since a `.bylaw.ps1` file is a PowerShell script. In a workspace you haven't trusted, files are checked in restricted mode, which runs only Bylaw's keywords. A file that uses anything else reports BYL1068 and doesn't run. The workspace's settings for which PowerShell and module to use are ignored there.
 - **One PowerShell session** checks every file, so Bylaw is imported once. A check takes about a second. **Bylaw: Restart Session** starts it again, such as after updating Bylaw.
@@ -14,7 +27,7 @@ When you open or save a `.bylaw.ps1` file, the extension checks it with Bylaw's 
 | Setting | |
 |---|---|
 | `bylaw.checkOnSave`, `bylaw.checkOnOpen` | When to check a file. Both on by default. |
-| `bylaw.powerShellPath` | PowerShell 7 to check with: `pwsh` by default, or a path to it. |
+| `bylaw.powerShellPath` | PowerShell 7.2 or later to check with: `pwsh` by default, or a path to it. |
 | `bylaw.modulePath` | A Bylaw module to use instead of the installed one, such as a clone's `src/Bylaw.psd1`. |
 
 ## Compiled JSON
