@@ -58,7 +58,7 @@ Describe 'nsg-inbound-ports-deny' {
 ```
 
 * An example resource is a hashtable or JSON in the shape Azure Resource Manager returns: `type`, `name`, `location`, `tags`, `kind` and `properties`. That's what `Get-AzResource -ExpandProperties` and the portal's JSON view show, so a real resource can be copied into a test.
-* **`Test-BylawPolicy -Policy <result or JSON> -Resource <resource> [-Parameters @{...}]`** evaluates one resource and returns whether the policy applies to it, whether it is compliant, and a trace: each condition with the value it read and its result, so a failing test shows why. `-Parameters` gives assignment values; otherwise each parameter's default is used.
+* **`Test-BylawPolicy -Policy <result or JSON> -Resource <resource> [-Parameters @{...}]`** evaluates one resource and returns whether the policy applies to it, whether it is compliant, and a trace: each condition with the value it read and its result, so a failing test shows why. `-Parameters` gives assignment values; otherwise each parameter's default is used. Its name is to be settled before this ADR is accepted (noted 2026-12-07): ADR-0061 proposes `Test-Bylaw` for checking files, and `Test-BylawPolicy` beside it reads as the same check on one policy. Candidates are `Test-BylawCompliance`, for one policy against one resource, and `Invoke-BylawTest`, if it grows to run a set of behaviour tests, as `Invoke-Pester` does.
 * **`Should -BeCompliantWith`** and **`Should -ViolatePolicy`** are registered with `Add-ShouldOperator` when Pester is loaded, and show the trace on failure. **`Should -NotApplyTo`** checks the type condition and `When`.
 
 ### What the evaluator covers first
