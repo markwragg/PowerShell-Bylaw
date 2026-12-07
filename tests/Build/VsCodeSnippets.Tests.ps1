@@ -147,6 +147,80 @@ Describe 'The VS Code extension''s manifest and readme' {
     }
 }
 
+Describe 'The VS Code extension''s keyword grammar' {
+    # A grammar injected into PowerShell's, so Bylaw's keywords are coloured without the PowerShell
+    # extension's session. Its pattern is an Oniguruma expression that .NET runs the same way.
+    BeforeAll {
+        $grammar = Get-Content -LiteralPath (Join-Path $RepositoryRoot 'editors/vscode/syntaxes/bylaw.injection.json') -Raw | ConvertFrom-Json -AsHashtable
+        $script:Pattern = $grammar['repository']['keyword']['match']
+        $script:KeywordRegex = [regex]::new($Pattern, [System.Text.RegularExpressions.RegexOptions]::Multiline)
+        $script:AllKeywords = @('Policy', 'Initiative') + @(& $Module { $script:BylawKeywordNames })
+
+        function script:Get-ColouredKeyword([string] $Line) {
+            @($KeywordRegex.Matches($Line) | ForEach-Object { $_.Groups[1].Value })
+        }
+    }
+
+    It 'is injected into PowerShell, outside strings and comments' {
+        $grammar = Get-Content -LiteralPath (Join-Path $RepositoryRoot 'editors/vscode/syntaxes/bylaw.injection.json') -Raw | ConvertFrom-Json -AsHashtable
+        $grammar['injectionSelector'] | Should -BeExactly 'L:source.powershell -string -comment'
+        $Manifest = Get-Content -LiteralPath (Join-Path $RepositoryRoot 'editors/vscode/package.json') -Raw | ConvertFrom-Json -AsHashtable
+        $contributed = @($Manifest['contributes']['grammars'])
+        $contributed.Count | Should -Be 1
+        $contributed[0]['scopeName'] | Should -BeExactly $grammar['scopeName']
+        $contributed[0]['injectTo'] | Should -Be @('source.powershell')
+        Join-Path $RepositoryRoot "editors/vscode/$($contributed[0]['path'])" | Should -Exist
+    }
+
+    It 'colours exactly Bylaw''s keywords' {
+        $list = [regex]::Match($Pattern, '\\s\*\((?<list>.*)\)\(\?!\[').Groups['list'].Value
+        $listed = @($list -replace '\(\?=[^)]*\)', '' -split '\|')
+        @($listed | Sort-Object) | Should -Be @($AllKeywords | Sort-Object)
+    }
+
+    It 'colours <_> at the start of a line' -ForEach @('Policy', 'Initiative', 'Properties', 'Parameter', 'Resource', 'When', 'Require', 'Each', 'AnyOf', 'AllOf', 'Field', 'Element', 'Tag', 'ResourceGroupTag', 'Must', 'Effect', 'Param', 'Arm', 'Modify', 'AddOrReplace', 'Add', 'Remove', 'DenyAction', 'Manual', 'Append', 'AuditIfNotExists', 'DeployIfNotExists', 'Deployment', 'KeyVaultSecret', 'Count', 'Current', 'PolicyDefinition', 'DefinitionGroup', 'Condition', 'Kubernetes', 'AddToNetworkGroup', 'Caller') {
+        Get-ColouredKeyword "    $_ Name" | Should -Be @($_)
+    }
+
+    It 'colours a keyword after <Case>' -ForEach @(
+        @{ Case = 'a pipe'; Line = "Field location | Must -BeIn (Param AllowedLocations)"; Expected = @('Field', 'Must', 'Param') }
+        @{ Case = 'a brace'; Line = "AnyOf { Field kind | Must -Be 'StorageV2' }"; Expected = @('AnyOf', 'Field', 'Must') }
+        @{ Case = 'an equals sign'; Line = "vaultName = Arm `"[field('name')]`""; Expected = @('Arm') }
+        @{ Case = 'a parenthesis, nested'; Line = "Tag (Param TagName) | Add (ResourceGroupTag (Param TagName))"; Expected = @('Tag', 'Param', 'Add', 'ResourceGroupTag', 'Param') }
+    ) {
+        Get-ColouredKeyword $Line | Should -Be $Expected
+    }
+
+    It 'leaves ordinary PowerShell alone: <Line>' -ForEach @(
+        @{ Line = 'Add-Type -AssemblyName System.Drawing' }
+        @{ Line = 'Remove-Item -Path ./out -Recurse' }
+        @{ Line = 'param(' }
+        @{ Line = 'Param (' }
+        @{ Line = '    [Parameter(Mandatory)] [string] $Path' }
+        @{ Line = '    Effect = 1' }
+        @{ Line = '$Field | Select-Object Name' }
+        @{ Line = 'Get-Thing -Tag x' }
+        @{ Line = 'Write-Output Policy' }
+        @{ Line = 'policy x' }
+    ) {
+        Get-ColouredKeyword $Line | Should -BeNullOrEmpty
+    }
+
+    It 'colours every keyword in <Name>' -ForEach $Snippets {
+        $code = Expand-Snippet $Body
+        $lines = $code -split "`n"
+        $ast = [System.Management.Automation.Language.Parser]::ParseInput($code, [ref] $null, [ref] $null)
+        $commands = @($ast.FindAll({ param($node) $node -is [System.Management.Automation.Language.CommandAst] }, $true) | Where-Object { $_.GetCommandName() -in $AllKeywords })
+        $commands.Count | Should -BeGreaterThan 0
+        foreach ($command in $commands) {
+            $name = $command.CommandElements[0].Extent
+            $line = $lines[$name.StartLineNumber - 1]
+            $found = @($KeywordRegex.Matches($line) | Where-Object { $_.Groups[1].Index -eq ($name.StartColumnNumber - 1) })
+            $found.Count | Should -Be 1 -Because "$($name.Text) on line $($name.StartLineNumber) of $Name should be coloured: $line"
+        }
+    }
+}
+
 Describe 'Expand-Snippet' {
     It 'takes each placeholder''s default, the first choice, and mirrors a tab stop' {
         Expand-Snippet 'Parameter ${1:TagName} -Type ${2|String,Array|}; Tag (Param ${1}) | Must -Be \$true$0' | Should -BeExactly 'Parameter TagName -Type String; Tag (Param TagName) | Must -Be $true'

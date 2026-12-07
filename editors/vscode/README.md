@@ -1,6 +1,12 @@
 # Bylaw for VS Code
 
-Snippets for [Bylaw](https://bylaw.cloud), a PowerShell DSL that compiles to Azure Policy JSON. Bylaw files are `.bylaw.ps1`, so the [PowerShell extension](https://marketplace.visualstudio.com/items?itemName=ms-vscode.PowerShell) already highlights them; this extension adds snippets for Bylaw's keywords and common policies.
+Snippets and keyword highlighting for [Bylaw](https://bylaw.cloud), a PowerShell DSL that compiles to Azure Policy JSON. Bylaw files are `.bylaw.ps1`, so the [PowerShell extension](https://marketplace.visualstudio.com/items?itemName=ms-vscode.PowerShell) handles them, with completion, its session and the debugger. This extension adds what it doesn't have.
+
+## Keyword highlighting
+
+PowerShell's grammar leaves words such as `Policy`, `Require` and `Must` uncoloured. Only the PowerShell extension's session colours them, and only while it is running. This extension adds Bylaw's keywords to PowerShell's grammar, so they are always coloured, the way your theme colours commands.
+
+Bylaw files stay PowerShell, so this applies to every PowerShell file. To stay out of the way elsewhere, a keyword is coloured only where a command would be: at the start of a statement, or after `|`, `{`, `(` or `=`. It must also be spelt as Bylaw writes it, such as `Require` and not `require`. `Param` is coloured only before a name, as in `Param Effect`, so a PowerShell `param (` block isn't.
 
 ## Snippets
 
@@ -22,7 +28,7 @@ Type `bylaw` in a PowerShell file to list them. Tab moves between the parts to f
 
 VS Code offers snippets by language, and Bylaw files are PowerShell, so they are offered in every PowerShell file. Each starts with `bylaw-` so they stay out of the way elsewhere.
 
-Every snippet is tested with the version of Bylaw it ships beside: with its placeholders as they are, it compiles in restricted mode with no errors or warnings.
+Every snippet is tested with the version of Bylaw it ships beside: with its placeholders as they are, it compiles in restricted mode with no errors or warnings, and every keyword in it is highlighted.
 
 ## Also useful
 
