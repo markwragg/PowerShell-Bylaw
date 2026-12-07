@@ -5,7 +5,7 @@ Policy 'Deploy-Private-DNS-Generic' {
         DisplayName = 'Deploy-Private-DNS-Generic'
         Description = 'Configure private DNS zone group to override the DNS resolution for PaaS services private endpoint. See https://aka.ms/pepdnszones for information on values to provide to parameters in this policy.'
         Category    = 'Networking'
-        Version     = '2.1.0'
+        Version     = '2.2.0'
         Mode        = 'All'
         Metadata    = [ordered]@{ alzCloudEnvironments = @('AzureCloud', 'AzureChinaCloud', 'AzureUSGovernment'); source = 'https://github.com/Azure/Enterprise-Scale/' }
     }
@@ -29,7 +29,7 @@ Policy 'Deploy-Private-DNS-Generic' {
     Parameter Location @{
         Default     = 'northeurope'
         DisplayName = 'Location (Specify the Private Endpoint location)'
-        Description = 'Specify the Private Endpoint location'
+        Description = 'Specify the Private Endpoint location. Use ''*'' to match private endpoints in any location.'
         Metadata    = [ordered]@{ strongType = 'location' }
     }
     Parameter PrivateDnsZoneId @{
@@ -47,7 +47,10 @@ Policy 'Deploy-Private-DNS-Generic' {
     Resource 'Microsoft.Network/privateEndpoints' {
 
         When {
-            Field location | Must -Be (Param Location)
+            AnyOf {
+                Param Location | Must -Be '*'
+                Field location | Must -Be (Param Location)
+            }
             AnyOf {
                 Count 'privateLinkServiceConnections[*]' -Where {
                     Field privateLinkServiceId | Must -ContainText (Param ResourceType)

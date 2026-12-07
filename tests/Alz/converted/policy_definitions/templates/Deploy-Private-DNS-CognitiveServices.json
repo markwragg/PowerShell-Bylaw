@@ -1,0 +1,52 @@
+{
+  "$schema": "https://schema.management.azure.com/schemas/2019-04-01/deploymentTemplate.json#",
+  "contentVersion": "1.0.0.0",
+  "parameters": {
+    "location": {
+      "type": "string"
+    },
+    "privateDnsZoneId": {
+      "type": "string"
+    },
+    "privateDnsZoneIdAIServices": {
+      "type": "string"
+    },
+    "privateDnsZoneIdOpenAI": {
+      "type": "string"
+    },
+    "privateEndpointName": {
+      "type": "string"
+    }
+  },
+  "resources": [
+    {
+      "apiVersion": "2020-03-01",
+      "location": "[parameters('location')]",
+      "name": "[concat(parameters('privateEndpointName'), '/deployedByPolicy')]",
+      "properties": {
+        "privateDnsZoneConfigs": "[concat(createArray(variables('cognitiveServicesZoneConfig')), if(empty(parameters('privateDnsZoneIdOpenAI')), createArray(), createArray(variables('openAIZoneConfig'))), if(empty(parameters('privateDnsZoneIdAIServices')), createArray(), createArray(variables('aiServicesZoneConfig'))))]"
+      },
+      "type": "Microsoft.Network/privateEndpoints/privateDnsZoneGroups"
+    }
+  ],
+  "variables": {
+    "aiServicesZoneConfig": {
+      "name": "privatelink-services-ai-azure-com",
+      "properties": {
+        "privateDnsZoneId": "[parameters('privateDnsZoneIdAIServices')]"
+      }
+    },
+    "cognitiveServicesZoneConfig": {
+      "name": "privatelink-cognitiveservices-azure-com",
+      "properties": {
+        "privateDnsZoneId": "[parameters('privateDnsZoneId')]"
+      }
+    },
+    "openAIZoneConfig": {
+      "name": "privatelink-openai-azure-com",
+      "properties": {
+        "privateDnsZoneId": "[parameters('privateDnsZoneIdOpenAI')]"
+      }
+    }
+  }
+}
