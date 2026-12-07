@@ -2602,6 +2602,8 @@
       
         
       
+        
+      
     
     
     
@@ -4974,6 +4976,41 @@
 
                 
               
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../0061-diagnostics-as-data/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  0061: Test-Bylaw checks files without building them, and returns every diagnostic as an object
+
+    
+  </span>
+  
+  
+    
+  
+  
+    <span class="md-status md-status--accepted" title="Accepted">
+    </span>
+  
+
+  
+
+      </a>
+    </li>
+  
+
+                
+              
             </ul>
           </nav>
         
@@ -5271,7 +5308,7 @@
 </code></pre></div>
 <ul>
 <li>An example resource is a hashtable or JSON in the shape Azure Resource Manager returns: <code>type</code>, <code>name</code>, <code>location</code>, <code>tags</code>, <code>kind</code> and <code>properties</code>. That's what <code>Get-AzResource -ExpandProperties</code> and the portal's JSON view show, so a real resource can be copied into a test.</li>
-<li><strong><code>Test-BylawPolicy -Policy &lt;result or JSON&gt; -Resource &lt;resource&gt; [-Parameters @{...}]</code></strong> evaluates one resource and returns whether the policy applies to it, whether it is compliant, and a trace: each condition with the value it read and its result, so a failing test shows why. <code>-Parameters</code> gives assignment values; otherwise each parameter's default is used.</li>
+<li><strong><code>Test-BylawPolicy -Policy &lt;result or JSON&gt; -Resource &lt;resource&gt; [-Parameters @{...}]</code></strong> evaluates one resource and returns whether the policy applies to it, whether it is compliant, and a trace: each condition with the value it read and its result, so a failing test shows why. <code>-Parameters</code> gives assignment values; otherwise each parameter's default is used. Its name is to be settled before this ADR is accepted (noted 2026-12-07): ADR-0061 proposes <code>Test-Bylaw</code> for checking files, and <code>Test-BylawPolicy</code> beside it reads as the same check on one policy. Candidates are <code>Test-BylawCompliance</code>, for one policy against one resource, and <code>Invoke-BylawTest</code>, if it grows to run a set of behaviour tests, as <code>Invoke-Pester</code> does.</li>
 <li><strong><code>Should -BeCompliantWith</code></strong> and <strong><code>Should -ViolatePolicy</code></strong> are registered with <code>Add-ShouldOperator</code> when Pester is loaded, and show the trace on failure. <strong><code>Should -NotApplyTo</code></strong> checks the type condition and <code>When</code>.</li>
 </ul>
 <h3 id="what-the-evaluator-covers-first">What the evaluator covers first<a class="headerlink" href="#what-the-evaluator-covers-first" title="Permanent link">&para;</a></h3>
