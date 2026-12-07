@@ -2,7 +2,7 @@
 
 A `## !Deploy` heading publishes the changes under it to the PowerShell Gallery when they reach `main`, and the build replaces it with the version and date. `## !Deploy 0.2.0` or `## !Deploy 0.2.0-beta` sets the version; without one, the build takes the next patch after the newest published version. See [ADR-0036](docs/adr/0036-release-process.md).
 
-## !Deploy 0.12.0-beta
+## [0.12.0-beta] - 2026-12-07
 
 * **Editor and AI support, and caller identity.** This release adds `Test-Bylaw`, which returns a build's problems as objects, the `Caller` keyword, checks of initiative members against Azure's built-in policies, argument completion, JSON schemas for `bylaw.json` and the compiled output, and an Agent Skill. The [Bylaw extension for VS Code](https://github.com/markwragg/PowerShell-Bylaw/tree/main/editors/vscode), released on its own, needs this release: it shows each problem `Test-Bylaw` finds in the Problems panel, and a preview of a file's compiled JSON.
 * **No breaking changes or output changes since 0.11.0-beta.** A policy that built with 0.11.0-beta builds to the same files. What may differ, as the [Compatibility](https://bylaw.cloud/0.12/compatibility/) page allows:
