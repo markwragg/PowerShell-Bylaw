@@ -17,6 +17,48 @@ Build-Bylaw [[-Path] <string[]>] [[-OutputPath] <string>] [-InitiativeOutputPath
 - **`-PassThru`** returns a result for each policy and initiative, with its `Kind`, `Name`, source, output file, JSON, warnings and information.
 - **`-Restricted`** compiles only files made of Bylaw's keywords and literals, for pipelines that build files they can't trust. See [Bylaw in a pipeline](#bylaw-in-a-pipeline).
 
+## Checking without building
+
+```powershell
+Test-Bylaw [[-Path] <string[]>] [-Quiet] [-Partial] [-Restricted] [-WarningsAsErrors]
+           [-IncludeSuppressed] [-Format <Epac|PlainJson>] [-DefinitionScope <string>]
+           [-SettingsPath <string>] [-AliasCachePath <string>] [-RoleCachePath <string>]
+           [-AllowUnknownAlias] [-ThrottleLimit <int>]
+```
+
+`Test-Bylaw` makes every check `Build-Bylaw` makes, with the same code, but writes nothing and doesn't stop at the first failure (ADR-0061). It returns each problem as an object: errors, warnings and information alike, from every file, ordered by file and line.
+
+```powershell
+Test-Bylaw ./policies
+```
+
+```text
+Severity Code    Line Message
+-------- ----    ---- -------
+Error    BYL2001    5 Field 'publicNetworkAccez' of 'Microsoft.Storage/storageAccounts' is not in the alias snapshot. …
+Warning  BYL3029    3 Parameter 'Spare' is declared but never used.
+```
+
+- **Each object** has `Severity`, `Code`, `Message`, `File`, `Line`, `Column`, `Keyword` and `HelpUri`. `Line` and `Column` start at 1, and are 0 when they aren't known. It prints as the line the console shows for it, and `ConvertTo-Json` gives flat JSON.
+- **`-Quiet`** returns `$true` when a build of the same files would succeed, and `$false` when it would fail: on an error, or, with `-WarningsAsErrors` or `warningsAsErrors` in `bylaw.json`, on a warning.
+
+  ```powershell
+  if (-not (Test-Bylaw ./policies -Quiet -WarningsAsErrors)) { throw 'Fix the policies first.' }
+  ```
+
+- **`-Partial`** checks some of a project's files, such as the one an editor has just saved. It leaves out the checks that need the rest of the project: an initiative's member by name that isn't in the build (BYL3120), and a policy whose partner, checking the other way, would be in another file (BYL3145, BYL3146). A full check makes them.
+- **`-IncludeSuppressed`** also returns what a suppression hid, with `Suppressed` set and its reason.
+- **In a pull request,** each problem can become an annotation on the changed line, in a GitHub Actions step:
+
+  ```powershell
+  Test-Bylaw ./policies -Restricted | ForEach-Object {
+      $level = @{ Error = 'error'; Warning = 'warning'; Information = 'notice' }[$_.Severity]
+      "::$level file=$($_.File),line=$($_.Line),col=$($_.Column)::$($_.Code) $($_.Message)"
+  }
+  ```
+
+Checking a file runs it, as building it does, so use `-Restricted` for files you don't control.
+
 ## Aliases
 
 Bylaw checks field names against an alias snapshot, offline: every resource type's aliases at one point in time. The **bundled snapshot** ships with the module, so most policies need nothing more. For types or aliases Azure has added since, write a fresh snapshot from Azure, your **alias cache**, which builds then use instead. This needs `Az.Resources` and a signed-in account, and only reads alias metadata:

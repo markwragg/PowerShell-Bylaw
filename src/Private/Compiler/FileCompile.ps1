@@ -469,10 +469,18 @@ function ConvertTo-BylawErrorRecordDiagnostic {
 
     $invocation = $ErrorRecord.InvocationInfo
     $line = 0
-    if ($invocation -and $invocation.ScriptName -and [string]::Equals($invocation.ScriptName, $File, [System.StringComparison]::OrdinalIgnoreCase)) {
+    $column = 0
+    $parseErrors = @(if ($ErrorRecord.Exception -is [System.Management.Automation.ParseException]) { $ErrorRecord.Exception.Errors })
+    if ($parseErrors.Count -gt 0 -and $parseErrors[0].Extent) {
+        # A syntax error: where the parser found the first one, so an editor can underline it
+        # (ADR-0061). The message still lists them all.
+        $line = $parseErrors[0].Extent.StartLineNumber
+        $column = $parseErrors[0].Extent.StartColumnNumber
+    }
+    elseif ($invocation -and $invocation.ScriptName -and [string]::Equals($invocation.ScriptName, $File, [System.StringComparison]::OrdinalIgnoreCase)) {
         $line = $invocation.ScriptLineNumber
     }
-    [BylawDiagnostic]::new([BylawSeverity]::Error, $Code, "${Prefix}: $($ErrorRecord.Exception.Message)", [BylawSourceLocation]::new($File, $line, 0, $null))
+    [BylawDiagnostic]::new([BylawSeverity]::Error, $Code, "${Prefix}: $($ErrorRecord.Exception.Message)", [BylawSourceLocation]::new($File, $line, $column, $null))
 }
 
 function ConvertTo-BylawPlainDiagnostic {
