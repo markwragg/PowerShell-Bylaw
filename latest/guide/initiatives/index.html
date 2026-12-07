@@ -1092,6 +1092,8 @@
       
         
       
+        
+      
     
     
     
@@ -1391,6 +1393,33 @@
     
   
   AuditIfNotExists
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../reference/Caller/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Caller
 
     
   </span>
@@ -2460,6 +2489,12 @@
   
     
     
+      
+        
+      
+        
+      
+        
       
         
       
@@ -4143,7 +4178,7 @@
     
   
   
-    <span class="md-status md-status--proposed" title="Proposed">
+    <span class="md-status md-status--accepted" title="Accepted">
     </span>
   
 
@@ -4610,6 +4645,111 @@
 
                 
               
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../decisions/0058-built-in-policy-snapshot/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  0058: A bundled snapshot of the built-in policies, from the gallery's pinned commit, checks initiative members by -Id
+
+    
+  </span>
+  
+  
+    
+  
+  
+    <span class="md-status md-status--accepted" title="Accepted">
+    </span>
+  
+
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../decisions/0059-output-schemas/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  0059: JSON schemas for plain JSON output, describing what Bylaw writes
+
+    
+  </span>
+  
+  
+    
+  
+  
+    <span class="md-status md-status--accepted" title="Accepted">
+    </span>
+  
+
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../decisions/0060-vs-code-extension-in-this-repository/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  0060: The VS Code extension lives in this repository, in editors/vscode, and is released on its own
+
+    
+  </span>
+  
+  
+    
+  
+  
+    <span class="md-status md-status--accepted" title="Accepted">
+    </span>
+  
+
+  
+
+      </a>
+    </li>
+  
+
+                
+              
             </ul>
           </nav>
         
@@ -4719,10 +4859,13 @@
 </code></pre></div>
 <p>This is the form <code>Parameter</code> takes too. The keys are checked: a misspelled one is an error that lists the valid keys (BYL1064).</p>
 <ul>
-<li><strong>Not checked:</strong> members by <code>-Id</code>. Bylaw has no copy of the built-in definitions, so only the shape of the ID is checked.</li>
-<li><strong><code>-Version</code></strong> on a member from the build must match the policy's <code>PolicyVersion</code> if it has one, which is the top-level <code>version</code> Azure matches it against. Otherwise it must match the policy's <code>Version</code>, and the build warns that the pin may not select the version you expect, since the policy has no top-level <code>version</code>.</li>
-<li><strong>Output:</strong> EPAC initiatives reference members from the build by <code>policyDefinitionName</code>, as EPAC requires, and anything else by <code>policyDefinitionId</code>. Plain JSON needs a full ID for every member, so set the scope the build's policies are deployed at with <code>-DefinitionScope</code> or <code>definitionScope</code> in <code>bylaw.json</code>. If your deployment fills in the scope itself, set it to the token it replaces, such as <code>{policyLocationResourceId}</code>, and the IDs keep the token for it. Initiatives are written to <code>-InitiativeOutputPath</code>, which defaults to <code>-OutputPath</code>. For EPAC, use its two folders:</li>
+<li><strong>Built-in members by <code>-Id</code></strong> are checked against a snapshot of the built-in policies that comes with Bylaw, taken from <a href="https://github.com/Azure/azure-policy">Azure/azure-policy</a> at the commit the <a href="https://bylaw.cloud/gallery/">policy gallery</a> shows. They get the same checks as members from the build: unknown and missing parameters, types and allowed values, and <code>-Version</code> against the versions Azure keeps. Because the snapshot can be a few weeks older than Azure, these are a warning, BYL3134, rather than an error; use <code>-WarningsAsErrors</code> to fail the build on them. A built-in the snapshot doesn't have is a warning too (BYL3131), and so is a deprecated one (BYL3132). A member pinned to an older major version than the latest isn't checked for parameters, since the snapshot has only the latest. A definition at a management group or subscription isn't checked: it's a custom one deployed outside the build.</li>
+<li><strong>Finding a built-in:</strong> with Bylaw imported, type part of its display name after <code>PolicyDefinition -Id</code> and press Tab. The completion is the GUID, with the display name in a comment after it, so the file says which policy it is:</li>
 </ul>
+<p><div class="highlight"><pre><span></span><code><span class="n">PolicyDefinition</span> <span class="n">-Id</span> <span class="s1">'404c3081-a854-4457-ae30-26a93ef643f9'</span> <span class="cm">&lt;# Secure transfer to storage accounts should be enabled #&gt;</span> <span class="n">-ReferenceId</span> <span class="n">SecureTransfer</span>
+</code></pre></div>
+- <strong><code>-Version</code></strong> on a member from the build must match the policy's <code>PolicyVersion</code> if it has one, which is the top-level <code>version</code> Azure matches it against. Otherwise it must match the policy's <code>Version</code>, and the build warns that the pin may not select the version you expect, since the policy has no top-level <code>version</code>.
+- <strong>Output:</strong> EPAC initiatives reference members from the build by <code>policyDefinitionName</code>, as EPAC requires, and anything else by <code>policyDefinitionId</code>. Plain JSON needs a full ID for every member, so set the scope the build's policies are deployed at with <code>-DefinitionScope</code> or <code>definitionScope</code> in <code>bylaw.json</code>. If your deployment fills in the scope itself, set it to the token it replaces, such as <code>{policyLocationResourceId}</code>, and the IDs keep the token for it. Initiatives are written to <code>-InitiativeOutputPath</code>, which defaults to <code>-OutputPath</code>. For EPAC, use its two folders:</p>
 <div class="highlight"><pre><span></span><code><span class="n">Build-Bylaw</span> <span class="p">./</span><span class="n">policies</span> <span class="n">-OutputPath</span> <span class="p">./</span><span class="n">Definitions</span><span class="p">/</span><span class="n">policyDefinitions</span> <span class="n">-InitiativeOutputPath</span> <span class="p">./</span><span class="n">Definitions</span><span class="p">/</span><span class="n">policySetDefinitions</span>
 </code></pre></div>
 

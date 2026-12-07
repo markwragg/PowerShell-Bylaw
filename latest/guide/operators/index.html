@@ -453,6 +453,23 @@
     </span>
   </a>
   
+    <nav class="md-nav" aria-label="Operators">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#the-caller" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        The caller
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
 </li>
       
         <li class="md-nav__item">
@@ -1151,6 +1168,8 @@
       
         
       
+        
+      
     
     
     
@@ -1450,6 +1469,33 @@
     
   
   AuditIfNotExists
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../reference/Caller/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Caller
 
     
   </span>
@@ -2519,6 +2565,12 @@
   
     
     
+      
+        
+      
+        
+      
+        
       
         
       
@@ -4202,7 +4254,7 @@
     
   
   
-    <span class="md-status md-status--proposed" title="Proposed">
+    <span class="md-status md-status--accepted" title="Accepted">
     </span>
   
 
@@ -4669,6 +4721,111 @@
 
                 
               
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../decisions/0058-built-in-policy-snapshot/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  0058: A bundled snapshot of the built-in policies, from the gallery's pinned commit, checks initiative members by -Id
+
+    
+  </span>
+  
+  
+    
+  
+  
+    <span class="md-status md-status--accepted" title="Accepted">
+    </span>
+  
+
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../decisions/0059-output-schemas/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  0059: JSON schemas for plain JSON output, describing what Bylaw writes
+
+    
+  </span>
+  
+  
+    
+  
+  
+    <span class="md-status md-status--accepted" title="Accepted">
+    </span>
+  
+
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../decisions/0060-vs-code-extension-in-this-repository/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  0060: The VS Code extension lives in this repository, in editors/vscode, and is released on its own
+
+    
+  </span>
+  
+  
+    
+  
+  
+    <span class="md-status md-status--accepted" title="Accepted">
+    </span>
+  
+
+  
+
+      </a>
+    </li>
+  
+
+                
+              
             </ul>
           </nav>
         
@@ -4734,6 +4891,23 @@
       </span>
     </span>
   </a>
+  
+    <nav class="md-nav" aria-label="Operators">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#the-caller" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        The caller
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
   
 </li>
       
@@ -4877,6 +5051,16 @@
 <p><strong>Azure match patterns are not regular expressions.</strong> <code>#</code> matches a digit, <code>?</code> a letter, <code>.</code> any character, and every other character, including <code>*</code>, matches only itself. Bylaw warns about patterns that look like a regex.</p>
 <p><code>-Match</code> is case-insensitive, like PowerShell's. <code>-ContainText</code> tests text, unlike Pester's <code>-Contain</code>, which tests membership of a collection. Values can be literals, <code>(Param Name)</code>, <code>(ResourceGroupTag name)</code> or <code>(Arm '[...]')</code>.</p>
 <p><code>Must</code> can also test an expression instead of a field: pipe <code>ResourceGroupTag</code>, <code>Param</code> or <code>Arm</code> into it. For example, <code>When { ResourceGroupTag CostCenter | Must -Not -Be '' }</code> applies a policy only to resource groups that have the tag. An expression is never missing, so <code>-IfPresent</code>, <code>-Strict</code> and <code>-Exist</code> don't apply to it, and it can't be used inside <code>Each</code> yet (a <code>Count</code> can).</p>
+<h3 id="the-caller">The caller<a class="headerlink" href="#the-caller" title="Permanent link">&para;</a></h3>
+<p><code>Caller</code> tests the identity making the request, rather than the resource, at the moment the request is made (ADR-0044). It names <code>Type</code> (<code>user</code> or <code>app</code>), <code>AppId</code>, <code>ObjectId</code>, <code>Issuer</code>, <code>ManagedIdentity</code> (a managed identity's resource ID), and two lists, <code>AuthContext</code> and <code>AuthMethods</code>, tested for a member with <code>-ContainText</code>. <code>Caller -Claim 'name'</code> reads another claim, by the exact name Azure reads. <code>Caller IpAddress</code> is the address the request came from: see <a href="../effects/#ip-filtering">IP filtering</a>.</p>
+<div class="highlight"><pre><span></span><code><span class="n">Resource</span> <span class="p">*</span>
+<span class="n">Require</span> <span class="s1">'Only approved apps write resources'</span> <span class="p">{</span>
+    <span class="n">Caller</span> <span class="n">AppId</span> <span class="p">|</span> <span class="n">Must</span> <span class="n">-BeIn</span> <span class="p">(</span><span class="k">Param</span> <span class="n">AllowedClientAppIds</span><span class="p">)</span>
+<span class="p">}</span>
+<span class="n">Effect</span> <span class="n">Deny</span>
+</code></pre></div>
+<p>A request can lack a claim: a user has no <code>ManagedIdentity</code>, and an app has no <code>AuthContext</code> or <code>AuthMethods</code>, for example. Azure denies a request that lacks a claim the condition reads, whatever the condition says, so Bylaw checks for the claim first. As with fields, a request without the claim is a violation in <code>Require</code>, unless the <code>Must</code> has <code>-IfPresent</code>, and in <code>When</code> the policy doesn't apply to it. <code>Caller ManagedIdentity | Must -Not -Exist</code> tests only whether the claim is there.</p>
+<p>Azure accepts a policy that tests the caller only with <code>Deny</code>, <code>Audit</code>, <code>DenyAction</code>, <code>AuditAction</code> or <code>Disabled</code>, and rejects any other effect when the definition is created, so Bylaw stops with an error for one. Learn also lists <code>Modify</code> and <code>DeployIfNotExists</code>, but Azure rejects them. Azure tests the caller only when a request is made: a compliance scan marks the policy <code>NotApplicable</code>, and Bylaw notes that with an Information diagnostic. With <code>Audit</code> or <code>AuditAction</code>, each request that matches is recorded in the activity log instead, so <code>Audit</code> is a way to see what a <code>Deny</code> would block before you turn it on.</p>
 <h2 id="missing-fields">Missing fields<a class="headerlink" href="#missing-fields" title="Permanent link">&para;</a></h2>
 <p>If a resource doesn't set a property that a <code>Require</code> checks, Bylaw treats it as non-compliant. Add <code>-IfPresent</code> to <code>Must</code> when the property is optional and only matters if it's set.</p>
 <table>

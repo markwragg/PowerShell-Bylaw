@@ -975,6 +975,17 @@
 </li>
         
           <li class="md-nav__item">
+  <a href="#caller" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Caller
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
   <a href="#must" class="md-nav__link">
     <span class="md-ellipsis">
       <span class="md-typeset">
@@ -1693,6 +1704,8 @@
       
         
       
+        
+      
     
     
     
@@ -1992,6 +2005,33 @@
     
   
   AuditIfNotExists
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../Caller/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Caller
 
     
   </span>
@@ -3061,6 +3101,12 @@
   
     
     
+      
+        
+      
+        
+      
+        
       
         
       
@@ -4744,7 +4790,7 @@
     
   
   
-    <span class="md-status md-status--proposed" title="Proposed">
+    <span class="md-status md-status--accepted" title="Accepted">
     </span>
   
 
@@ -5211,6 +5257,111 @@
 
                 
               
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../decisions/0058-built-in-policy-snapshot/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  0058: A bundled snapshot of the built-in policies, from the gallery's pinned commit, checks initiative members by -Id
+
+    
+  </span>
+  
+  
+    
+  
+  
+    <span class="md-status md-status--accepted" title="Accepted">
+    </span>
+  
+
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../decisions/0059-output-schemas/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  0059: JSON schemas for plain JSON output, describing what Bylaw writes
+
+    
+  </span>
+  
+  
+    
+  
+  
+    <span class="md-status md-status--accepted" title="Accepted">
+    </span>
+  
+
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../decisions/0060-vs-code-extension-in-this-repository/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  0060: The VS Code extension lives in this repository, in editors/vscode, and is released on its own
+
+    
+  </span>
+  
+  
+    
+  
+  
+    <span class="md-status md-status--accepted" title="Accepted">
+    </span>
+  
+
+  
+
+      </a>
+    </li>
+  
+
+                
+              
             </ul>
           </nav>
         
@@ -5401,6 +5552,17 @@
     <span class="md-ellipsis">
       <span class="md-typeset">
         ResourceGroupTag
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#caller" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Caller
       </span>
     </span>
   </a>
@@ -6163,9 +6325,35 @@ value, or pipe it to Must to test it (ADR-0025). Used in: Anywhere in a Policy, 
 </table>
 <div class="highlight"><pre><span></span><code><span class="n">Tag</span> <span class="n">CostCenter</span> <span class="p">|</span> <span class="n">Must</span> <span class="n">-Be</span> <span class="p">(</span><span class="n">ResourceGroupTag</span> <span class="n">CostCenter</span><span class="p">)</span>
 </code></pre></div>
+<h3 id="caller">Caller<a class="headerlink" href="#caller" title="Permanent link">&para;</a></h3>
+<p>A claim of the identity making the request, tested at request time (ADR-0044). Pipe it to
+Must in Require or When. Used in: When, Require, AnyOf, AllOf. <a href="../Caller/">More</a></p>
+<div class="highlight"><pre><span></span><code>Caller [-Name] &lt;String&gt;
+Caller -Claim &lt;String&gt;
+</code></pre></div>
+<table>
+<thead>
+<tr>
+<th>Parameter</th>
+<th>Description</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>-Name</code></td>
+<td>The claim: Type, AppId, ObjectId, Issuer, AuthContext, AuthMethods or ManagedIdentity, or IpAddress for the address the request came from.</td>
+</tr>
+<tr>
+<td><code>-Claim</code></td>
+<td>Any other claim, by the exact name Azure reads, such as xms_idrel.</td>
+</tr>
+</tbody>
+</table>
+<div class="highlight"><pre><span></span><code><span class="n">Caller</span> <span class="n">AppId</span> <span class="p">|</span> <span class="n">Must</span> <span class="n">-BeIn</span> <span class="p">(</span><span class="k">Param</span> <span class="n">AllowedClientAppIds</span><span class="p">)</span>
+</code></pre></div>
 <h3 id="must">Must<a class="headerlink" href="#must" title="Permanent link">&para;</a></h3>
 <p>Asserts the compliant state of the piped field. Exactly one operator per Must. Used in: When, Require, Each, AnyOf, AllOf, Count -Where. <a href="../Must/">More</a></p>
-<div class="highlight"><pre><span></span><code>Must [-InputObject &lt;Object&gt;] [-Be &lt;Object&gt;] [-BeIn &lt;Object[]&gt;] [-BeLike &lt;Object&gt;] [-Match &lt;Object&gt;] [-MatchCase &lt;Object&gt;] [-ContainText &lt;Object&gt;] [-ContainKey &lt;Object&gt;] [-Exist] [-BeGreaterThan &lt;Object&gt;] [-BeGreaterOrEqual &lt;Object&gt;] [-BeLessThan &lt;Object&gt;] [-BeLessOrEqual &lt;Object&gt;] [-Not] [-IfPresent] [-Strict]
+<div class="highlight"><pre><span></span><code>Must [-InputObject &lt;Object&gt;] [-Be &lt;Object&gt;] [-BeIn &lt;Object[]&gt;] [-BeInRange &lt;Object[]&gt;] [-BeLike &lt;Object&gt;] [-Match &lt;Object&gt;] [-MatchCase &lt;Object&gt;] [-ContainText &lt;Object&gt;] [-ContainKey &lt;Object&gt;] [-Exist] [-BeGreaterThan &lt;Object&gt;] [-BeGreaterOrEqual &lt;Object&gt;] [-BeLessThan &lt;Object&gt;] [-BeLessOrEqual &lt;Object&gt;] [-Not] [-IfPresent] [-Strict]
 </code></pre></div>
 <table>
 <thead>
@@ -6186,6 +6374,10 @@ value, or pipe it to Must to test it (ADR-0025). Used in: Anywhere in a Policy, 
 <tr>
 <td><code>-BeIn</code></td>
 <td>Compliant when the value is one of these. Emits in; the violation is notIn.</td>
+</tr>
+<tr>
+<td><code>-BeInRange</code></td>
+<td>For Caller IpAddress: compliant when the address is in one of these ranges, each an address, a CIDR range or start-end, or in the range a String parameter holds. Emits ipRangeContains.</td>
 </tr>
 <tr>
 <td><code>-BeLike</code></td>

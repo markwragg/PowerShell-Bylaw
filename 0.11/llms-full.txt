@@ -235,12 +235,31 @@ ResourceGroupTag [-Name] <Object>
 Tag CostCenter | Must -Be (ResourceGroupTag CostCenter)
 ```
 
+### Caller
+
+A claim of the identity making the request, tested at request time (ADR-0044). Pipe it to
+Must in Require or When. Used in: When, Require, AnyOf, AllOf. [More](reference/Caller/)
+
+```
+Caller [-Name] <String>
+Caller -Claim <String>
+```
+
+| Parameter | Description |
+|---|---|
+| `-Name` | The claim: Type, AppId, ObjectId, Issuer, AuthContext, AuthMethods or ManagedIdentity, or IpAddress for the address the request came from. |
+| `-Claim` | Any other claim, by the exact name Azure reads, such as xms_idrel. |
+
+```powershell
+Caller AppId | Must -BeIn (Param AllowedClientAppIds)
+```
+
 ### Must
 
 Asserts the compliant state of the piped field. Exactly one operator per Must. Used in: When, Require, Each, AnyOf, AllOf, Count -Where. [More](reference/Must/)
 
 ```
-Must [-InputObject <Object>] [-Be <Object>] [-BeIn <Object[]>] [-BeLike <Object>] [-Match <Object>] [-MatchCase <Object>] [-ContainText <Object>] [-ContainKey <Object>] [-Exist] [-BeGreaterThan <Object>] [-BeGreaterOrEqual <Object>] [-BeLessThan <Object>] [-BeLessOrEqual <Object>] [-Not] [-IfPresent] [-Strict]
+Must [-InputObject <Object>] [-Be <Object>] [-BeIn <Object[]>] [-BeInRange <Object[]>] [-BeLike <Object>] [-Match <Object>] [-MatchCase <Object>] [-ContainText <Object>] [-ContainKey <Object>] [-Exist] [-BeGreaterThan <Object>] [-BeGreaterOrEqual <Object>] [-BeLessThan <Object>] [-BeLessOrEqual <Object>] [-Not] [-IfPresent] [-Strict]
 ```
 
 | Parameter | Description |
@@ -248,6 +267,7 @@ Must [-InputObject <Object>] [-Be <Object>] [-BeIn <Object[]>] [-BeLike <Object>
 | `-InputObject` | What is tested: a Field, Tag, Element, Count or value, piped to Must. |
 | `-Be` | Compliant when the value equals this. Emits equals; the violation is notEquals. |
 | `-BeIn` | Compliant when the value is one of these. Emits in; the violation is notIn. |
+| `-BeInRange` | For Caller IpAddress: compliant when the address is in one of these ranges, each an address, a CIDR range or start-end, or in the range a String parameter holds. Emits ipRangeContains. |
 | `-BeLike` | Compliant when the value matches this wildcard pattern, with at most one *. Emits like. |
 | `-Match` | Compliant when the value matches this Azure match pattern (# a digit, ? a letter, . any character), ignoring case. Emits matchInsensitively. |
 | `-MatchCase` | As -Match, but case-sensitive. Emits match. |
