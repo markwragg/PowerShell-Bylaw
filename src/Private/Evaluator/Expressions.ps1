@@ -22,7 +22,8 @@ function Resolve-BylawEvaluatorOperand {
     param([AllowNull()] [object] $Value, [Parameter(Mandatory)] [hashtable] $Context)
 
     if (Test-BylawEvaluatorExpression -Value $Value) {
-        return (Invoke-BylawEvaluatorExpression -Expression $Value -Context $Context)
+        # Whole: a list of one stays a list.
+        return , (Invoke-BylawEvaluatorExpression -Expression $Value -Context $Context)
     }
     if ($Value -is [string] -and $Value.StartsWith('[[')) {
         return $Value.Substring(1)
@@ -245,7 +246,10 @@ function Invoke-BylawEvaluatorExpressionNode {
             if ($read.Kind -eq 'Elements') {
                 throw [System.NotSupportedException]::new("$Expression reads a [*] field outside a count, which the evaluator doesn't cover yet.")
             }
-            return , $(if ($read.Present) { $read.Value } else { $null })
+            if (-not $read.Present) {
+                return $null
+            }
+            return , $read.Value
         }
         'current' {
             & $need 0 1

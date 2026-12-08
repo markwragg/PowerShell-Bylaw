@@ -224,9 +224,11 @@ Describe 'A value condition' {
         @{ Json = '{ "value": "[field(''Microsoft.Storage/storageAccounts/minimumTlsVersion'')]", "equals": "TLS1_2" }'; Expected = 'True' }
         @{ Json = '{ "value": "[field(''Microsoft.Storage/storageAccounts/absent'')]", "exists": false }'; Expected = 'True' }
         @{ Json = '{ "field": "location", "in": "[parameters(''list'')]" }'; Expected = 'False' }
+        @{ Json = '{ "field": "location", "in": "[parameters(''one'')]" }'; Expected = 'True' }
+        @{ Json = '{ "value": "[field(''Microsoft.Storage/storageAccounts/networkAcls.ipRules[*]'')]", "exists": true }'; Expected = 'Unknown' }
         @{ Json = '{ "field": "location", "notIn": [ "[parameters(''effect'')]", "eastus" ] }'; Expected = 'True' }
     ) {
-        Get-TestState -Json $Json -Parameters @{ effect = 'Audit'; list = @('a', 'b', 'c') } | Should -Be $Expected
+        Get-TestState -Json $Json -Parameters @{ effect = 'Audit'; list = @('a', 'b', 'c'); one = @('westeurope') } | Should -Be $Expected
     }
 
     It 'reads resourceGroup() when it is given, and is Unknown, naming the parameter, when it isn''t' {

@@ -1,0 +1,178 @@
+function Test-BylawCompliance {
+    <#
+    .SYNOPSIS
+        Evaluates a policy against an example resource: whether it applies, and whether the resource
+        complies.
+
+    .DESCRIPTION
+        Tests what a policy does, without Azure (ADR-0038). Give it a policy, such as the result of
+        Build-Bylaw -PassThru, and a resource in the shape Azure Resource Manager returns, as
+        Get-AzResource -ExpandProperties and the portal's JSON view show it: type, name, location,
+        tags, kind and properties.
+
+        It returns one result for each resource:
+
+        - Result: Compliant, NonCompliant, NotApplicable or Inconclusive.
+        - Applies: whether the policy applies to the resource, or $null when that couldn't be
+          decided.
+        - Effect: the policy's effect, with its parameter's value.
+        - Reason: why the result is what it is.
+        - Trace: each condition, with where it is in the rule, the value it read and its result.
+
+        Whether a policy applies follows Azure's rules. For AuditIfNotExists and DeployIfNotExists,
+        the whole if decides. For every other effect, only the if's type, name and kind conditions
+        decide, so a resource of another type doesn't apply. A Disabled policy applies to nothing.
+
+        A NonCompliant result means the if condition is true. For Deny, Azure denies the request
+        that would make the resource so. For Audit, it reports the resource. For Modify and Append,
+        Azure would remediate it. The operations themselves aren't applied.
+
+        Inconclusive means the evaluator can't say what Azure would. Some examples:
+        - an ARM function it doesn't cover yet;
+        - an alias with no known path;
+        - values Azure would compare with an error;
+        - a parameter with no value;
+        - the related resources an AuditIfNotExists or DeployIfNotExists policy reads.
+        Reason names what couldn't be evaluated. It never guesses.
+
+        In a Pester test, Should -BeCompliantWith, Should -ViolatePolicy and Should -NotApplyTo do
+        the same, and show the trace when they fail. They're added when Bylaw is imported and Pester
+        5 or later is already loaded, as it is in a test file. An Inconclusive result fails each
+        of them.
+
+    .PARAMETER Policy
+        The policy: a Build-Bylaw -PassThru result, policy JSON as text, the path of a policy JSON
+        file, or a hashtable. One policy. Use Where-Object to pick one from a build's results.
+
+    .PARAMETER Resource
+        The example resource: a hashtable, an object such as ConvertFrom-Json gives, or JSON text.
+        Resources can be piped.
+
+    .PARAMETER Parameters
+        The values an assignment would give the policy's parameters. A parameter not given takes
+        its default value.
+
+    .PARAMETER ResourceGroup
+        The resource group, for resourceGroup(): a hashtable such as
+        @{ name = 'rg'; location = 'westeurope'; tags = @{} }.
+
+    .PARAMETER Subscription
+        The subscription, for subscription(): a hashtable such as
+        @{ subscriptionId = '...'; displayName = '...' }.
+
+    .PARAMETER AliasCachePath
+        The alias snapshot whose paths to read fields with, such as one Update-BylawAliasCache
+        wrote, which has its paths beside it. Defaults to the bundled snapshot.
+
+    .EXAMPLE
+        $policy = Build-Bylaw ./policies/storage-tls.bylaw.ps1 -PassThru
+        Test-BylawCompliance -Policy $policy -Resource @{
+            type       = 'Microsoft.Storage/storageAccounts'
+            name       = 'st1'
+            properties = @{ minimumTlsVersion = 'TLS1_0' }
+        }
+
+    .EXAMPLE
+        $nsg | Should -ViolatePolicy $policy
+
+        In a Pester test: passes when the policy finds the resource non-compliant, and otherwise
+        fails, showing the trace.
+
+    .EXAMPLE
+        Get-AzResource -ResourceGroupName rg -ExpandProperties | ConvertTo-Json -Depth 20 | ConvertFrom-Json |
+            Test-BylawCompliance -Policy ./out/storage-tls.json
+
+        Evaluates real resources, copied from Azure, against a compiled policy.
+    #>
+    [CmdletBinding()]
+    [OutputType('Bylaw.ComplianceResult')]
+    param(
+        [Parameter(Mandatory, Position = 0)]
+        [object] $Policy,
+
+        [Parameter(Mandatory, Position = 1, ValueFromPipeline)]
+        [AllowNull()]
+        [object] $Resource,
+
+        [System.Collections.IDictionary] $Parameters,
+
+        [object] $ResourceGroup,
+
+        [object] $Subscription,
+
+        [string] $AliasCachePath
+    )
+
+    begin {
+        try {
+            $definition = ConvertTo-BylawEvaluatorPolicy -Policy $Policy
+            $values = Get-BylawEvaluatorParameterValue -Definitions $definition.Parameters -Values $Parameters
+        }
+        catch [System.ArgumentException] {
+            $PSCmdlet.ThrowTerminatingError((New-BylawErrorRecord -Message $_.Exception.Message -Id 'BylawComplianceInvalidPolicy' -Category InvalidArgument))
+        }
+        $snapshot = if ($AliasCachePath) {
+            $full = $PSCmdlet.GetUnresolvedProviderPathFromPSPath($AliasCachePath)
+            if (-not [System.IO.File]::Exists($full) -and -not [System.IO.File]::Exists((Get-BylawAliasPathFilePath -SnapshotPath $full))) {
+                $PSCmdlet.ThrowTerminatingError((New-BylawErrorRecord -Message "No alias snapshot or paths file at $full." -Id 'BylawComplianceAliasCacheNotFound' -Category ObjectNotFound))
+            }
+            $full
+        }
+        else {
+            Get-BylawBundledAliasSnapshotPath
+        }
+        $aliasPaths = Read-BylawAliasPathData -SnapshotPath $snapshot
+    }
+
+    process {
+        $item = $Resource
+        if ($item -is [string]) {
+            try {
+                $item = ConvertFrom-Json -InputObject $item -AsHashtable -Depth 100
+            }
+            catch {
+                $PSCmdlet.WriteError((New-BylawErrorRecord -Message "-Resource isn't valid JSON: $($_.Exception.Message)" -Id 'BylawComplianceInvalidResource' -Category InvalidArgument))
+                return
+            }
+        }
+        $converted = ConvertTo-BylawEvaluatorValue -InputObject $item
+        if ($converted -isnot [System.Collections.IDictionary]) {
+            $PSCmdlet.WriteError((New-BylawErrorRecord -Message '-Resource must be a resource: a hashtable or object with type, name and properties, or its JSON.' -Id 'BylawComplianceInvalidResource' -Category InvalidArgument))
+            return
+        }
+
+        $evaluation = Invoke-BylawEvaluatorPolicy -Definition $definition -Resource $converted -Parameters $values -AliasPaths $aliasPaths -ResourceGroup $ResourceGroup -Subscription $Subscription
+        $trace = foreach ($entry in $evaluation.Trace) {
+            $traceEntry = [pscustomobject]@{
+                PSTypeName = 'Bylaw.ComplianceTrace'
+                Path       = $entry.Path
+                Condition  = $entry.Condition
+                Value      = $entry.Value
+                State      = $entry.State
+                Reason     = $entry.Reason
+            }
+            $traceEntry | Add-Member -MemberType ScriptMethod -Name ToString -Force -PassThru -Value {
+                $read = if ($this.Value) { ", read $($this.Value)" } else { '' }
+                $why = if ($this.Reason) { ". $($this.Reason)" } else { '' }
+                '{0,-7} {1}: {2}{3}{4}' -f $this.State, $this.Path, $this.Condition, $read, $why
+            }
+        }
+        $name = if ($converted.ContainsKey('name') -and $converted['name'] -is [string]) { $converted['name'] } elseif ($converted.ContainsKey('id')) { [string] $converted['id'] } else { '' }
+        $result = [pscustomobject]@{
+            PSTypeName = 'Bylaw.ComplianceResult'
+            Policy     = $definition.Name
+            Resource   = $name
+            Result     = $evaluation.Result
+            Applies    = $evaluation.Applies
+            Effect     = $evaluation.Effect
+            Reason     = $evaluation.Reason
+            Trace      = [object[]] @($trace)
+        }
+        $result | Add-Member -MemberType ScriptMethod -Name ToString -Force -PassThru -Value {
+            "$($this.Result): '$($this.Policy)' on '$($this.Resource)'. $($this.Reason)"
+        }
+    }
+}
+
+# The Pester assertions, when Pester is loaded (ADR-0038).
+Register-BylawShouldOperator
