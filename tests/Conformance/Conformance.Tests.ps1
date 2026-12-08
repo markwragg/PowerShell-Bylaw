@@ -23,8 +23,9 @@ BeforeDiscovery {
         @{ Case = $case; Expected = $(if ($entry) { $entry.result }); Skip = $skip }
     }
 
-    # Measured earlier for ADR-0004 and ADR-0025, on a route table made as that script describes.
-    $missingFieldPath = Join-Path $PSScriptRoot '../../build/verify-missing-field/out/missing-field-results.json'
+    # Measured earlier for ADR-0004 and ADR-0025, on a route table made as that script describes. Its
+    # output folder isn't committed, so a copy of its results is kept here.
+    $missingFieldPath = Join-Path $PSScriptRoot 'missing-field-results.json'
     $script:MissingField = @((Get-Content $missingFieldPath -Raw | ConvertFrom-Json -AsHashtable).cases | Where-Object { $_.Kind -in 'field', 'value' })
 }
 
