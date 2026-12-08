@@ -25,7 +25,7 @@ The agent needs PowerShell 7.2 or later and Bylaw installed where it runs: `Inst
     ```
 
     Then fix every error and warning, and build again until it is clean. Finally, build the project the way it normally builds, which also checks names across files and initiative members.
-- **What to get right:** `Require` describes the compliant state, fields are aliases found with `Get-BylawAlias`, a missing field fails a `Require` unless `-IfPresent`, arrays use `Each` and `Count`, and a policy has one effect.
+- **What to get right:** `Require` describes the compliant state, fields are aliases found with `Get-BylawAlias`, a missing field fails a `Require` unless `-IfPresent`, arrays use `Each` and `Count`, and a policy has one effect, chosen from what the request asks for: `Modify` or `DeployIfNotExists` to configure something, `Audit` or `Deny` to check or block it.
 
 It loads more when it needs it: a cheat sheet of every keyword and `Must` operator, whole files for the common kinds of policy, and how to convert a built-in with `ConvertTo-Bylaw`. Restricted mode matters here: the agent's file may only use Bylaw's keywords and values, so building it can't run anything else ([ADR-0047](../decisions/0047-restricted-mode.md)).
 
@@ -299,7 +299,30 @@ The first policy compiles to this, as plain JSON (`Build-Bylaw -Format PlainJson
 
 ## How well it works
 
-Bylaw measures the skill with an evaluation: an agent is asked for each of 40 built-in Azure policies by its display name and description, with the skill and without it, and the rule the agent's file compiles to is compared with the built-in's by meaning. The figure is how many it writes with the same rule. Some misses are legitimate, such as a built-in that checks a setting its description doesn't mention, so the figure is a trend between versions, not a pass mark. The first full run's figure will be published here; until then, the [evaluation's README](https://github.com/markwragg/PowerShell-Bylaw/blob/main/build/eval/README.md) says how it works and how to run it.
+Bylaw measures the skill with an evaluation: an agent is asked for each of 40 built-in Azure policies by its display name and description, with the skill and without it, and the rule the agent's file compiles to is compared with the built-in's by meaning. The [evaluation's README](https://github.com/markwragg/PowerShell-Bylaw/blob/main/build/eval/README.md) says how it works and how to run it.
+
+The first full run, on 2026-12-08 with Bylaw 0.12.0 and Claude Code's default model:
+
+| | With the skill | Without it |
+|---|---|---|
+| Compiled cleanly, in restricted mode | 40 of 40 | 40 of 40 |
+| The same rule as the built-in, as scored | 11 of 40 | 12 of 40 |
+| Right or defensible, read by hand | 22 of 40 | 23 of 40 |
+| Turns per policy, on average | 9.7 | 12.9 |
+| Time per policy, on average | 1.5 minutes | 2.6 minutes |
+| Cost per policy, on average | $0.29 | $0.43 |
+
+The scored figure is low because it asks for Microsoft's exact rule, and most built-ins test something their description doesn't say: Event Hub's policy also checks the namespace's network rule set, and the Azure Backup policy leaves out Databricks and OpenShift machines. Read by hand, each miss was put in one of five classes:
+
+- **Unstated (14 with the skill, 15 without):** the built-in tests something its name and description don't mention, so no agent could be expected to write it.
+- **Equivalent (8 each):** the agent's rule behaves the same in Azure, but the scorer can't prove it, most often a boolean setting tested with `Must -Be $true`.
+- **A fair reading (3 each):** the request reads either way, such as whether "Webapp slots" includes function app slots.
+- **No rule asked for (1 each):** the request is only a compliance control's ID.
+- **A mistake (3 with the skill, 1 without):** the request says it and the agent got it wrong. All four were the effect: a request to configure a setting written as `Audit` or `AuditIfNotExists`, where the built-in fixes it with `Modify` or `DeployIfNotExists`.
+
+So where the request says what to test, agents got 22 of 25 right with the skill, and 23 of 24 without. The skill didn't make agents more accurate, since without it they still had Bylaw's help and diagnostics; it got them there in a quarter fewer turns, at about two thirds of the cost. Its three mistakes came from its own advice, which only gave `Audit` and `Deny` as an assignable effect. It now says to choose the effect from what the request asks for, and with that change, all 12 of the sample's "Configure" built-ins were written with the right effect, against 9 of 12 before.
+
+Treat these figures as a trend, not a pass mark: the sample is small, and the classes are one reviewer's judgement.
 
 ## Reviewing what an agent writes
 
