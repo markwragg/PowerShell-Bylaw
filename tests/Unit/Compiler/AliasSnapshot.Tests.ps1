@@ -138,12 +138,16 @@ Describe 'Read-BylawAliasSnapshotData' {
         }
         $compiled = Read-SampleData -Path $path -Compiled $true
         $powerShell = Read-SampleData -Path $path -Compiled $false
-        InModuleScope Bylaw { ('Bylaw.AliasSnapshotReader' -as [type]) | Should -Not -BeNullOrEmpty -Because 'the reader compiles here' }
+        InModuleScope Bylaw { ('Bylaw.AliasSnapshotReader2' -as [type]) | Should -Not -BeNullOrEmpty -Because 'the reader compiles here' }
         $compiled.Types.Count | Should -Be $powerShell.Types.Count
         foreach ($type in $powerShell.Types.Keys) {
             $compiled.Types[$type] | Should -Be $powerShell.Types[$type] -Because $type
         }
         $compiled.Modifiable | Should -Be $powerShell.Modifiable
+        $compiled.AliasTypes.Count | Should -Be $powerShell.AliasTypes.Count
+        foreach ($alias in $powerShell.AliasTypes.Keys) {
+            $compiled.AliasTypes[$alias] | Should -Be $powerShell.AliasTypes[$alias] -Because $alias
+        }
         $compiled.GeneratedAt | Should -Be $powerShell.GeneratedAt
     }
 
