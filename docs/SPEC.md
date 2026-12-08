@@ -426,7 +426,7 @@ Suggested order: accept ADR-0038; alias paths; the evaluator, then `Test-BylawCo
       - a missing resource group or subscription tag reads as an empty string, as measured;
       - `containsKey` on text is false;
       - `field()` of a `[*]` field outside a count is the list of its values, where every element has one.
-    - **The sandbox run:** Azure answered 53 cases as the evaluator did. Those include the documented applicability rules, `field()` in an existence condition, and a nested `[*]`. The rest led to changes, each now inconclusive where Azure fails:
+    - **The sandbox run:** Azure answered 53 cases as the evaluator did. Those include the documented applicability rules, `field()` in an existence condition, and a nested `[*]` over an empty list. Azure returns an empty list where the rule was created without one, so a missing list, which the evaluator calls inconclusive, wasn't measured. The rest led to changes, each now inconclusive where Azure fails:
       - a resource group without `tags` reads a tag as an empty string, as one with `tags` does;
       - Azure refuses a definition that reads a property of `current()` in a field count, which it allows only in a value count;
       - `field()` of the counted array's `[*]` field, in a value condition in the count's `where`, is an error in Azure.
