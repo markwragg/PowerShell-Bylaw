@@ -1,0 +1,1057 @@
+{
+  "collected": "2026-12-08",
+  "resourceGroup": {
+    "id": "/subscriptions/00000000-0000-0000-0000-000000000000/resourceGroups/rg-bylaw-conf",
+    "name": "rg-bylaw-conf",
+    "type": "Microsoft.Resources/resourceGroups",
+    "location": "uksouth",
+    "properties": {
+      "provisioningState": "Succeeded"
+    }
+  },
+  "subscription": {
+    "id": "/subscriptions/00000000-0000-0000-0000-000000000000",
+    "authorizationSource": "RoleBased",
+    "managedByTenants": [],
+    "subscriptionId": "00000000-0000-0000-0000-000000000000",
+    "tenantId": "00000000-0000-0000-0000-000000000000",
+    "displayName": "Sandbox",
+    "state": "Enabled",
+    "subscriptionPolicies": {
+      "locationPlacementId": "Public_2014-09-01",
+      "quotaId": "PayAsYouGo_2014-09-01",
+      "spendingLimit": "Off"
+    }
+  },
+  "resources": {
+    "rt": {
+      "name": "rt-bylaw-conf",
+      "id": "/subscriptions/00000000-0000-0000-0000-000000000000/resourceGroups/rg-bylaw-conf/providers/Microsoft.Network/routeTables/rt-bylaw-conf",
+      "etag": "W/\"c501f16a-3d0a-4c06-acae-ab6f3ef66a41\"",
+      "type": "Microsoft.Network/routeTables",
+      "location": "uksouth",
+      "tags": {
+        "bylawPresent": "abc",
+        "bylawEmpty": "",
+        "Env": "Prod"
+      },
+      "properties": {
+        "provisioningState": "Succeeded",
+        "resourceGuid": "d8f2dd8e-801f-4051-9afd-299bcfe31e56",
+        "disableBgpRoutePropagation": false,
+        "routes": [
+          {
+            "name": "bylaw-route",
+            "id": "/subscriptions/00000000-0000-0000-0000-000000000000/resourceGroups/rg-bylaw-conf/providers/Microsoft.Network/routeTables/rt-bylaw-conf/routes/bylaw-route",
+            "etag": "W/\"c501f16a-3d0a-4c06-acae-ab6f3ef66a41\"",
+            "properties": {
+              "provisioningState": "Succeeded",
+              "addressPrefix": "10.0.0.0/24",
+              "nextHopType": "VnetLocal",
+              "hasBgpOverride": false
+            },
+            "type": "Microsoft.Network/routeTables/routes"
+          }
+        ]
+      }
+    },
+    "nsg": {
+      "name": "nsg-bylaw-conf",
+      "id": "/subscriptions/00000000-0000-0000-0000-000000000000/resourceGroups/rg-bylaw-conf/providers/Microsoft.Network/networkSecurityGroups/nsg-bylaw-conf",
+      "etag": "W/\"d9cfba84-1b25-4abe-9af5-563c95c8e653\"",
+      "type": "Microsoft.Network/networkSecurityGroups",
+      "location": "uksouth",
+      "tags": {
+        "bylawPresent": "abc",
+        "bylawEmpty": "",
+        "Env": "Prod"
+      },
+      "properties": {
+        "provisioningState": "Succeeded",
+        "resourceGuid": "b8f22510-ae65-4246-a76b-c7242790ad91",
+        "securityRules": [
+          {
+            "name": "ssh",
+            "id": "/subscriptions/00000000-0000-0000-0000-000000000000/resourceGroups/rg-bylaw-conf/providers/Microsoft.Network/networkSecurityGroups/nsg-bylaw-conf/securityRules/ssh",
+            "etag": "W/\"d9cfba84-1b25-4abe-9af5-563c95c8e653\"",
+            "type": "Microsoft.Network/networkSecurityGroups/securityRules",
+            "properties": {
+              "provisioningState": "Succeeded",
+              "sourcePortRange": "*",
+              "destinationPortRange": "22",
+              "sourceAddressPrefix": "Internet",
+              "destinationAddressPrefix": "*",
+              "priority": 100,
+              "protocol": "Tcp",
+              "access": "Allow",
+              "direction": "Inbound",
+              "sourcePortRanges": [],
+              "destinationPortRanges": [],
+              "sourceAddressPrefixes": [],
+              "destinationAddressPrefixes": []
+            }
+          },
+          {
+            "name": "https",
+            "id": "/subscriptions/00000000-0000-0000-0000-000000000000/resourceGroups/rg-bylaw-conf/providers/Microsoft.Network/networkSecurityGroups/nsg-bylaw-conf/securityRules/https",
+            "etag": "W/\"d9cfba84-1b25-4abe-9af5-563c95c8e653\"",
+            "type": "Microsoft.Network/networkSecurityGroups/securityRules",
+            "properties": {
+              "provisioningState": "Succeeded",
+              "sourcePortRange": "*",
+              "destinationPortRange": "443",
+              "destinationAddressPrefix": "*",
+              "priority": 110,
+              "protocol": "Tcp",
+              "access": "Allow",
+              "direction": "Inbound",
+              "sourcePortRanges": [],
+              "destinationPortRanges": [],
+              "sourceAddressPrefixes": [
+                "10.0.0.0/8",
+                "192.168.0.0/16"
+              ],
+              "destinationAddressPrefixes": []
+            }
+          }
+        ],
+        "defaultSecurityRules": [
+          {
+            "name": "AllowVnetInBound",
+            "id": "/subscriptions/00000000-0000-0000-0000-000000000000/resourceGroups/rg-bylaw-conf/providers/Microsoft.Network/networkSecurityGroups/nsg-bylaw-conf/defaultSecurityRules/AllowVnetInBound",
+            "etag": "W/\"d9cfba84-1b25-4abe-9af5-563c95c8e653\"",
+            "type": "Microsoft.Network/networkSecurityGroups/defaultSecurityRules",
+            "properties": {
+              "provisioningState": "Succeeded",
+              "sourcePortRange": "*",
+              "destinationPortRange": "*",
+              "sourceAddressPrefix": "VirtualNetwork",
+              "destinationAddressPrefix": "VirtualNetwork",
+              "priority": 65000,
+              "description": "Allow inbound traffic from all VMs in VNET",
+              "protocol": "*",
+              "access": "Allow",
+              "direction": "Inbound",
+              "sourcePortRanges": [],
+              "destinationPortRanges": [],
+              "sourceAddressPrefixes": [],
+              "destinationAddressPrefixes": []
+            }
+          },
+          {
+            "name": "AllowAzureLoadBalancerInBound",
+            "id": "/subscriptions/00000000-0000-0000-0000-000000000000/resourceGroups/rg-bylaw-conf/providers/Microsoft.Network/networkSecurityGroups/nsg-bylaw-conf/defaultSecurityRules/AllowAzureLoadBalancerInBound",
+            "etag": "W/\"d9cfba84-1b25-4abe-9af5-563c95c8e653\"",
+            "type": "Microsoft.Network/networkSecurityGroups/defaultSecurityRules",
+            "properties": {
+              "provisioningState": "Succeeded",
+              "sourcePortRange": "*",
+              "destinationPortRange": "*",
+              "sourceAddressPrefix": "AzureLoadBalancer",
+              "destinationAddressPrefix": "*",
+              "priority": 65001,
+              "description": "Allow inbound traffic from azure load balancer",
+              "protocol": "*",
+              "access": "Allow",
+              "direction": "Inbound",
+              "sourcePortRanges": [],
+              "destinationPortRanges": [],
+              "sourceAddressPrefixes": [],
+              "destinationAddressPrefixes": []
+            }
+          },
+          {
+            "name": "DenyAllInBound",
+            "id": "/subscriptions/00000000-0000-0000-0000-000000000000/resourceGroups/rg-bylaw-conf/providers/Microsoft.Network/networkSecurityGroups/nsg-bylaw-conf/defaultSecurityRules/DenyAllInBound",
+            "etag": "W/\"d9cfba84-1b25-4abe-9af5-563c95c8e653\"",
+            "type": "Microsoft.Network/networkSecurityGroups/defaultSecurityRules",
+            "properties": {
+              "provisioningState": "Succeeded",
+              "sourcePortRange": "*",
+              "destinationPortRange": "*",
+              "sourceAddressPrefix": "*",
+              "destinationAddressPrefix": "*",
+              "priority": 65500,
+              "description": "Deny all inbound traffic",
+              "protocol": "*",
+              "access": "Deny",
+              "direction": "Inbound",
+              "sourcePortRanges": [],
+              "destinationPortRanges": [],
+              "sourceAddressPrefixes": [],
+              "destinationAddressPrefixes": []
+            }
+          },
+          {
+            "name": "AllowVnetOutBound",
+            "id": "/subscriptions/00000000-0000-0000-0000-000000000000/resourceGroups/rg-bylaw-conf/providers/Microsoft.Network/networkSecurityGroups/nsg-bylaw-conf/defaultSecurityRules/AllowVnetOutBound",
+            "etag": "W/\"d9cfba84-1b25-4abe-9af5-563c95c8e653\"",
+            "type": "Microsoft.Network/networkSecurityGroups/defaultSecurityRules",
+            "properties": {
+              "provisioningState": "Succeeded",
+              "sourcePortRange": "*",
+              "destinationPortRange": "*",
+              "sourceAddressPrefix": "VirtualNetwork",
+              "destinationAddressPrefix": "VirtualNetwork",
+              "priority": 65000,
+              "description": "Allow outbound traffic from all VMs to all VMs in VNET",
+              "protocol": "*",
+              "access": "Allow",
+              "direction": "Outbound",
+              "sourcePortRanges": [],
+              "destinationPortRanges": [],
+              "sourceAddressPrefixes": [],
+              "destinationAddressPrefixes": []
+            }
+          },
+          {
+            "name": "AllowInternetOutBound",
+            "id": "/subscriptions/00000000-0000-0000-0000-000000000000/resourceGroups/rg-bylaw-conf/providers/Microsoft.Network/networkSecurityGroups/nsg-bylaw-conf/defaultSecurityRules/AllowInternetOutBound",
+            "etag": "W/\"d9cfba84-1b25-4abe-9af5-563c95c8e653\"",
+            "type": "Microsoft.Network/networkSecurityGroups/defaultSecurityRules",
+            "properties": {
+              "provisioningState": "Succeeded",
+              "sourcePortRange": "*",
+              "destinationPortRange": "*",
+              "sourceAddressPrefix": "*",
+              "destinationAddressPrefix": "Internet",
+              "priority": 65001,
+              "description": "Allow outbound traffic from all VMs to Internet",
+              "protocol": "*",
+              "access": "Allow",
+              "direction": "Outbound",
+              "sourcePortRanges": [],
+              "destinationPortRanges": [],
+              "sourceAddressPrefixes": [],
+              "destinationAddressPrefixes": []
+            }
+          },
+          {
+            "name": "DenyAllOutBound",
+            "id": "/subscriptions/00000000-0000-0000-0000-000000000000/resourceGroups/rg-bylaw-conf/providers/Microsoft.Network/networkSecurityGroups/nsg-bylaw-conf/defaultSecurityRules/DenyAllOutBound",
+            "etag": "W/\"d9cfba84-1b25-4abe-9af5-563c95c8e653\"",
+            "type": "Microsoft.Network/networkSecurityGroups/defaultSecurityRules",
+            "properties": {
+              "provisioningState": "Succeeded",
+              "sourcePortRange": "*",
+              "destinationPortRange": "*",
+              "sourceAddressPrefix": "*",
+              "destinationAddressPrefix": "*",
+              "priority": 65500,
+              "description": "Deny all outbound traffic",
+              "protocol": "*",
+              "access": "Deny",
+              "direction": "Outbound",
+              "sourcePortRanges": [],
+              "destinationPortRanges": [],
+              "sourceAddressPrefixes": [],
+              "destinationAddressPrefixes": []
+            }
+          }
+        ]
+      }
+    },
+    "nsgEmpty": {
+      "name": "nsg-bylaw-conf-empty",
+      "id": "/subscriptions/00000000-0000-0000-0000-000000000000/resourceGroups/rg-bylaw-conf/providers/Microsoft.Network/networkSecurityGroups/nsg-bylaw-conf-empty",
+      "etag": "W/\"bcefa637-801b-449b-999a-02ad1fd61482\"",
+      "type": "Microsoft.Network/networkSecurityGroups",
+      "location": "uksouth",
+      "tags": {},
+      "properties": {
+        "provisioningState": "Succeeded",
+        "resourceGuid": "e9ff20a0-b122-4923-a9aa-29e66c6ea957",
+        "securityRules": [],
+        "defaultSecurityRules": [
+          {
+            "name": "AllowVnetInBound",
+            "id": "/subscriptions/00000000-0000-0000-0000-000000000000/resourceGroups/rg-bylaw-conf/providers/Microsoft.Network/networkSecurityGroups/nsg-bylaw-conf-empty/defaultSecurityRules/AllowVnetInBound",
+            "etag": "W/\"bcefa637-801b-449b-999a-02ad1fd61482\"",
+            "type": "Microsoft.Network/networkSecurityGroups/defaultSecurityRules",
+            "properties": {
+              "provisioningState": "Succeeded",
+              "sourcePortRange": "*",
+              "destinationPortRange": "*",
+              "sourceAddressPrefix": "VirtualNetwork",
+              "destinationAddressPrefix": "VirtualNetwork",
+              "priority": 65000,
+              "description": "Allow inbound traffic from all VMs in VNET",
+              "protocol": "*",
+              "access": "Allow",
+              "direction": "Inbound",
+              "sourcePortRanges": [],
+              "destinationPortRanges": [],
+              "sourceAddressPrefixes": [],
+              "destinationAddressPrefixes": []
+            }
+          },
+          {
+            "name": "AllowAzureLoadBalancerInBound",
+            "id": "/subscriptions/00000000-0000-0000-0000-000000000000/resourceGroups/rg-bylaw-conf/providers/Microsoft.Network/networkSecurityGroups/nsg-bylaw-conf-empty/defaultSecurityRules/AllowAzureLoadBalancerInBound",
+            "etag": "W/\"bcefa637-801b-449b-999a-02ad1fd61482\"",
+            "type": "Microsoft.Network/networkSecurityGroups/defaultSecurityRules",
+            "properties": {
+              "provisioningState": "Succeeded",
+              "sourcePortRange": "*",
+              "destinationPortRange": "*",
+              "sourceAddressPrefix": "AzureLoadBalancer",
+              "destinationAddressPrefix": "*",
+              "priority": 65001,
+              "description": "Allow inbound traffic from azure load balancer",
+              "protocol": "*",
+              "access": "Allow",
+              "direction": "Inbound",
+              "sourcePortRanges": [],
+              "destinationPortRanges": [],
+              "sourceAddressPrefixes": [],
+              "destinationAddressPrefixes": []
+            }
+          },
+          {
+            "name": "DenyAllInBound",
+            "id": "/subscriptions/00000000-0000-0000-0000-000000000000/resourceGroups/rg-bylaw-conf/providers/Microsoft.Network/networkSecurityGroups/nsg-bylaw-conf-empty/defaultSecurityRules/DenyAllInBound",
+            "etag": "W/\"bcefa637-801b-449b-999a-02ad1fd61482\"",
+            "type": "Microsoft.Network/networkSecurityGroups/defaultSecurityRules",
+            "properties": {
+              "provisioningState": "Succeeded",
+              "sourcePortRange": "*",
+              "destinationPortRange": "*",
+              "sourceAddressPrefix": "*",
+              "destinationAddressPrefix": "*",
+              "priority": 65500,
+              "description": "Deny all inbound traffic",
+              "protocol": "*",
+              "access": "Deny",
+              "direction": "Inbound",
+              "sourcePortRanges": [],
+              "destinationPortRanges": [],
+              "sourceAddressPrefixes": [],
+              "destinationAddressPrefixes": []
+            }
+          },
+          {
+            "name": "AllowVnetOutBound",
+            "id": "/subscriptions/00000000-0000-0000-0000-000000000000/resourceGroups/rg-bylaw-conf/providers/Microsoft.Network/networkSecurityGroups/nsg-bylaw-conf-empty/defaultSecurityRules/AllowVnetOutBound",
+            "etag": "W/\"bcefa637-801b-449b-999a-02ad1fd61482\"",
+            "type": "Microsoft.Network/networkSecurityGroups/defaultSecurityRules",
+            "properties": {
+              "provisioningState": "Succeeded",
+              "sourcePortRange": "*",
+              "destinationPortRange": "*",
+              "sourceAddressPrefix": "VirtualNetwork",
+              "destinationAddressPrefix": "VirtualNetwork",
+              "priority": 65000,
+              "description": "Allow outbound traffic from all VMs to all VMs in VNET",
+              "protocol": "*",
+              "access": "Allow",
+              "direction": "Outbound",
+              "sourcePortRanges": [],
+              "destinationPortRanges": [],
+              "sourceAddressPrefixes": [],
+              "destinationAddressPrefixes": []
+            }
+          },
+          {
+            "name": "AllowInternetOutBound",
+            "id": "/subscriptions/00000000-0000-0000-0000-000000000000/resourceGroups/rg-bylaw-conf/providers/Microsoft.Network/networkSecurityGroups/nsg-bylaw-conf-empty/defaultSecurityRules/AllowInternetOutBound",
+            "etag": "W/\"bcefa637-801b-449b-999a-02ad1fd61482\"",
+            "type": "Microsoft.Network/networkSecurityGroups/defaultSecurityRules",
+            "properties": {
+              "provisioningState": "Succeeded",
+              "sourcePortRange": "*",
+              "destinationPortRange": "*",
+              "sourceAddressPrefix": "*",
+              "destinationAddressPrefix": "Internet",
+              "priority": 65001,
+              "description": "Allow outbound traffic from all VMs to Internet",
+              "protocol": "*",
+              "access": "Allow",
+              "direction": "Outbound",
+              "sourcePortRanges": [],
+              "destinationPortRanges": [],
+              "sourceAddressPrefixes": [],
+              "destinationAddressPrefixes": []
+            }
+          },
+          {
+            "name": "DenyAllOutBound",
+            "id": "/subscriptions/00000000-0000-0000-0000-000000000000/resourceGroups/rg-bylaw-conf/providers/Microsoft.Network/networkSecurityGroups/nsg-bylaw-conf-empty/defaultSecurityRules/DenyAllOutBound",
+            "etag": "W/\"bcefa637-801b-449b-999a-02ad1fd61482\"",
+            "type": "Microsoft.Network/networkSecurityGroups/defaultSecurityRules",
+            "properties": {
+              "provisioningState": "Succeeded",
+              "sourcePortRange": "*",
+              "destinationPortRange": "*",
+              "sourceAddressPrefix": "*",
+              "destinationAddressPrefix": "*",
+              "priority": 65500,
+              "description": "Deny all outbound traffic",
+              "protocol": "*",
+              "access": "Deny",
+              "direction": "Outbound",
+              "sourcePortRanges": [],
+              "destinationPortRanges": [],
+              "sourceAddressPrefixes": [],
+              "destinationAddressPrefixes": []
+            }
+          }
+        ]
+      }
+    }
+  },
+  "related": [
+    {
+      "name": "rt-bylaw-conf",
+      "id": "/subscriptions/00000000-0000-0000-0000-000000000000/resourceGroups/rg-bylaw-conf/providers/Microsoft.Network/routeTables/rt-bylaw-conf",
+      "etag": "W/\"c501f16a-3d0a-4c06-acae-ab6f3ef66a41\"",
+      "type": "Microsoft.Network/routeTables",
+      "location": "uksouth",
+      "tags": {
+        "bylawPresent": "abc",
+        "bylawEmpty": "",
+        "Env": "Prod"
+      },
+      "properties": {
+        "provisioningState": "Succeeded",
+        "resourceGuid": "d8f2dd8e-801f-4051-9afd-299bcfe31e56",
+        "disableBgpRoutePropagation": false,
+        "routes": [
+          {
+            "name": "bylaw-route",
+            "id": "/subscriptions/00000000-0000-0000-0000-000000000000/resourceGroups/rg-bylaw-conf/providers/Microsoft.Network/routeTables/rt-bylaw-conf/routes/bylaw-route",
+            "etag": "W/\"c501f16a-3d0a-4c06-acae-ab6f3ef66a41\"",
+            "properties": {
+              "provisioningState": "Succeeded",
+              "addressPrefix": "10.0.0.0/24",
+              "nextHopType": "VnetLocal",
+              "hasBgpOverride": false
+            },
+            "type": "Microsoft.Network/routeTables/routes"
+          }
+        ]
+      }
+    },
+    {
+      "name": "bylaw-route",
+      "id": "/subscriptions/00000000-0000-0000-0000-000000000000/resourceGroups/rg-bylaw-conf/providers/Microsoft.Network/routeTables/rt-bylaw-conf/routes/bylaw-route",
+      "etag": "W/\"c501f16a-3d0a-4c06-acae-ab6f3ef66a41\"",
+      "properties": {
+        "provisioningState": "Succeeded",
+        "addressPrefix": "10.0.0.0/24",
+        "nextHopType": "VnetLocal",
+        "hasBgpOverride": false
+      },
+      "type": "Microsoft.Network/routeTables/routes"
+    },
+    {
+      "name": "nsg-bylaw-conf",
+      "id": "/subscriptions/00000000-0000-0000-0000-000000000000/resourceGroups/rg-bylaw-conf/providers/Microsoft.Network/networkSecurityGroups/nsg-bylaw-conf",
+      "etag": "W/\"d9cfba84-1b25-4abe-9af5-563c95c8e653\"",
+      "type": "Microsoft.Network/networkSecurityGroups",
+      "location": "uksouth",
+      "tags": {
+        "bylawPresent": "abc",
+        "bylawEmpty": "",
+        "Env": "Prod"
+      },
+      "properties": {
+        "provisioningState": "Succeeded",
+        "resourceGuid": "b8f22510-ae65-4246-a76b-c7242790ad91",
+        "securityRules": [
+          {
+            "name": "ssh",
+            "id": "/subscriptions/00000000-0000-0000-0000-000000000000/resourceGroups/rg-bylaw-conf/providers/Microsoft.Network/networkSecurityGroups/nsg-bylaw-conf/securityRules/ssh",
+            "etag": "W/\"d9cfba84-1b25-4abe-9af5-563c95c8e653\"",
+            "type": "Microsoft.Network/networkSecurityGroups/securityRules",
+            "properties": {
+              "provisioningState": "Succeeded",
+              "sourcePortRange": "*",
+              "destinationPortRange": "22",
+              "sourceAddressPrefix": "Internet",
+              "destinationAddressPrefix": "*",
+              "priority": 100,
+              "protocol": "Tcp",
+              "access": "Allow",
+              "direction": "Inbound",
+              "sourcePortRanges": [],
+              "destinationPortRanges": [],
+              "sourceAddressPrefixes": [],
+              "destinationAddressPrefixes": []
+            }
+          },
+          {
+            "name": "https",
+            "id": "/subscriptions/00000000-0000-0000-0000-000000000000/resourceGroups/rg-bylaw-conf/providers/Microsoft.Network/networkSecurityGroups/nsg-bylaw-conf/securityRules/https",
+            "etag": "W/\"d9cfba84-1b25-4abe-9af5-563c95c8e653\"",
+            "type": "Microsoft.Network/networkSecurityGroups/securityRules",
+            "properties": {
+              "provisioningState": "Succeeded",
+              "sourcePortRange": "*",
+              "destinationPortRange": "443",
+              "destinationAddressPrefix": "*",
+              "priority": 110,
+              "protocol": "Tcp",
+              "access": "Allow",
+              "direction": "Inbound",
+              "sourcePortRanges": [],
+              "destinationPortRanges": [],
+              "sourceAddressPrefixes": [
+                "10.0.0.0/8",
+                "192.168.0.0/16"
+              ],
+              "destinationAddressPrefixes": []
+            }
+          }
+        ],
+        "defaultSecurityRules": [
+          {
+            "name": "AllowVnetInBound",
+            "id": "/subscriptions/00000000-0000-0000-0000-000000000000/resourceGroups/rg-bylaw-conf/providers/Microsoft.Network/networkSecurityGroups/nsg-bylaw-conf/defaultSecurityRules/AllowVnetInBound",
+            "etag": "W/\"d9cfba84-1b25-4abe-9af5-563c95c8e653\"",
+            "type": "Microsoft.Network/networkSecurityGroups/defaultSecurityRules",
+            "properties": {
+              "provisioningState": "Succeeded",
+              "sourcePortRange": "*",
+              "destinationPortRange": "*",
+              "sourceAddressPrefix": "VirtualNetwork",
+              "destinationAddressPrefix": "VirtualNetwork",
+              "priority": 65000,
+              "description": "Allow inbound traffic from all VMs in VNET",
+              "protocol": "*",
+              "access": "Allow",
+              "direction": "Inbound",
+              "sourcePortRanges": [],
+              "destinationPortRanges": [],
+              "sourceAddressPrefixes": [],
+              "destinationAddressPrefixes": []
+            }
+          },
+          {
+            "name": "AllowAzureLoadBalancerInBound",
+            "id": "/subscriptions/00000000-0000-0000-0000-000000000000/resourceGroups/rg-bylaw-conf/providers/Microsoft.Network/networkSecurityGroups/nsg-bylaw-conf/defaultSecurityRules/AllowAzureLoadBalancerInBound",
+            "etag": "W/\"d9cfba84-1b25-4abe-9af5-563c95c8e653\"",
+            "type": "Microsoft.Network/networkSecurityGroups/defaultSecurityRules",
+            "properties": {
+              "provisioningState": "Succeeded",
+              "sourcePortRange": "*",
+              "destinationPortRange": "*",
+              "sourceAddressPrefix": "AzureLoadBalancer",
+              "destinationAddressPrefix": "*",
+              "priority": 65001,
+              "description": "Allow inbound traffic from azure load balancer",
+              "protocol": "*",
+              "access": "Allow",
+              "direction": "Inbound",
+              "sourcePortRanges": [],
+              "destinationPortRanges": [],
+              "sourceAddressPrefixes": [],
+              "destinationAddressPrefixes": []
+            }
+          },
+          {
+            "name": "DenyAllInBound",
+            "id": "/subscriptions/00000000-0000-0000-0000-000000000000/resourceGroups/rg-bylaw-conf/providers/Microsoft.Network/networkSecurityGroups/nsg-bylaw-conf/defaultSecurityRules/DenyAllInBound",
+            "etag": "W/\"d9cfba84-1b25-4abe-9af5-563c95c8e653\"",
+            "type": "Microsoft.Network/networkSecurityGroups/defaultSecurityRules",
+            "properties": {
+              "provisioningState": "Succeeded",
+              "sourcePortRange": "*",
+              "destinationPortRange": "*",
+              "sourceAddressPrefix": "*",
+              "destinationAddressPrefix": "*",
+              "priority": 65500,
+              "description": "Deny all inbound traffic",
+              "protocol": "*",
+              "access": "Deny",
+              "direction": "Inbound",
+              "sourcePortRanges": [],
+              "destinationPortRanges": [],
+              "sourceAddressPrefixes": [],
+              "destinationAddressPrefixes": []
+            }
+          },
+          {
+            "name": "AllowVnetOutBound",
+            "id": "/subscriptions/00000000-0000-0000-0000-000000000000/resourceGroups/rg-bylaw-conf/providers/Microsoft.Network/networkSecurityGroups/nsg-bylaw-conf/defaultSecurityRules/AllowVnetOutBound",
+            "etag": "W/\"d9cfba84-1b25-4abe-9af5-563c95c8e653\"",
+            "type": "Microsoft.Network/networkSecurityGroups/defaultSecurityRules",
+            "properties": {
+              "provisioningState": "Succeeded",
+              "sourcePortRange": "*",
+              "destinationPortRange": "*",
+              "sourceAddressPrefix": "VirtualNetwork",
+              "destinationAddressPrefix": "VirtualNetwork",
+              "priority": 65000,
+              "description": "Allow outbound traffic from all VMs to all VMs in VNET",
+              "protocol": "*",
+              "access": "Allow",
+              "direction": "Outbound",
+              "sourcePortRanges": [],
+              "destinationPortRanges": [],
+              "sourceAddressPrefixes": [],
+              "destinationAddressPrefixes": []
+            }
+          },
+          {
+            "name": "AllowInternetOutBound",
+            "id": "/subscriptions/00000000-0000-0000-0000-000000000000/resourceGroups/rg-bylaw-conf/providers/Microsoft.Network/networkSecurityGroups/nsg-bylaw-conf/defaultSecurityRules/AllowInternetOutBound",
+            "etag": "W/\"d9cfba84-1b25-4abe-9af5-563c95c8e653\"",
+            "type": "Microsoft.Network/networkSecurityGroups/defaultSecurityRules",
+            "properties": {
+              "provisioningState": "Succeeded",
+              "sourcePortRange": "*",
+              "destinationPortRange": "*",
+              "sourceAddressPrefix": "*",
+              "destinationAddressPrefix": "Internet",
+              "priority": 65001,
+              "description": "Allow outbound traffic from all VMs to Internet",
+              "protocol": "*",
+              "access": "Allow",
+              "direction": "Outbound",
+              "sourcePortRanges": [],
+              "destinationPortRanges": [],
+              "sourceAddressPrefixes": [],
+              "destinationAddressPrefixes": []
+            }
+          },
+          {
+            "name": "DenyAllOutBound",
+            "id": "/subscriptions/00000000-0000-0000-0000-000000000000/resourceGroups/rg-bylaw-conf/providers/Microsoft.Network/networkSecurityGroups/nsg-bylaw-conf/defaultSecurityRules/DenyAllOutBound",
+            "etag": "W/\"d9cfba84-1b25-4abe-9af5-563c95c8e653\"",
+            "type": "Microsoft.Network/networkSecurityGroups/defaultSecurityRules",
+            "properties": {
+              "provisioningState": "Succeeded",
+              "sourcePortRange": "*",
+              "destinationPortRange": "*",
+              "sourceAddressPrefix": "*",
+              "destinationAddressPrefix": "*",
+              "priority": 65500,
+              "description": "Deny all outbound traffic",
+              "protocol": "*",
+              "access": "Deny",
+              "direction": "Outbound",
+              "sourcePortRanges": [],
+              "destinationPortRanges": [],
+              "sourceAddressPrefixes": [],
+              "destinationAddressPrefixes": []
+            }
+          }
+        ]
+      }
+    },
+    {
+      "name": "ssh",
+      "id": "/subscriptions/00000000-0000-0000-0000-000000000000/resourceGroups/rg-bylaw-conf/providers/Microsoft.Network/networkSecurityGroups/nsg-bylaw-conf/securityRules/ssh",
+      "etag": "W/\"d9cfba84-1b25-4abe-9af5-563c95c8e653\"",
+      "type": "Microsoft.Network/networkSecurityGroups/securityRules",
+      "properties": {
+        "provisioningState": "Succeeded",
+        "sourcePortRange": "*",
+        "destinationPortRange": "22",
+        "sourceAddressPrefix": "Internet",
+        "destinationAddressPrefix": "*",
+        "priority": 100,
+        "protocol": "Tcp",
+        "access": "Allow",
+        "direction": "Inbound",
+        "sourcePortRanges": [],
+        "destinationPortRanges": [],
+        "sourceAddressPrefixes": [],
+        "destinationAddressPrefixes": []
+      }
+    },
+    {
+      "name": "https",
+      "id": "/subscriptions/00000000-0000-0000-0000-000000000000/resourceGroups/rg-bylaw-conf/providers/Microsoft.Network/networkSecurityGroups/nsg-bylaw-conf/securityRules/https",
+      "etag": "W/\"d9cfba84-1b25-4abe-9af5-563c95c8e653\"",
+      "type": "Microsoft.Network/networkSecurityGroups/securityRules",
+      "properties": {
+        "provisioningState": "Succeeded",
+        "sourcePortRange": "*",
+        "destinationPortRange": "443",
+        "destinationAddressPrefix": "*",
+        "priority": 110,
+        "protocol": "Tcp",
+        "access": "Allow",
+        "direction": "Inbound",
+        "sourcePortRanges": [],
+        "destinationPortRanges": [],
+        "sourceAddressPrefixes": [
+          "10.0.0.0/8",
+          "192.168.0.0/16"
+        ],
+        "destinationAddressPrefixes": []
+      }
+    },
+    {
+      "name": "nsg-bylaw-conf-empty",
+      "id": "/subscriptions/00000000-0000-0000-0000-000000000000/resourceGroups/rg-bylaw-conf/providers/Microsoft.Network/networkSecurityGroups/nsg-bylaw-conf-empty",
+      "etag": "W/\"bcefa637-801b-449b-999a-02ad1fd61482\"",
+      "type": "Microsoft.Network/networkSecurityGroups",
+      "location": "uksouth",
+      "tags": {},
+      "properties": {
+        "provisioningState": "Succeeded",
+        "resourceGuid": "e9ff20a0-b122-4923-a9aa-29e66c6ea957",
+        "securityRules": [],
+        "defaultSecurityRules": [
+          {
+            "name": "AllowVnetInBound",
+            "id": "/subscriptions/00000000-0000-0000-0000-000000000000/resourceGroups/rg-bylaw-conf/providers/Microsoft.Network/networkSecurityGroups/nsg-bylaw-conf-empty/defaultSecurityRules/AllowVnetInBound",
+            "etag": "W/\"bcefa637-801b-449b-999a-02ad1fd61482\"",
+            "type": "Microsoft.Network/networkSecurityGroups/defaultSecurityRules",
+            "properties": {
+              "provisioningState": "Succeeded",
+              "sourcePortRange": "*",
+              "destinationPortRange": "*",
+              "sourceAddressPrefix": "VirtualNetwork",
+              "destinationAddressPrefix": "VirtualNetwork",
+              "priority": 65000,
+              "description": "Allow inbound traffic from all VMs in VNET",
+              "protocol": "*",
+              "access": "Allow",
+              "direction": "Inbound",
+              "sourcePortRanges": [],
+              "destinationPortRanges": [],
+              "sourceAddressPrefixes": [],
+              "destinationAddressPrefixes": []
+            }
+          },
+          {
+            "name": "AllowAzureLoadBalancerInBound",
+            "id": "/subscriptions/00000000-0000-0000-0000-000000000000/resourceGroups/rg-bylaw-conf/providers/Microsoft.Network/networkSecurityGroups/nsg-bylaw-conf-empty/defaultSecurityRules/AllowAzureLoadBalancerInBound",
+            "etag": "W/\"bcefa637-801b-449b-999a-02ad1fd61482\"",
+            "type": "Microsoft.Network/networkSecurityGroups/defaultSecurityRules",
+            "properties": {
+              "provisioningState": "Succeeded",
+              "sourcePortRange": "*",
+              "destinationPortRange": "*",
+              "sourceAddressPrefix": "AzureLoadBalancer",
+              "destinationAddressPrefix": "*",
+              "priority": 65001,
+              "description": "Allow inbound traffic from azure load balancer",
+              "protocol": "*",
+              "access": "Allow",
+              "direction": "Inbound",
+              "sourcePortRanges": [],
+              "destinationPortRanges": [],
+              "sourceAddressPrefixes": [],
+              "destinationAddressPrefixes": []
+            }
+          },
+          {
+            "name": "DenyAllInBound",
+            "id": "/subscriptions/00000000-0000-0000-0000-000000000000/resourceGroups/rg-bylaw-conf/providers/Microsoft.Network/networkSecurityGroups/nsg-bylaw-conf-empty/defaultSecurityRules/DenyAllInBound",
+            "etag": "W/\"bcefa637-801b-449b-999a-02ad1fd61482\"",
+            "type": "Microsoft.Network/networkSecurityGroups/defaultSecurityRules",
+            "properties": {
+              "provisioningState": "Succeeded",
+              "sourcePortRange": "*",
+              "destinationPortRange": "*",
+              "sourceAddressPrefix": "*",
+              "destinationAddressPrefix": "*",
+              "priority": 65500,
+              "description": "Deny all inbound traffic",
+              "protocol": "*",
+              "access": "Deny",
+              "direction": "Inbound",
+              "sourcePortRanges": [],
+              "destinationPortRanges": [],
+              "sourceAddressPrefixes": [],
+              "destinationAddressPrefixes": []
+            }
+          },
+          {
+            "name": "AllowVnetOutBound",
+            "id": "/subscriptions/00000000-0000-0000-0000-000000000000/resourceGroups/rg-bylaw-conf/providers/Microsoft.Network/networkSecurityGroups/nsg-bylaw-conf-empty/defaultSecurityRules/AllowVnetOutBound",
+            "etag": "W/\"bcefa637-801b-449b-999a-02ad1fd61482\"",
+            "type": "Microsoft.Network/networkSecurityGroups/defaultSecurityRules",
+            "properties": {
+              "provisioningState": "Succeeded",
+              "sourcePortRange": "*",
+              "destinationPortRange": "*",
+              "sourceAddressPrefix": "VirtualNetwork",
+              "destinationAddressPrefix": "VirtualNetwork",
+              "priority": 65000,
+              "description": "Allow outbound traffic from all VMs to all VMs in VNET",
+              "protocol": "*",
+              "access": "Allow",
+              "direction": "Outbound",
+              "sourcePortRanges": [],
+              "destinationPortRanges": [],
+              "sourceAddressPrefixes": [],
+              "destinationAddressPrefixes": []
+            }
+          },
+          {
+            "name": "AllowInternetOutBound",
+            "id": "/subscriptions/00000000-0000-0000-0000-000000000000/resourceGroups/rg-bylaw-conf/providers/Microsoft.Network/networkSecurityGroups/nsg-bylaw-conf-empty/defaultSecurityRules/AllowInternetOutBound",
+            "etag": "W/\"bcefa637-801b-449b-999a-02ad1fd61482\"",
+            "type": "Microsoft.Network/networkSecurityGroups/defaultSecurityRules",
+            "properties": {
+              "provisioningState": "Succeeded",
+              "sourcePortRange": "*",
+              "destinationPortRange": "*",
+              "sourceAddressPrefix": "*",
+              "destinationAddressPrefix": "Internet",
+              "priority": 65001,
+              "description": "Allow outbound traffic from all VMs to Internet",
+              "protocol": "*",
+              "access": "Allow",
+              "direction": "Outbound",
+              "sourcePortRanges": [],
+              "destinationPortRanges": [],
+              "sourceAddressPrefixes": [],
+              "destinationAddressPrefixes": []
+            }
+          },
+          {
+            "name": "DenyAllOutBound",
+            "id": "/subscriptions/00000000-0000-0000-0000-000000000000/resourceGroups/rg-bylaw-conf/providers/Microsoft.Network/networkSecurityGroups/nsg-bylaw-conf-empty/defaultSecurityRules/DenyAllOutBound",
+            "etag": "W/\"bcefa637-801b-449b-999a-02ad1fd61482\"",
+            "type": "Microsoft.Network/networkSecurityGroups/defaultSecurityRules",
+            "properties": {
+              "provisioningState": "Succeeded",
+              "sourcePortRange": "*",
+              "destinationPortRange": "*",
+              "sourceAddressPrefix": "*",
+              "destinationAddressPrefix": "*",
+              "priority": 65500,
+              "description": "Deny all outbound traffic",
+              "protocol": "*",
+              "access": "Deny",
+              "direction": "Outbound",
+              "sourcePortRanges": [],
+              "destinationPortRanges": [],
+              "sourceAddressPrefixes": [],
+              "destinationAddressPrefixes": []
+            }
+          }
+        ]
+      }
+    }
+  ],
+  "cases": {
+    "equals-case": {
+      "rule": "{\"if\":{\"allOf\":[{\"field\":\"type\",\"equals\":\"Microsoft.Network/routeTables\"},{\"field\":\"name\",\"equals\":\"rt-bylaw-conf\"},{\"field\":\"name\",\"equals\":\"RT-BYLAW-CONF\"}]},\"then\":{\"effect\":\"audit\"}}",
+      "result": "NonCompliant"
+    },
+    "like-case": {
+      "rule": "{\"if\":{\"allOf\":[{\"field\":\"type\",\"equals\":\"Microsoft.Network/routeTables\"},{\"field\":\"name\",\"equals\":\"rt-bylaw-conf\"},{\"field\":\"name\",\"like\":\"RT-*\"}]},\"then\":{\"effect\":\"audit\"}}",
+      "result": "NonCompliant"
+    },
+    "match-case": {
+      "rule": "{\"if\":{\"allOf\":[{\"field\":\"type\",\"equals\":\"Microsoft.Network/routeTables\"},{\"field\":\"name\",\"equals\":\"rt-bylaw-conf\"},{\"field\":\"name\",\"match\":\"RT-?????-????\"}]},\"then\":{\"effect\":\"audit\"}}",
+      "result": "Compliant"
+    },
+    "match-insensitive": {
+      "rule": "{\"if\":{\"allOf\":[{\"field\":\"type\",\"equals\":\"Microsoft.Network/routeTables\"},{\"field\":\"name\",\"equals\":\"rt-bylaw-conf\"},{\"field\":\"name\",\"matchInsensitively\":\"RT-?????-????\"}]},\"then\":{\"effect\":\"audit\"}}",
+      "result": "NonCompliant"
+    },
+    "in-case": {
+      "rule": "{\"if\":{\"allOf\":[{\"field\":\"type\",\"equals\":\"Microsoft.Network/routeTables\"},{\"field\":\"name\",\"equals\":\"rt-bylaw-conf\"},{\"field\":\"tags['Env']\",\"in\":[\"prod\",\"dev\"]}]},\"then\":{\"effect\":\"audit\"}}",
+      "result": "NonCompliant"
+    },
+    "contains-case": {
+      "rule": "{\"if\":{\"allOf\":[{\"field\":\"type\",\"equals\":\"Microsoft.Network/routeTables\"},{\"field\":\"name\",\"equals\":\"rt-bylaw-conf\"},{\"field\":\"tags['Env']\",\"contains\":\"RO\"}]},\"then\":{\"effect\":\"audit\"}}",
+      "result": "NonCompliant"
+    },
+    "tag-name-case": {
+      "rule": "{\"if\":{\"allOf\":[{\"field\":\"type\",\"equals\":\"Microsoft.Network/routeTables\"},{\"field\":\"name\",\"equals\":\"rt-bylaw-conf\"},{\"field\":\"tags['env']\",\"equals\":\"Prod\"}]},\"then\":{\"effect\":\"audit\"}}",
+      "result": "NonCompliant"
+    },
+    "containskey-tags": {
+      "rule": "{\"if\":{\"allOf\":[{\"field\":\"type\",\"equals\":\"Microsoft.Network/routeTables\"},{\"field\":\"name\",\"equals\":\"rt-bylaw-conf\"},{\"field\":\"tags\",\"containsKey\":\"env\"}]},\"then\":{\"effect\":\"audit\"}}",
+      "result": "NonCompliant"
+    },
+    "bool-equals-false": {
+      "rule": "{\"if\":{\"allOf\":[{\"field\":\"type\",\"equals\":\"Microsoft.Network/routeTables\"},{\"field\":\"name\",\"equals\":\"rt-bylaw-conf\"},{\"field\":\"Microsoft.Network/routeTables/disableBgpRoutePropagation\",\"equals\":false}]},\"then\":{\"effect\":\"audit\"}}",
+      "result": "NonCompliant"
+    },
+    "bool-equals-string": {
+      "rule": "{\"if\":{\"allOf\":[{\"field\":\"type\",\"equals\":\"Microsoft.Network/routeTables\"},{\"field\":\"name\",\"equals\":\"rt-bylaw-conf\"},{\"field\":\"Microsoft.Network/routeTables/disableBgpRoutePropagation\",\"equals\":\"false\"}]},\"then\":{\"effect\":\"audit\"}}",
+      "result": "NonCompliant"
+    },
+    "bool-equals-capital": {
+      "rule": "{\"if\":{\"allOf\":[{\"field\":\"type\",\"equals\":\"Microsoft.Network/routeTables\"},{\"field\":\"name\",\"equals\":\"rt-bylaw-conf\"},{\"field\":\"Microsoft.Network/routeTables/disableBgpRoutePropagation\",\"equals\":\"False\"}]},\"then\":{\"effect\":\"audit\"}}",
+      "result": "NonCompliant"
+    },
+    "number-string": {
+      "rule": "{\"if\":{\"allOf\":[{\"field\":\"type\",\"equals\":\"Microsoft.Network/routeTables\"},{\"field\":\"name\",\"equals\":\"rt-bylaw-conf\"},{\"field\":\"Microsoft.Network/routeTables/routes[*].addressPrefix\",\"greater\":\"10.0.0.0/23\"}]},\"then\":{\"effect\":\"audit\"}}",
+      "result": "NonCompliant"
+    },
+    "missing-alias-notequals": {
+      "rule": "{\"if\":{\"allOf\":[{\"field\":\"type\",\"equals\":\"Microsoft.Network/routeTables\"},{\"field\":\"name\",\"equals\":\"rt-bylaw-conf\"},{\"field\":\"Microsoft.Network/routeTables/subnets\",\"notEquals\":\"x\"}]},\"then\":{\"effect\":\"audit\"}}",
+      "result": "NonCompliant"
+    },
+    "missing-alias-count": {
+      "rule": "{\"if\":{\"allOf\":[{\"field\":\"type\",\"equals\":\"Microsoft.Network/routeTables\"},{\"field\":\"name\",\"equals\":\"rt-bylaw-conf\"},{\"count\":{\"field\":\"Microsoft.Network/routeTables/subnets[*]\"},\"equals\":0}]},\"then\":{\"effect\":\"audit\"}}",
+      "result": "NonCompliant"
+    },
+    "expr-concat": {
+      "rule": "{\"if\":{\"allOf\":[{\"field\":\"type\",\"equals\":\"Microsoft.Network/routeTables\"},{\"field\":\"name\",\"equals\":\"rt-bylaw-conf\"},{\"value\":\"[concat(field('name'), '-x')]\",\"equals\":\"rt-bylaw-conf-x\"}]},\"then\":{\"effect\":\"audit\"}}",
+      "result": "NonCompliant"
+    },
+    "expr-tolower": {
+      "rule": "{\"if\":{\"allOf\":[{\"field\":\"type\",\"equals\":\"Microsoft.Network/routeTables\"},{\"field\":\"name\",\"equals\":\"rt-bylaw-conf\"},{\"value\":\"[toLower(field('tags[Env]'))]\",\"equals\":\"prod\"}]},\"then\":{\"effect\":\"audit\"}}",
+      "result": "NonCompliant"
+    },
+    "expr-if": {
+      "rule": "{\"if\":{\"allOf\":[{\"field\":\"type\",\"equals\":\"Microsoft.Network/routeTables\"},{\"field\":\"name\",\"equals\":\"rt-bylaw-conf\"},{\"value\":\"[if(equals(field('name'), 'rt-bylaw-conf'), 'yes', 'no')]\",\"equals\":\"yes\"}]},\"then\":{\"effect\":\"audit\"}}",
+      "result": "NonCompliant"
+    },
+    "expr-equals-case": {
+      "rule": "{\"if\":{\"allOf\":[{\"field\":\"type\",\"equals\":\"Microsoft.Network/routeTables\"},{\"field\":\"name\",\"equals\":\"rt-bylaw-conf\"},{\"value\":\"[equals(field('tags[Env]'), 'prod')]\",\"equals\":true}]},\"then\":{\"effect\":\"audit\"}}",
+      "result": "Compliant"
+    },
+    "expr-length": {
+      "rule": "{\"if\":{\"allOf\":[{\"field\":\"type\",\"equals\":\"Microsoft.Network/routeTables\"},{\"field\":\"name\",\"equals\":\"rt-bylaw-conf\"},{\"value\":\"[length(field('Microsoft.Network/routeTables/routes'))]\",\"equals\":1}]},\"then\":{\"effect\":\"audit\"}}",
+      "result": "NonCompliant"
+    },
+    "expr-empty-missing": {
+      "rule": "{\"if\":{\"allOf\":[{\"field\":\"type\",\"equals\":\"Microsoft.Network/routeTables\"},{\"field\":\"name\",\"equals\":\"rt-bylaw-conf\"},{\"value\":\"[empty(field('Microsoft.Network/routeTables/subnets'))]\",\"equals\":true}]},\"then\":{\"effect\":\"audit\"}}",
+      "result": "NonCompliant"
+    },
+    "expr-resourcegroup": {
+      "rule": "{\"if\":{\"allOf\":[{\"field\":\"type\",\"equals\":\"Microsoft.Network/routeTables\"},{\"field\":\"name\",\"equals\":\"rt-bylaw-conf\"},{\"value\":\"[resourceGroup().name]\",\"equals\":\"rg-bylaw-conf\"}]},\"then\":{\"effect\":\"audit\"}}",
+      "result": "NonCompliant"
+    },
+    "expr-location": {
+      "rule": "{\"if\":{\"allOf\":[{\"field\":\"type\",\"equals\":\"Microsoft.Network/routeTables\"},{\"field\":\"name\",\"equals\":\"rt-bylaw-conf\"},{\"value\":\"[resourceGroup().location]\",\"equals\":\"[field('location')]\"}]},\"then\":{\"effect\":\"audit\"}}",
+      "result": "NonCompliant"
+    },
+    "expr-escaped": {
+      "rule": "{\"if\":{\"allOf\":[{\"field\":\"type\",\"equals\":\"Microsoft.Network/routeTables\"},{\"field\":\"name\",\"equals\":\"rt-bylaw-conf\"},{\"value\":\"[[abc]\",\"like\":\"*abc]\"}]},\"then\":{\"effect\":\"audit\"}}",
+      "result": "NonCompliant"
+    },
+    "expr-rg-tag-missing": {
+      "rule": "{\"if\":{\"allOf\":[{\"field\":\"type\",\"equals\":\"Microsoft.Network/routeTables\"},{\"field\":\"name\",\"equals\":\"rt-bylaw-conf\"},{\"value\":\"[resourceGroup().tags['bylawMissing']]\",\"equals\":\"\"}]},\"then\":{\"effect\":\"audit\"}}",
+      "result": "NonCompliant"
+    },
+    "star-equals": {
+      "rule": "{\"if\":{\"allOf\":[{\"field\":\"type\",\"equals\":\"Microsoft.Network/networkSecurityGroups\"},{\"field\":\"name\",\"equals\":\"nsg-bylaw-conf\"},{\"field\":\"Microsoft.Network/networkSecurityGroups/securityRules[*].sourceAddressPrefix\",\"equals\":\"Internet\"}]},\"then\":{\"effect\":\"audit\"}}",
+      "result": "Compliant"
+    },
+    "star-notequals": {
+      "rule": "{\"if\":{\"allOf\":[{\"field\":\"type\",\"equals\":\"Microsoft.Network/networkSecurityGroups\"},{\"field\":\"name\",\"equals\":\"nsg-bylaw-conf\"},{\"field\":\"Microsoft.Network/networkSecurityGroups/securityRules[*].sourceAddressPrefix\",\"notEquals\":\"Internet\"}]},\"then\":{\"effect\":\"audit\"}}",
+      "result": "Compliant"
+    },
+    "star-exists": {
+      "rule": "{\"if\":{\"allOf\":[{\"field\":\"type\",\"equals\":\"Microsoft.Network/networkSecurityGroups\"},{\"field\":\"name\",\"equals\":\"nsg-bylaw-conf\"},{\"field\":\"Microsoft.Network/networkSecurityGroups/securityRules[*].sourceAddressPrefix\",\"exists\":true}]},\"then\":{\"effect\":\"audit\"}}",
+      "result": "Compliant"
+    },
+    "star-in": {
+      "rule": "{\"if\":{\"allOf\":[{\"field\":\"type\",\"equals\":\"Microsoft.Network/networkSecurityGroups\"},{\"field\":\"name\",\"equals\":\"nsg-bylaw-conf\"},{\"field\":\"Microsoft.Network/networkSecurityGroups/securityRules[*].destinationPortRange\",\"in\":[\"22\",\"443\"]}]},\"then\":{\"effect\":\"audit\"}}",
+      "result": "NonCompliant"
+    },
+    "star-nested": {
+      "rule": "{\"if\":{\"allOf\":[{\"field\":\"type\",\"equals\":\"Microsoft.Network/networkSecurityGroups\"},{\"field\":\"name\",\"equals\":\"nsg-bylaw-conf\"},{\"field\":\"Microsoft.Network/networkSecurityGroups/securityRules[*].sourceAddressPrefixes[*]\",\"like\":\"1*\"}]},\"then\":{\"effect\":\"audit\"}}",
+      "result": "NonCompliant"
+    },
+    "count-all": {
+      "rule": "{\"if\":{\"allOf\":[{\"field\":\"type\",\"equals\":\"Microsoft.Network/networkSecurityGroups\"},{\"field\":\"name\",\"equals\":\"nsg-bylaw-conf\"},{\"count\":{\"field\":\"Microsoft.Network/networkSecurityGroups/securityRules[*]\"},\"equals\":2}]},\"then\":{\"effect\":\"audit\"}}",
+      "result": "NonCompliant"
+    },
+    "count-where": {
+      "rule": "{\"if\":{\"allOf\":[{\"field\":\"type\",\"equals\":\"Microsoft.Network/networkSecurityGroups\"},{\"field\":\"name\",\"equals\":\"nsg-bylaw-conf\"},{\"count\":{\"field\":\"Microsoft.Network/networkSecurityGroups/securityRules[*]\",\"where\":{\"field\":\"Microsoft.Network/networkSecurityGroups/securityRules[*].sourceAddressPrefix\",\"equals\":\"Internet\"}},\"equals\":1}]},\"then\":{\"effect\":\"audit\"}}",
+      "result": "NonCompliant"
+    },
+    "count-where-nested": {
+      "rule": "{\"if\":{\"allOf\":[{\"field\":\"type\",\"equals\":\"Microsoft.Network/networkSecurityGroups\"},{\"field\":\"name\",\"equals\":\"nsg-bylaw-conf\"},{\"count\":{\"field\":\"Microsoft.Network/networkSecurityGroups/securityRules[*]\",\"where\":{\"field\":\"Microsoft.Network/networkSecurityGroups/securityRules[*].sourceAddressPrefixes[*]\",\"like\":\"192.*\"}},\"equals\":0}]},\"then\":{\"effect\":\"audit\"}}",
+      "result": "Compliant"
+    },
+    "count-nested": {
+      "rule": "{\"if\":{\"allOf\":[{\"field\":\"type\",\"equals\":\"Microsoft.Network/networkSecurityGroups\"},{\"field\":\"name\",\"equals\":\"nsg-bylaw-conf\"},{\"count\":{\"field\":\"Microsoft.Network/networkSecurityGroups/securityRules[*]\",\"where\":{\"count\":{\"field\":\"Microsoft.Network/networkSecurityGroups/securityRules[*].sourceAddressPrefixes[*]\",\"where\":{\"field\":\"Microsoft.Network/networkSecurityGroups/securityRules[*].sourceAddressPrefixes[*]\",\"like\":\"192.*\"}},\"greater\":0}},\"equals\":1}]},\"then\":{\"effect\":\"audit\"}}",
+      "result": "NonCompliant"
+    },
+    "count-current": {
+      "rule": "{\"if\":{\"allOf\":[{\"field\":\"type\",\"equals\":\"Microsoft.Network/networkSecurityGroups\"},{\"field\":\"name\",\"equals\":\"nsg-bylaw-conf\"},{\"count\":{\"field\":\"Microsoft.Network/networkSecurityGroups/securityRules[*]\",\"where\":{\"value\":\"[current('Microsoft.Network/networkSecurityGroups/securityRules[*]').properties.priority]\",\"greater\":105}},\"equals\":1}]},\"then\":{\"effect\":\"audit\"}}",
+      "result": "Rejected",
+      "error": "[InvalidPolicyParameters] : A function or parameter in policy 'bylaw-conf-034' could not be validated. If using template functions, try following the tips in: https://aka.ms/policy-avoiding-template-failures. The inner exception 'Found a 'current' function call referring to the 'field count' expression: 'Microsoft.Network/networkSecurityGroups/securityRules[*]' with unexpected properties. 'current' functions with property accessors are only supported when referring to 'value count' expressions.'."
+    },
+    "count-field-function": {
+      "rule": "{\"if\":{\"allOf\":[{\"field\":\"type\",\"equals\":\"Microsoft.Network/networkSecurityGroups\"},{\"field\":\"name\",\"equals\":\"nsg-bylaw-conf\"},{\"count\":{\"field\":\"Microsoft.Network/networkSecurityGroups/securityRules[*]\",\"where\":{\"value\":\"[field('Microsoft.Network/networkSecurityGroups/securityRules[*].priority')]\",\"greater\":105}},\"equals\":1}]},\"then\":{\"effect\":\"audit\"}}",
+      "result": "Error"
+    },
+    "count-value": {
+      "rule": "{\"if\":{\"allOf\":[{\"field\":\"type\",\"equals\":\"Microsoft.Network/networkSecurityGroups\"},{\"field\":\"name\",\"equals\":\"nsg-bylaw-conf\"},{\"count\":{\"value\":[\"Internet\",\"*\"],\"name\":\"source\",\"where\":{\"count\":{\"field\":\"Microsoft.Network/networkSecurityGroups/securityRules[*]\",\"where\":{\"field\":\"Microsoft.Network/networkSecurityGroups/securityRules[*].sourceAddressPrefix\",\"equals\":\"[current('source')]\"}},\"greater\":0}},\"equals\":1}]},\"then\":{\"effect\":\"audit\"}}",
+      "result": "NonCompliant"
+    },
+    "expr-length-star": {
+      "rule": "{\"if\":{\"allOf\":[{\"field\":\"type\",\"equals\":\"Microsoft.Network/networkSecurityGroups\"},{\"field\":\"name\",\"equals\":\"nsg-bylaw-conf\"},{\"value\":\"[length(field('Microsoft.Network/networkSecurityGroups/securityRules[*]'))]\",\"equals\":2}]},\"then\":{\"effect\":\"audit\"}}",
+      "result": "NonCompliant"
+    },
+    "empty-star-equals": {
+      "rule": "{\"if\":{\"allOf\":[{\"field\":\"type\",\"equals\":\"Microsoft.Network/networkSecurityGroups\"},{\"field\":\"name\",\"equals\":\"nsg-bylaw-conf-empty\"},{\"field\":\"Microsoft.Network/networkSecurityGroups/securityRules[*].access\",\"equals\":\"Allow\"}]},\"then\":{\"effect\":\"audit\"}}",
+      "result": "NonCompliant"
+    },
+    "empty-star-notequals": {
+      "rule": "{\"if\":{\"allOf\":[{\"field\":\"type\",\"equals\":\"Microsoft.Network/networkSecurityGroups\"},{\"field\":\"name\",\"equals\":\"nsg-bylaw-conf-empty\"},{\"field\":\"Microsoft.Network/networkSecurityGroups/securityRules[*].access\",\"notEquals\":\"Allow\"}]},\"then\":{\"effect\":\"audit\"}}",
+      "result": "NonCompliant"
+    },
+    "empty-count": {
+      "rule": "{\"if\":{\"allOf\":[{\"field\":\"type\",\"equals\":\"Microsoft.Network/networkSecurityGroups\"},{\"field\":\"name\",\"equals\":\"nsg-bylaw-conf-empty\"},{\"count\":{\"field\":\"Microsoft.Network/networkSecurityGroups/securityRules[*]\"},\"equals\":0}]},\"then\":{\"effect\":\"audit\"}}",
+      "result": "NonCompliant"
+    },
+    "applies-type-name": {
+      "rule": "{\"if\":{\"allOf\":[{\"field\":\"type\",\"equals\":\"Microsoft.Network/routeTables\"},{\"field\":\"name\",\"equals\":\"other\"}]},\"then\":{\"effect\":\"audit\"}}",
+      "result": "Compliant"
+    },
+    "applies-type-name-other": {
+      "rule": "{\"if\":{\"allOf\":[{\"field\":\"type\",\"equals\":\"Microsoft.Network/routeTables\"},{\"field\":\"name\",\"equals\":\"other\"},{\"field\":\"tags['Env']\",\"equals\":\"Prod\"}]},\"then\":{\"effect\":\"audit\"}}",
+      "result": "NotApplicable"
+    },
+    "applies-name": {
+      "rule": "{\"if\":{\"field\":\"name\",\"equals\":\"other\"},\"then\":{\"effect\":\"audit\"}}",
+      "result": "Compliant"
+    },
+    "applies-other": {
+      "rule": "{\"if\":{\"field\":\"tags['Env']\",\"equals\":\"Dev\"},\"then\":{\"effect\":\"audit\"}}",
+      "result": "Compliant"
+    },
+    "applies-not-type": {
+      "rule": "{\"if\":{\"allOf\":[{\"not\":{\"field\":\"type\",\"equals\":\"Microsoft.Network/networkSecurityGroups\"}},{\"field\":\"name\",\"equals\":\"rt-bylaw-conf\"}]},\"then\":{\"effect\":\"audit\"}}",
+      "result": "NonCompliant"
+    },
+    "applies-anyof": {
+      "rule": "{\"if\":{\"anyOf\":[{\"field\":\"type\",\"equals\":\"Microsoft.Network/networkSecurityGroups\"},{\"field\":\"tags['Env']\",\"equals\":\"Prod\"}]},\"then\":{\"effect\":\"audit\"}}",
+      "result": "NonCompliant"
+    },
+    "exists-any": {
+      "rule": "{\"if\":{\"allOf\":[{\"field\":\"type\",\"equals\":\"Microsoft.Network/routeTables\"},{\"field\":\"name\",\"equals\":\"rt-bylaw-conf\"}]},\"then\":{\"effect\":\"auditIfNotExists\",\"details\":{\"type\":\"Microsoft.Network/routeTables/routes\"}}}",
+      "result": "Compliant"
+    },
+    "exists-name": {
+      "rule": "{\"if\":{\"allOf\":[{\"field\":\"type\",\"equals\":\"Microsoft.Network/routeTables\"},{\"field\":\"name\",\"equals\":\"rt-bylaw-conf\"}]},\"then\":{\"effect\":\"auditIfNotExists\",\"details\":{\"type\":\"Microsoft.Network/routeTables/routes\",\"name\":\"bylaw-route\"}}}",
+      "result": "Compliant"
+    },
+    "exists-name-other": {
+      "rule": "{\"if\":{\"allOf\":[{\"field\":\"type\",\"equals\":\"Microsoft.Network/routeTables\"},{\"field\":\"name\",\"equals\":\"rt-bylaw-conf\"}]},\"then\":{\"effect\":\"auditIfNotExists\",\"details\":{\"type\":\"Microsoft.Network/routeTables/routes\",\"name\":\"other\"}}}",
+      "result": "NonCompliant"
+    },
+    "exists-condition": {
+      "rule": "{\"if\":{\"allOf\":[{\"field\":\"type\",\"equals\":\"Microsoft.Network/routeTables\"},{\"field\":\"name\",\"equals\":\"rt-bylaw-conf\"}]},\"then\":{\"effect\":\"auditIfNotExists\",\"details\":{\"type\":\"Microsoft.Network/routeTables/routes\",\"existenceCondition\":{\"field\":\"Microsoft.Network/routeTables/routes/nextHopType\",\"equals\":\"VnetLocal\"}}}}",
+      "result": "Compliant"
+    },
+    "exists-condition-false": {
+      "rule": "{\"if\":{\"allOf\":[{\"field\":\"type\",\"equals\":\"Microsoft.Network/routeTables\"},{\"field\":\"name\",\"equals\":\"rt-bylaw-conf\"}]},\"then\":{\"effect\":\"auditIfNotExists\",\"details\":{\"type\":\"Microsoft.Network/routeTables/routes\",\"existenceCondition\":{\"field\":\"Microsoft.Network/routeTables/routes/nextHopType\",\"equals\":\"VirtualAppliance\"}}}}",
+      "result": "NonCompliant"
+    },
+    "exists-field-function": {
+      "rule": "{\"if\":{\"allOf\":[{\"field\":\"type\",\"equals\":\"Microsoft.Network/routeTables\"},{\"field\":\"name\",\"equals\":\"rt-bylaw-conf\"}]},\"then\":{\"effect\":\"auditIfNotExists\",\"details\":{\"type\":\"Microsoft.Network/routeTables/routes\",\"existenceCondition\":{\"field\":\"Microsoft.Network/routeTables/routes/nextHopType\",\"equals\":\"[if(equals(field('name'), 'rt-bylaw-conf'), 'VnetLocal', 'x')]\"}}}}",
+      "result": "Compliant"
+    },
+    "exists-sibling": {
+      "rule": "{\"if\":{\"allOf\":[{\"field\":\"type\",\"equals\":\"Microsoft.Network/routeTables\"},{\"field\":\"name\",\"equals\":\"rt-bylaw-conf\"}]},\"then\":{\"effect\":\"auditIfNotExists\",\"details\":{\"type\":\"Microsoft.Network/networkSecurityGroups\",\"existenceCondition\":{\"field\":\"name\",\"equals\":\"nsg-bylaw-conf\"}}}}",
+      "result": "Compliant"
+    },
+    "exists-sibling-name": {
+      "rule": "{\"if\":{\"allOf\":[{\"field\":\"type\",\"equals\":\"Microsoft.Network/routeTables\"},{\"field\":\"name\",\"equals\":\"rt-bylaw-conf\"}]},\"then\":{\"effect\":\"auditIfNotExists\",\"details\":{\"type\":\"Microsoft.Network/networkSecurityGroups\",\"name\":\"nsg-bylaw-conf-empty\"}}}",
+      "result": "Compliant"
+    },
+    "exists-none": {
+      "rule": "{\"if\":{\"allOf\":[{\"field\":\"type\",\"equals\":\"Microsoft.Network/networkSecurityGroups\"},{\"field\":\"name\",\"equals\":\"nsg-bylaw-conf-empty\"}]},\"then\":{\"effect\":\"auditIfNotExists\",\"details\":{\"type\":\"Microsoft.Network/networkSecurityGroups/securityRules\"}}}",
+      "result": "NonCompliant"
+    }
+  }
+}

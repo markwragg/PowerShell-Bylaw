@@ -277,13 +277,18 @@ function Read-BylawEvaluatorField {
 
 function Get-BylawEvaluatorCurrent {
     # current(): the element of the innermost count, or of the count named, by its name or by the
-    # [*] field it counts.
-    param([AllowNull()] [string] $Name, [Parameter(Mandatory)] [hashtable] $Context, [Parameter(Mandatory)] [string] $Expression)
+    # [*] field it counts. With -Accessed, for current() followed by a property or index, which Azure
+    # allows only for a value count: it refuses the definition for a field count (measured
+    # 2026-12-08, build/verify-conformance).
+    param([AllowNull()] [string] $Name, [Parameter(Mandatory)] [hashtable] $Context, [Parameter(Mandatory)] [string] $Expression, [switch] $Accessed)
 
     for ($index = $Context.Scopes.Count - 1; $index -ge 0; $index--) {
         $scope = $Context.Scopes[$index]
         $scopeName = if ($scope.Kind -eq 'Value') { $scope.Name } else { $scope.Alias }
         if (-not $Name -or [string]::Equals($scopeName, $Name, [System.StringComparison]::OrdinalIgnoreCase)) {
+            if ($Accessed -and $scope.Kind -ne 'Value') {
+                throw [System.NotSupportedException]::new("$Expression reads a property of current() in a field count, which Azure allows only in a value count, so it refuses the definition. Use a field condition on '$($scope.Alias).<property>' instead.")
+            }
             return , $scope.Value
         }
     }

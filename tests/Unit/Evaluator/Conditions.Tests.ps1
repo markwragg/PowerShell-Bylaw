@@ -236,6 +236,10 @@ Describe 'A value condition' {
         Get-TestState -Json $Json -Parameters @{ effect = 'Audit'; list = @('a', 'b', 'c'); one = @('westeurope') } | Should -Be $Expected
     }
 
+    It 'reads a tag of a resource group without tags as an empty string, as measured in Azure' {
+        Get-TestState -Json '{ "value": "[resourceGroup().tags[''owner'']]", "equals": "" }' -ResourceGroup @{ name = 'rg'; location = 'westeurope' } | Should -Be 'True'
+    }
+
     It 'reads resourceGroup() when it is given, and is Unknown, naming the parameter, when it isn''t' {
         $json = '{ "value": "[resourceGroup().tags[''env'']]", "equals": "prod" }'
         Get-TestState -Json $json -ResourceGroup @{ name = 'rg'; location = 'westeurope'; tags = @{ env = 'prod' } } | Should -Be 'True'
@@ -277,8 +281,10 @@ Describe 'A count' {
         @{ Because = 'none, of a missing array'; Json = '{ "count": { "field": "Microsoft.Storage/storageAccounts/missingList[*]" }, "equals": 0 }'; Expected = 'True' }
         @{ Because = 'none, of an empty array'; Json = '{ "count": { "field": "Microsoft.Storage/storageAccounts/emptyList[*]" }, "less": 1 }'; Expected = 'True' }
         @{ Because = 'Unknown, of an alias it has no path for'; Json = '{ "count": { "field": "Microsoft.Storage/storageAccounts/misspelt[*]" }, "equals": 0 }'; Expected = 'Unknown' }
-        @{ Because = 'the element by current() and its field'; Json = '{ "count": { "field": "Microsoft.Storage/storageAccounts/networkAcls.ipRules[*]", "where": { "value": "[current(''Microsoft.Storage/storageAccounts/networkAcls.ipRules[*]'').value]", "equals": "5.6.7.8" } }, "equals": 1 }'; Expected = 'True' }
-        @{ Because = 'a field() in its where, of the element'; Json = '{ "count": { "field": "Microsoft.Storage/storageAccounts/networkAcls.ipRules[*]", "where": { "value": "[field(''Microsoft.Storage/storageAccounts/networkAcls.ipRules[*].action'')]", "equals": "Allow" } }, "equals": 2 }'; Expected = 'True' }
+        @{ Because = 'the element by current()'; Json = '{ "count": { "field": "Microsoft.Storage/storageAccounts/networkAcls.ipRules[*]", "where": { "value": "[current(''Microsoft.Storage/storageAccounts/networkAcls.ipRules[*]'')]", "exists": true } }, "equals": 2 }'; Expected = 'True' }
+        @{ Because = 'Unknown, for a property of current() in a field count, which Azure refuses'; Json = '{ "count": { "field": "Microsoft.Storage/storageAccounts/networkAcls.ipRules[*]", "where": { "value": "[current(''Microsoft.Storage/storageAccounts/networkAcls.ipRules[*]'').value]", "equals": "5.6.7.8" } }, "equals": 1 }'; Expected = 'Unknown' }
+        @{ Because = 'a property of current() in a value count'; Json = '{ "count": { "value": [ { "v": "a" }, { "v": "b" } ], "name": "item", "where": { "value": "[current(''item'').v]", "equals": "b" } }, "equals": 1 }'; Expected = 'True' }
+        @{ Because = 'Unknown, for field() of the counted array in its where, which Azure reports as an error'; Json = '{ "count": { "field": "Microsoft.Storage/storageAccounts/networkAcls.ipRules[*]", "where": { "value": "[field(''Microsoft.Storage/storageAccounts/networkAcls.ipRules[*].action'')]", "equals": "Allow" } }, "equals": 2 }'; Expected = 'Unknown' }
         @{ Because = 'a value''s list, by name'; Json = '{ "count": { "value": "[parameters(''list'')]", "name": "item", "where": { "value": "[current(''item'')]", "in": [ "a", "c" ] } }, "equals": 2 }'; Expected = 'True' }
         @{ Because = 'a literal list, by current()'; Json = '{ "count": { "value": [ "westeurope", "northeurope" ], "where": { "field": "location", "equals": "[current()]" } }, "greater": 0 }'; Expected = 'True' }
         @{ Because = 'nested, with each where reading its own element'; Json = '{ "count": { "value": [ "Allow", "Deny" ], "name": "action", "where": { "count": { "field": "Microsoft.Storage/storageAccounts/networkAcls.ipRules[*]", "where": { "field": "Microsoft.Storage/storageAccounts/networkAcls.ipRules[*].action", "equals": "[current(''action'')]" } }, "greater": 0 } }, "equals": 1 }'; Expected = 'True' }

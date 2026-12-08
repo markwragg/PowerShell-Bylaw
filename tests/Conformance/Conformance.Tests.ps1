@@ -17,10 +17,12 @@ BeforeDiscovery {
         elseif ($entry.rule -ne (Get-BylawConformanceRule -Case $case)) {
             'its rule changed after Azure recorded it: record it again.'
         }
-        elseif ($entry.result -notin 'Compliant', 'NonCompliant', 'NotApplicable') {
+        elseif ($entry.result -notin 'Compliant', 'NonCompliant', 'NotApplicable', 'Rejected', 'Error') {
             "Azure recorded it as $($entry.result)."
         }
-        @{ Case = $case; Expected = $(if ($entry) { $entry.result }); Skip = $skip }
+        # A definition Azure refuses, or whose evaluation fails, has no answer, so the evaluator can't give one either.
+        $expected = if (-not $entry) { $null } elseif ($entry.result -in 'Rejected', 'Error') { 'Inconclusive' } else { $entry.result }
+        @{ Case = $case; Expected = $expected; Skip = $skip }
     }
 
     # Measured earlier for ADR-0004 and ADR-0025, on a route table made as that script describes. Its
@@ -70,7 +72,7 @@ Describe 'Test-BylawCompliance against Azure' {
             return
         }
         $result = Invoke-ConformanceCase -Case $Case -World $script:World
-        if ($result.Result -eq 'Inconclusive' -and $Case.Inconclusive) {
+        if ($result.Result -eq 'Inconclusive' -and $Case.Inconclusive -and $Expected -ne 'Inconclusive') {
             Set-ItResult -Skipped -Because "the evaluator can't tell, and Azure says $Expected. $($Case.Inconclusive)"
             return
         }
