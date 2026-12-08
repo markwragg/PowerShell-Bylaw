@@ -12,6 +12,10 @@ function Initiative {
         the build are checked against the compiled policies once every file has compiled
         (ADR-0034).
 
+        Running a .bylaw.ps1 file directly builds it and returns its JSON, as for Policy
+        (ADR-0062). Only that file is built, so a member by name from another file isn't checked
+        until Build-Bylaw builds the project.
+
     .PARAMETER Name
         The definition name. It is the initiative's identity and output file name, so renaming it
         creates a new initiative. The same rule as for Policy names applies (ADR-0010), and names
@@ -37,6 +41,13 @@ function Initiative {
     )
 
     $location = [BylawSourceLocation]::FromInvocation($MyInvocation, 'Initiative')
+
+    # Run from a .bylaw.ps1 file outside a build: build the file and return its JSON (ADR-0062).
+    $run = Get-BylawDirectRun
+    if ($null -ne $run) {
+        Invoke-BylawDirectRun -Run $run -Location $location
+        return
+    }
 
     $outer = Get-BylawCurrentFrame
     if ($null -ne $outer) {

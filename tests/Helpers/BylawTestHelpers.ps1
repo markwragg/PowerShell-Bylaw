@@ -1,15 +1,16 @@
 # Shared helpers for Bylaw tests. Dot-source from BeforeAll.
 
 function Invoke-BylawTestScript {
-    # Writes a .bylaw.ps1 file to TestDrive, runs it as an author would (from outside the module),
-    # and returns the policies and diagnostics collected by the front-end.
+    # Writes a .bylaw.ps1 file to TestDrive, runs it as a compile runspace does (from outside the
+    # module, marked as compiling, so it doesn't build itself as a direct run would, ADR-0062), and
+    # returns the policies and diagnostics collected by the front-end.
     param(
         [Parameter(Mandatory)] [string] $Script,
         [string] $FileName = 'test.bylaw.ps1'
     )
     $path = Join-Path $TestDrive $FileName
     Set-Content -Path $path -Value $Script -Encoding utf8NoBOM
-    InModuleScope Bylaw { Reset-BylawFrontEnd }
+    InModuleScope Bylaw { Reset-BylawFrontEnd -Compiling }
     $thrown = $null
     try {
         $null = & $path

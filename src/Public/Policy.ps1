@@ -14,6 +14,14 @@ function Policy {
         Errors inside the block are recorded as diagnostics with file, line and keyword, and are
         reported together by Build-Bylaw.
 
+        Running a .bylaw.ps1 file directly, such as ./storage.bylaw.ps1 or F5 in an editor, builds
+        it (ADR-0062). The file's first Policy or Initiative builds the whole file as Build-Bylaw
+        would, with the nearest bylaw.json, and returns one JSON string per policy and initiative,
+        writing nothing. Errors throw the build's error. The checks that need the rest of the
+        project are left out, as with Test-Bylaw -Partial. A build passes a file no arguments, so a
+        run given any fails with BYL5014. A Policy at the prompt or in a Pester test collects as
+        before.
+
     .PARAMETER Name
         The definition name. It is the definition's identity and output file name, so renaming it
         creates a new definition. 1 to 64 characters, without < > * % & : \ ? . + / " | or control
@@ -32,6 +40,12 @@ function Policy {
             }
             Effect Deny
         }
+
+    .EXAMPLE
+        ./policies/storage-deny-public-network-access.bylaw.ps1
+
+        Builds the file and returns the JSON of each policy and initiative in it, without writing
+        any files.
     #>
     [CmdletBinding()]
     param(
@@ -43,6 +57,13 @@ function Policy {
     )
 
     $location = [BylawSourceLocation]::FromInvocation($MyInvocation, 'Policy')
+
+    # Run from a .bylaw.ps1 file outside a build: build the file and return its JSON (ADR-0062).
+    $run = Get-BylawDirectRun
+    if ($null -ne $run) {
+        Invoke-BylawDirectRun -Run $run -Location $location
+        return
+    }
 
     $outer = Get-BylawCurrentFrame
     if ($null -ne $outer) {

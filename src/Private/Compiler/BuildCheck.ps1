@@ -193,3 +193,30 @@ function Invoke-BylawBuildCheck {
         Reported      = @($diagnostics | Where-Object { -not $suppressedSet.Contains($_) })
     }
 }
+
+function Write-BylawBuildReport {
+    # Step 4, for a build that reports to the console: Build-Bylaw, and a direct run of a file
+    # (ADR-0062). Shows the warnings and Information that remain as blocks, then the errors, and
+    # returns Errors, Warnings and Information. With -WarningsAsErrors, each warning is shown once,
+    # as an error, and is among the errors (ADR-0054). The caller throws when there are errors.
+    param(
+        [Parameter(Mandatory)] [AllowEmptyCollection()] [object[]] $Reported,
+        [bool] $WarningsAsErrors
+    )
+
+    $warnings = @($Reported | Where-Object Severity -EQ ([BylawSeverity]::Warning))
+    $errors = @($Reported | Where-Object Severity -EQ ([BylawSeverity]::Error))
+    if ($WarningsAsErrors -and $warnings.Count -gt 0) {
+        $errors = @($errors) + @($warnings | ForEach-Object { [BylawDiagnostic]::new([BylawSeverity]::Error, $_.Code, "$($_.Message) This is a warning, which fails the build with -WarningsAsErrors.", $_.Location) })
+    }
+    else {
+        Write-BylawDiagnosticBlock -Diagnostics $warnings
+    }
+    # Hidden unless asked for, with -InformationAction Continue (ADR-0053).
+    $information = @($Reported | Where-Object Severity -EQ ([BylawSeverity]::Information))
+    Write-BylawDiagnosticBlock -Diagnostics $information
+    if ($errors.Count -gt 0) {
+        Write-BylawDiagnosticBlock -Diagnostics $errors
+    }
+    [pscustomobject]@{ Errors = $errors; Warnings = $warnings; Information = $information }
+}

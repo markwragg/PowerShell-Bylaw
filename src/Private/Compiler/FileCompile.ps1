@@ -30,7 +30,7 @@ if (-not $module) {
         }
     }
 }
-& $module { param($Root) Reset-BylawFrontEnd -ProjectRoot $Root } $ProjectRoot
+& $module { param($Root) Reset-BylawFrontEnd -ProjectRoot $Root -Compiling } $ProjectRoot
 $thrown = $null
 try {
     if ($ProjectRoot) {
