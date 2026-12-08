@@ -5129,6 +5129,12 @@
    * BYL3152: <code>and()</code>, <code>or()</code> or <code>not()</code> at the top of a value condition (<code>logical-functions-in-value-conditions</code>). <code>if()</code> isn't reported: it is how an expression avoids a failed evaluation, which BYL3140 suggests, and it is the 9 uses in ALZ.
    * BYL3153: <code>length()</code> of an array alias, as a value condition or as what a count of the same array is compared with (<code>length-function-on-array-alias</code>, <code>count-less-than-array-length</code>).
    * Left out, as not worth reporting even as <code>Information</code>: numeric <code>equals</code> (<code>numeric-field-or-value-in-equality-operator</code>, <code>numeric-parameter-in-equality-operator</code>), since comparing numbers as text is almost always what's meant; and <code>tryGet()</code> as a subject with an operator that treats null as an empty string (<code>tryget-use-with-null-coercing-operator</code>), since that is the usual way to read a caller's claims (ADR-0044).</p>
+<ol>
+<li><strong>Alias data types</strong>, added on 2026-12-08 (#78). These are warnings, since the definitions are accepted but probably wrong. They use the type the alias snapshot keeps for each alias that Azure gives a type for, 1,375 of about 79,000, so an alias without one isn't checked:</li>
+<li>BYL3175: an ordering operator on a field that is a Boolean, an Array or an Object (<code>ordering-operator-on-incompatible-field-type</code>). The linter also reports text. Bylaw doesn't, because Azure orders text ordinally (measured for ADR-0004), and the ALZ Library's TLS version policies, 8 of them, compare a String alias with <code>less</code> on purpose.</li>
+<li>BYL3176: <code>equals</code>, <code>in</code>, <code>like</code>, <code>match</code> or <code>matchInsensitively</code>, or their negations, on a field that is an Array or an Object, which compares the whole value (<code>array-compared-as-scalar</code>, <code>object-compared-as-scalar</code>). <code>contains</code> is left out, since it also looks in a list. The type of an alias that ends in <code>[*]</code> is its elements', so an element is checked inside <code>Each</code>.</li>
+</ol>
+<p>Neither is in the ALZ Library or the examples.</p>
 <p>Follow-ups, each its own issue:</p>
 <ul>
 <li>
