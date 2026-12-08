@@ -39,6 +39,7 @@ function Test-BylawShouldCompliance {
         [AllowNull()] [object] $ActualValue,
         [AllowNull()] [object] $Policy,
         [AllowNull()] [object] $Parameters,
+        [AllowNull()] [object] $Related,
         [AllowNull()] [object] $ResourceGroup,
         [AllowNull()] [object] $Subscription,
         [AllowNull()] [object] $AliasCachePath,
@@ -52,6 +53,7 @@ function Test-BylawShouldCompliance {
     }
     $arguments = @{ Policy = $Policy; Resource = $ActualValue; ErrorAction = 'Stop' }
     if ($null -ne $Parameters) { $arguments.Parameters = $Parameters }
+    if ($null -ne $Related) { $arguments.Related = [object[]] @($Related) }
     if ($null -ne $ResourceGroup) { $arguments.ResourceGroup = $ResourceGroup }
     if ($null -ne $Subscription) { $arguments.Subscription = $Subscription }
     if ($AliasCachePath) { $arguments.AliasCachePath = [string] $AliasCachePath }
@@ -82,20 +84,20 @@ function Test-BylawShouldCompliance {
 
 function Test-BylawShouldBeCompliantWith {
     [Diagnostics.CodeAnalysis.SuppressMessageAttribute('PSReviewUnusedParameter', 'CallerSessionState', Justification = 'Pester passes it to every operator.')]
-    param($ActualValue, $ExpectedValue, $Parameters, $ResourceGroup, $Subscription, $AliasCachePath, [switch] $Negate, [string] $Because, $CallerSessionState)
-    Test-BylawShouldCompliance -Expected Compliant -ActualValue $ActualValue -Policy $ExpectedValue -Parameters $Parameters -ResourceGroup $ResourceGroup -Subscription $Subscription -AliasCachePath $AliasCachePath -Negate:$Negate -Because $Because
+    param($ActualValue, $ExpectedValue, $Parameters, $Related, $ResourceGroup, $Subscription, $AliasCachePath, [switch] $Negate, [string] $Because, $CallerSessionState)
+    Test-BylawShouldCompliance -Expected Compliant -ActualValue $ActualValue -Policy $ExpectedValue -Parameters $Parameters -Related $Related -ResourceGroup $ResourceGroup -Subscription $Subscription -AliasCachePath $AliasCachePath -Negate:$Negate -Because $Because
 }
 
 function Test-BylawShouldViolatePolicy {
     [Diagnostics.CodeAnalysis.SuppressMessageAttribute('PSReviewUnusedParameter', 'CallerSessionState', Justification = 'Pester passes it to every operator.')]
-    param($ActualValue, $ExpectedValue, $Parameters, $ResourceGroup, $Subscription, $AliasCachePath, [switch] $Negate, [string] $Because, $CallerSessionState)
-    Test-BylawShouldCompliance -Expected NonCompliant -ActualValue $ActualValue -Policy $ExpectedValue -Parameters $Parameters -ResourceGroup $ResourceGroup -Subscription $Subscription -AliasCachePath $AliasCachePath -Negate:$Negate -Because $Because
+    param($ActualValue, $ExpectedValue, $Parameters, $Related, $ResourceGroup, $Subscription, $AliasCachePath, [switch] $Negate, [string] $Because, $CallerSessionState)
+    Test-BylawShouldCompliance -Expected NonCompliant -ActualValue $ActualValue -Policy $ExpectedValue -Parameters $Parameters -Related $Related -ResourceGroup $ResourceGroup -Subscription $Subscription -AliasCachePath $AliasCachePath -Negate:$Negate -Because $Because
 }
 
 function Test-BylawShouldNotApplyTo {
     [Diagnostics.CodeAnalysis.SuppressMessageAttribute('PSReviewUnusedParameter', 'CallerSessionState', Justification = 'Pester passes it to every operator.')]
-    param($ActualValue, $ExpectedValue, $Parameters, $ResourceGroup, $Subscription, $AliasCachePath, [switch] $Negate, [string] $Because, $CallerSessionState)
-    Test-BylawShouldCompliance -Expected NotApplicable -ActualValue $ActualValue -Policy $ExpectedValue -Parameters $Parameters -ResourceGroup $ResourceGroup -Subscription $Subscription -AliasCachePath $AliasCachePath -Negate:$Negate -Because $Because
+    param($ActualValue, $ExpectedValue, $Parameters, $Related, $ResourceGroup, $Subscription, $AliasCachePath, [switch] $Negate, [string] $Because, $CallerSessionState)
+    Test-BylawShouldCompliance -Expected NotApplicable -ActualValue $ActualValue -Policy $ExpectedValue -Parameters $Parameters -Related $Related -ResourceGroup $ResourceGroup -Subscription $Subscription -AliasCachePath $AliasCachePath -Negate:$Negate -Because $Because
 }
 
 function Register-BylawShouldOperator {

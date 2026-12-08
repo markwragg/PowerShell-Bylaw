@@ -32,7 +32,7 @@ function Test-BylawCompliance {
         - an alias with no known path;
         - values Azure would compare with an error;
         - a parameter with no value;
-        - the related resources an AuditIfNotExists or DeployIfNotExists policy reads.
+        - related resources it can't evaluate the existence condition on.
         Reason names what couldn't be evaluated. It never guesses.
 
         In a Pester test, Should -BeCompliantWith, Should -ViolatePolicy and Should -NotApplyTo do
@@ -45,12 +45,24 @@ function Test-BylawCompliance {
         file, or a hashtable. One policy. Use Where-Object to pick one from a build's results.
 
     .PARAMETER Resource
-        The example resource: a hashtable, an object such as ConvertFrom-Json gives, or JSON text.
-        Resources can be piped.
+        The example resource: a hashtable, an object such as ConvertFrom-Json gives, JSON text, or an
+        object from Get-AzResource -ExpandProperties, whose names are ARM's. Without -ExpandProperties
+        it has no properties, and a warning says so. Objects with names of their own, such as
+        Get-AzStorageAccount's, aren't in ARM's shape, so they are refused: get the same resource with
+        Get-AzResource -ResourceId $account.Id -ExpandProperties. Resources can be piped.
 
     .PARAMETER Parameters
         The values an assignment would give the policy's parameters. A parameter not given takes
         its default value.
+
+    .PARAMETER Related
+        For AuditIfNotExists and DeployIfNotExists: the resources that exist beside the example
+        resource, in the same shape, such as its diagnostic settings or extensions. The evaluator
+        picks those Azure would look at: of then.details.type, under the resource for a child type,
+        and otherwise in its resource group or subscription, which it checks when both have an id,
+        and with then.details.name. The resource complies when one of them satisfies the existence
+        condition, or, without one, when one exists. Give -Related @() for a resource with none.
+        Without -Related, the result for an IfNotExists policy that applies is Inconclusive.
 
     .PARAMETER ResourceGroup
         The resource group, for resourceGroup(): a hashtable such as
@@ -96,6 +108,9 @@ function Test-BylawCompliance {
 
         [System.Collections.IDictionary] $Parameters,
 
+        [AllowEmptyCollection()]
+        [object[]] $Related,
+
         [object] $ResourceGroup,
 
         [object] $Subscription,
@@ -122,26 +137,31 @@ function Test-BylawCompliance {
             Get-BylawBundledAliasSnapshotPath
         }
         $aliasPaths = Read-BylawAliasPathData -SnapshotPath $snapshot
+
+        # $null when -Related isn't given, which isn't the same as none.
+        $relatedResources = $null
+        if ($PSBoundParameters.ContainsKey('Related')) {
+            try {
+                $relatedResources = [object[]] @(foreach ($item in $Related) { , (ConvertTo-BylawEvaluatorResource -InputObject $item -Parameter '-Related') })
+            }
+            catch [System.ArgumentException] {
+                $PSCmdlet.ThrowTerminatingError((New-BylawErrorRecord -Message $_.Exception.Message -Id 'BylawComplianceInvalidRelated' -Category InvalidArgument))
+            }
+        }
     }
 
     process {
-        $item = $Resource
-        if ($item -is [string]) {
-            try {
-                $item = ConvertFrom-Json -InputObject $item -AsHashtable -Depth 100
-            }
-            catch {
-                $PSCmdlet.WriteError((New-BylawErrorRecord -Message "-Resource isn't valid JSON: $($_.Exception.Message)" -Id 'BylawComplianceInvalidResource' -Category InvalidArgument))
-                return
-            }
+        try {
+            $converted = ConvertTo-BylawEvaluatorResource -InputObject $Resource
         }
-        $converted = ConvertTo-BylawEvaluatorValue -InputObject $item
-        if ($converted -isnot [System.Collections.IDictionary]) {
-            $PSCmdlet.WriteError((New-BylawErrorRecord -Message '-Resource must be a resource: a hashtable or object with type, name and properties, or its JSON.' -Id 'BylawComplianceInvalidResource' -Category InvalidArgument))
+        catch [System.ArgumentException] {
+            $PSCmdlet.WriteError((New-BylawErrorRecord -Message $_.Exception.Message -Id 'BylawComplianceInvalidResource' -Category InvalidArgument))
             return
         }
 
-        $evaluation = Invoke-BylawEvaluatorPolicy -Definition $definition -Resource $converted -Parameters $values -AliasPaths $aliasPaths -ResourceGroup $ResourceGroup -Subscription $Subscription
+        # $null when -Related isn't given, which isn't the same as none.
+
+        $evaluation = Invoke-BylawEvaluatorPolicy -Definition $definition -Resource $converted -Parameters $values -AliasPaths $aliasPaths -ResourceGroup $ResourceGroup -Subscription $Subscription -Related $relatedResources
         $trace = foreach ($entry in $evaluation.Trace) {
             $traceEntry = [pscustomobject]@{
                 PSTypeName = 'Bylaw.ComplianceTrace'

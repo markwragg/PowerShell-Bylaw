@@ -239,7 +239,10 @@ function Invoke-BylawEvaluatorExpressionNode {
         }
         'field' {
             & $need 1
-            $read = Read-BylawEvaluatorField -Field ([string] (& $argument 0)) -Context $Context
+            # In an existence condition, field() reads the resource the if matched, while its field
+            # conditions read the related resource (ADR-0038).
+            $fieldContext = if ($Context.ContainsKey('FieldContext') -and $Context.FieldContext) { $Context.FieldContext } else { $Context }
+            $read = Read-BylawEvaluatorField -Field ([string] (& $argument 0)) -Context $fieldContext
             if ($read.Kind -eq 'Unknown') {
                 throw [System.NotSupportedException]::new($read.Reason)
             }

@@ -147,6 +147,10 @@ function Invoke-Analyze {
                 Invoke-ScriptAnalyzer -Path $path -Recurse -Settings $settings
             }
         }
+        # The examples' behaviour tests, but not the .bylaw.ps1 files, which are written in Bylaw's keywords.
+        foreach ($file in Get-ChildItem -Path (Join-Path $RepoRoot 'examples') -Recurse -Filter '*.Tests.ps1') {
+            Invoke-ScriptAnalyzer -Path $file.FullName -Settings $settings
+        }
     }
     $pwsh = (Get-Process -Id $PID).Path
     $findings = @(& $pwsh -NoProfile -NonInteractive -Command $analyze -args $repoRoot, $requirements['PSScriptAnalyzer'])
@@ -166,7 +170,8 @@ function Invoke-Analyze {
 function Invoke-Test {
     Import-PinnedModule -Name 'Pester'
     $configuration = New-PesterConfiguration
-    $configuration.Run.Path = if ($TestPath) { $TestPath } else { Join-Path $repoRoot 'tests' }
+    # The tests, and the examples' behaviour tests beside their policies (ADR-0038).
+    $configuration.Run.Path = if ($TestPath) { $TestPath } else { @((Join-Path $repoRoot 'tests'), (Join-Path $repoRoot 'examples')) }
     if ($Tag) {
         $configuration.Filter.Tag = $Tag
     }
