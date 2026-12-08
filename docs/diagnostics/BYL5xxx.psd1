@@ -116,6 +116,17 @@ Effect (Param Effect)
 '@
         }
         @{
+            Code        = 'BYL5014'
+            Severity    = 'Error'
+            Title       = 'Arguments to a file run directly'
+            Explanation = 'Running a .bylaw.ps1 file builds it and returns its JSON (ADR-0062). A build passes a file no arguments, and nothing in Build-Bylaw or bylaw.json can give it any, so JSON built from the arguments couldn''t be reproduced, and JSON built without them wouldn''t be what was asked for. This includes a value entered when PowerShell prompted for a mandatory parameter of the file''s param block.'
+            Fix         = 'Run the file without arguments. For a value that changes per environment, declare a policy Parameter, which each assignment sets.'
+            Example     = @'
+Parameter AllowedLocations -Type Array -Default uksouth, ukwest
+'@
+            Adr         = '0062'
+        }
+        @{
             Code        = 'BYL5020'
             Severity    = 'Error'
             Title       = 'Name used twice in the build'

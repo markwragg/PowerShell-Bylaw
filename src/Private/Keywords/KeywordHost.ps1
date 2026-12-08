@@ -44,11 +44,16 @@ $script:BylawKeywordDefinitions = $null
 
 function Reset-BylawFrontEnd {
     # Clears collected policies, diagnostics and the keyword frame stack. -ProjectRoot is given in
-    # restricted mode: keywords read files only under it (ADR-0047).
+    # restricted mode: keywords read files only under it (ADR-0047). -Compiling marks a compile
+    # runspace, where Policy and Initiative collect for the build; without it, a block run from a
+    # .bylaw.ps1 file builds the file (ADR-0062).
     [Diagnostics.CodeAnalysis.SuppressMessageAttribute('PSUseShouldProcessForStateChangingFunctions', '', Justification = 'Resets in-memory module state only.')]
-    param([string] $ProjectRoot)
+    param([string] $ProjectRoot, [switch] $Compiling)
 
     $script:BylawProjectRoot = $ProjectRoot
+    $script:BylawCompiling = $Compiling.IsPresent
+    # The file run a direct run last built, so its later blocks don't build it again (ADR-0062).
+    $script:BylawDirectRun = $null
     $script:BylawCollectedPolicies = [System.Collections.Generic.List[object]]::new()
     $script:BylawCollectedInitiatives = [System.Collections.Generic.List[object]]::new()
     $script:BylawDiagnostics = [System.Collections.Generic.List[object]]::new()

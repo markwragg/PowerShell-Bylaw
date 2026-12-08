@@ -207,24 +207,13 @@ function Build-Bylaw {
         $reported = $check.Reported
 
         # 6. Report what remains, and stop on any error: nothing is written when any file fails.
-        $warnings = @($reported | Where-Object Severity -EQ ([BylawSeverity]::Warning))
-        $errors = @($reported | Where-Object Severity -EQ ([BylawSeverity]::Error))
-        # -WarningsAsErrors, or warningsAsErrors in bylaw.json: a warning that remains fails the build,
-        # shown once, as an error (ADR-0054).
-        $asErrors = ($WarningsAsErrors -or $settings.WarningsAsErrors) -and $warnings.Count -gt 0
-        if ($asErrors) {
-            $errors = @($errors) + @($warnings | ForEach-Object { [BylawDiagnostic]::new([BylawSeverity]::Error, $_.Code, "$($_.Message) This is a warning, which fails the build with -WarningsAsErrors.", $_.Location) })
-        }
-        else {
-            Write-BylawDiagnosticBlock -Diagnostics $warnings
-        }
-        $warningCount = $warnings.Count
-        # Hidden unless asked for, with -InformationAction Continue (ADR-0053).
-        $information = @($reported | Where-Object Severity -EQ ([BylawSeverity]::Information))
-        Write-BylawDiagnosticBlock -Diagnostics $information
-        if ($errors.Count -gt 0) {
-            Write-BylawDiagnosticBlock -Diagnostics $errors
-            $PSCmdlet.ThrowTerminatingError((New-BylawBuildErrorRecord -Diagnostics $errors))
+        # -WarningsAsErrors, or warningsAsErrors in bylaw.json: a warning that remains fails the
+        # build, shown once, as an error (ADR-0054).
+        $report = Write-BylawBuildReport -Reported @($reported) -WarningsAsErrors ([bool] ($WarningsAsErrors -or $settings.WarningsAsErrors))
+        $warningCount = $report.Warnings.Count
+        $information = $report.Information
+        if ($report.Errors.Count -gt 0) {
+            $PSCmdlet.ThrowTerminatingError((New-BylawBuildErrorRecord -Diagnostics $report.Errors))
         }
 
         # 7. The output: a file for each policy and initiative, unless only -PassThru was asked for.

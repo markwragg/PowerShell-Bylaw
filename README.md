@@ -155,6 +155,14 @@ policies/storage-tls.bylaw.ps1:12 [Field] BYL2001
 Build-Bylaw: Build failed with 1 error, shown above.
 ```
 
+To see what one file compiles to, run it, as you would a Pester test file, or press F5 in VS Code:
+
+```powershell
+./policies/storage-tls.bylaw.ps1
+```
+
+This builds the file as `Build-Bylaw` would, with the settings in your `bylaw.json`, and returns the JSON of each policy and initiative in it, without writing anything. A file with a mistake shows the same errors as the build. Only that file is built, so the checks that need the rest of the project, such as an initiative member in another file, wait for `Build-Bylaw`.
+
 ### Enterprise Policy as Code (EPAC)
 
 For an [EPAC](https://github.com/Azure/enterprise-azure-policy-as-code) project, set the format once in a `bylaw.json` file at the root of your policies (see [bylaw.json](https://bylaw.cloud/latest/guide/building/#bylawjson)), or add `-Format Epac` to a build:

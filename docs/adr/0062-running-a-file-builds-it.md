@@ -1,6 +1,6 @@
 ---
-status: proposed
-date: 2026-12-07
+status: accepted
+date: 2026-12-08
 decision-makers: Bylaw maintainers
 ---
 
@@ -34,13 +34,13 @@ What should running a `.bylaw.ps1` file do?
 
 ## Decision Outcome
 
-Chosen option: "Running the file builds it and returns its JSON", proposed, since its handling of a `param` block (added 2026-12-07) is under review. It is what Pester does, and what an author running a file wants to see. Writing files was rejected because running a file shouldn't change the project unasked. A hint was rejected because it is one step short of the result the author was asking for.
+Chosen option: "Running the file builds it and returns its JSON". It was first accepted on 2026-12-07, returned to proposed the same day to review its handling of a `param` block, and accepted again on 2026-12-08 with the handling below. It is what Pester does, and what an author running a file wants to see. Writing files was rejected because running a file shouldn't change the project unasked. A hint was rejected because it is one step short of the result the author was asking for.
 
 ### When it happens
 
 `Policy` and `Initiative` treat a call as a direct run when both of these hold:
 
-* **It isn't in a build.** The compile runspace that `Build-Bylaw`, `Test-Bylaw` and `ConvertTo-Bylaw`'s proof use marks itself as compiling. In a direct run, no such mark is set, so the build the run starts can't start another.
+* **It isn't in a build.** The compile runspace that `Build-Bylaw`, `Test-Bylaw` and `ConvertTo-Bylaw`'s proof use marks itself as compiling, with `Reset-BylawFrontEnd -Compiling`. The unit tests' helper that runs a file in-process marks itself the same way, since it stands in for a compile runspace. In a direct run, no such mark is set, so the build the run starts can't start another.
 * **It comes from a `.bylaw.ps1` file.** The call stack has a frame for a script whose name ends in `.bylaw.ps1`. A `Policy` typed at the prompt, or called from a Pester test or a script block, collects as it does today, so the unit tests that call keywords in-process are unaffected.
 
 ### What it does
@@ -57,7 +57,7 @@ On the first `Policy` or `Initiative` of a run, Bylaw builds the whole file:
 
 * **One JSON string per policy and initiative**, in the order the build writes them (ADR-0013), in the `format` the build uses: plain JSON (ADR-0027) or EPAC. This is the same text `Build-Bylaw` writes to each output file, so `./x.bylaw.ps1 > x.json`, `| Set-Clipboard` and `| ConvertFrom-Json` all work.
 * **Diagnostics as a build shows them.** Warnings and Information are written to their streams. Errors fail the run as they fail `Build-Bylaw`: the error blocks are written and a terminating error is thrown, so `./x.bylaw.ps1` returns no JSON, and `$?` is false, for a file that wouldn't build.
-* **Nothing is written to disk**, and `outputPath` in `bylaw.json` is ignored.
+* **Nothing is written to disk**, and `initiativeOutputPath` in `bylaw.json` is ignored. (This said `outputPath` until 2026-12-08, but `bylaw.json` has no such setting: the output folder is `Build-Bylaw -OutputPath`.)
 
 ### Parameters
 
@@ -70,7 +70,7 @@ A `.bylaw.ps1` file can start with a `param` block, as any script can. A build p
 Running a file directly makes arguments look possible (`./x.bylaw.ps1 -Environment Dev`), but the build's run of the file still gets none. So a direct run doesn't accept them:
 
 * **The build runs the file with no arguments**, as `Build-Bylaw` does, so a direct run returns the JSON CI writes, and a `param` block builds as the list above says.
-* **A direct run given arguments fails before it builds.** When the file's frame on the call stack has any bound parameters or unbound arguments, whether typed or entered at PowerShell's prompt for a mandatory parameter, the first `Policy` or `Initiative` throws a new error. The error says that a build passes a file no arguments, so the JSON couldn't reflect them, and that values which change per environment belong in a policy `Parameter` instead. Using the arguments would return JSON that no build can reproduce. Ignoring them would quietly return JSON for values the author didn't ask for.
+* **A direct run given arguments fails before it builds.** When the file's frame on the call stack has any bound parameters or unbound arguments, whether typed or entered at PowerShell's prompt for a mandatory parameter, the first `Policy` or `Initiative` throws a new error, BYL5014. The error says that a build passes a file no arguments, so the JSON couldn't reflect them, and that values which change per environment belong in a policy `Parameter` instead. Using the arguments would return JSON that no build can reproduce. Ignoring them would quietly return JSON for values the author didn't ask for.
 * **Builds don't change.** Whether a build should warn about a `param` block, or refuse one outside restricted mode, is left for later.
 
 ### Consequences
