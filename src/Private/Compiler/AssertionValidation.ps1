@@ -234,3 +234,41 @@ function Test-BylawTagParameter {
         & $Add 'BYL3020' "Parameter '$($subject.Name)' is used but not declared. Add a Parameter $($subject.Name) declaration." $subject.Location
     }
 }
+
+function Test-BylawAliasDataType {
+    # An operator that doesn't fit the field's data type, where the alias snapshot gives one (#78):
+    # ordering a Boolean, Array or Object (BYL3175), and comparing a whole Array or Object as one
+    # value (BYL3176). Warnings, since Azure accepts the definition. Text is left out of BYL3175:
+    # Azure orders it ordinally, and the TLS version policies in ALZ rely on that.
+    param(
+        [Parameter(Mandatory)] [BylawAssertion] $Assertion,
+        [AllowNull()] [BylawAliasSnapshot] $Snapshot,
+        [Parameter(Mandatory)] [scriptblock] $Add
+    )
+
+    $field = $Assertion.Field
+    if ($null -eq $Snapshot -or $null -eq $field -or $field.Kind -eq [BylawFieldKind]::Tag -or -not $field.Resolved -or -not $field.Resolved.Contains('/')) {
+        return
+    }
+    $alias = $field.Resolved
+    $type = $Snapshot.GetAliasType($alias)
+    if (-not $type) {
+        return
+    }
+    $operatorName = "-$(if ($Assertion.Negated) { 'Not -' })$($Assertion.DslOperator)"
+    $snapshotNote = "the alias snapshot says '$alias' is $(if ($type -match '^[AEIOU]') { 'an' } else { 'a' }) $type"
+
+    if ($Assertion.Operator -in 'less', 'lessOrEquals', 'greater', 'greaterOrEquals' -and $type -in 'Boolean', 'Array', 'Object') {
+        & $Add 'BYL3175' "$operatorName orders numbers, text and dates, but $snapshotNote, so the comparison is probably a mistake." $Assertion.Location ([BylawSeverity]::Warning)
+        return
+    }
+    if ($Assertion.Operator -in 'equals', 'in', 'like', 'match', 'matchInsensitively' -and $type -in 'Array', 'Object') {
+        $hint = if ($type -eq 'Array') {
+            "To test its elements, use Each $alias[*] { ... }, or Count $alias[*] -Where { ... }."
+        }
+        else {
+            "To test one of its properties, name it, such as '$alias.<property>'."
+        }
+        & $Add 'BYL3176' "$operatorName compares one value, but $snapshotNote, which it would compare whole. $hint" $Assertion.Location ([BylawSeverity]::Warning)
+    }
+}

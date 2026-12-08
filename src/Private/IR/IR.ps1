@@ -976,6 +976,8 @@ class BylawAliasSnapshot {
     hidden [System.Collections.Generic.Dictionary[string, string]] $GlobalIndex
     # Alias names marked Modifiable, ignoring case (ADR-0024). Empty when the data has none.
     hidden [System.Collections.Generic.HashSet[string]] $Modifiable
+    # Alias name -> data type, ignoring case, where Azure gives one (#78). $null when the data has none.
+    hidden [System.Collections.Generic.Dictionary[string, string]] $AliasTypes
 
     BylawAliasSnapshot([string] $path, [string] $generatedAt, [System.Collections.IDictionary] $types) {
         $this.Init($path, $generatedAt, $types, $null)
@@ -1054,6 +1056,24 @@ class BylawAliasSnapshot {
     # Whether the snapshot marks the alias Modifiable, so Modify can change it.
     [bool] IsModifiable([string] $alias) {
         return $this.Modifiable.Contains($alias)
+    }
+
+    # Each alias's data type, such as String, Boolean, Array or Object, where Azure gives one (#78).
+    [void] SetAliasTypes([System.Collections.IDictionary] $aliasTypes) {
+        $this.AliasTypes = [System.Collections.Generic.Dictionary[string, string]]::new([System.StringComparer]::OrdinalIgnoreCase)
+        foreach ($entry in $aliasTypes.GetEnumerator()) {
+            $this.AliasTypes[[string] $entry.Key] = [string] $entry.Value
+        }
+    }
+
+    # The alias's data type, or '' when Azure gives none. For an alias that ends in [*], it is the
+    # type of each element.
+    [string] GetAliasType([string] $alias) {
+        $type = $null
+        if ($null -ne $this.AliasTypes -and $this.AliasTypes.TryGetValue($alias, [ref] $type)) {
+            return $type
+        }
+        return ''
     }
 }
 

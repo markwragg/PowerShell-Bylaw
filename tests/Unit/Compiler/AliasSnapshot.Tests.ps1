@@ -144,6 +144,10 @@ Describe 'Read-BylawAliasSnapshotData' {
             $compiled.Types[$type] | Should -Be $powerShell.Types[$type] -Because $type
         }
         $compiled.Modifiable | Should -Be $powerShell.Modifiable
+        $compiled.AliasTypes.Count | Should -Be $powerShell.AliasTypes.Count
+        foreach ($alias in $powerShell.AliasTypes.Keys) {
+            $compiled.AliasTypes[$alias] | Should -Be $powerShell.AliasTypes[$alias] -Because $alias
+        }
         $compiled.GeneratedAt | Should -Be $powerShell.GeneratedAt
     }
 

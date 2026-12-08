@@ -11,7 +11,7 @@ function Invoke-BylawValidation {
     [OutputType([BylawDiagnostic])]
     param(
         [Parameter(Mandatory)] [BylawPolicy] $Policy,
-        # For the Modifiable check of Modify operations (ADR-0024).
+        # For the Modifiable check of Modify operations (ADR-0024), and alias data types (#78).
         [BylawAliasSnapshot] $Snapshot
     )
 
@@ -52,6 +52,7 @@ function Invoke-BylawValidation {
         foreach ($assertion in @($assertions) + @($relatedAssertions)) {
             Test-BylawAssertionValue -Assertion $assertion -Policy $Policy -Add $add
             Test-BylawTagParameter -Assertion $assertion -Policy $Policy -Add $add
+            Test-BylawAliasDataType -Assertion $assertion -Snapshot $Snapshot -Add $add
         }
         foreach ($statement in $rawStatements) {
             Test-BylawRawConditionParameter -Statement $statement -Policy $Policy -Add $add

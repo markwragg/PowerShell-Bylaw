@@ -22,16 +22,19 @@ namespace Bylaw
     {
         public Dictionary<string, string[]> Types;
         public string[] Modifiable;
+        public Dictionary<string, string> AliasTypes;
     }
 
     public static class AliasSnapshotReader
     {
-        // The alias names of each type, and the aliases marked modifiable, from a snapshot's
-        // 'types' object. A type whose value isn't an object with an 'aliases' object has none.
+        // The alias names of each type, the aliases marked modifiable, and the data type of each
+        // alias Azure gives one for, from a snapshot's 'types' object. A type whose value isn't an
+        // object with an 'aliases' object has none.
         public static AliasSnapshotTypes ReadTypes(JsonElement types)
         {
             var result = new Dictionary<string, string[]>(StringComparer.Ordinal);
             var modifiable = new List<string>();
+            var aliasTypes = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);
             foreach (JsonProperty type in types.EnumerateObject())
             {
                 var names = new List<string>();
@@ -50,11 +53,18 @@ namespace Bylaw
                         {
                             modifiable.Add(alias.Name);
                         }
+                        JsonElement dataType;
+                        if (alias.Value.ValueKind == JsonValueKind.Object &&
+                            alias.Value.TryGetProperty("type", out dataType) &&
+                            dataType.ValueKind == JsonValueKind.String)
+                        {
+                            aliasTypes[alias.Name] = dataType.GetString();
+                        }
                     }
                 }
                 result[type.Name] = names.ToArray();
             }
-            return new AliasSnapshotTypes { Types = result, Modifiable = modifiable.ToArray() };
+            return new AliasSnapshotTypes { Types = result, Modifiable = modifiable.ToArray(), AliasTypes = aliasTypes };
         }
     }
 }
@@ -139,7 +149,7 @@ function Read-BylawAliasSnapshotData {
     # The snapshot a build uses, from the file at Path: the file itself, or, when it is a limited
     # cache, which says what it covers, the cache over the bundled snapshot (ADR-0008). Plain data
     # (no Bylaw classes), so Build-Bylaw can read it once and hand it to every file's runspace
-    # (ADR-0014): @{ Path; Description; GeneratedAt; Types; Modifiable; Covers }.
+    # (ADR-0014): @{ Path; Description; GeneratedAt; Types; Modifiable; AliasTypes; Covers }.
     [CmdletBinding()]
     [OutputType([hashtable])]
     param([Parameter(Mandatory)] [string] $Path)
@@ -175,6 +185,13 @@ function Merge-BylawAliasSnapshotData {
         $types[$entry.Key] = $entry.Value
     }
     $modifiable = @(@($Base.Modifiable | Where-Object { -not $removed.Contains($_) }) + @($Cache.Modifiable) | Where-Object { $_ })
+    $aliasTypes = [System.Collections.Generic.Dictionary[string, string]]::new([System.StringComparer]::OrdinalIgnoreCase)
+    foreach ($entry in $Base.AliasTypes.GetEnumerator()) {
+        if (-not $removed.Contains($entry.Key)) { $aliasTypes[$entry.Key] = $entry.Value }
+    }
+    foreach ($entry in $Cache.AliasTypes.GetEnumerator()) {
+        $aliasTypes[$entry.Key] = $entry.Value
+    }
     $covered = (@($Cache.Covers.Namespaces) + @($Cache.Covers.ResourceTypes) | Where-Object { $_ }) -join ', '
     @{
         Path        = $Cache.Path
@@ -182,6 +199,7 @@ function Merge-BylawAliasSnapshotData {
         GeneratedAt = $Cache.GeneratedAt
         Types       = $types
         Modifiable  = [string[]] $modifiable
+        AliasTypes  = $aliasTypes
         Covers      = $Cache.Covers
     }
 }
@@ -249,7 +267,7 @@ function Read-BylawAliasSnapshotFile {
         $reader = Get-BylawAliasSnapshotReader
         if ($null -ne $reader) {
             $walked = $reader::ReadTypes($typesElement)
-            $data = @{ Path = $fullPath; Description = $fullPath; GeneratedAt = $generated; Types = $walked.Types; Modifiable = $walked.Modifiable; Covers = $covers }
+            $data = @{ Path = $fullPath; Description = $fullPath; GeneratedAt = $generated; Types = $walked.Types; Modifiable = $walked.Modifiable; AliasTypes = $walked.AliasTypes; Covers = $covers }
             $script:BylawAliasSnapshotDataCache[$fullPath] = @{ Stamp = $stamp; Data = $data }
             return $data
         }
@@ -257,7 +275,9 @@ function Read-BylawAliasSnapshotFile {
         # The same walk in PowerShell, where the reader can't be compiled.
         $types = [System.Collections.Generic.Dictionary[string, string[]]]::new([System.StringComparer]::Ordinal)
         $modifiable = [System.Collections.Generic.List[string]]::new()
+        $aliasTypes = [System.Collections.Generic.Dictionary[string, string]]::new([System.StringComparer]::OrdinalIgnoreCase)
         $flag = [System.Text.Json.JsonElement]::new()
+        $dataType = [System.Text.Json.JsonElement]::new()
         foreach ($type in $typesElement.EnumerateObject()) {
             $names = [System.Collections.Generic.List[string]]::new()
             $aliases = [System.Text.Json.JsonElement]::new()
@@ -271,6 +291,11 @@ function Read-BylawAliasSnapshotFile {
                         $flag.ValueKind -eq [System.Text.Json.JsonValueKind]::True) {
                         $modifiable.Add($alias.Name)
                     }
+                    if ($alias.Value.ValueKind -eq [System.Text.Json.JsonValueKind]::Object -and
+                        $alias.Value.TryGetProperty('type', [ref] $dataType) -and
+                        $dataType.ValueKind -eq [System.Text.Json.JsonValueKind]::String) {
+                        $aliasTypes[$alias.Name] = $dataType.GetString()
+                    }
                 }
             }
             $types[$type.Name] = $names.ToArray()
@@ -280,7 +305,7 @@ function Read-BylawAliasSnapshotFile {
         $document.Dispose()
     }
 
-    $data = @{ Path = $fullPath; Description = $fullPath; GeneratedAt = $generated; Types = $types; Modifiable = $modifiable.ToArray(); Covers = $covers }
+    $data = @{ Path = $fullPath; Description = $fullPath; GeneratedAt = $generated; Types = $types; Modifiable = $modifiable.ToArray(); AliasTypes = $aliasTypes; Covers = $covers }
     $script:BylawAliasSnapshotDataCache[$fullPath] = @{ Stamp = $stamp; Data = $data }
     $data
 }
@@ -329,6 +354,10 @@ function New-BylawAliasSnapshot {
 
     $modifiable = if ($Data.Modifiable) { [string[]] $Data.Modifiable } else { [string[]] @() }
     $snapshot = [BylawAliasSnapshot]::new($Data.Path, $Data.GeneratedAt, $Data.Types, $modifiable)
+    # Each alias's data type, where Azure gives one (#78).
+    if ($Data.ContainsKey('AliasTypes') -and $Data.AliasTypes) {
+        $snapshot.SetAliasTypes($Data.AliasTypes)
+    }
     # Where it came from, for messages: the file, or a limited cache over the bundled snapshot.
     if ($Data.ContainsKey('Description') -and $Data.Description) {
         $snapshot.Description = $Data.Description

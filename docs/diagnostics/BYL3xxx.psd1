@@ -1085,5 +1085,29 @@ Caller IpAddress | Must -BeInRange (Param AllowedRange)
 '@
             Adr         = '0044'
         }
+        @{
+            Code        = 'BYL3175'
+            Severity    = 'Warning'
+            Title       = 'Ordering a Boolean, Array or Object field'
+            Explanation = 'A Must orders a field, with -BeGreaterThan, -BeGreaterOrEqual, -BeLessThan or -BeLessOrEqual, that the alias snapshot says is a Boolean, an Array or an Object. Those operators order numbers, text and dates. Azure accepts the definition, but the comparison is probably not what was meant. Text isn''t reported: Azure orders it ordinally, as TLS version policies rely on. Only aliases whose type Azure gives are checked. Follows azure-policy-linter''s ordering-operator-on-incompatible-field-type.'
+            Fix         = 'Use -Be for a Boolean. For an Array, count its elements, or test each with Each. For an Object, name the property to compare.'
+            Example     = @'
+Field supportsHttpsTrafficOnly | Must -Be $true
+'@
+            Adr         = '0053'
+        }
+        @{
+            Code        = 'BYL3176'
+            Severity    = 'Warning'
+            Title       = 'Whole Array or Object compared as one value'
+            Explanation = 'A Must compares a field with -Be, -BeIn, -BeLike, -Match or -MatchCase, or their -Not forms, and the alias snapshot says the field is an Array or an Object. Those operators compare one value, so the whole array or object is compared, which is rarely what was meant. Azure accepts the definition. Only aliases whose type Azure gives are checked. Follows azure-policy-linter''s array-compared-as-scalar and object-compared-as-scalar.'
+            Fix         = 'For an Array, test its elements with Each path[*], or count them with Count path[*] -Where. For an Object, name the property to compare.'
+            Example     = @'
+Each networkAcls.ipRules[*] {
+    Field action | Must -Be 'Allow'
+}
+'@
+            Adr         = '0053'
+        }
     )
 }
