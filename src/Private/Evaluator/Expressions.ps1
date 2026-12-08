@@ -194,10 +194,21 @@ function Get-BylawEvaluatorMember {
 function Invoke-BylawEvaluatorExpressionNode {
     param([Parameter(Mandatory)] [hashtable] $Node, [Parameter(Mandatory)] [hashtable] $Context, [Parameter(Mandatory)] [string] $Expression)
 
+    if ($Node.Kind -in 'Member', 'Index' -and $Node.Target.Kind -eq 'Call' -and $Node.Target.Name -eq 'current') {
+        # A property of current(), which Azure refuses in a field count.
+        $currentName = if (@($Node.Target.Arguments).Count) { [string] (Invoke-BylawEvaluatorExpressionNode -Node $Node.Target.Arguments[0] -Context $Context -Expression $Expression) } else { $null }
+        $null = Get-BylawEvaluatorCurrent -Name $currentName -Context $Context -Expression $Expression -Accessed
+    }
     switch ($Node.Kind) {
         'Literal' { return , $Node.Value }
         'Member' {
             $target = Invoke-BylawEvaluatorExpressionNode -Node $Node.Target -Context $Context -Expression $Expression
+            # A resource group or subscription without tags reads as having none, so a tag of it reads
+            # as '' below (measured 2026-12-08, build/verify-conformance).
+            if ($Node.Name -eq 'tags' -and $Node.Target.Kind -eq 'Call' -and $Node.Target.Name -in 'resourceGroup', 'subscription' -and
+                $target -is [System.Collections.IDictionary] -and -not ([System.Collections.IDictionary] $target).Contains('tags')) {
+                return , ([System.Collections.Generic.Dictionary[string, object]]::new([System.StringComparer]::OrdinalIgnoreCase))
+            }
             return , (Get-BylawEvaluatorMember -Target $target -Key $Node.Name -Expression $Expression)
         }
         'Index' {
@@ -251,7 +262,15 @@ function Invoke-BylawEvaluatorExpressionNode {
             # In an existence condition, field() reads the resource the if matched, while its field
             # conditions read the related resource (ADR-0038).
             $fieldContext = if ($Context.ContainsKey('FieldContext') -and $Context.FieldContext) { $Context.FieldContext } else { $Context }
-            $read = Read-BylawEvaluatorField -Field ([string] (& $argument 0)) -Context $fieldContext
+            # field() of the counted array's [*] field, in a field count's where, is an error in Azure
+            # (measured 2026-12-08, build/verify-conformance), so the evaluator can't say what Azure would.
+            $fieldName = [string] (& $argument 0)
+            foreach ($scope in $fieldContext.Scopes) {
+                if ($scope.Kind -ne 'Value' -and $scope.Alias -and $fieldName.StartsWith($scope.Alias, [System.StringComparison]::OrdinalIgnoreCase)) {
+                    throw [System.NotSupportedException]::new("$Expression reads a [*] field of the array a count is counting, which Azure reports as an error. Use a field condition on '$fieldName' instead.")
+                }
+            }
+            $read = Read-BylawEvaluatorField -Field $fieldName -Context $fieldContext
             if ($read.Kind -eq 'Unknown') {
                 throw [System.NotSupportedException]::new($read.Reason)
             }
