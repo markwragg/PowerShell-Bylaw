@@ -1,6 +1,6 @@
 ---
-status: proposed
-date: 2026-11-28
+status: accepted
+date: 2026-12-08
 decision-makers: Bylaw maintainers
 ---
 
@@ -28,6 +28,8 @@ Today the only ways to test behaviour are snapshot tests, which catch changes bu
 ## Decision Outcome
 
 Chosen option: "A local evaluator in Bylaw, with Pester assertions", because it is the only option that runs on every change and reads like a Pester test. Sandbox tests stay the final proof, and verify the evaluator itself.
+
+Reviewed on 2026-12-08, which settled the questions the SPEC listed before acceptance: the command is `Test-BylawCompliance`; the alias paths ship in a data file of their own, read only by the evaluator; an inconclusive result fails a Pester assertion; the ARM functions below come first; and Modify, Append and the IfNotExists effects report whether remediation would be triggered. PSRule for Azure was checked again (see An external policy engine). Accepted on 2026-12-08.
 
 ### Writing a test
 
@@ -58,19 +60,28 @@ Describe 'nsg-inbound-ports-deny' {
 ```
 
 * An example resource is a hashtable or JSON in the shape Azure Resource Manager returns: `type`, `name`, `location`, `tags`, `kind` and `properties`. That's what `Get-AzResource -ExpandProperties` and the portal's JSON view show, so a real resource can be copied into a test.
-* **`Test-BylawPolicy -Policy <result or JSON> -Resource <resource> [-Parameters @{...}]`** evaluates one resource and returns whether the policy applies to it, whether it is compliant, and a trace: each condition with the value it read and its result, so a failing test shows why. `-Parameters` gives assignment values; otherwise each parameter's default is used. Its name is to be settled before this ADR is accepted (noted 2026-12-07): ADR-0061 proposes `Test-Bylaw` for checking files, and `Test-BylawPolicy` beside it reads as the same check on one policy. Candidates are `Test-BylawCompliance`, for one policy against one resource, and `Invoke-BylawTest`, if it grows to run a set of behaviour tests, as `Invoke-Pester` does.
+* **`Test-BylawCompliance -Policy <result or JSON> -Resource <resource> [-Parameters @{...}]`** evaluates one resource and returns whether the policy applies to it, its result, `Compliant`, `NonCompliant` or `Inconclusive`, and a trace: each condition with the value it read and its result, so a failing test shows why. `-Parameters` gives assignment values; otherwise each parameter's default is used.
+  * Named on 2026-12-08. `Test-Bylaw` (ADR-0061) checks files, so `Test-BylawPolicy` beside it would read as the same check on one policy. `Invoke-BylawTest` would suggest a runner for a set of tests, which is Pester's job here. `Test-BylawCompliance` says what it answers: whether a resource complies.
 * **`Should -BeCompliantWith`** and **`Should -ViolatePolicy`** are registered with `Add-ShouldOperator` when Pester is loaded, and show the trace on failure. **`Should -NotApplyTo`** checks the type condition and `When`.
+* **An inconclusive result fails each assertion**, with a message naming what the evaluator couldn't evaluate, such as the ARM expression, and the trace. It doesn't pass, since a wrong "compliant" is worse than no answer, and it isn't marked inconclusive or skipped in Pester, which a CI summary shows only as a count that is easy to miss. A test that expects it can call `Test-BylawCompliance` and check `Result` is `Inconclusive`.
 
 ### What the evaluator covers first
 
 * The `if` condition of policies built by Bylaw, or of any policy JSON: `allOf`, `anyOf`, `not`, every field operator, value conditions, `count` over fields and values with `where` and `current()`, and `[*]` fields, with Azure's documented and verified behaviour for missing fields, case and types.
 * Reserved fields: `name`, `fullName`, `type`, `location`, `kind`, `id`, `tags`, `identity.*` and `extendedLocation.*`.
 * ARM expressions: `parameters()`, `field()`, `current()`, `concat()`, `length()`, `empty()`, `equals()`, `not()`, `and()`, `or()`, `if()`, `toLower()` and `toUpper()`, and `resourceGroup()` and `subscription()` from optional `-ResourceGroup` and `-Subscription` hashtables. Anything else makes the result **inconclusive**, with the expression in the trace, never a guess.
-* The result for the effect: Audit and Deny report compliant or not; Disabled reports that the policy doesn't apply. For Modify and Append, the result is whether remediation would be triggered; the operations aren't applied. AuditIfNotExists and DeployIfNotExists need the related resources too, so `-Related` takes them, and the existence condition is evaluated against each.
+* The result for the effect: Audit and Deny report compliant or not; Disabled reports that the policy doesn't apply. For Modify and Append, the result is whether remediation would be triggered; the operations aren't applied, so a test can't check the resource they would produce (see Later). AuditIfNotExists and DeployIfNotExists need the related resources too, so `-Related` takes them, and the existence condition is evaluated against each; the result is whether the related resource is missing, and so whether a deployment would be triggered, not what the deployment would create. Confirmed on 2026-12-08.
 
 ### Alias paths
 
-Reading a field from a resource needs each alias's path in the resource JSON, such as `properties.minimumTlsVersion` for `Microsoft.Storage/storageAccounts/minimumTlsVersion`. The alias snapshot stores alias names and flags, not paths. `Update-BylawAliasCache` will also store each alias's default path from `Get-AzPolicyAlias`, in snapshot schema version 2, and the bundled snapshot will be regenerated. A path that differs by API version uses the default path, as Azure does for resources without an explicit version. An alias with no path in the snapshot makes the result inconclusive.
+Reading a field from a resource needs each alias's path in the resource JSON, such as `properties.minimumTlsVersion` for `Microsoft.Storage/storageAccounts/minimumTlsVersion`. The alias snapshot stores alias names and flags, not paths. A path that differs by API version uses the default path, as Azure does for resources without an explicit version. An alias with no path makes the result inconclusive.
+
+Decided on 2026-12-08: the paths ship in a data file of their own, `src/Data/alias-paths.json`, beside the alias snapshot, not in it.
+
+* **Only the evaluator reads it.** Every build loads the alias snapshot, and the paths would add about 11 MB to it, uncompressed, that no build uses. Kept apart, a build loads nothing more than it does today, and `Test-BylawCompliance` reads the paths the first time it runs in a session.
+* **The download grows by about 0.56 MB**, the gzipped size measured from azure-policy-evaluator's data, since the PowerShell Gallery package is compressed. Import time is measured before and after: it shouldn't change, since the file isn't read on import.
+* **The snapshot's version 2 format** still changes, for what builds need: each alias's type and attributes, read-only, required or conditional (#78), for the diagnostics in Milestone 12. It doesn't carry the paths.
+* **`Update-BylawAliasCache` and the data refresh write both** from the same `Get-AzPolicyAlias` call, so they always come from the same aliases. A user's own snapshot, from `aliasCache` in `bylaw.json`, gets a paths file beside it, found by name; without one, the evaluator uses the bundled paths, and an alias missing from them makes the result inconclusive.
 
 The same mapping is already used by [azure-policy-evaluator](https://github.com/JanneMattila/azure-policy-evaluator) (MIT), checked 2026-11-30: its generator script takes `DefaultPath` for each alias from `Get-AzPolicyAlias -ListAvailable` and skips aliases without one, giving about 65,000 aliases, an 11 MB CSV or 0.56 MB gzipped. That gives an idea of how much the snapshot will grow. It ignores version-specific paths, as planned here. Unlike the plan here, an alias it can't find is read as a raw JSON path, which finds nothing, so the field counts as missing instead of making the result inconclusive.
 
@@ -85,7 +96,7 @@ The same mapping is already used by [azure-policy-evaluator](https://github.com/
 * Good, because a failing test shows which condition gave which result.
 * Good, because the evaluator works on any policy JSON, so it can also test policies not written in Bylaw, such as built-ins and the Azure Landing Zones Library.
 * Bad, because the evaluator is a second implementation of Azure's semantics, which can drift from Azure. The sandbox conformance runs and "inconclusive" for anything unsupported limit the risk, but don't remove it.
-* Bad, because the alias snapshot grows with the paths, and needs a schema change.
+* Bad, because the module grows by the alias paths, about 0.56 MB to download, though builds don't load them, and the alias snapshot needs a schema change for the types and attributes.
 
 ### Confirmation
 
@@ -106,7 +117,7 @@ The conformance suite passes, and its expected results match a recorded sandbox 
 ### An external policy engine
 
 * Good, because someone else maintains the semantics.
-* Bad, because the nearest candidate, PSRule for Azure, converts policy assignments into its own rules in a preview feature, so it would need assignments rather than definitions, cover what its converter supports, and add a dependency whose results Bylaw can't explain in a trace. This should be checked again before work starts.
+* Bad, because the nearest candidate, PSRule for Azure, converts policy assignments into its own rules in a preview feature, so it would need assignments rather than definitions, cover what its converter supports, and add a dependency whose results Bylaw can't explain in a trace. Checked again on 2026-12-08, against version 1.47.0 (December 2025) and the v1.48.0 pre-release: "policy as rules" is still marked experimental. It converts assignments, exported from Azure with `Connect-AzAccount`, not definitions. It evaluates expanded Bicep and ARM templates, not example resources. It skips data-plane modes and `Disabled` policies. Its documentation says nothing of the conditions, `count`, missing fields or ARM functions it covers, and it has no per-condition trace. Nothing there changes the decision.
 * Bad, because the other candidate, [azure-policy-evaluator](https://github.com/JanneMattila/azure-policy-evaluator) (`ape`), checked 2026-11-30, gives wrong answers where this ADR needs "inconclusive". A missing property makes every condition false, whatever the operator, where Azure makes `notEquals` and `exists: false` true (ADR-0004). A `[*]` field outside a `count` holds when any element matches, where Azure needs every element to (ADR-0041). Of the template functions, only `parameters()` is implemented, and only string, int and bool values are compared. It is also a .NET 9 CLI with no releases or library API, which Bylaw would have to ship per platform and whose console output it would have to parse. Its README calls it experimental, and its last commit was in January 2025. Its alias-path approach matches this ADR's (see Alias paths). Its samples could seed conformance cases, but their expected results would still need a sandbox run.
 
 ## Later

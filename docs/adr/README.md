@@ -41,7 +41,7 @@ Bylaw records significant design decisions as [MADR 4.0.0](https://adr.github.io
 | [0035](0035-initiative-output.md) | Initiatives are emitted as EPAC policy set definitions or plain JSON, to their own output folder | Accepted |
 | [0036](0036-release-process.md) | Releases are published from main when CHANGELOG.md has a "## !Deploy" heading | Accepted |
 | [0037](0037-wiki-documentation.md) | Reference documentation is generated from the source and published to the GitHub wiki | Accepted |
-| [0038](0038-policy-behaviour-tests.md) | Policies are tested against example resources with a local evaluator | Proposed |
+| [0038](0038-policy-behaviour-tests.md) | Policies are tested against example resources with a local evaluator | Accepted |
 | [0039](0039-decompiler.md) | ConvertTo-Bylaw turns policy JSON into Bylaw files that compile back to the same rule | Accepted |
 | [0040](0040-raw-conditions.md) | Condition writes a raw policy condition, for what the language can't express | Accepted |
 | [0041](0041-semantic-comparison.md) | Definitions are compared by meaning, through a normal form and a truth table over their conditions | Accepted |
