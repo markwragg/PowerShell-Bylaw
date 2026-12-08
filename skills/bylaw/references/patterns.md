@@ -258,7 +258,7 @@ Policy 'storage-restrict-network-access' {
 
 ## Fix it instead: Modify
 
-`Modify` changes a resource that breaks the `Require`. It needs a role that can make the change.
+`Modify` changes a resource that breaks the `Require`. Use it when the request asks to configure, set or enforce a property. It needs a role that can make the change.
 
 ```powershell
 Policy 'tags-inherit-if-missing' {
@@ -271,6 +271,7 @@ Policy 'tags-inherit-if-missing' {
     }
 
     Parameter TagName -Type String -DisplayName 'Tag name'
+    Parameter Effect -AllowedValues Modify, Disabled -Default Modify
 
     Resource * {
         When {
@@ -281,7 +282,7 @@ Policy 'tags-inherit-if-missing' {
         }
     }
 
-    Modify -Role 'Tag Contributor' {
+    Modify -Role 'Tag Contributor' -Effect (Param Effect) {
         Tag (Param TagName) | Add (ResourceGroupTag (Param TagName))
     }
 }

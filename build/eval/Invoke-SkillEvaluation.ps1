@@ -85,7 +85,8 @@ if ($Case) {
 if ($cases.Count -eq 0) {
     throw 'No built-in in the sample matches -Case.'
 }
-$arms = if ($Arm -eq 'Both') { @('WithSkill', 'WithoutSkill') } else { @($Arm) }
+# @() around the if: an if returns its output unrolled, so one arm would be a string.
+$arms = @(if ($Arm -eq 'Both') { 'WithSkill', 'WithoutSkill' } else { $Arm })
 if ($Resume) {
     if (-not (Test-Path -LiteralPath $Resume -PathType Container)) {
         throw "-Resume '$Resume' is not a folder an earlier run wrote."
