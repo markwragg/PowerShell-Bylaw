@@ -96,13 +96,15 @@ function Get-BylawBundledAliasPathFilePath {
 }
 
 function Read-BylawAliasPathData {
-    # Each alias's path, for the snapshot at SnapshotPath (ADR-0038): a dictionary of alias name to
-    # path, ignoring case, as Azure does. From the paths file beside the snapshot; for a limited
+    # Each alias's path, for the snapshot at SnapshotPath (ADR-0038): a dictionary of resource type
+    # to a dictionary of alias name to path, both ignoring case, as Azure does. By type, since an
+    # alias that doesn't name its type, such as Microsoft.Compute/imagePublisher, has a different
+    # path in each type it applies to. From the paths file beside the snapshot; for a limited
     # cache, its types over the bundled paths, as for the snapshot (ADR-0008); and the bundled paths
     # when there is no file beside it. Empty when there are no paths at all, so the evaluator finds
     # no path for an alias and says its result is inconclusive.
     [CmdletBinding()]
-    [OutputType([System.Collections.Generic.Dictionary[string, string]])]
+    [OutputType([System.Collections.Generic.Dictionary[string, System.Collections.Generic.Dictionary[string, string]]])]
     param([Parameter(Mandatory)] [string] $SnapshotPath)
 
     $bundledPath = Get-BylawBundledAliasPathFilePath
@@ -137,12 +139,6 @@ function Read-BylawAliasPathData {
             $types[$entry.Key] = $entry.Value
         }
     }
-    $paths = [System.Collections.Generic.Dictionary[string, string]]::new($ignoreCase)
-    foreach ($entry in $types.Values) {
-        foreach ($alias in $entry.GetEnumerator()) {
-            $paths[$alias.Key] = $alias.Value
-        }
-    }
     # Whole, rather than unrolled into its entries.
-    Write-Output -InputObject $paths -NoEnumerate
+    Write-Output -InputObject $types -NoEnumerate
 }

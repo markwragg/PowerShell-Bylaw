@@ -1,0 +1,297 @@
+# The evaluator's conditions (ADR-0038): a policy rule's if, against a resource's JSON, is True,
+# False or Unknown, never a guess.
+
+BeforeAll {
+    Import-Module -Name (Join-Path $PSScriptRoot '../../../src/Bylaw.psd1') -Force
+
+    $script:Storage = 'Microsoft.Storage/storageAccounts'
+    # Alias paths by type, as Read-BylawAliasPathData gives them. Some are made up, for the shapes.
+    $script:Paths = @{
+        'Microsoft.Storage/storageAccounts'       = @{
+            'Microsoft.Storage/storageAccounts/minimumTlsVersion'               = 'properties.minimumTlsVersion'
+            'Microsoft.Storage/storageAccounts/supportsHttpsTrafficOnly'        = 'properties.supportsHttpsTrafficOnly'
+            'Microsoft.Storage/storageAccounts/size'                            = 'properties.size'
+            'Microsoft.Storage/storageAccounts/absent'                          = 'properties.absent'
+            'Microsoft.Storage/storageAccounts/networkAcls.defaultAction'       = 'properties.networkAcls.defaultAction'
+            'Microsoft.Storage/storageAccounts/networkAcls'                     = 'properties.networkAcls'
+            'Microsoft.Storage/storageAccounts/networkAcls.ipRules[*]'          = 'properties.networkAcls.ipRules[*]'
+            'Microsoft.Storage/storageAccounts/networkAcls.ipRules[*].value'    = 'properties.networkAcls.ipRules[*].value'
+            'Microsoft.Storage/storageAccounts/networkAcls.ipRules[*].action'   = 'properties.networkAcls.ipRules[*].action'
+            'Microsoft.Storage/storageAccounts/emptyList[*]'                    = 'properties.emptyList[*]'
+            'Microsoft.Storage/storageAccounts/missingList[*]'                  = 'properties.missingList[*]'
+            'Microsoft.Storage/storageAccounts/missingList[*].x'                = 'properties.missingList[*].x'
+            'Microsoft.Storage/storageAccounts/notAList[*]'                     = 'properties.minimumTlsVersion[*]'
+            'Microsoft.Compute/imagePublisher'                                  = 'properties.publisherHere'
+        }
+        'Microsoft.Compute/virtualMachines'       = @{
+            'Microsoft.Compute/virtualMachines/licenseType' = 'properties.licenseType'
+            'Microsoft.Compute/imagePublisher'              = 'properties.storageProfile.imageReference.publisher'
+        }
+    }
+    $script:Resource = @{
+        type       = 'Microsoft.Storage/storageAccounts'
+        name       = 'st1'
+        location   = 'westeurope'
+        kind       = 'StorageV2'
+        id         = '/subscriptions/0000/resourceGroups/rg/providers/Microsoft.Storage/storageAccounts/st1'
+        tags       = @{ 'cost center' = '42'; env = 'prod' }
+        properties = @{
+            minimumTlsVersion        = 'TLS1_2'
+            supportsHttpsTrafficOnly = $true
+            size                     = 5
+            publisherHere            = 'Contoso'
+            emptyList                = @()
+            networkAcls              = @{
+                defaultAction = 'Deny'
+                ipRules       = @(@{ value = '1.2.3.4'; action = 'Allow' }, @{ value = '5.6.7.8'; action = 'Allow' })
+            }
+        }
+    }
+
+    function script:Invoke-TestCondition {
+        # A condition, as JSON, against a resource: @{ State; Trace }.
+        param([string] $Json, [object] $Resource = $Resource, [hashtable] $Parameters = @{}, [object] $ResourceGroup)
+        InModuleScope Bylaw -Parameters @{ Json = $Json; Resource = $Resource; Parameters = $Parameters; ResourceGroup = $ResourceGroup; Paths = $Paths } {
+            param($Json, $Resource, $Parameters, $ResourceGroup, $Paths)
+            $context = New-BylawEvaluatorContext -Resource $Resource -Parameters $Parameters -AliasPaths $Paths -ResourceGroup $ResourceGroup
+            $condition = ConvertTo-BylawEvaluatorValue -InputObject ($Json | ConvertFrom-Json)
+            $state = Invoke-BylawEvaluatorCondition -Condition $condition -Context $context
+            @{ State = $state; Trace = $context.Trace.ToArray() }
+        }
+    }
+
+    function script:Get-TestState {
+        param([string] $Json, [hashtable] $Parameters = @{}, [object] $ResourceGroup)
+        (Invoke-TestCondition -Json $Json -Parameters $Parameters -ResourceGroup $ResourceGroup).State
+    }
+}
+
+AfterAll {
+    Remove-Module -Name Bylaw -Force -ErrorAction SilentlyContinue
+}
+
+Describe 'A field condition' {
+    It '<Field> <Operator> <Value> is <Expected>' -ForEach @(
+        @{ Field = 'minimumTlsVersion'; Operator = 'equals'; Value = 'tls1_2'; Expected = 'True' }
+        @{ Field = 'minimumTlsVersion'; Operator = 'notEquals'; Value = 'TLS1_2'; Expected = 'False' }
+        @{ Field = 'minimumTlsVersion'; Operator = 'in'; Value = @('TLS1_0', 'TLS1_2'); Expected = 'True' }
+        @{ Field = 'minimumTlsVersion'; Operator = 'notIn'; Value = @('TLS1_0', 'TLS1_2'); Expected = 'False' }
+        @{ Field = 'minimumTlsVersion'; Operator = 'like'; Value = 'tls1*'; Expected = 'True' }
+        @{ Field = 'minimumTlsVersion'; Operator = 'match'; Value = 'TLS#_#'; Expected = 'True' }
+        @{ Field = 'minimumTlsVersion'; Operator = 'match'; Value = 'tls#_#'; Expected = 'False' }
+        @{ Field = 'minimumTlsVersion'; Operator = 'matchInsensitively'; Value = 'tls#_#'; Expected = 'True' }
+        @{ Field = 'minimumTlsVersion'; Operator = 'match'; Value = '???#_#'; Expected = 'True' }
+        @{ Field = 'minimumTlsVersion'; Operator = 'contains'; Value = 's1_'; Expected = 'True' }
+        @{ Field = 'minimumTlsVersion'; Operator = 'notContains'; Value = 's1_'; Expected = 'False' }
+        @{ Field = 'minimumTlsVersion'; Operator = 'less'; Value = 'TLS1_3'; Expected = 'True' }
+        @{ Field = 'minimumTlsVersion'; Operator = 'greater'; Value = 'TLS1_3'; Expected = 'False' }
+        @{ Field = 'supportsHttpsTrafficOnly'; Operator = 'equals'; Value = $true; Expected = 'True' }
+        @{ Field = 'supportsHttpsTrafficOnly'; Operator = 'equals'; Value = 'true'; Expected = 'True' }
+        @{ Field = 'supportsHttpsTrafficOnly'; Operator = 'equals'; Value = 'false'; Expected = 'False' }
+        @{ Field = 'size'; Operator = 'equals'; Value = 5; Expected = 'True' }
+        @{ Field = 'size'; Operator = 'greater'; Value = 4; Expected = 'True' }
+        @{ Field = 'size'; Operator = 'greaterOrEquals'; Value = 5; Expected = 'True' }
+        @{ Field = 'size'; Operator = 'lessOrEquals'; Value = 4; Expected = 'False' }
+        @{ Field = 'size'; Operator = 'less'; Value = 5.5; Expected = 'True' }
+        @{ Field = 'networkAcls'; Operator = 'containsKey'; Value = 'DEFAULTACTION'; Expected = 'True' }
+        @{ Field = 'networkAcls'; Operator = 'notContainsKey'; Value = 'bypass'; Expected = 'True' }
+    ) {
+        $json = @{ field = "$Storage/$Field"; $Operator = $Value } | ConvertTo-Json -Compress
+        Get-TestState -Json $json | Should -Be $Expected
+    }
+
+    It 'on a missing field, <Operator> <Value> is <Expected>, as measured in Azure (ADR-0004)' -ForEach @(
+        @{ Operator = 'equals'; Value = 'x'; Expected = 'False' }
+        @{ Operator = 'notEquals'; Value = 'x'; Expected = 'True' }
+        @{ Operator = 'in'; Value = @('x'); Expected = 'False' }
+        @{ Operator = 'notIn'; Value = @('x'); Expected = 'True' }
+        @{ Operator = 'like'; Value = '*'; Expected = 'False' }
+        @{ Operator = 'notLike'; Value = '*'; Expected = 'True' }
+        @{ Operator = 'match'; Value = '#'; Expected = 'False' }
+        @{ Operator = 'contains'; Value = 'x'; Expected = 'False' }
+        @{ Operator = 'containsKey'; Value = 'x'; Expected = 'False' }
+        @{ Operator = 'notContainsKey'; Value = 'x'; Expected = 'True' }
+        @{ Operator = 'less'; Value = 1; Expected = 'False' }
+        @{ Operator = 'greater'; Value = 1; Expected = 'False' }
+        @{ Operator = 'greaterOrEquals'; Value = 1; Expected = 'True' }
+        @{ Operator = 'lessOrEquals'; Value = 1; Expected = 'True' }
+        @{ Operator = 'exists'; Value = $true; Expected = 'False' }
+        @{ Operator = 'exists'; Value = 'false'; Expected = 'True' }
+    ) {
+        $json = @{ field = "$Storage/absent"; $Operator = $Value } | ConvertTo-Json -Compress
+        Get-TestState -Json $json | Should -Be $Expected
+    }
+
+    It 'is Unknown, with the reason, for values Azure would compare with an error' {
+        $result = Invoke-TestCondition -Json (@{ field = "$Storage/size"; less = 'five' } | ConvertTo-Json -Compress)
+        $result.State | Should -Be 'Unknown'
+        $result.Trace[0].Reason | Should -BeLike "*can't order a Number and a String*"
+        Get-TestState -Json (@{ field = "$Storage/size"; exists = 'maybe' } | ConvertTo-Json -Compress) | Should -Be 'Unknown'
+    }
+
+    It 'reads the resource''s <Field> as <Value>' -ForEach @(
+        @{ Field = 'name'; Value = 'st1' }
+        @{ Field = 'fullName'; Value = 'st1' }
+        @{ Field = 'type'; Value = 'Microsoft.Storage/storageAccounts' }
+        @{ Field = 'location'; Value = 'westeurope' }
+        @{ Field = 'kind'; Value = 'StorageV2' }
+        @{ Field = 'id'; Value = '/subscriptions/0000/resourceGroups/rg/providers/Microsoft.Storage/storageAccounts/st1' }
+        @{ Field = "tags['cost center']"; Value = '42' }
+        @{ Field = 'tags[env]'; Value = 'prod' }
+        @{ Field = 'tags.ENV'; Value = 'prod' }
+    ) {
+        Get-TestState -Json (@{ field = $Field; equals = $Value } | ConvertTo-Json -Compress) | Should -Be 'True'
+    }
+
+    It 'reads a child resource''s name as its own, and its full name with its parents''' {
+        $child = @{ type = 'Microsoft.Sql/servers/databases'; name = 'srv/db'; id = '/subscriptions/0/resourceGroups/rg/providers/Microsoft.Sql/servers/srv/databases/db' }
+        (Invoke-TestCondition -Resource $child -Json '{ "field": "name", "equals": "db" }').State | Should -Be 'True'
+        (Invoke-TestCondition -Resource $child -Json '{ "field": "fullName", "equals": "srv/db" }').State | Should -Be 'True'
+    }
+
+    It 'reads an alias by the resource''s type, so one that doesn''t name its type has that type''s path' {
+        Get-TestState -Json '{ "field": "Microsoft.Compute/imagePublisher", "equals": "Contoso" }' | Should -Be 'True'
+    }
+
+    It 'reads an alias of another type as a missing field, as Azure does' {
+        Get-TestState -Json '{ "field": "Microsoft.Compute/virtualMachines/licenseType", "exists": false }' | Should -Be 'True'
+        Get-TestState -Json '{ "field": "Microsoft.Compute/virtualMachines/licenseType", "notEquals": "Windows_Server" }' | Should -Be 'True'
+    }
+
+    It 'is Unknown for an alias it has no path for, saying so' {
+        $result = Invoke-TestCondition -Json '{ "field": "Microsoft.Storage/storageAccounts/misspelt", "equals": "x" }'
+        $result.State | Should -Be 'Unknown'
+        $result.Trace[0].Reason | Should -BeLike '*misspelt*alias*Update-BylawAliasCache*'
+    }
+
+    It 'takes a field name from an expression' {
+        Get-TestState -Json '{ "field": "[concat(''tags['', parameters(''tagName''), '']'')]", "exists": true }' -Parameters @{ tagName = 'cost center' } | Should -Be 'True'
+    }
+}
+
+Describe 'A [*] field outside a count (ADR-0041)' {
+    It '<Field> <Operator> <Value> is <Expected>' -ForEach @(
+        @{ Field = 'networkAcls.ipRules[*].action'; Operator = 'equals'; Value = 'allow'; Expected = 'True'; Because = 'every element passes' }
+        @{ Field = 'networkAcls.ipRules[*].value'; Operator = 'equals'; Value = '1.2.3.4'; Expected = 'False'; Because = 'one element fails' }
+        @{ Field = 'networkAcls.ipRules[*].value'; Operator = 'notEquals'; Value = '9.9.9.9'; Expected = 'True'; Because = 'every element passes' }
+        @{ Field = 'emptyList[*]'; Operator = 'equals'; Value = 'x'; Expected = 'True'; Because = 'an empty array passes' }
+        @{ Field = 'missingList[*].x'; Operator = 'equals'; Value = 'x'; Expected = 'False'; Because = 'a missing array is as a missing field' }
+        @{ Field = 'missingList[*].x'; Operator = 'notEquals'; Value = 'x'; Expected = 'True'; Because = 'a missing array is as a missing field' }
+        @{ Field = 'notAList[*]'; Operator = 'equals'; Value = 'x'; Expected = 'Unknown'; Because = 'a string isn''t a list' }
+    ) {
+        $json = @{ field = "$Storage/$Field"; $Operator = $Value } | ConvertTo-Json -Compress
+        Get-TestState -Json $json | Should -Be $Expected -Because $Because
+    }
+}
+
+Describe 'allOf, anyOf and not' {
+    It '<Json> is <Expected>' -ForEach @(
+        @{ Json = '{ "allOf": [ { "field": "kind", "equals": "StorageV2" }, { "field": "location", "equals": "westeurope" } ] }'; Expected = 'True' }
+        @{ Json = '{ "allOf": [ { "field": "kind", "equals": "x" }, { "field": "Microsoft.Storage/storageAccounts/misspelt", "equals": "x" } ] }'; Expected = 'False' }
+        @{ Json = '{ "allOf": [ { "field": "kind", "equals": "StorageV2" }, { "field": "Microsoft.Storage/storageAccounts/misspelt", "equals": "x" } ] }'; Expected = 'Unknown' }
+        @{ Json = '{ "anyOf": [ { "field": "kind", "equals": "StorageV2" }, { "field": "Microsoft.Storage/storageAccounts/misspelt", "equals": "x" } ] }'; Expected = 'True' }
+        @{ Json = '{ "anyOf": [ { "field": "kind", "equals": "x" }, { "field": "Microsoft.Storage/storageAccounts/misspelt", "equals": "x" } ] }'; Expected = 'Unknown' }
+        @{ Json = '{ "anyOf": [ { "field": "kind", "equals": "x" }, { "field": "kind", "equals": "y" } ] }'; Expected = 'False' }
+        @{ Json = '{ "not": { "field": "kind", "equals": "x" } }'; Expected = 'True' }
+        @{ Json = '{ "not": { "field": "Microsoft.Storage/storageAccounts/misspelt", "equals": "x" } }'; Expected = 'Unknown' }
+    ) {
+        Get-TestState -Json $Json | Should -Be $Expected
+    }
+
+    It 'traces every condition, with where it is, the value read and its state' {
+        $result = Invoke-TestCondition -Json '{ "allOf": [ { "field": "kind", "equals": "x" }, { "not": { "field": "Microsoft.Storage/storageAccounts/absent", "exists": true } } ] }'
+        $result.Trace.Count | Should -Be 2
+        $result.Trace[0].Path | Should -Be 'if.allOf[0]'
+        $result.Trace[0].Value | Should -Be "'StorageV2'"
+        $result.Trace[0].State | Should -Be 'False'
+        $result.Trace[1].Path | Should -Be 'if.allOf[1].not'
+        $result.Trace[1].Value | Should -Be 'missing'
+    }
+}
+
+Describe 'A value condition' {
+    It '<Json> is <Expected>' -ForEach @(
+        @{ Json = '{ "value": "[parameters(''effect'')]", "equals": "audit" }'; Expected = 'True' }
+        @{ Json = '{ "value": "[toLower(parameters(''effect''))]", "equals": "audit" }'; Expected = 'True' }
+        @{ Json = '{ "value": "[if(equals(parameters(''effect''), ''Audit''), ''yes'', ''no'')]", "equals": "yes" }'; Expected = 'True' }
+        @{ Json = '{ "value": "[equals(parameters(''effect''), ''audit'')]", "equals": false }'; Expected = 'True' }
+        @{ Json = '{ "value": "[length(parameters(''list''))]", "equals": 3 }'; Expected = 'True' }
+        @{ Json = '{ "value": "[empty(parameters(''list''))]", "equals": false }'; Expected = 'True' }
+        @{ Json = '{ "value": "[and(true(), not(false()), or(false(), true()))]", "equals": true }'; Expected = 'True' }
+        @{ Json = '{ "value": "[concat(''a'', ''b'', ''''''c'')]", "equals": "ab''c" }'; Expected = 'True' }
+        @{ Json = '{ "value": "[parameters(''list'')[1]]", "equals": "b" }'; Expected = 'True' }
+        @{ Json = '{ "value": "[[not an expression]", "equals": "[[not an expression]" }'; Expected = 'True' }
+        @{ Json = '{ "value": "[field(''Microsoft.Storage/storageAccounts/minimumTlsVersion'')]", "equals": "TLS1_2" }'; Expected = 'True' }
+        @{ Json = '{ "value": "[field(''Microsoft.Storage/storageAccounts/absent'')]", "exists": false }'; Expected = 'True' }
+        @{ Json = '{ "field": "location", "in": "[parameters(''list'')]" }'; Expected = 'False' }
+        @{ Json = '{ "field": "location", "notIn": [ "[parameters(''effect'')]", "eastus" ] }'; Expected = 'True' }
+    ) {
+        Get-TestState -Json $Json -Parameters @{ effect = 'Audit'; list = @('a', 'b', 'c') } | Should -Be $Expected
+    }
+
+    It 'reads resourceGroup() when it is given, and is Unknown, naming the parameter, when it isn''t' {
+        $json = '{ "value": "[resourceGroup().tags[''env'']]", "equals": "prod" }'
+        Get-TestState -Json $json -ResourceGroup @{ name = 'rg'; location = 'westeurope'; tags = @{ env = 'prod' } } | Should -Be 'True'
+        $result = Invoke-TestCondition -Json $json
+        $result.State | Should -Be 'Unknown'
+        $result.Trace[0].Reason | Should -BeLike '*-ResourceGroup*'
+    }
+
+    It 'is Unknown, with the reason, for <Because>' -ForEach @(
+        @{ Json = '{ "value": "[utcNow()]", "equals": "x" }'; Reason = "*utcNow()*doesn't cover yet*"; Because = 'a function the evaluator doesn''t cover' }
+        @{ Json = '{ "value": "[parameters(''nope'')]", "equals": "x" }'; Reason = "*'nope'*no value*-Parameters*"; Because = 'a parameter with no value' }
+        @{ Json = '{ "value": "[concat(''a'']", "equals": "x" }'; Reason = '*'; Because = 'an expression it can''t read' }
+        @{ Json = '{ "value": "[parameters(''effect'').nope]", "equals": "x" }'; Reason = '*'; Because = 'a property of a string' }
+        @{ Json = '{ "value": "[current()]", "equals": "x" }'; Reason = '*outside any count*'; Because = 'current() outside a count' }
+    ) {
+        $result = Invoke-TestCondition -Json $Json -Parameters @{ effect = 'Audit' }
+        $result.State | Should -Be 'Unknown' -Because $Because
+        $result.Trace[-1].Reason | Should -BeLike $Reason
+    }
+}
+
+Describe 'A count' {
+    It '<Because>: <Json> is <Expected>' -ForEach @(
+        @{ Because = 'every element, without a where'; Json = '{ "count": { "field": "Microsoft.Storage/storageAccounts/networkAcls.ipRules[*]" }, "equals": 2 }'; Expected = 'True' }
+        @{ Because = 'the elements its where passes'; Json = '{ "count": { "field": "Microsoft.Storage/storageAccounts/networkAcls.ipRules[*]", "where": { "field": "Microsoft.Storage/storageAccounts/networkAcls.ipRules[*].value", "like": "1.*" } }, "equals": 1 }'; Expected = 'True' }
+        @{ Because = 'none, of a missing array'; Json = '{ "count": { "field": "Microsoft.Storage/storageAccounts/missingList[*]" }, "equals": 0 }'; Expected = 'True' }
+        @{ Because = 'none, of an empty array'; Json = '{ "count": { "field": "Microsoft.Storage/storageAccounts/emptyList[*]" }, "less": 1 }'; Expected = 'True' }
+        @{ Because = 'Unknown, of an alias it has no path for'; Json = '{ "count": { "field": "Microsoft.Storage/storageAccounts/misspelt[*]" }, "equals": 0 }'; Expected = 'Unknown' }
+        @{ Because = 'the element by current() and its field'; Json = '{ "count": { "field": "Microsoft.Storage/storageAccounts/networkAcls.ipRules[*]", "where": { "value": "[current(''Microsoft.Storage/storageAccounts/networkAcls.ipRules[*]'').value]", "equals": "5.6.7.8" } }, "equals": 1 }'; Expected = 'True' }
+        @{ Because = 'a field() in its where, of the element'; Json = '{ "count": { "field": "Microsoft.Storage/storageAccounts/networkAcls.ipRules[*]", "where": { "value": "[field(''Microsoft.Storage/storageAccounts/networkAcls.ipRules[*].action'')]", "equals": "Allow" } }, "equals": 2 }'; Expected = 'True' }
+        @{ Because = 'a value''s list, by name'; Json = '{ "count": { "value": "[parameters(''list'')]", "name": "item", "where": { "value": "[current(''item'')]", "in": [ "a", "c" ] } }, "equals": 2 }'; Expected = 'True' }
+        @{ Because = 'a literal list, by current()'; Json = '{ "count": { "value": [ "westeurope", "northeurope" ], "where": { "field": "location", "equals": "[current()]" } }, "greater": 0 }'; Expected = 'True' }
+        @{ Because = 'nested, with each where reading its own element'; Json = '{ "count": { "value": [ "Allow", "Deny" ], "name": "action", "where": { "count": { "field": "Microsoft.Storage/storageAccounts/networkAcls.ipRules[*]", "where": { "field": "Microsoft.Storage/storageAccounts/networkAcls.ipRules[*].action", "equals": "[current(''action'')]" } }, "greater": 0 } }, "equals": 1 }'; Expected = 'True' }
+        @{ Because = 'a value that isn''t a list'; Json = '{ "count": { "value": "[parameters(''effect'')]" }, "equals": 1 }'; Expected = 'Unknown' }
+    ) {
+        Get-TestState -Json $Json -Parameters @{ effect = 'Audit'; list = @('a', 'b', 'c') } | Should -Be $Expected -Because $Because
+    }
+
+    It 'is a range when its where is Unknown for some elements, and decides when the range does' {
+        $where = '"where": { "field": "Microsoft.Storage/storageAccounts/misspelt", "equals": "x" }'
+        $count = '{ "count": { "field": "Microsoft.Storage/storageAccounts/networkAcls.ipRules[*]", ' + $where + ' }, '
+        Get-TestState -Json ($count + '"less": 3 }') | Should -Be 'True' -Because '0, 1 and 2 are all less than 3'
+        Get-TestState -Json ($count + '"greater": 2 }') | Should -Be 'False' -Because 'none of 0, 1 and 2 is greater than 2'
+        $result = Invoke-TestCondition -Json ($count + '"equals": 1 }')
+        $result.State | Should -Be 'Unknown'
+        $result.Trace[-1].Value | Should -Be 'between 0 and 2'
+    }
+}
+
+Describe 'An ARM expression' {
+    It '<Expression> is <Expected>' -ForEach @(
+        @{ Expression = "[concat('a', 'b')]"; Expected = 'ab' }
+        @{ Expression = "[toUpper('a')]"; Expected = 'A' }
+        @{ Expression = "[ concat( 'a' , 'b' ) ]"; Expected = 'ab' }
+        @{ Expression = "[length(concat(parameters('list'), parameters('list')))]"; Expected = 6 }
+        @{ Expression = "[if(true(), 'yes', parameters('missing'))]"; Expected = 'yes' }
+        @{ Expression = "[equals('A', 'a')]"; Expected = $false }
+    ) {
+        $result = InModuleScope Bylaw -Parameters @{ Expression = $Expression } {
+            param($Expression)
+            $context = New-BylawEvaluatorContext -Resource @{} -Parameters @{ list = @('a', 'b', 'c') }
+            Invoke-BylawEvaluatorExpression -Expression $Expression -Context $context
+        }
+        $result | Should -Be $Expected
+    }
+}

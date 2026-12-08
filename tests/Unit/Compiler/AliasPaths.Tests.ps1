@@ -50,10 +50,10 @@ Describe 'Read-BylawAliasPathData' {
         Mock -ModuleName Bylaw Get-BylawBundledAliasSnapshotPath { $Bundled }
     }
 
-    It 'reads the bundled paths for the bundled snapshot, ignoring the alias''s case' {
+    It 'reads the bundled paths for the bundled snapshot, by type, ignoring case' {
         $paths = InModuleScope Bylaw -Parameters @{ Path = $Bundled } { param($Path) Read-BylawAliasPathData -SnapshotPath $Path }
-        $paths.Count | Should -Be 4
-        $paths['microsoft.storage/storageaccounts/minimumtlsversion'] | Should -Be 'properties.minimumTlsVersion'
+        $paths.Count | Should -Be 3
+        $paths['microsoft.storage/storageaccounts']['microsoft.storage/storageaccounts/minimumtlsversion'] | Should -Be 'properties.minimumTlsVersion'
     }
 
     It 'reads a complete snapshot''s own paths, on their own' {
@@ -61,7 +61,7 @@ Describe 'Read-BylawAliasPathData' {
         Write-TestPathFile -Path (Join-Path $TestDrive 'complete/aliases.paths.json') -Types @{ 'Microsoft.Storage/storageAccounts' = @{ 'Microsoft.Storage/storageAccounts/minimumTlsVersion' = 'properties.tls' } }
         $paths = InModuleScope Bylaw -Parameters @{ Path = $own } { param($Path) Read-BylawAliasPathData -SnapshotPath $Path }
         $paths.Count | Should -Be 1
-        $paths['Microsoft.Storage/storageAccounts/minimumTlsVersion'] | Should -Be 'properties.tls'
+        $paths['Microsoft.Storage/storageAccounts']['Microsoft.Storage/storageAccounts/minimumTlsVersion'] | Should -Be 'properties.tls'
     }
 
     It 'reads a limited cache''s paths over the bundled ones, deciding for what it covers, as the snapshot does (ADR-0008)' {
@@ -70,10 +70,10 @@ Describe 'Read-BylawAliasPathData' {
             'Microsoft.Storage/storageAccounts' = @{ 'Microsoft.Storage/storageAccounts/minimumTlsVersion' = 'properties.tls' }
         }
         $paths = InModuleScope Bylaw -Parameters @{ Path = $own } { param($Path) Read-BylawAliasPathData -SnapshotPath $Path }
-        $paths['Microsoft.Storage/storageAccounts/minimumTlsVersion'] | Should -Be 'properties.tls'
-        $paths.ContainsKey('Microsoft.Storage/storageAccounts/gone') | Should -BeFalse -Because 'the cache covers the type, so an alias it lacks is gone'
-        $paths['Microsoft.Storage/storageAccounts/blobServices/default.x'] | Should -Be 'properties.x' -Because 'a child type isn''t the type the cache covers'
-        $paths['Microsoft.KeyVault/vaults/enableRbacAuthorization'] | Should -Be 'properties.enableRbacAuthorization'
+        $paths['Microsoft.Storage/storageAccounts']['Microsoft.Storage/storageAccounts/minimumTlsVersion'] | Should -Be 'properties.tls'
+        $paths['Microsoft.Storage/storageAccounts'].ContainsKey('Microsoft.Storage/storageAccounts/gone') | Should -BeFalse -Because 'the cache covers the type, so an alias it lacks is gone'
+        $paths['Microsoft.Storage/storageAccounts/blobServices']['Microsoft.Storage/storageAccounts/blobServices/default.x'] | Should -Be 'properties.x' -Because 'a child type isn''t the type the cache covers'
+        $paths['Microsoft.KeyVault/vaults']['Microsoft.KeyVault/vaults/enableRbacAuthorization'] | Should -Be 'properties.enableRbacAuthorization'
     }
 
     It 'drops every bundled type in a namespace a limited cache covers' {
@@ -82,13 +82,13 @@ Describe 'Read-BylawAliasPathData' {
             'Microsoft.Storage/storageAccounts' = @{ 'Microsoft.Storage/storageAccounts/minimumTlsVersion' = 'properties.tls' }
         }
         $paths = InModuleScope Bylaw -Parameters @{ Path = $own } { param($Path) Read-BylawAliasPathData -SnapshotPath $Path }
-        @($paths.Keys | Sort-Object) | Should -Be @('Microsoft.KeyVault/vaults/enableRbacAuthorization', 'Microsoft.Storage/storageAccounts/minimumTlsVersion')
+        @($paths.Keys | Sort-Object) | Should -Be @('Microsoft.KeyVault/vaults', 'Microsoft.Storage/storageAccounts')
     }
 
     It 'uses the bundled paths for a snapshot with none beside it' {
         $own = Join-Path $TestDrive 'nopaths/aliases.json'
         $paths = InModuleScope Bylaw -Parameters @{ Path = $own } { param($Path) Read-BylawAliasPathData -SnapshotPath $Path }
-        $paths.Count | Should -Be 4
+        $paths.Count | Should -Be 3
     }
 
     It 'returns no paths when there is no paths file at all, so the evaluator says it can''t read the alias' {
