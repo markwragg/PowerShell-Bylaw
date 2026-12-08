@@ -28,7 +28,8 @@ Do this for every file you write or change, and don't finish until the build is 
 
    `-PassThru` without `-OutputPath` writes nothing. Each problem is printed with its file, line, a BYL code and a link that explains it.
 3. **Fix every error and warning**, then build again. Read the message: most say exactly what to write, such as the alias you meant. Don't silence a warning with `-AllowUnknownAlias` or a `# bylaw-suppress` comment unless the user agrees. Information lines don't fail the build, but read them.
-4. When the files are clean, **build the project the way it normally builds**: the whole folder, with its `bylaw.json` and `-OutputPath`, which also checks names across files and initiative members. Existing files may use PowerShell, such as loops, so leave out `-Restricted` there if the project does.
+4. **Check that it does what was asked**, with an example resource that should comply and one that shouldn't, for each `Require`: see [references/testing.md](references/testing.md). A clean build means the policy is valid, not that it catches the right resources. If a result is wrong, fix the policy and go back to step 2. If the project keeps `*.Tests.ps1` files beside its policies, add or update the policy's tests, and run them.
+5. When the files are clean, **build the project the way it normally builds**: the whole folder, with its `bylaw.json` and `-OutputPath`, which also checks names across files and initiative members. Existing files may use PowerShell, such as loops, so leave out `-Restricted` there if the project does.
 
 ## What to get right
 
@@ -46,4 +47,5 @@ Do this for every file you write or change, and don't finish until the build is 
 - [references/keywords.md](references/keywords.md): every keyword, what it takes and where it goes, and the `Must` operators.
 - [references/patterns.md](references/patterns.md): whole files for the common kinds of policy: deny a setting, allowed values, tags, arrays, Modify, DeployIfNotExists and an initiative.
 - [references/converting.md](references/converting.md): starting from a built-in or an existing policy with `ConvertTo-Bylaw`.
+- [references/testing.md](references/testing.md): checking what a policy does with `Test-BylawCompliance` and example resources, and writing Pester tests the project keeps.
 - The full language reference for the installed version is on the documentation site: `https://bylaw.cloud/<major.minor>/` for Bylaw `<major.minor>`, such as `https://bylaw.cloud/0.12/`, with every diagnostic explained under Reference.

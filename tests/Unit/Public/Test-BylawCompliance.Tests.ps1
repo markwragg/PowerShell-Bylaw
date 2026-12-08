@@ -111,6 +111,18 @@ Describe 'Test-BylawCompliance' {
         $results.Result | Should -Be @('Compliant', 'NonCompliant')
     }
 
+    It 'evaluates each resource of a list given to -Resource' {
+        $bad = New-TestAccount -Tls 'TLS1_0'
+        $bad.name = 'st2'
+        $results = Test-BylawCompliance -Policy (New-TestPolicy) -Resource (New-TestAccount), $bad -AliasCachePath $Cache
+        $results.Result | Should -Be @('Compliant', 'NonCompliant')
+        $results.Resource | Should -Be @('st1', 'st2')
+    }
+
+    It 'refuses $null as a resource' {
+        { Test-BylawCompliance -Policy (New-TestPolicy) -Resource $null -AliasCachePath $Cache -ErrorAction Stop } | Should -Throw
+    }
+
     It 'writes an error for a resource that isn''t one, and goes on' {
         $results = @('not json', 42, (New-TestAccount)) | Test-BylawCompliance -Policy (New-TestPolicy) -AliasCachePath $Cache -ErrorVariable problems -ErrorAction SilentlyContinue
         @($results).Count | Should -Be 1
@@ -286,6 +298,15 @@ Describe 'The Pester assertions' {
         $policy = New-TestPolicy
         { New-TestAccount -Tls 'TLS1_0' | Should -BeCompliantWith $policy -AliasCachePath $Cache -Because 'it is a test' } |
             Should -Throw "*Expected 'st1' to comply with 'Storage accounts should use TLS 1.2', because it is a test, but it is NonCompliant.*Trace:*if.allOf``[1``]*read 'TLS1_0'*"
+    }
+
+    It 'check every resource piped to them, and report the first that fails' {
+        $policy = New-TestPolicy
+        $bad = New-TestAccount -Tls 'TLS1_0'
+        $bad.name = 'st2'
+        (New-TestAccount), (New-TestAccount) | Should -BeCompliantWith $policy -AliasCachePath $Cache
+        $bad, $bad | Should -Not -BeCompliantWith $policy -AliasCachePath $Cache
+        { (New-TestAccount), $bad | Should -BeCompliantWith $policy -AliasCachePath $Cache } | Should -Throw "*Expected 'st2' to comply*"
     }
 
     It 'fail for an Inconclusive result, with or without -Not, saying what couldn''t be evaluated' {

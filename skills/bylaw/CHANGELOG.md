@@ -4,6 +4,14 @@ Bylaw's Agent Skill. It has no version: Claude Code takes it from this repositor
 
 ## 2026-12-08
 
+* After a clean build, the skill has an agent check that the policy does what was asked. It evaluates an example resource that should comply and one that shouldn't, for each `Require`, with `Test-BylawCompliance`, and fixes the policy when a result is wrong. A new reference, `references/testing.md`, covers:
+  * what an example resource looks like;
+  * the edge cases to try;
+  * what each result means, and what to do about an `Inconclusive` one;
+  * `-Parameters` and `-Related`;
+  * Pester tests for a project that keeps `*.Tests.ps1` files beside its policies.
+
+  `Test-BylawCompliance` is in the Bylaw releases after 0.12.0-beta. With an earlier Bylaw, the agent skips the check and says so.
 * The skill tells an agent to choose the effect from what the request asks for: `Modify` to configure, set or enforce a property, `DeployIfNotExists` to deploy or install a related resource, and `Audit`, `Deny` or `AuditIfNotExists` only to check or block. It used to name only `Audit` and `Deny` as an assignable effect, and in the evaluation's first full run, agents with the skill wrote two "Configure ..." built-ins as `Audit` where they fix the resource with `Modify`. With the change, all 12 of the sample's "Configure" built-ins were written with the right effect, against 9 before.
 * The Modify pattern takes its effect as a parameter, `Modify, Disabled`, as built-ins do.
 
