@@ -4840,7 +4840,7 @@
     
   
   
-    <span class="md-status md-status--proposed" title="Proposed">
+    <span class="md-status md-status--accepted" title="Accepted">
     </span>
   
 
@@ -4865,7 +4865,7 @@
     
   
   
-    <span class="md-status md-status--proposed" title="Proposed">
+    <span class="md-status md-status--accepted" title="Accepted">
     </span>
   
 
@@ -5395,11 +5395,11 @@
 <li>Leave it as it is</li>
 </ul>
 <h2 id="decision-outcome">Decision Outcome<a class="headerlink" href="#decision-outcome" title="Permanent link">&para;</a></h2>
-<p>Chosen option: "Running the file builds it and returns its JSON", proposed, since its handling of a <code>param</code> block (added 2026-12-07) is under review. It is what Pester does, and what an author running a file wants to see. Writing files was rejected because running a file shouldn't change the project unasked. A hint was rejected because it is one step short of the result the author was asking for.</p>
+<p>Chosen option: "Running the file builds it and returns its JSON". It was first accepted on 2026-12-07, returned to proposed the same day to review its handling of a <code>param</code> block, and accepted again on 2026-12-08 with the handling below. It is what Pester does, and what an author running a file wants to see. Writing files was rejected because running a file shouldn't change the project unasked. A hint was rejected because it is one step short of the result the author was asking for.</p>
 <h3 id="when-it-happens">When it happens<a class="headerlink" href="#when-it-happens" title="Permanent link">&para;</a></h3>
 <p><code>Policy</code> and <code>Initiative</code> treat a call as a direct run when both of these hold:</p>
 <ul>
-<li><strong>It isn't in a build.</strong> The compile runspace that <code>Build-Bylaw</code>, <code>Test-Bylaw</code> and <code>ConvertTo-Bylaw</code>'s proof use marks itself as compiling. In a direct run, no such mark is set, so the build the run starts can't start another.</li>
+<li><strong>It isn't in a build.</strong> The compile runspace that <code>Build-Bylaw</code>, <code>Test-Bylaw</code> and <code>ConvertTo-Bylaw</code>'s proof use marks itself as compiling, with <code>Reset-BylawFrontEnd -Compiling</code>. The unit tests' helper that runs a file in-process marks itself the same way, since it stands in for a compile runspace. In a direct run, no such mark is set, so the build the run starts can't start another.</li>
 <li><strong>It comes from a <code>.bylaw.ps1</code> file.</strong> The call stack has a frame for a script whose name ends in <code>.bylaw.ps1</code>. A <code>Policy</code> typed at the prompt, or called from a Pester test or a script block, collects as it does today, so the unit tests that call keywords in-process are unaffected.</li>
 </ul>
 <h3 id="what-it-does">What it does<a class="headerlink" href="#what-it-does" title="Permanent link">&para;</a></h3>
@@ -5415,7 +5415,7 @@
 <ul>
 <li><strong>One JSON string per policy and initiative</strong>, in the order the build writes them (ADR-0013), in the <code>format</code> the build uses: plain JSON (ADR-0027) or EPAC. This is the same text <code>Build-Bylaw</code> writes to each output file, so <code>./x.bylaw.ps1 &gt; x.json</code>, <code>| Set-Clipboard</code> and <code>| ConvertFrom-Json</code> all work.</li>
 <li><strong>Diagnostics as a build shows them.</strong> Warnings and Information are written to their streams. Errors fail the run as they fail <code>Build-Bylaw</code>: the error blocks are written and a terminating error is thrown, so <code>./x.bylaw.ps1</code> returns no JSON, and <code>$?</code> is false, for a file that wouldn't build.</li>
-<li><strong>Nothing is written to disk</strong>, and <code>outputPath</code> in <code>bylaw.json</code> is ignored.</li>
+<li><strong>Nothing is written to disk</strong>, and <code>initiativeOutputPath</code> in <code>bylaw.json</code> is ignored. (This said <code>outputPath</code> until 2026-12-08, but <code>bylaw.json</code> has no such setting: the output folder is <code>Build-Bylaw -OutputPath</code>.)</li>
 </ul>
 <h3 id="parameters">Parameters<a class="headerlink" href="#parameters" title="Permanent link">&para;</a></h3>
 <p>A <code>.bylaw.ps1</code> file can start with a <code>param</code> block, as any script can. A build passes a file no arguments, and nothing in <code>Build-Bylaw</code>, <code>Test-Bylaw</code> or <code>bylaw.json</code> can give it any. Tried on 2026-12-07, with <code>param</code> at the top of <code>examples/network/network-avnm-production-group.bylaw.ps1</code>:</p>
@@ -5427,7 +5427,7 @@
 <p>Running a file directly makes arguments look possible (<code>./x.bylaw.ps1 -Environment Dev</code>), but the build's run of the file still gets none. So a direct run doesn't accept them:</p>
 <ul>
 <li><strong>The build runs the file with no arguments</strong>, as <code>Build-Bylaw</code> does, so a direct run returns the JSON CI writes, and a <code>param</code> block builds as the list above says.</li>
-<li><strong>A direct run given arguments fails before it builds.</strong> When the file's frame on the call stack has any bound parameters or unbound arguments, whether typed or entered at PowerShell's prompt for a mandatory parameter, the first <code>Policy</code> or <code>Initiative</code> throws a new error. The error says that a build passes a file no arguments, so the JSON couldn't reflect them, and that values which change per environment belong in a policy <code>Parameter</code> instead. Using the arguments would return JSON that no build can reproduce. Ignoring them would quietly return JSON for values the author didn't ask for.</li>
+<li><strong>A direct run given arguments fails before it builds.</strong> When the file's frame on the call stack has any bound parameters or unbound arguments, whether typed or entered at PowerShell's prompt for a mandatory parameter, the first <code>Policy</code> or <code>Initiative</code> throws a new error, BYL5014. The error says that a build passes a file no arguments, so the JSON couldn't reflect them, and that values which change per environment belong in a policy <code>Parameter</code> instead. Using the arguments would return JSON that no build can reproduce. Ignoring them would quietly return JSON for values the author didn't ask for.</li>
 <li><strong>Builds don't change.</strong> Whether a build should warn about a <code>param</code> block, or refuse one outside restricted mode, is left for later.</li>
 </ul>
 <h3 id="consequences">Consequences<a class="headerlink" href="#consequences" title="Permanent link">&para;</a></h3>

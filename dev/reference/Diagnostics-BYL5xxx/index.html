@@ -2561,6 +2561,17 @@
 </li>
       
         <li class="md-nav__item">
+  <a href="#byl5014" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        BYL5014
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#byl5020" class="md-nav__link">
     <span class="md-ellipsis">
       <span class="md-typeset">
@@ -5111,7 +5122,7 @@
     
   
   
-    <span class="md-status md-status--proposed" title="Proposed">
+    <span class="md-status md-status--accepted" title="Accepted">
     </span>
   
 
@@ -5313,6 +5324,17 @@
 </li>
       
         <li class="md-nav__item">
+  <a href="#byl5014" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        BYL5014
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#byl5020" class="md-nav__link">
     <span class="md-ellipsis">
       <span class="md-typeset">
@@ -5500,6 +5522,11 @@
 <td>Param( at the start of a block</td>
 </tr>
 <tr>
+<td><a href="#byl5014">BYL5014</a></td>
+<td>Error</td>
+<td>Arguments to a file run directly</td>
+</tr>
+<tr>
 <td><a href="#byl5020">BYL5020</a></td>
 <td>Error</td>
 <td>Name used twice in the build</td>
@@ -5620,6 +5647,14 @@
 <p>For example:</p>
 <div class="highlight"><pre><span></span><code><span class="n">Effect</span> <span class="p">(</span><span class="k">Param</span> <span class="n">Effect</span><span class="p">)</span>
 </code></pre></div>
+<h2 id="byl5014">BYL5014<a class="headerlink" href="#byl5014" title="Permanent link">&para;</a></h2>
+<p><strong>Arguments to a file run directly</strong> (error)</p>
+<p>Running a .bylaw.ps1 file builds it and returns its JSON (ADR-0062). A build passes a file no arguments, and nothing in Build-Bylaw or bylaw.json can give it any, so JSON built from the arguments couldn't be reproduced, and JSON built without them wouldn't be what was asked for. This includes a value entered when PowerShell prompted for a mandatory parameter of the file's param block.</p>
+<p><strong>To fix it:</strong> Run the file without arguments. For a value that changes per environment, declare a policy Parameter, which each assignment sets.</p>
+<p>For example:</p>
+<div class="highlight"><pre><span></span><code><span class="k">Parameter</span> <span class="n">AllowedLocations</span> <span class="n">-Type</span> <span class="n">Array</span> <span class="n">-Default</span> <span class="n">uksouth</span><span class="p">,</span> <span class="n">ukwest</span>
+</code></pre></div>
+<p>See <a href="../../decisions/0062-running-a-file-builds-it/">ADR-0062</a>.</p>
 <h2 id="byl5020">BYL5020<a class="headerlink" href="#byl5020" title="Permanent link">&para;</a></h2>
 <p><strong>Name used twice in the build</strong> (error)</p>
 <p>Policy and initiative names become definition names and file names, so they must be unique across the build, ignoring case, policies and initiatives together. The message gives the first one.</p>

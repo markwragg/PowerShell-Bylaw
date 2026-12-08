@@ -1288,6 +1288,17 @@
   
 </li>
         
+          <li class="md-nav__item">
+  <a href="#example-2" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Example 2
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
       </ul>
     </nav>
   
@@ -4991,7 +5002,7 @@
     
   
   
-    <span class="md-status md-status--proposed" title="Proposed">
+    <span class="md-status md-status--accepted" title="Accepted">
     </span>
   
 
@@ -5127,6 +5138,17 @@
   
 </li>
         
+          <li class="md-nav__item">
+  <a href="#example-2" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Example 2
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
       </ul>
     </nav>
   
@@ -5203,6 +5225,13 @@ DeployIfNotExists, Deployment, Count, Current, Param, Arm), which exist only whi
 block runs.</p>
 <p>Errors inside the block are recorded as diagnostics with file, line and keyword, and are
 reported together by Build-Bylaw.</p>
+<p>Running a .bylaw.ps1 file directly, such as ./storage.bylaw.ps1 or F5 in an editor, builds
+it (ADR-0062). The file's first Policy or Initiative builds the whole file as Build-Bylaw
+would, with the nearest bylaw.json, and returns one JSON string per policy and initiative,
+writing nothing. Errors throw the build's error. The checks that need the rest of the
+project are left out, as with Test-Bylaw -Partial. A build passes a file no arguments, so a
+run given any fails with BYL5014. A Policy at the prompt or in a Pester test collects as
+before.</p>
 <h2 id="used-in">USED IN<a class="headerlink" href="#used-in" title="Permanent link">&para;</a></h2>
 <p>The top level of a .bylaw.ps1 file</p>
 <h2 id="examples">EXAMPLES<a class="headerlink" href="#examples" title="Permanent link">&para;</a></h2>
@@ -5217,6 +5246,11 @@ reported together by Build-Bylaw.</p>
     <span class="n">Effect</span> <span class="n">Deny</span>
 <span class="p">}</span>
 </code></pre></div>
+<h3 id="example-2">Example 2<a class="headerlink" href="#example-2" title="Permanent link">&para;</a></h3>
+<div class="highlight"><pre><span></span><code><span class="p">./</span><span class="n">policies</span><span class="p">/</span><span class="n">storage-deny-public-network-access</span><span class="p">.</span><span class="n">bylaw</span><span class="p">.</span><span class="n">ps1</span>
+</code></pre></div>
+<p>Builds the file and returns the JSON of each policy and initiative in it, without writing
+any files.</p>
 <h2 id="parameters">PARAMETERS<a class="headerlink" href="#parameters" title="Permanent link">&para;</a></h2>
 <h3 id="-name">-Name<a class="headerlink" href="#-name" title="Permanent link">&para;</a></h3>
 <p>The definition name. It is the definition's identity and output file name, so renaming it
