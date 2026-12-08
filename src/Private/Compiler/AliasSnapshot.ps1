@@ -18,21 +18,19 @@ using System.Text.Json;
 
 namespace Bylaw
 {
-    // Version 2 adds AliasTypes. A new name, because a type can't be compiled again in a process
-    // that has the old one, as one that imported an earlier Bylaw has.
-    public sealed class AliasSnapshotTypes2
+    public sealed class AliasSnapshotTypes
     {
         public Dictionary<string, string[]> Types;
         public string[] Modifiable;
         public Dictionary<string, string> AliasTypes;
     }
 
-    public static class AliasSnapshotReader2
+    public static class AliasSnapshotReader
     {
         // The alias names of each type, the aliases marked modifiable, and the data type of each
         // alias Azure gives one for, from a snapshot's 'types' object. A type whose value isn't an
         // object with an 'aliases' object has none.
-        public static AliasSnapshotTypes2 ReadTypes(JsonElement types)
+        public static AliasSnapshotTypes ReadTypes(JsonElement types)
         {
             var result = new Dictionary<string, string[]>(StringComparer.Ordinal);
             var modifiable = new List<string>();
@@ -66,25 +64,25 @@ namespace Bylaw
                 }
                 result[type.Name] = names.ToArray();
             }
-            return new AliasSnapshotTypes2 { Types = result, Modifiable = modifiable.ToArray(), AliasTypes = aliasTypes };
+            return new AliasSnapshotTypes { Types = result, Modifiable = modifiable.ToArray(), AliasTypes = aliasTypes };
         }
     }
 }
 '@
 
 function Get-BylawAliasSnapshotReader {
-    # Bylaw.AliasSnapshotReader2, compiled on first use; $null where it can't be compiled.
+    # Bylaw.AliasSnapshotReader, compiled on first use; $null where it can't be compiled.
     if (-not $script:BylawUseCompiledSnapshotReader) {
         return $null
     }
-    $type = 'Bylaw.AliasSnapshotReader2' -as [type]
+    $type = 'Bylaw.AliasSnapshotReader' -as [type]
     if ($null -eq $type -and -not $script:BylawSnapshotReaderUnavailable) {
         try {
             # By name, so Add-Type compiles against the reference assemblies; giving the runtime
             # assemblies' paths leaves Dictionary undefined.
             $references = 'System.Text.Json', 'System.Collections', 'System.Runtime', 'System.Memory'
             Add-Type -Language CSharp -TypeDefinition $script:BylawAliasSnapshotReaderSource -ReferencedAssemblies $references -ErrorAction Stop
-            $type = 'Bylaw.AliasSnapshotReader2' -as [type]
+            $type = 'Bylaw.AliasSnapshotReader' -as [type]
         }
         catch {
             Write-Verbose "Bylaw: reading alias snapshots in PowerShell, because Add-Type failed: $($_.Exception.Message)"
