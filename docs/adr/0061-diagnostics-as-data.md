@@ -57,7 +57,7 @@ Test-Bylaw [[-Path] <string[]>] [-Quiet] [-Partial] [-Restricted] [-WarningsAsEr
 
 * Many Test commands return only a Boolean, such as `Test-Path`. `-Quiet` gives that, and the default returns objects, as `Test-Connection` does.
 * `Get-BylawDiagnostic` was considered. It reads as a lookup, like `Get-BylawAlias`, and is harder to find.
-* ADR-0038, still proposed, names its command `Test-BylawPolicy`. Next to `Test-Bylaw`, that reads as the same check on one policy, though it evaluates how a policy behaves against a resource. It should be renamed when ADR-0038 is accepted. `Invoke-BylawTest` fits if that command grows to run a set of behaviour tests, as `Invoke-Pester` does. `Test-BylawCompliance` fits if it stays one policy evaluated against one resource.
+* ADR-0038, still proposed, names its command `Test-BylawPolicy`. Next to `Test-Bylaw`, that reads as the same check on one policy, though it evaluates how a policy behaves against a resource. It should be renamed when ADR-0038 is accepted. `Invoke-BylawTest` fits if that command grows to run a set of behaviour tests, as `Invoke-Pester` does. `Test-BylawCompliance` fits if it stays one policy evaluated against one resource. ADR-0038's review on 2026-12-08 chose `Test-BylawCompliance`.
 
 ### What it returns
 
