@@ -20,6 +20,7 @@ $loadOrder = @(
     'Private/Compiler'
     'Private/Decompiler'
     'Private/Emitters'
+    'Private/Evaluator'
     'Private/Keywords'
     'Private'
     'Public'
