@@ -55,12 +55,18 @@ $newRoles = Join-Path $scratch 'roles.json'
 $newAliases = Join-Path $scratch 'aliases.json'
 Update-BylawRoleCache -OutputPath $newRoles -Confirm:$false
 Update-BylawAliasCache -OutputPath $newAliases -Confirm:$false
-Assert-BylawDataPrivate -Path $newRoles, $newAliases -Id $privateIds
+# Written beside the snapshot by Update-BylawAliasCache: each alias's path, for the evaluator (ADR-0038).
+$newPaths = Join-Path $scratch 'aliases.paths.json'
+Assert-BylawDataPrivate -Path $newRoles, $newAliases, $newPaths -Id $privateIds
 
 $oldRoleMap = Read-BylawDataFile (Join-Path $data 'roles.json')
 $oldSnapshot = Read-BylawDataFile (Join-Path $data 'aliases.json')
 $newRoleMap = Read-BylawDataFile $newRoles
 $newSnapshot = Read-BylawDataFile $newAliases
+$newPathFile = Read-BylawDataFile $newPaths
+# None the first time, before src/Data had a paths file.
+$oldPathsFile = Join-Path $data 'aliases.paths.json'
+$oldPathTypes = if (Test-Path -LiteralPath $oldPathsFile) { (Read-BylawDataFile $oldPathsFile).types } else { @{} }
 
 # What is applied: everything Azure returned, and, unless -AllowRemoval, what it no longer returns
 # kept as it was. What is withheld is what this run alone would remove.
@@ -68,10 +74,13 @@ $roleMap = if ($AllowRemoval) { $newRoleMap.roles } else { Merge-BylawRoleMap -O
 $types = if ($AllowRemoval) { $newSnapshot.types } else { Merge-BylawAliasSnapshot -Old $oldSnapshot.types -New $newSnapshot.types }
 $roles = Compare-BylawRoleMap -Old $oldRoleMap.roles -New $roleMap
 $aliases = Compare-BylawAliasSnapshot -Old $oldSnapshot.types -New $types
+$pathTypes = if ($AllowRemoval) { $newPathFile.types } else { Merge-BylawAliasPathSet -Old $oldPathTypes -New $newPathFile.types }
+$paths = Compare-BylawAliasPathSet -Old $oldPathTypes -New $pathTypes
+$withheldPaths = Compare-BylawAliasPathSet -Old $pathTypes -New $newPathFile.types
 $withheldRoles = Compare-BylawRoleMap -Old $roleMap -New $newRoleMap.roles
 $withheldAliases = Compare-BylawAliasSnapshot -Old $types -New $newSnapshot.types
-$withheld = Test-BylawDataChanged -Roles $withheldRoles -Aliases $withheldAliases
-if (-not (Test-BylawDataChanged -Roles $roles -Aliases $aliases)) {
+$withheld = Test-BylawDataChanged -Roles $withheldRoles -Aliases $withheldAliases -Paths $withheldPaths
+if (-not (Test-BylawDataChanged -Roles $roles -Aliases $aliases -Paths $paths)) {
     if ($withheld) {
         Write-Warning 'Azure no longer returns some of the bundled roles or aliases, or their metadata. Nothing was added, so no pull request; run with -AllowRemoval to apply the removals after checking them.'
     }
@@ -84,6 +93,7 @@ if (-not (Test-BylawDataChanged -Roles $roles -Aliases $aliases)) {
 $module = Get-Module -Name Bylaw
 & $module { param($Path, $Value) Write-BylawJsonFile -Path $Path -InputObject $Value -Confirm:$false } (Join-Path $data 'roles.json') ([ordered]@{ schemaVersion = $newRoleMap.schemaVersion; generatedAt = $newRoleMap.generatedAt; roles = $roleMap })
 & $module { param($Path, $Value) Write-BylawJsonFile -Path $Path -InputObject $Value -Confirm:$false } (Join-Path $data 'aliases.json') ([ordered]@{ schemaVersion = $newSnapshot.schemaVersion; generatedAt = $newSnapshot.generatedAt; types = $types })
+& $module { param($Path, $Value) Write-BylawJsonFile -Path $Path -InputObject $Value -Confirm:$false } $oldPathsFile ([ordered]@{ schemaVersion = $newPathFile.schemaVersion; generatedAt = $newPathFile.generatedAt; types = $pathTypes })
 $oldBaseline = (Get-Content -Raw -LiteralPath (Join-Path $root 'tests/Alz/baseline.json') | ConvertFrom-Json -AsHashtable).definitions
 $results = @(& (Join-Path $root 'build/alz/Get-AlzCoverage.ps1') -UpdateBaseline -PassThru -InformationAction SilentlyContinue)
 $counts = Get-AlzCoverageCount -Results $results
@@ -93,7 +103,8 @@ $statusChanges = @(Get-AlzStatusChange -Results $results -Baseline $oldBaseline)
 $roleCount = @($roles.Added).Count + @($roles.Removed).Count + @($roles.Renamed).Count + @($roles.Repointed).Count
 $typeCount = @($aliases.TypesAdded).Count + @($aliases.TypesRemoved).Count
 $aliasCount = @($aliases.AliasesAdded).Count + @($aliases.AliasesRemoved).Count + @($aliases.AliasesChanged).Count
-$summary = "$roleCount role, $typeCount type and $aliasCount alias change(s)"
+$pathCount = @($paths.PathsAdded).Count + @($paths.PathsRemoved).Count + @($paths.PathsChanged).Count
+$summary = "$roleCount role, $typeCount type, $aliasCount alias and $pathCount alias path change(s)"
 
 $lines = [System.Collections.Generic.List[string]]::new()
 $lines.Add("Refreshes the bundled built-in role map and alias snapshot from Azure: $summary. Opened by the weekly data refresh (ADR-0046).")
@@ -112,6 +123,14 @@ Add-BylawDataList -Lines $lines -Heading 'Aliases added' -Items $aliases.Aliases
 Add-BylawDataList -Lines $lines -Heading 'Aliases removed' -Items $aliases.AliasesRemoved
 Add-BylawDataList -Lines $lines -Heading 'Aliases changed' -Items $aliases.AliasesChanged -Format { "``$($_.Alias)``: $($_.Before) is now $($_.After)" }
 if ($typeCount + $aliasCount -eq 0) { $lines.Add(''); $lines.Add('No change.') }
+$lines.Add('')
+$lines.Add('## Alias paths')
+$lines.Add('')
+$lines.Add('Where each alias is in a resource''s JSON, which the evaluator reads (ADR-0038).')
+Add-BylawDataList -Lines $lines -Heading 'Paths added' -Items $paths.PathsAdded
+Add-BylawDataList -Lines $lines -Heading 'Paths removed' -Items $paths.PathsRemoved
+Add-BylawDataList -Lines $lines -Heading 'Paths changed' -Items $paths.PathsChanged -Format { "``$($_.Alias)``: ``$($_.Before)`` is now ``$($_.After)``" }
+if ($pathCount -eq 0) { $lines.Add(''); $lines.Add('No change.') }
 if ($withheld) {
     $lines.Add('')
     $lines.Add('## Not applied')
@@ -121,6 +140,7 @@ if ($withheld) {
     Add-BylawDataList -Lines $lines -Heading 'Roles given another GUID' -Items $withheldRoles.Repointed -Format { "$($_.Name): ``$($_.Was)`` would be ``$($_.Id)``" }
     Add-BylawDataList -Lines $lines -Heading 'Types removed' -Items $withheldAliases.TypesRemoved
     Add-BylawDataList -Lines $lines -Heading 'Aliases removed' -Items $withheldAliases.AliasesRemoved
+    Add-BylawDataList -Lines $lines -Heading 'Alias paths removed' -Items $withheldPaths.PathsRemoved
     Add-BylawDataList -Lines $lines -Heading 'Aliases losing metadata' -Items $withheldAliases.AliasesChanged -Format { "``$($_.Alias)``: $($_.Before) would be $($_.After)" }
 }
 $lines.Add('')

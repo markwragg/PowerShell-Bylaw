@@ -76,11 +76,11 @@ Describe 'nsg-inbound-ports-deny' {
 
 Reading a field from a resource needs each alias's path in the resource JSON, such as `properties.minimumTlsVersion` for `Microsoft.Storage/storageAccounts/minimumTlsVersion`. The alias snapshot stores alias names and flags, not paths. A path that differs by API version uses the default path, as Azure does for resources without an explicit version. An alias with no path makes the result inconclusive.
 
-Decided on 2026-12-08: the paths ship in a data file of their own, `src/Data/alias-paths.json`, beside the alias snapshot, not in it.
+Decided on 2026-12-08: the paths ship in a data file of their own beside the alias snapshot, not in it, named as the snapshot is with `.paths.json` in place of `.json`: `src/Data/aliases.paths.json` for the bundled `aliases.json`. Like the snapshot, it groups aliases by resource type, so a limited cache's paths are used over the bundled ones as its snapshot is (ADR-0008).
 
-* **Only the evaluator reads it.** Every build loads the alias snapshot, and the paths would add about 11 MB to it, uncompressed, that no build uses. Kept apart, a build loads nothing more than it does today, and `Test-BylawCompliance` reads the paths the first time it runs in a session.
-* **The download grows by about 0.56 MB**, the gzipped size measured from azure-policy-evaluator's data, since the PowerShell Gallery package is compressed. Import time is measured before and after: it shouldn't change, since the file isn't read on import.
-* **The snapshot's version 2 format** still changes, for what builds need: each alias's type and attributes, read-only, required or conditional (#78), for the diagnostics in Milestone 12. It doesn't carry the paths.
+* **Only the evaluator reads it.** Every build loads the alias snapshot, and the paths would add about 11 MB to it, uncompressed, that no build uses. Kept apart, a build loads nothing more than it does today, and `Test-BylawCompliance` reads the paths the first time it runs in a session. Measured on 2026-12-08: a paths file of 80,000 aliases takes 0.8 seconds to read the first time, and importing the module takes no longer.
+* **The download grows by about 0.56 MB**, the gzipped size measured from azure-policy-evaluator's data, since the PowerShell Gallery package is compressed.
+* **The snapshot's format doesn't change.** It was to gain each alias's type and attributes, read-only, required or conditional (#78), in a version 2. Checked against `Get-AzPolicyAlias` on 2026-12-08: the attributes Azure reports are only `None` and `Modifiable`, and the snapshot already keeps `modifiable` and each alias's type, when Azure gives one, in version 1. So there is nothing for a version 2 to carry, and read-only, required and conditional fields need another source, if one exists. Azure gives a default path for every alias it was checked on: 747 of 747 in `Microsoft.Storage`.
 * **`Update-BylawAliasCache` and the data refresh write both** from the same `Get-AzPolicyAlias` call, so they always come from the same aliases. A user's own snapshot, from `aliasCache` in `bylaw.json`, gets a paths file beside it, found by name; without one, the evaluator uses the bundled paths, and an alias missing from them makes the result inconclusive.
 
 The same mapping is already used by [azure-policy-evaluator](https://github.com/JanneMattila/azure-policy-evaluator) (MIT), checked 2026-11-30: its generator script takes `DefaultPath` for each alias from `Get-AzPolicyAlias -ListAvailable` and skips aliases without one, giving about 65,000 aliases, an 11 MB CSV or 0.56 MB gzipped. That gives an idea of how much the snapshot will grow. It ignores version-specific paths, as planned here. Unlike the plan here, an alias it can't find is read as a raw JSON path, which finds nothing, so the field counts as missing instead of making the result inconclusive.
@@ -96,7 +96,7 @@ The same mapping is already used by [azure-policy-evaluator](https://github.com/
 * Good, because a failing test shows which condition gave which result.
 * Good, because the evaluator works on any policy JSON, so it can also test policies not written in Bylaw, such as built-ins and the Azure Landing Zones Library.
 * Bad, because the evaluator is a second implementation of Azure's semantics, which can drift from Azure. The sandbox conformance runs and "inconclusive" for anything unsupported limit the risk, but don't remove it.
-* Bad, because the module grows by the alias paths, about 0.56 MB to download, though builds don't load them, and the alias snapshot needs a schema change for the types and attributes.
+* Bad, because the module grows by the alias paths, about 0.56 MB to download, though builds don't load them.
 
 ### Confirmation
 

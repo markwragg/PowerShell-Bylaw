@@ -140,10 +140,60 @@ function Merge-BylawAliasSnapshot {
     $types
 }
 
+function Merge-BylawAliasPathSet {
+    # The alias paths of both files, by type (ADR-0038): a path Azure no longer returns is kept, as
+    # an alias is (ADR-0046), and a path Azure now gives differently is the new one, since the
+    # evaluator must read where Azure does.
+    param([Parameter(Mandatory)] [System.Collections.IDictionary] $Old, [Parameter(Mandatory)] [System.Collections.IDictionary] $New)
+
+    $types = @{}
+    foreach ($source in $Old, $New) {
+        foreach ($type in $source.Keys) {
+            if (-not $types.ContainsKey($type)) {
+                $types[$type] = @{}
+            }
+            foreach ($alias in $source[$type].Keys) {
+                $types[$type][$alias] = [string] $source[$type][$alias]
+            }
+        }
+    }
+    $types
+}
+
+function Compare-BylawAliasPathSet {
+    # Paths added, removed and changed, by alias name, with Before and After for a change.
+    param([Parameter(Mandatory)] [System.Collections.IDictionary] $Old, [Parameter(Mandatory)] [System.Collections.IDictionary] $New)
+
+    $flatten = {
+        param($Types)
+        $paths = @{}
+        foreach ($type in $Types.Keys) {
+            foreach ($alias in $Types[$type].Keys) {
+                $paths[$alias] = [string] $Types[$type][$alias]
+            }
+        }
+        $paths
+    }
+    $before = & $flatten $Old
+    $after = & $flatten $New
+    $result = [pscustomobject]@{ PathsAdded = @(); PathsRemoved = @(); PathsChanged = @() }
+    foreach ($alias in @($after.Keys | Sort-Object)) {
+        if (-not $before.ContainsKey($alias)) {
+            $result.PathsAdded += $alias
+        }
+        elseif ($before[$alias] -cne $after[$alias]) {
+            $result.PathsChanged += [pscustomobject]@{ Alias = $alias; Before = $before[$alias]; After = $after[$alias] }
+        }
+    }
+    $result.PathsRemoved = @($before.Keys | Where-Object { -not $after.ContainsKey($_) } | Sort-Object)
+    $result
+}
+
 function Test-BylawDataChanged {
-    # True when either comparison found anything.
-    param([Parameter(Mandatory)] [object] $Roles, [Parameter(Mandatory)] [object] $Aliases)
-    foreach ($list in $Roles.Added, $Roles.Removed, $Roles.Renamed, $Roles.Repointed, $Aliases.TypesAdded, $Aliases.TypesRemoved, $Aliases.AliasesAdded, $Aliases.AliasesRemoved, $Aliases.AliasesChanged) {
+    # True when any comparison found anything.
+    param([Parameter(Mandatory)] [object] $Roles, [Parameter(Mandatory)] [object] $Aliases, [object] $Paths)
+    $pathLists = if ($Paths) { @($Paths.PathsAdded, $Paths.PathsRemoved, $Paths.PathsChanged) } else { @() }
+    foreach ($list in @($Roles.Added, $Roles.Removed, $Roles.Renamed, $Roles.Repointed, $Aliases.TypesAdded, $Aliases.TypesRemoved, $Aliases.AliasesAdded, $Aliases.AliasesRemoved, $Aliases.AliasesChanged) + $pathLists) {
         if (@($list).Count -gt 0) {
             return $true
         }
