@@ -58,7 +58,8 @@ function Test-BylawShouldCompliance {
     if ($null -ne $Subscription) { $arguments.Subscription = $Subscription }
     if ($AliasCachePath) { $arguments.AliasCachePath = [string] $AliasCachePath }
     try {
-        $result = Test-BylawCompliance @arguments
+        # One result for each resource: several piped to Should come as one list.
+        $results = @(Test-BylawCompliance @arguments)
     }
     catch {
         return (& $fail "Test-BylawCompliance failed: $($_.Exception.Message)")
@@ -69,14 +70,16 @@ function Test-BylawShouldCompliance {
         'NonCompliant' { if ($Negate) { 'not to violate' } else { 'to violate' } }
         'NotApplicable' { if ($Negate) { 'to be in the scope of' } else { 'not to be in the scope of' } }
     }
-    if ($result.Result -eq 'Inconclusive') {
-        return (& $fail (Format-BylawComplianceFailure -Result $result -Expected $phrase -Because $Because))
+    if ($results.Count -eq 0) {
+        return (& $fail 'Give a resource to test, such as $resource | Should -BeCompliantWith $policy.')
     }
-    $succeeded = ($result.Result -eq $Expected) -xor [bool] $Negate
-    if ($succeeded) {
-        return [pscustomobject]@{ Succeeded = $true; FailureMessage = $null }
+    # Every resource has to meet the expectation, and the first that doesn't is reported.
+    foreach ($result in $results) {
+        if ($result.Result -eq 'Inconclusive' -or -not (($result.Result -eq $Expected) -xor [bool] $Negate)) {
+            return (& $fail (Format-BylawComplianceFailure -Result $result -Expected $phrase -Because $Because))
+        }
     }
-    & $fail (Format-BylawComplianceFailure -Result $result -Expected $phrase -Because $Because)
+    [pscustomobject]@{ Succeeded = $true; FailureMessage = $null }
 }
 
 # The operators' functions. Pester makes each parameter after ActualValue a parameter of Should, in

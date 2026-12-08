@@ -49,7 +49,8 @@ function Test-BylawCompliance {
         object from Get-AzResource -ExpandProperties, whose names are ARM's. Without -ExpandProperties
         it has no properties, and a warning says so. Objects with names of their own, such as
         Get-AzStorageAccount's, aren't in ARM's shape, so they are refused: get the same resource with
-        Get-AzResource -ResourceId $account.Id -ExpandProperties. Resources can be piped.
+        Get-AzResource -ResourceId $account.Id -ExpandProperties. Give several as a list, or pipe them:
+        there is one result for each.
 
     .PARAMETER Parameters
         The values an assignment would give the policy's parameters. A parameter not given takes
@@ -104,7 +105,7 @@ function Test-BylawCompliance {
 
         [Parameter(Mandatory, Position = 1, ValueFromPipeline)]
         [AllowNull()]
-        [object] $Resource,
+        [object[]] $Resource,
 
         [System.Collections.IDictionary] $Parameters,
 
@@ -151,45 +152,48 @@ function Test-BylawCompliance {
     }
 
     process {
-        try {
-            $converted = ConvertTo-BylawEvaluatorResource -InputObject $Resource
-        }
-        catch [System.ArgumentException] {
-            $PSCmdlet.WriteError((New-BylawErrorRecord -Message $_.Exception.Message -Id 'BylawComplianceInvalidResource' -Category InvalidArgument))
-            return
-        }
-
-        # $null when -Related isn't given, which isn't the same as none.
-
-        $evaluation = Invoke-BylawEvaluatorPolicy -Definition $definition -Resource $converted -Parameters $values -AliasPaths $aliasPaths -ResourceGroup $ResourceGroup -Subscription $Subscription -Related $relatedResources
-        $trace = foreach ($entry in $evaluation.Trace) {
-            $traceEntry = [pscustomobject]@{
-                PSTypeName = 'Bylaw.ComplianceTrace'
-                Path       = $entry.Path
-                Condition  = $entry.Condition
-                Value      = $entry.Value
-                State      = $entry.State
-                Reason     = $entry.Reason
+        # One result for each resource, given as a list or piped. $null is one resource, which is refused.
+        $items = $Resource
+        if ($null -eq $items) { $items = [object[]] @($null) }
+        foreach ($item in $items) {
+            try {
+                $converted = ConvertTo-BylawEvaluatorResource -InputObject $item
             }
-            $traceEntry | Add-Member -MemberType ScriptMethod -Name ToString -Force -PassThru -Value {
-                $read = if ($this.Value) { ", read $($this.Value)" } else { '' }
-                $why = if ($this.Reason) { ". $($this.Reason)" } else { '' }
-                '{0,-7} {1}: {2}{3}{4}' -f $this.State, $this.Path, $this.Condition, $read, $why
+            catch [System.ArgumentException] {
+                $PSCmdlet.WriteError((New-BylawErrorRecord -Message $_.Exception.Message -Id 'BylawComplianceInvalidResource' -Category InvalidArgument))
+                continue
             }
-        }
-        $name = if ($converted.ContainsKey('name') -and $converted['name'] -is [string]) { $converted['name'] } elseif ($converted.ContainsKey('id')) { [string] $converted['id'] } else { '' }
-        $result = [pscustomobject]@{
-            PSTypeName = 'Bylaw.ComplianceResult'
-            Policy     = $definition.Name
-            Resource   = $name
-            Result     = $evaluation.Result
-            Applies    = $evaluation.Applies
-            Effect     = $evaluation.Effect
-            Reason     = $evaluation.Reason
-            Trace      = [object[]] @($trace)
-        }
-        $result | Add-Member -MemberType ScriptMethod -Name ToString -Force -PassThru -Value {
-            "$($this.Result): '$($this.Policy)' on '$($this.Resource)'. $($this.Reason)"
+
+            $evaluation = Invoke-BylawEvaluatorPolicy -Definition $definition -Resource $converted -Parameters $values -AliasPaths $aliasPaths -ResourceGroup $ResourceGroup -Subscription $Subscription -Related $relatedResources
+            $trace = foreach ($entry in $evaluation.Trace) {
+                $traceEntry = [pscustomobject]@{
+                    PSTypeName = 'Bylaw.ComplianceTrace'
+                    Path       = $entry.Path
+                    Condition  = $entry.Condition
+                    Value      = $entry.Value
+                    State      = $entry.State
+                    Reason     = $entry.Reason
+                }
+                $traceEntry | Add-Member -MemberType ScriptMethod -Name ToString -Force -PassThru -Value {
+                    $read = if ($this.Value) { ", read $($this.Value)" } else { '' }
+                    $why = if ($this.Reason) { ". $($this.Reason)" } else { '' }
+                    '{0,-7} {1}: {2}{3}{4}' -f $this.State, $this.Path, $this.Condition, $read, $why
+                }
+            }
+            $name = if ($converted.ContainsKey('name') -and $converted['name'] -is [string]) { $converted['name'] } elseif ($converted.ContainsKey('id')) { [string] $converted['id'] } else { '' }
+            $result = [pscustomobject]@{
+                PSTypeName = 'Bylaw.ComplianceResult'
+                Policy     = $definition.Name
+                Resource   = $name
+                Result     = $evaluation.Result
+                Applies    = $evaluation.Applies
+                Effect     = $evaluation.Effect
+                Reason     = $evaluation.Reason
+                Trace      = [object[]] @($trace)
+            }
+            $result | Add-Member -MemberType ScriptMethod -Name ToString -Force -PassThru -Value {
+                "$($this.Result): '$($this.Policy)' on '$($this.Resource)'. $($this.Reason)"
+            }
         }
     }
 }

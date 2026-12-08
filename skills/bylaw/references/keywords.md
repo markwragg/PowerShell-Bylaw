@@ -90,6 +90,7 @@ Each effect keyword but `Effect` takes `-Effect (Param Effect)` to make the effe
 |---|---|
 | `Build-Bylaw -Path <files or folder> -OutputPath <folder>` | Compiles. `-PassThru` without `-OutputPath` compiles in memory. `-Restricted`, `-WarningsAsErrors`, `-Format PlainJson\|Epac`. |
 | `Test-Bylaw -Path <files or folder>` | Makes every check `Build-Bylaw` makes, writes nothing, and returns each problem as an object: `Severity`, `Code`, `Message`, `File`, `Line`, `Column`. `-Quiet` returns whether a build would succeed. `-Restricted`, `-WarningsAsErrors`. |
+| `Test-BylawCompliance -Policy <built policy> -Resource <resources>` | Evaluates a policy against example resources, offline, one result each: `Compliant`, `NonCompliant`, `NotApplicable` or `Inconclusive`, with the reason and a trace. `-Parameters`, `-Related`, `-ResourceGroup`, `-Subscription`. In Pester, `Should -BeCompliantWith`, `-ViolatePolicy` and `-NotApplyTo`. In the releases after 0.12.0-beta. See [testing.md](testing.md). |
 | `ConvertTo-Bylaw -Path <json> [-OutputPath <folder>]` | Converts policy JSON to `.bylaw.ps1` files, each proved to compile back to the same policy. |
 | `Get-BylawAlias '<type>' [-Name '*text*'] [-Modifiable]` | Lists the fields a type has, offline. |
 | `Update-BylawAliasCache`, `Update-BylawRoleCache` | Refresh the aliases and roles from Azure. Need `Connect-AzAccount`. |
