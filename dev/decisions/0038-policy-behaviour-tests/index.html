@@ -816,6 +816,8 @@
       
         
       
+        
+      
     
     
     
@@ -953,6 +955,33 @@
     
   
   Test-Bylaw
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../reference/Test-BylawCompliance/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Test-BylawCompliance
 
     
   </span>
@@ -5375,7 +5404,7 @@
 </code></pre></div>
 <ul>
 <li>An example resource is a hashtable or JSON in the shape Azure Resource Manager returns: <code>type</code>, <code>name</code>, <code>location</code>, <code>tags</code>, <code>kind</code> and <code>properties</code>. That's what <code>Get-AzResource -ExpandProperties</code> and the portal's JSON view show, so a real resource can be copied into a test.</li>
-<li><strong><code>Test-BylawCompliance -Policy &lt;result or JSON&gt; -Resource &lt;resource&gt; [-Parameters @{...}]</code></strong> evaluates one resource and returns whether the policy applies to it, its result, <code>Compliant</code>, <code>NonCompliant</code> or <code>Inconclusive</code>, and a trace: each condition with the value it read and its result, so a failing test shows why. <code>-Parameters</code> gives assignment values; otherwise each parameter's default is used.</li>
+<li><strong><code>Test-BylawCompliance -Policy &lt;result or JSON&gt; -Resource &lt;resource&gt; [-Parameters @{...}]</code></strong> evaluates one resource and returns whether the policy applies to it, its result, <code>Compliant</code>, <code>NonCompliant</code> or <code>Inconclusive</code>, and a trace: each condition with the value it read and its result, so a failing test shows why. <code>-Parameters</code> gives assignment values; otherwise each parameter's default is used. A policy that doesn't apply gives <code>NotApplicable</code>, added on 2026-12-08 when the command was built, with <code>Applies</code> false, so <code>Should -NotApplyTo</code> has a result to check; whether a policy applies follows Microsoft's documented applicability logic.</li>
 <li>Named on 2026-12-08. <code>Test-Bylaw</code> (ADR-0061) checks files, so <code>Test-BylawPolicy</code> beside it would read as the same check on one policy. <code>Invoke-BylawTest</code> would suggest a runner for a set of tests, which is Pester's job here. <code>Test-BylawCompliance</code> says what it answers: whether a resource complies.</li>
 <li><strong><code>Should -BeCompliantWith</code></strong> and <strong><code>Should -ViolatePolicy</code></strong> are registered with <code>Add-ShouldOperator</code> when Pester is loaded, and show the trace on failure. <strong><code>Should -NotApplyTo</code></strong> checks the type condition and <code>When</code>.</li>
 <li><strong>An inconclusive result fails each assertion</strong>, with a message naming what the evaluator couldn't evaluate, such as the ARM expression, and the trace. It doesn't pass, since a wrong "compliant" is worse than no answer, and it isn't marked inconclusive or skipped in Pester, which a CI summary shows only as a count that is easy to miss. A test that expects it can call <code>Test-BylawCompliance</code> and check <code>Result</code> is <code>Inconclusive</code>.</li>
