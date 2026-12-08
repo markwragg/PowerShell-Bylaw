@@ -391,13 +391,13 @@ After the 0.11.0 beta, before 1.0, released as 0.12.0-beta. Staged for release o
 
 ### Milestone 12: policy behaviour tests
 
-Drafted on 2026-12-04. `Build-Bylaw` checks that a policy is valid, not that it means what its author intended. This milestone lets a policy be tested against example resources, locally, with Pester, without Azure (ADR-0038, proposed; reviewed on 2026-12-08, to be accepted before work starts). It adds commands and Pester assertions without changing the language, so it could come either side of 1.0. It comes before 1.0 (decided 2026-12-08), released as a beta: the beta stays out for a while first, for users' feedback, so 1.0 isn't rushed, and this milestone uses that time. The evaluator is still measured against Azure in a sandbox before it is released.
+Drafted on 2026-12-04. `Build-Bylaw` checks that a policy is valid, not that it means what its author intended. This milestone lets a policy be tested against example resources, locally, with Pester, without Azure (ADR-0038, accepted on 2026-12-08). It adds commands and Pester assertions without changing the language, so it could come either side of 1.0. It comes before 1.0 (decided 2026-12-08), released as a beta: the beta stays out for a while first, for users' feedback, so 1.0 isn't rushed, and this milestone uses that time. The evaluator is still measured against Azure in a sandbox before it is released.
 
 Running a `.bylaw.ps1` file builds it (ADR-0062, accepted on 2026-12-08 after a review of its handling of a `param` block) joined it on 2026-12-07. Like the behaviour tests, it makes Bylaw work the way a Pester user expects, and doesn't change the language. It doesn't depend on the evaluator, so it can be built first.
 
 Suggested order: accept ADR-0038; the alias snapshot's new format; the evaluator, then `Test-BylawCompliance` and the assertions; existence conditions; the conformance suite; the docs. A wrong "compliant" is worse than no answer, so the evaluator says "inconclusive" for anything it doesn't cover, and its agreement with Azure is measured in a sandbox before it is released.
 
-- Accept ADR-0038. Reviewed on 2026-12-08, which settled:
+- Done: accepted ADR-0038, on 2026-12-08, after a review that settled:
   - the snapshot's growth: alias paths, about 11 MB uncompressed and 0.56 MB gzipped, ship in a data file of their own that only the evaluator reads, so builds load nothing more;
   - the ARM functions the evaluator covers first, as the ADR lists them, and an inconclusive result fails a Pester assertion, naming what couldn't be evaluated;
   - what Modify, Append and the IfNotExists effects report: whether remediation would be triggered, not its result;

@@ -1,6 +1,6 @@
 ---
-status: proposed
-date: 2026-11-28
+status: accepted
+date: 2026-12-08
 decision-makers: Bylaw maintainers
 ---
 
@@ -29,7 +29,7 @@ Today the only ways to test behaviour are snapshot tests, which catch changes bu
 
 Chosen option: "A local evaluator in Bylaw, with Pester assertions", because it is the only option that runs on every change and reads like a Pester test. Sandbox tests stay the final proof, and verify the evaluator itself.
 
-Reviewed on 2026-12-08, which settled the questions the SPEC listed before acceptance: the command is `Test-BylawCompliance`; the alias paths ship in a data file of their own, read only by the evaluator; an inconclusive result fails a Pester assertion; the ARM functions below come first; and Modify, Append and the IfNotExists effects report whether remediation would be triggered. PSRule for Azure was checked again (see An external policy engine). The ADR stays proposed until it is read once more as a whole.
+Reviewed on 2026-12-08, which settled the questions the SPEC listed before acceptance: the command is `Test-BylawCompliance`; the alias paths ship in a data file of their own, read only by the evaluator; an inconclusive result fails a Pester assertion; the ARM functions below come first; and Modify, Append and the IfNotExists effects report whether remediation would be triggered. PSRule for Azure was checked again (see An external policy engine). Accepted on 2026-12-08.
 
 ### Writing a test
 
