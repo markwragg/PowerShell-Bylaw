@@ -16,6 +16,11 @@ function Update-BylawAliasCache {
         and Get-BylawAlias use in preference to the bundled snapshot. -OutputPath writes it
         elsewhere, such as beside your policies, for -AliasCachePath or aliasCache in bylaw.json.
 
+        Beside it, it writes each alias's path in a resource's JSON, such as
+        properties.minimumTlsVersion, to a file named as the cache is with .paths.json in place of
+        .json: aliases.paths.json for aliases.json. Builds don't read it; evaluating a policy
+        against an example resource does (ADR-0038).
+
     .PARAMETER OutputPath
         Where to write the alias cache. Defaults to $HOME/.bylaw/aliases.json.
 
@@ -30,7 +35,7 @@ function Update-BylawAliasCache {
         other (ADR-0008).
 
     .PARAMETER PassThru
-        Return a summary object (path, type count, alias count).
+        Return a summary object (path, paths file, type count, alias count).
 
     .EXAMPLE
         Connect-AzAccount
@@ -73,6 +78,8 @@ function Update-BylawAliasCache {
     }
 
     $types = @{}
+    # Each type's aliases and their default paths, for the paths file (ADR-0038).
+    $aliasPathsByType = @{}
     $aliasCount = 0
     foreach ($provider in $providers) {
         $typeName = "$($provider.Namespace)/$($provider.ResourceType)"
@@ -86,7 +93,13 @@ function Update-BylawAliasCache {
         }
 
         $aliases = @{}
+        $typePaths = @{}
         foreach ($alias in @($provider.Aliases | Where-Object { $null -ne $_ })) {
+            # The path Azure reads for a resource without an explicit API version (ADR-0038). An
+            # alias without one is left out, so the evaluator says it can't read it.
+            if ($alias.PSObject.Properties['DefaultPath'] -and $alias.DefaultPath) {
+                $typePaths[$alias.Name] = [string] $alias.DefaultPath
+            }
             $entry = [ordered]@{}
             $metadata = $alias.DefaultMetadata
             # An alias can be Modifiable only on the paths of some API versions, with no default
@@ -110,6 +123,7 @@ function Update-BylawAliasCache {
             $aliasCount++
         }
         $types[$typeName] = [ordered]@{ aliases = $aliases }
+        $aliasPathsByType[$typeName] = $typePaths
     }
 
     if ($types.Count -eq 0) {
@@ -136,16 +150,29 @@ function Update-BylawAliasCache {
         }
         $snapshot['covers'] = $covers
     }
+    # The paths file has the same header, so a limited one covers what its snapshot covers.
+    $pathFile = [ordered]@{}
+    foreach ($key in $snapshot.Keys) {
+        $pathFile[$key] = $snapshot[$key]
+    }
+    $pathFile['schemaVersion'] = $script:BylawAliasPathSchemaVersion
+    $pathFile['types'] = $aliasPathsByType
     $snapshot['types'] = $types
+    $pathFilePath = Get-BylawAliasPathFilePath -SnapshotPath $OutputPath
 
     if ($PSCmdlet.ShouldProcess($OutputPath, "Write alias snapshot ($($types.Count) types, $aliasCount aliases)")) {
         Write-BylawJsonFile -Path $OutputPath -InputObject $snapshot -Confirm:$false
         Write-Verbose "Wrote $($types.Count) resource types and $aliasCount aliases to $OutputPath."
     }
+    if ($PSCmdlet.ShouldProcess($pathFilePath, 'Write alias paths')) {
+        Write-BylawJsonFile -Path $pathFilePath -InputObject $pathFile -Confirm:$false
+        Write-Verbose "Wrote alias paths to $pathFilePath."
+    }
 
     if ($PassThru) {
         [pscustomobject]@{
             Path       = [System.IO.Path]::GetFullPath($OutputPath)
+            PathsFile  = $pathFilePath
             TypeCount  = $types.Count
             AliasCount = $aliasCount
         }

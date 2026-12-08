@@ -209,9 +209,9 @@ Describe 'Update-BylawAliasCache' {
                 Namespace    = 'Microsoft.Storage'
                 ResourceType = 'storageAccounts'
                 Aliases      = @(
-                    [pscustomobject]@{ Name = 'Microsoft.Storage/storageAccounts/publicNetworkAccess'; DefaultMetadata = [pscustomobject]@{ Type = 'String'; Attributes = 'Modifiable' } }
+                    [pscustomobject]@{ Name = 'Microsoft.Storage/storageAccounts/publicNetworkAccess'; DefaultPath = 'properties.publicNetworkAccess'; DefaultMetadata = [pscustomobject]@{ Type = 'String'; Attributes = 'Modifiable' } }
                     [pscustomobject]@{ Name = 'Microsoft.Storage/storageAccounts/kind2'; DefaultMetadata = [pscustomobject]@{ Type = 'NotSpecified'; Attributes = 'None' } }
-                    [pscustomobject]@{ Name = 'Microsoft.Storage/storageAccounts/allowSharedKeyAccess'; DefaultMetadata = $null }
+                    [pscustomobject]@{ Name = 'Microsoft.Storage/storageAccounts/allowSharedKeyAccess'; DefaultPath = 'properties.allowSharedKeyAccess'; DefaultMetadata = $null }
                     # Modifiable only on a path, as Microsoft.MachineLearningServices/workspaces/computes/disableLocalAuth is (#118).
                     [pscustomobject]@{ Name = 'Microsoft.Storage/storageAccounts/pathModifiable'; DefaultMetadata = $null; Paths = @(
                             [pscustomobject]@{ Path = 'properties.pathModifiable'; Metadata = [pscustomobject]@{ Type = 'Boolean'; Attributes = 'Modifiable' } }
@@ -261,6 +261,29 @@ Describe 'Update-BylawAliasCache' {
 
             # Loadable by the compiler.
             (Get-BylawAliasSnapshot -Path $Path).GetTypeName('Microsoft.Storage/storageAccounts') | Should -Not -BeNullOrEmpty
+        }
+    }
+
+    It 'writes each alias''s default path beside the snapshot, with the same header (ADR-0038)' {
+        $path = Join-Path $TestDrive 'with-paths.json'
+        InModuleScope Bylaw -Parameters @{ Path = $path; Providers = $fakeProviders } {
+            param($Path, $Providers)
+            Mock Assert-BylawAzContext {}
+            Mock Get-BylawAzPolicyAlias { $Providers }
+
+            $summary = Update-BylawAliasCache -Namespace 'Microsoft.Storage' -OutputPath $Path -PassThru
+            $pathsFile = Join-Path $TestDrive 'with-paths.paths.json'
+            $summary.PathsFile | Should -Be $pathsFile
+            $data = ConvertFrom-BylawJson -Json (Get-Content -Path $pathsFile -Raw)
+            $data.schemaVersion | Should -Be 1
+            $data.generatedAt | Should -Be (ConvertFrom-BylawJson -Json (Get-Content -Path $Path -Raw)).generatedAt
+            @($data.covers.namespaces) | Should -Be @('Microsoft.Storage')
+            @($data.types.Keys | Sort-Object) | Should -Be @('Microsoft.Storage/storageAccounts', 'Microsoft.Storage/storageAccounts/blobServices')
+            $storage = $data.types['Microsoft.Storage/storageAccounts']
+            $storage['Microsoft.Storage/storageAccounts/publicNetworkAccess'] | Should -Be 'properties.publicNetworkAccess'
+            $storage['Microsoft.Storage/storageAccounts/allowSharedKeyAccess'] | Should -Be 'properties.allowSharedKeyAccess'
+            $storage.Contains('Microsoft.Storage/storageAccounts/kind2') | Should -BeFalse -Because 'an alias without a default path is left out, so the evaluator says it can''t read it'
+            $data.types['Microsoft.Storage/storageAccounts/blobServices'].Count | Should -Be 0
         }
     }
 
@@ -322,6 +345,7 @@ Describe 'Update-BylawAliasCache' {
             Mock Get-BylawAzPolicyAlias { $Providers }
             Update-BylawAliasCache -OutputPath $Path -WhatIf
             Test-Path -Path $Path | Should -BeFalse
+            Test-Path -Path (Get-BylawAliasPathFilePath -SnapshotPath $Path) | Should -BeFalse
         }
     }
 

@@ -124,6 +124,47 @@ Describe 'Merging, which applies only additions (ADR-0046)' {
     }
 }
 
+Describe 'Alias paths in the data refresh (ADR-0038)' {
+    BeforeAll {
+        $script:OldPaths = @{
+            'Microsoft.Storage/storageAccounts' = @{ 'Microsoft.Storage/storageAccounts/minimumTlsVersion' = 'properties.minimumTlsVersion'; 'Microsoft.Storage/storageAccounts/gone' = 'properties.gone'; 'Microsoft.Storage/storageAccounts/moved' = 'properties.old' }
+            'Microsoft.Old/things'              = @{ 'Microsoft.Old/things/x' = 'properties.x' }
+        }
+        $script:NewPaths = @{
+            'Microsoft.Storage/storageAccounts' = @{ 'Microsoft.Storage/storageAccounts/minimumTlsVersion' = 'properties.minimumTlsVersion'; 'Microsoft.Storage/storageAccounts/moved' = 'properties.new'; 'Microsoft.Storage/storageAccounts/fresh' = 'properties.fresh' }
+        }
+    }
+
+    It 'finds paths added, removed and changed, by alias' {
+        $result = Compare-BylawAliasPathSet -Old $OldPaths -New $NewPaths
+        $result.PathsAdded | Should -Be @('Microsoft.Storage/storageAccounts/fresh')
+        $result.PathsRemoved | Should -Be @('Microsoft.Old/things/x', 'Microsoft.Storage/storageAccounts/gone')
+        $result.PathsChanged.Count | Should -Be 1
+        $result.PathsChanged[0].Alias | Should -Be 'Microsoft.Storage/storageAccounts/moved'
+        $result.PathsChanged[0].Before | Should -Be 'properties.old'
+        $result.PathsChanged[0].After | Should -Be 'properties.new'
+    }
+
+    It 'keeps a path Azure no longer returns, and takes a changed path from Azure' {
+        $merged = Merge-BylawAliasPathSet -Old $OldPaths -New $NewPaths
+        $merged['Microsoft.Old/things']['Microsoft.Old/things/x'] | Should -Be 'properties.x'
+        $merged['Microsoft.Storage/storageAccounts']['Microsoft.Storage/storageAccounts/gone'] | Should -Be 'properties.gone'
+        $merged['Microsoft.Storage/storageAccounts']['Microsoft.Storage/storageAccounts/moved'] | Should -Be 'properties.new' -Because 'the evaluator must read where Azure does'
+        $merged['Microsoft.Storage/storageAccounts']['Microsoft.Storage/storageAccounts/fresh'] | Should -Be 'properties.fresh'
+    }
+
+    It 'counts path changes as a change, alone' {
+        $none = [pscustomobject]@{ Added = @(); Removed = @(); Renamed = @(); Repointed = @(); TypesAdded = @(); TypesRemoved = @(); AliasesAdded = @(); AliasesRemoved = @(); AliasesChanged = @() }
+        Test-BylawDataChanged -Roles $none -Aliases $none | Should -BeFalse
+        Test-BylawDataChanged -Roles $none -Aliases $none -Paths (Compare-BylawAliasPathSet -Old $OldPaths -New $OldPaths) | Should -BeFalse
+        Test-BylawDataChanged -Roles $none -Aliases $none -Paths (Compare-BylawAliasPathSet -Old $OldPaths -New $NewPaths) | Should -BeTrue
+    }
+
+    It 'finds every path added the first time, from no paths file' {
+        @((Compare-BylawAliasPathSet -Old @{} -New $NewPaths).PathsAdded).Count | Should -Be 3
+    }
+}
+
 Describe 'Assert-BylawDataPrivate' {
     BeforeAll {
         $script:File = Join-Path $TestDrive 'roles.json'
