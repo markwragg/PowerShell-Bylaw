@@ -1165,6 +1165,17 @@
 </li>
         
           <li class="md-nav__item">
+  <a href="#-related" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        -Related
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
   <a href="#-resourcegroup" class="md-nav__link">
     <span class="md-ellipsis">
       <span class="md-typeset">
@@ -5345,6 +5356,17 @@
 </li>
         
           <li class="md-nav__item">
+  <a href="#-related" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        -Related
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
   <a href="#-resourcegroup" class="md-nav__link">
     <span class="md-ellipsis">
       <span class="md-typeset">
@@ -5476,7 +5498,7 @@
 <p>Evaluates a policy against an example resource: whether it applies, and whether the resource
 complies.</p>
 <h2 id="syntax">SYNTAX<a class="headerlink" href="#syntax" title="Permanent link">&para;</a></h2>
-<div class="highlight"><pre><span></span><code>Test-BylawCompliance [-Policy] &lt;Object&gt; [-Resource] &lt;Object&gt; [-Parameters &lt;IDictionary&gt;]
+<div class="highlight"><pre><span></span><code>Test-BylawCompliance [-Policy] &lt;Object&gt; [-Resource] &lt;Object&gt; [-Parameters &lt;IDictionary&gt;] [-Related &lt;Object[]&gt;]
  [-ResourceGroup &lt;Object&gt;] [-Subscription &lt;Object&gt;] [-AliasCachePath &lt;String&gt;]
  [&lt;CommonParameters&gt;]
 </code></pre></div>
@@ -5514,7 +5536,7 @@ Some examples:
 - an alias with no known path;
 - values Azure would compare with an error;
 - a parameter with no value;
-- the related resources an AuditIfNotExists or DeployIfNotExists policy reads.
+- related resources it can't evaluate the existence condition on.
 Reason names what couldn't be evaluated.
 It never guesses.</p>
 <p>In a Pester test, Should -BeCompliantWith, Should -ViolatePolicy and Should -NotApplyTo do
@@ -5559,7 +5581,13 @@ Use Where-Object to pick one from a build's results.</p>
 <span class="nt">Accept wildcard characters</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">False</span>
 </code></pre></div>
 <h3 id="-resource">-Resource<a class="headerlink" href="#-resource" title="Permanent link">&para;</a></h3>
-<p>The example resource: a hashtable, an object such as ConvertFrom-Json gives, or JSON text.
+<p>The example resource: a hashtable, an object such as ConvertFrom-Json gives, JSON text, or an
+object from Get-AzResource -ExpandProperties, whose names are ARM's.
+Without -ExpandProperties
+it has no properties, and a warning says so.
+Objects with names of their own, such as
+Get-AzStorageAccount's, aren't in ARM's shape, so they are refused: get the same resource with
+Get-AzResource -ResourceId $account.Id -ExpandProperties.
 Resources can be piped.</p>
 <div class="highlight"><pre><span></span><code><span class="nt">Type</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">Object</span>
 <span class="nt">Parameter Sets</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">(All)</span>
@@ -5576,6 +5604,27 @@ Resources can be piped.</p>
 A parameter not given takes
 its default value.</p>
 <div class="highlight"><pre><span></span><code><span class="nt">Type</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">IDictionary</span>
+<span class="nt">Parameter Sets</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">(All)</span>
+<span class="nt">Aliases</span><span class="p">:</span>
+
+<span class="nt">Required</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">False</span>
+<span class="nt">Position</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">Named</span>
+<span class="nt">Default value</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">None</span>
+<span class="nt">Accept pipeline input</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">False</span>
+<span class="nt">Accept wildcard characters</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">False</span>
+</code></pre></div>
+<h3 id="-related">-Related<a class="headerlink" href="#-related" title="Permanent link">&para;</a></h3>
+<p>For AuditIfNotExists and DeployIfNotExists: the resources that exist beside the example
+resource, in the same shape, such as its diagnostic settings or extensions.
+The evaluator
+picks those Azure would look at: of then.details.type, under the resource for a child type,
+and otherwise in its resource group or subscription, which it checks when both have an id,
+and with then.details.name.
+The resource complies when one of them satisfies the existence
+condition, or, without one, when one exists.
+Give -Related @() for a resource with none.
+Without -Related, the result for an IfNotExists policy that applies is Inconclusive.</p>
+<div class="highlight"><pre><span></span><code><span class="nt">Type</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">Object[]</span>
 <span class="nt">Parameter Sets</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">(All)</span>
 <span class="nt">Aliases</span><span class="p">:</span>
 
