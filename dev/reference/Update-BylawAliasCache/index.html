@@ -5407,6 +5407,11 @@ needs Az; it uses the snapshot offline (ADR-0008).</p>
 and Get-BylawAlias use in preference to the bundled snapshot.
 -OutputPath writes it
 elsewhere, such as beside your policies, for -AliasCachePath or aliasCache in bylaw.json.</p>
+<p>Beside it, it writes each alias's path in a resource's JSON, such as
+properties.minimumTlsVersion, to a file named as the cache is with .paths.json in place of
+.json: aliases.paths.json for aliases.json.
+Builds don't read it; evaluating a policy
+against an example resource does (ADR-0038).</p>
 <h2 id="examples">EXAMPLES<a class="headerlink" href="#examples" title="Permanent link">&para;</a></h2>
 <h3 id="example-1">EXAMPLE 1<a class="headerlink" href="#example-1" title="Permanent link">&para;</a></h3>
 <div class="highlight"><pre><span></span><code>Connect-AzAccount
@@ -5462,7 +5467,7 @@ other (ADR-0008).</p>
 <span class="nt">Accept wildcard characters</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">False</span>
 </code></pre></div>
 <h3 id="-passthru">-PassThru<a class="headerlink" href="#-passthru" title="Permanent link">&para;</a></h3>
-<p>Return a summary object (path, type count, alias count).</p>
+<p>Return a summary object (path, paths file, type count, alias count).</p>
 <div class="highlight"><pre><span></span><code><span class="nt">Type</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">SwitchParameter</span>
 <span class="nt">Parameter Sets</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">(All)</span>
 <span class="nt">Aliases</span><span class="p">:</span>
