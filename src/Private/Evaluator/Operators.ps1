@@ -43,8 +43,9 @@ function ConvertTo-BylawEvaluatorValue {
     # A value the evaluator can read: objects become dictionaries whose keys ignore case, as
     # Azure's property names do; lists become arrays; numbers become decimals, or doubles when
     # too large; dates become ISO 8601 strings, as they are in the JSON Azure returns. Accepts
-    # hashtables, PSCustomObjects (from ConvertFrom-Json or Get-AzResource) and JSON text.
-    param([AllowNull()] [object] $InputObject)
+    # hashtables, PSCustomObjects from ConvertFrom-Json, and other objects, such as Get-AzResource's,
+    # by their public properties.
+    param([AllowNull()] [object] $InputObject, [int] $Depth = 0)
 
     if ($null -eq $InputObject) {
         return $null
@@ -78,26 +79,46 @@ function ConvertTo-BylawEvaluatorValue {
     if ($InputObject -is [System.Collections.IDictionary]) {
         $result = [System.Collections.Generic.Dictionary[string, object]]::new([System.StringComparer]::OrdinalIgnoreCase)
         foreach ($key in $InputObject.Keys) {
-            $result[[string] $key] = ConvertTo-BylawEvaluatorValue -InputObject $InputObject[$key]
+            $result[[string] $key] = ConvertTo-BylawEvaluatorValue -InputObject $InputObject[$key] -Depth ($Depth + 1)
         }
         return $result
     }
     if ($InputObject -is [System.Management.Automation.PSCustomObject] -or ($InputObject -is [System.Management.Automation.PSObject])) {
         $result = [System.Collections.Generic.Dictionary[string, object]]::new([System.StringComparer]::OrdinalIgnoreCase)
         foreach ($property in $InputObject.PSObject.Properties) {
-            $result[$property.Name] = ConvertTo-BylawEvaluatorValue -InputObject $property.Value
+            $result[$property.Name] = ConvertTo-BylawEvaluatorValue -InputObject $property.Value -Depth ($Depth + 1)
         }
         return $result
     }
     if ($InputObject -is [System.Collections.IEnumerable]) {
         $items = [System.Collections.Generic.List[object]]::new()
         foreach ($item in $InputObject) {
-            $items.Add((ConvertTo-BylawEvaluatorValue -InputObject $item))
+            $items.Add((ConvertTo-BylawEvaluatorValue -InputObject $item -Depth ($Depth + 1)))
         }
         return , $items.ToArray()
     }
-    # Anything else, such as an enum from Get-AzResource, as its text.
-    [string] $InputObject
+    # A value of a simple type, such as an enum or a GUID, as its text.
+    $type = $InputObject.GetType()
+    if ($type.IsPrimitive -or $type.IsEnum -or $InputObject -is [guid] -or $InputObject -is [timespan] -or $InputObject -is [uri] -or
+        $InputObject -is [version] -or $InputObject -is [type] -or $Depth -ge 64) {
+        return [string] $InputObject
+    }
+    # Any other object, such as the PSResource Get-AzResource returns, or its Sku and Identity: its
+    # public properties, as an object. 64 levels deep at most, in case its properties lead back to it.
+    $result = [System.Collections.Generic.Dictionary[string, object]]::new([System.StringComparer]::OrdinalIgnoreCase)
+    foreach ($property in $type.GetProperties([System.Reflection.BindingFlags]::Public -bor [System.Reflection.BindingFlags]::Instance)) {
+        if ($property.GetIndexParameters().Count) {
+            continue
+        }
+        try {
+            $value = $property.GetValue($InputObject)
+        }
+        catch {
+            continue
+        }
+        $result[$property.Name] = ConvertTo-BylawEvaluatorValue -InputObject $value -Depth ($Depth + 1)
+    }
+    $result
 }
 
 function Get-BylawEvaluatorKind {

@@ -14,6 +14,12 @@ BeforeAll {
                 'Microsoft.Storage/storageAccounts/minimumTlsVersion'        = 'properties.minimumTlsVersion'
                 'Microsoft.Storage/storageAccounts/supportsHttpsTrafficOnly' = 'properties.supportsHttpsTrafficOnly'
             }
+            'Microsoft.Storage/storageAccounts/blobServices' = @{
+                'Microsoft.Storage/storageAccounts/blobServices/deleteRetentionPolicy.enabled' = 'properties.deleteRetentionPolicy.enabled'
+            }
+            'Microsoft.Insights/diagnosticSettings'          = @{
+                'Microsoft.Insights/diagnosticSettings/workspaceId' = 'properties.workspaceId'
+            }
         }
     } | ConvertTo-Json -Depth 5 | Set-Content -LiteralPath (Join-Path $TestDrive 'aliases.paths.json') -Encoding utf8NoBOM
 
@@ -286,5 +292,223 @@ Describe 'The Pester assertions' {
         $policy = New-TestPolicy -Effect 'Manual'
         { New-TestAccount -Tls 'TLS1_0' | Should -ViolatePolicy $policy -AliasCachePath $Cache } | Should -Throw "*couldn't decide*attestation*"
         { New-TestAccount -Tls 'TLS1_0' | Should -Not -ViolatePolicy $policy -AliasCachePath $Cache } | Should -Throw "*couldn't decide*"
+    }
+}
+
+Describe 'Existence conditions (-Related)' {
+    BeforeAll {
+        $script:Account = @{
+            type = 'Microsoft.Storage/storageAccounts'; name = 'st1'; location = 'westeurope'
+            id = '/subscriptions/0000/resourceGroups/rg/providers/Microsoft.Storage/storageAccounts/st1'; properties = @{ minimumTlsVersion = 'TLS1_2' }
+        }
+        $script:Law = '/subscriptions/0000/resourceGroups/rg/providers/Microsoft.OperationalInsights/workspaces/law'
+
+        function script:New-TestExistencePolicy {
+            # A storage account's related resources: diagnostic settings to a workspace, by default.
+            param([string] $Effect = 'AuditIfNotExists', [hashtable] $Details)
+            if (-not $Details) {
+                $Details = @{
+                    type               = 'Microsoft.Insights/diagnosticSettings'
+                    existenceCondition = @{ field = 'Microsoft.Insights/diagnosticSettings/workspaceId'; equals = $Law }
+                }
+            }
+            New-TestPolicy -If @{ field = 'type'; equals = 'Microsoft.Storage/storageAccounts' } -Then @{ effect = $Effect; details = $Details }
+        }
+
+        function script:New-TestSetting {
+            param([string] $On = $Account.id, [string] $Workspace = $Law, [string] $Location = 'westeurope')
+            @{ type = 'Microsoft.Insights/diagnosticSettings'; name = 'to-law'; location = $Location; id = "$On/providers/Microsoft.Insights/diagnosticSettings/to-law"; properties = @{ workspaceId = $Workspace } }
+        }
+
+        function script:Get-TestExistence {
+            param([hashtable] $Policy, [object[]] $Related)
+            Test-BylawCompliance -Policy $Policy -Resource $Account -Related $Related -AliasCachePath $Cache
+        }
+    }
+
+    It 'is Inconclusive without -Related, saying to give it' {
+        $result = Test-BylawCompliance -Policy (New-TestExistencePolicy) -Resource $Account -AliasCachePath $Cache
+        $result.Result | Should -Be 'Inconclusive'
+        $result.Reason | Should -BeLike '*-Related*-Related @()*'
+    }
+
+    It 'is NonCompliant for -Related @(), as no related resource exists' {
+        $result = Get-TestExistence -Policy (New-TestExistencePolicy) -Related @()
+        $result.Result | Should -Be 'NonCompliant'
+        $result.Reason | Should -BeLike 'No related Microsoft.Insights/diagnosticSettings was given.*reports the resource as non-compliant*'
+    }
+
+    It 'is Compliant when a related resource satisfies the existence condition, and says what DeployIfNotExists would do when none does' {
+        (Get-TestExistence -Policy (New-TestExistencePolicy) -Related (New-TestSetting)).Result | Should -Be 'Compliant'
+        $result = Get-TestExistence -Policy (New-TestExistencePolicy -Effect 'DeployIfNotExists') -Related (New-TestSetting -Workspace 'elsewhere')
+        $result.Result | Should -Be 'NonCompliant'
+        $result.Reason | Should -BeLike '*satisfies the existence condition*deploy*'
+    }
+
+    It 'needs only one related resource to satisfy it' {
+        (Get-TestExistence -Policy (New-TestExistencePolicy) -Related (New-TestSetting -Workspace 'elsewhere'), (New-TestSetting)).Result | Should -Be 'Compliant'
+    }
+
+    It 'is satisfied by any related resource of the type, without an existence condition' {
+        $policy = New-TestExistencePolicy -Details @{ type = 'Microsoft.Insights/diagnosticSettings' }
+        (Get-TestExistence -Policy $policy -Related (New-TestSetting -Workspace 'elsewhere')).Result | Should -Be 'Compliant'
+        (Get-TestExistence -Policy $policy -Related @{ type = 'Microsoft.Network/privateEndpoints'; name = 'pe' }).Result | Should -Be 'NonCompliant'
+    }
+
+    It 'reads the related resource in field conditions, and the resource the if matched with field()' {
+        $policy = New-TestExistencePolicy -Details @{ type = 'Microsoft.Insights/diagnosticSettings'; existenceCondition = @{ field = 'location'; equals = "[field('location')]" } }
+        (Get-TestExistence -Policy $policy -Related (New-TestSetting)).Result | Should -Be 'Compliant'
+        (Get-TestExistence -Policy $policy -Related (New-TestSetting -Location 'northeurope')).Result | Should -Be 'NonCompliant'
+    }
+
+    It 'leaves out an extension resource of another resource, saying why in the trace' {
+        $result = Get-TestExistence -Policy (New-TestExistencePolicy) -Related (New-TestSetting -On '/subscriptions/0000/resourceGroups/rg/providers/Microsoft.Storage/storageAccounts/st2')
+        $result.Result | Should -Be 'NonCompliant'
+        $entry = @($result.Trace | Where-Object Path -EQ 'then.details.related[0]')[0]
+        $entry.State | Should -Be 'False'
+        $entry.Reason | Should -Be 'It belongs to another resource.'
+    }
+
+    It 'looks in the resource group, resourceGroupName''s or the subscription: <Because>' -ForEach @(
+        @{ Because = 'the same group'; Group = 'rg'; Extra = @{}; Expected = 'Compliant' }
+        @{ Because = 'another group'; Group = 'rg2'; Extra = @{}; Expected = 'NonCompliant' }
+        @{ Because = 'resourceGroupName''s group'; Group = 'rg2'; Extra = @{ resourceGroupName = 'rg2' }; Expected = 'Compliant' }
+        @{ Because = 'the subscription, with an existenceScope of Subscription'; Group = 'rg2'; Extra = @{ existenceScope = 'Subscription' }; Expected = 'Compliant' }
+        @{ Because = 'never another subscription'; Group = 'rg'; Subscription = '1111'; Extra = @{ existenceScope = 'Subscription' }; Expected = 'NonCompliant' }
+    ) {
+        $details = @{ type = 'Microsoft.Network/privateEndpoints' } + $Extra
+        $subscription = if ($_.ContainsKey('Subscription')) { $_.Subscription } else { '0000' }
+        $endpoint = @{ type = 'Microsoft.Network/privateEndpoints'; name = 'pe'; id = "/subscriptions/$subscription/resourceGroups/$Group/providers/Microsoft.Network/privateEndpoints/pe" }
+        (Get-TestExistence -Policy (New-TestExistencePolicy -Details $details) -Related $endpoint).Result | Should -Be $Expected
+    }
+
+    It 'takes a related resource without an id to be where Azure would look' {
+        (Get-TestExistence -Policy (New-TestExistencePolicy -Details @{ type = 'Microsoft.Network/privateEndpoints' }) -Related @{ type = 'Microsoft.Network/privateEndpoints'; name = 'pe' }).Result | Should -Be 'Compliant'
+    }
+
+    It 'looks for a child type under the resource, by name: <Because>' -ForEach @(
+        @{ Because = 'its own'; Parent = 'st1'; Name = 'default'; Pattern = 'default'; Expected = 'Compliant' }
+        @{ Because = 'another account''s'; Parent = 'st2'; Name = 'default'; Pattern = 'default'; Expected = 'NonCompliant' }
+        @{ Because = 'another name'; Parent = 'st1'; Name = 'other'; Pattern = 'default'; Expected = 'NonCompliant' }
+        @{ Because = 'a name with its parent''s'; Parent = 'st1'; Name = 'default'; Pattern = 'st1/default'; Expected = 'Compliant' }
+        @{ Because = 'any name, for ?'; Parent = 'st1'; Name = 'other'; Pattern = '?'; Expected = 'Compliant' }
+    ) {
+        $details = @{
+            type               = 'Microsoft.Storage/storageAccounts/blobServices'
+            name               = $Pattern
+            existenceCondition = @{ field = 'Microsoft.Storage/storageAccounts/blobServices/deleteRetentionPolicy.enabled'; equals = $true }
+        }
+        $service = @{
+            type = 'Microsoft.Storage/storageAccounts/blobServices'; name = $Name
+            id = "/subscriptions/0000/resourceGroups/rg/providers/Microsoft.Storage/storageAccounts/$Parent/blobServices/$Name"
+            properties = @{ deleteRetentionPolicy = @{ enabled = $true } }
+        }
+        (Get-TestExistence -Policy (New-TestExistencePolicy -Details $details) -Related $service).Result | Should -Be $Expected
+    }
+
+    It 'is Inconclusive when a related resource can''t be evaluated and none satisfies it, and Compliant when another does' {
+        $policy = New-TestExistencePolicy -Details @{ type = 'Microsoft.Insights/diagnosticSettings'; existenceCondition = @{ field = 'Microsoft.Insights/diagnosticSettings/misspelt'; equals = 'x' } }
+        $result = Get-TestExistence -Policy $policy -Related (New-TestSetting)
+        $result.Result | Should -Be 'Inconclusive'
+        $result.Reason | Should -BeLike '*existenceCondition*misspelt*'
+        $either = New-TestExistencePolicy -Details @{ type = 'Microsoft.Insights/diagnosticSettings'; existenceCondition = @{ anyOf = @(
+                    @{ field = 'Microsoft.Insights/diagnosticSettings/workspaceId'; equals = $Law }
+                    @{ field = 'Microsoft.Insights/diagnosticSettings/misspelt'; equals = 'x' }
+                )
+            }
+        }
+        (Get-TestExistence -Policy $either -Related (New-TestSetting -Workspace 'elsewhere'), (New-TestSetting)).Result | Should -Be 'Compliant'
+    }
+
+    It 'is taken by the Pester assertions' {
+        $Account | Should -ViolatePolicy (New-TestExistencePolicy) -Related @() -AliasCachePath $Cache
+        $Account | Should -BeCompliantWith (New-TestExistencePolicy) -Related (New-TestSetting) -AliasCachePath $Cache
+    }
+}
+
+Describe 'Resources as Az commands return them' {
+    BeforeAll {
+        # Stand-ins for Az's typed objects: Get-AzResource's PSResource has ARM's names, as Type, Id
+        # and Properties; older versions' has ResourceType and ResourceId; Get-AzStorageAccount's
+        # PSStorageAccount has names of its own, and a Context with the account's credentials.
+        if (-not ('BylawTest.PSResource' -as [type])) {
+            Add-Type -TypeDefinition @"
+namespace BylawTest {
+    public class Identity { public string Type { get; set; } }
+    public class PSResource {
+        public string Id { get; set; }
+        public string Name { get; set; }
+        public string Type { get; set; }
+        public string Location { get; set; }
+        public System.Collections.Generic.IDictionary<string, string> Tags { get; set; }
+        public Identity Identity { get; set; }
+        public object Properties { get; set; }
+    }
+    public class OldPSResource {
+        public string ResourceId { get; set; }
+        public string Name { get; set; }
+        public string ResourceType { get; set; }
+        public System.Collections.IDictionary Properties { get; set; }
+    }
+    public class Context { public Context Self { get { return this; } } public string Key { get { throw new System.InvalidOperationException("read"); } } }
+    public class PSStorageAccount {
+        public string Id { get; set; }
+        public string StorageAccountName { get; set; }
+        public string MinimumTlsVersion { get; set; }
+        public Context Context { get { throw new System.InvalidOperationException("Context was read"); } }
+    }
+}
+"@
+        }
+        $script:Id = '/subscriptions/0000/resourceGroups/rg/providers/Microsoft.Storage/storageAccounts/st1'
+    }
+
+    It 'evaluates Get-AzResource -ExpandProperties''s objects, with their tags and identity' {
+        $resource = [BylawTest.PSResource]@{ Id = $Id; Name = 'st1'; Type = 'Microsoft.Storage/storageAccounts'; Location = 'westeurope' }
+        $resource.Tags = [System.Collections.Generic.Dictionary[string, string]]::new()
+        $resource.Tags['env'] = 'prod'
+        $resource.Identity = [BylawTest.Identity]@{ Type = 'SystemAssigned' }
+        $resource.Properties = [pscustomobject]@{ minimumTlsVersion = 'TLS1_0' }
+        $policy = New-TestPolicy -If @{ allOf = @(
+                @{ field = 'type'; equals = 'Microsoft.Storage/storageAccounts' }
+                @{ field = 'Microsoft.Storage/storageAccounts/minimumTlsVersion'; equals = 'TLS1_0' }
+                @{ field = 'tags.env'; equals = 'prod' }
+                @{ field = 'identity.type'; equals = 'SystemAssigned' }
+            )
+        }
+        (Test-BylawCompliance -Policy $policy -Resource $resource -AliasCachePath $Cache).Result | Should -Be 'NonCompliant'
+    }
+
+    It 'reads ResourceType and ResourceId as type and id' {
+        $resource = [BylawTest.OldPSResource]@{ ResourceId = $Id; Name = 'st1'; ResourceType = 'Microsoft.Storage/storageAccounts'; Properties = @{ minimumTlsVersion = 'TLS1_0' } }
+        $result = Test-BylawCompliance -Policy (New-TestPolicy) -Resource $resource -AliasCachePath $Cache
+        $result.Result | Should -Be 'NonCompliant'
+    }
+
+    It 'warns when Get-AzResource''s object has no properties, without -ExpandProperties' {
+        $resource = [BylawTest.PSResource]@{ Id = $Id; Name = 'st1'; Type = 'Microsoft.Storage/storageAccounts' }
+        $null = Test-BylawCompliance -Policy (New-TestPolicy) -Resource $resource -AliasCachePath $Cache -WarningVariable warnings -WarningAction SilentlyContinue
+        "$warnings" | Should -BeLike "*'st1', has no properties*-ExpandProperties*"
+    }
+
+    It 'refuses an object with names of its own, such as Get-AzStorageAccount''s, without reading its properties' {
+        $account = [BylawTest.PSStorageAccount]@{ Id = $Id; StorageAccountName = 'st1'; MinimumTlsVersion = 'TLS1_0' }
+        $results = Test-BylawCompliance -Policy (New-TestPolicy) -Resource $account -AliasCachePath $Cache -ErrorVariable problems -ErrorAction SilentlyContinue
+        $results | Should -BeNullOrEmpty
+        "$($problems[0])" | Should -BeLike '-Resource is a PSStorageAccount, which isn''t in the shape Azure Resource Manager returns*Get-AzResource -ResourceId <its Id> -ExpandProperties*'
+        { Test-BylawCompliance -Policy (New-TestPolicy) -Resource (New-TestAccount) -Related $account -AliasCachePath $Cache } | Should -Throw '-Related is a PSStorageAccount*'
+    }
+
+    It 'reads an object whose properties lead back to it no deeper than 64 levels' {
+        $value = InModuleScope Bylaw { ConvertTo-BylawEvaluatorValue -InputObject @{ context = [BylawTest.Context]::new() } }
+        $level = $value['context']
+        for ($depth = 0; $level -is [System.Collections.IDictionary] -and $level.ContainsKey('Self'); $depth++) { $level = $level['Self'] }
+        $depth | Should -BeLessOrEqual 64
+    }
+
+    It 'fails for a resource without a type' {
+        $results = Test-BylawCompliance -Policy (New-TestPolicy) -Resource @{ name = 'st1' } -AliasCachePath $Cache -ErrorVariable problems -ErrorAction SilentlyContinue
+        $results | Should -BeNullOrEmpty
+        "$($problems[0])" | Should -BeLike '-Resource has no type*'
     }
 }

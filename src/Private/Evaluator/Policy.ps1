@@ -198,7 +198,9 @@ function Invoke-BylawEvaluatorPolicy {
         [AllowNull()] [System.Collections.IDictionary] $Parameters,
         [AllowNull()] [System.Collections.IDictionary] $AliasPaths,
         [AllowNull()] [object] $ResourceGroup,
-        [AllowNull()] [object] $Subscription
+        [AllowNull()] [object] $Subscription,
+        # The related resources, for AuditIfNotExists and DeployIfNotExists; $null when not given.
+        [AllowNull()] [AllowEmptyCollection()] [object[]] $Related
     )
 
     $context = New-BylawEvaluatorContext -Resource $Resource -Parameters $Parameters -AliasPaths $AliasPaths -ResourceGroup $ResourceGroup -Subscription $Subscription
@@ -238,7 +240,21 @@ function Invoke-BylawEvaluatorPolicy {
         $trace = $context.Trace.ToArray()
         switch ($state) {
             'False' { return (& $finish $effect $false 'NotApplicable' 'The if condition is false, so the policy doesn''t apply.' $trace) }
-            'True' { return (& $finish $effect $true 'Inconclusive' "The policy applies, and whether the resource complies depends on its related resources, in the existence condition, which the evaluator doesn't cover yet." $trace) }
+            'True' {
+                if ($null -eq $Related) {
+                    return (& $finish $effect $true 'Inconclusive' 'The policy applies, and whether the resource complies depends on its related resources: give them with -Related, or -Related @() when there are none.' $trace)
+                }
+                $existence = Invoke-BylawEvaluatorExistence -Then $then -Context $context -Related $Related
+                $trace = $context.Trace.ToArray()
+                switch ($existence.State) {
+                    'True' { return (& $finish $effect $true 'Compliant' $existence.Reason $trace) }
+                    'False' {
+                        $what = if ($effect -eq 'AuditIfNotExists') { 'Azure reports the resource as non-compliant.' } else { 'Azure would deploy the policy''s template.' }
+                        return (& $finish $effect $true 'NonCompliant' "$($existence.Reason) $what" $trace)
+                    }
+                    default { return (& $finish $effect $true 'Inconclusive' $existence.Reason $trace) }
+                }
+            }
             default { return (& $finish $effect $null 'Inconclusive' (Get-BylawEvaluatorUnknownReason -Trace $trace) $trace) }
         }
     }
@@ -275,4 +291,51 @@ function Invoke-BylawEvaluatorPolicy {
         return (& $finish $effect $true 'NonCompliant' "The if condition is true: $what" $trace)
     }
     & $finish $effect $true 'Compliant' 'The policy applies, and its if condition is false.' $trace
+}
+
+function ConvertTo-BylawEvaluatorResource {
+    # A resource to evaluate, in the shape Azure Resource Manager returns: from a hashtable, a
+    # PSCustomObject, JSON text, or Get-AzResource's PSResource, whose Type, Id, Properties and the
+    # rest are ARM's under the same names. ResourceType and ResourceId, as older Az versions and
+    # Get-AzResourceGroup name them, stand in for type and id. Throws ArgumentException for anything
+    # else, such as Get-AzStorageAccount's objects, which have names of their own, and their own
+    # Context, which holds the account's credentials, so their properties are never read. Writes a
+    # warning for a PSResource without its properties.
+    param([AllowNull()] [object] $InputObject, [string] $Parameter = '-Resource')
+
+    $item = $InputObject
+    if ($item -is [string]) {
+        try {
+            $item = ConvertFrom-Json -InputObject $item -AsHashtable -Depth 100
+        }
+        catch {
+            throw [System.ArgumentException]::new("$Parameter isn't valid JSON: $($_.Exception.Message)")
+        }
+    }
+    $base = if ($item -is [psobject]) { $item.psobject.BaseObject } else { $item }
+    $typed = $null -ne $base -and $base -isnot [System.Collections.IDictionary] -and $base -isnot [System.Management.Automation.PSCustomObject] -and
+    $base -isnot [array] -and -not $base.GetType().IsPrimitive -and $base -isnot [string]
+    if ($typed) {
+        $names = @(foreach ($property in $base.GetType().GetProperties()) { $property.Name })
+        if ('Type' -notin $names -and 'ResourceType' -notin $names) {
+            $hint = if ('Id' -in $names) { " Get it as Azure Resource Manager returns it with Get-AzResource -ResourceId <its Id> -ExpandProperties, or copy its JSON from the portal's JSON view." } else { ' Give it as Get-AzResource -ExpandProperties returns it, or as the portal''s JSON view shows it.' }
+            throw [System.ArgumentException]::new("$Parameter is a $($base.GetType().Name), which isn't in the shape Azure Resource Manager returns: it has no type, and its properties have names of their own.$hint")
+        }
+    }
+    $resource = ConvertTo-BylawEvaluatorValue -InputObject $item
+    if ($resource -isnot [System.Collections.IDictionary]) {
+        throw [System.ArgumentException]::new("$Parameter must be a resource: a hashtable or object with type, name and properties, or its JSON.")
+    }
+    foreach ($pair in @(@('type', 'ResourceType'), @('id', 'ResourceId'))) {
+        if ((-not $resource.ContainsKey($pair[0]) -or -not $resource[$pair[0]]) -and $resource.ContainsKey($pair[1]) -and $resource[$pair[1]]) {
+            $resource[$pair[0]] = $resource[$pair[1]]
+        }
+    }
+    if (-not $resource.ContainsKey('type') -or $resource['type'] -isnot [string] -or -not $resource['type']) {
+        throw [System.ArgumentException]::new("$Parameter has no type, such as 'Microsoft.Storage/storageAccounts', which every resource Azure Resource Manager returns has.")
+    }
+    if ($typed -and (-not $resource.ContainsKey('properties') -or $null -eq $resource['properties'])) {
+        Write-Warning "$Parameter, the $($resource['type']) '$($resource['name'])', has no properties, so every field in them reads as missing. Get-AzResource returns them with -ExpandProperties."
+    }
+    Write-Output -InputObject $resource -NoEnumerate
 }

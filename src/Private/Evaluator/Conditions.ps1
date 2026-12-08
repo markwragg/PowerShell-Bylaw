@@ -192,7 +192,7 @@ function Resolve-BylawEvaluatorFieldPath {
         }
         'fullname' {
             $id = Read-BylawEvaluatorPath -Value $resource -Tokens @(@{ Kind = 'Name'; Name = 'id' })
-            if ($id.Present -and $id.Value -is [string] -and $id.Value -match '/providers/[^/]+/(.+)$') {
+            if ($id.Present -and $id.Value -is [string] -and $id.Value -match '.*/providers/[^/]+/(.+)$') {
                 # Every other segment after the namespace: the names of the resource and its parents.
                 $segments = $Matches[1].Split('/')
                 $names = for ($segment = 1; $segment -lt $segments.Count; $segment += 2) { $segments[$segment] }
