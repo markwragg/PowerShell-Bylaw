@@ -289,6 +289,10 @@ function Test-BylawEvaluatorOperator {
             return (& $result 'Unknown' "contains looks in text or a list, not a $valueKind for a $operandKind.")
         }
         'containsKey' {
+            # Azure answers false for text, which has no names (measured 2026-11-26, build/verify-missing-field).
+            if ($valueKind -eq 'String' -and $operandKind -eq 'String') {
+                return (& $result 'False' $null)
+            }
             if ($valueKind -ne 'Object' -or $operandKind -ne 'String') {
                 return (& $result 'Unknown' "containsKey looks for a name in an object, not a $operandKind in a $valueKind.")
             }

@@ -95,6 +95,9 @@ Describe 'A field condition' {
         @{ Field = 'size'; Operator = 'less'; Value = 5.5; Expected = 'True' }
         @{ Field = 'networkAcls'; Operator = 'containsKey'; Value = 'DEFAULTACTION'; Expected = 'True' }
         @{ Field = 'networkAcls'; Operator = 'notContainsKey'; Value = 'bypass'; Expected = 'True' }
+        # Text has no names: measured in Azure (build/verify-missing-field).
+        @{ Field = 'minimumTlsVersion'; Operator = 'containsKey'; Value = 'TLS1_2'; Expected = 'False' }
+        @{ Field = 'minimumTlsVersion'; Operator = 'notContainsKey'; Value = 'TLS1_2'; Expected = 'True' }
     ) {
         $json = @{ field = "$Storage/$Field"; $Operator = $Value } | ConvertTo-Json -Compress
         Get-TestState -Json $json | Should -Be $Expected
@@ -225,7 +228,9 @@ Describe 'A value condition' {
         @{ Json = '{ "value": "[field(''Microsoft.Storage/storageAccounts/absent'')]", "exists": false }'; Expected = 'True' }
         @{ Json = '{ "field": "location", "in": "[parameters(''list'')]" }'; Expected = 'False' }
         @{ Json = '{ "field": "location", "in": "[parameters(''one'')]" }'; Expected = 'True' }
-        @{ Json = '{ "value": "[field(''Microsoft.Storage/storageAccounts/networkAcls.ipRules[*]'')]", "exists": true }'; Expected = 'Unknown' }
+        @{ Json = '{ "value": "[field(''Microsoft.Storage/storageAccounts/networkAcls.ipRules[*]'')]", "exists": true }'; Expected = 'True' }
+        @{ Json = '{ "value": "[length(field(''Microsoft.Storage/storageAccounts/networkAcls.ipRules[*].value''))]", "equals": 2 }'; Expected = 'True' }
+        @{ Json = '{ "value": "[field(''Microsoft.Storage/storageAccounts/missingList[*].x'')]", "exists": false }'; Expected = 'True' }
         @{ Json = '{ "field": "location", "notIn": [ "[parameters(''effect'')]", "eastus" ] }'; Expected = 'True' }
     ) {
         Get-TestState -Json $Json -Parameters @{ effect = 'Audit'; list = @('a', 'b', 'c'); one = @('westeurope') } | Should -Be $Expected
@@ -237,6 +242,19 @@ Describe 'A value condition' {
         $result = Invoke-TestCondition -Json $json
         $result.State | Should -Be 'Unknown'
         $result.Trace[0].Reason | Should -BeLike '*-ResourceGroup*'
+    }
+
+    It 'reads a tag the resource group doesn''t have as an empty string, as measured in Azure (ADR-0025)' {
+        $group = @{ name = 'rg'; location = 'westeurope'; tags = @{ env = 'prod' } }
+        Get-TestState -Json '{ "value": "[resourceGroup().tags[''owner'']]", "equals": "" }' -ResourceGroup $group | Should -Be 'True'
+        Get-TestState -Json '{ "value": "[resourceGroup().tags[''owner'']]", "exists": true }' -ResourceGroup $group | Should -Be 'True'
+        Get-TestState -Json '{ "value": "[resourceGroup().nope]", "equals": "" }' -ResourceGroup $group | Should -Be 'Unknown' -Because 'only a tag reads as empty'
+    }
+
+    It 'reads a [*] field with an element that lacks it as Unknown in field()' {
+        $resource = $Resource.Clone()
+        $resource.properties = @{ networkAcls = @{ ipRules = @(@{ value = '1.2.3.4' }, @{ action = 'Allow' }) } }
+        (Invoke-TestCondition -Resource $resource -Json '{ "value": "[field(''Microsoft.Storage/storageAccounts/networkAcls.ipRules[*].value'')]", "exists": true }').State | Should -Be 'Unknown'
     }
 
     It 'is Unknown, with the reason, for <Because>' -ForEach @(

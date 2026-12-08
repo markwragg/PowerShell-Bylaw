@@ -411,6 +411,22 @@ Suggested order: accept ADR-0038; alias paths; the evaluator, then `Test-BylawCo
 - Existence conditions: `-Related` takes the related resources of an `AuditIfNotExists` or `DeployIfNotExists` policy, and the existence condition is evaluated against each.
   - Done on 2026-12-08, not yet released. The related resources Azure would look at are picked as Microsoft documents the effects: of `details.type`; for a child type, under the resource; otherwise in its resource group, `resourceGroupName`'s, or its subscription for an `existenceScope` of `Subscription`, checked where both resources have an id; and named `details.name`, with `?` for any name. An extension resource, such as a diagnostic setting, counts only on the resource it extends, as Azure's built-in diagnostics policies rely on. One related resource satisfying the existence condition is enough. In it, field conditions read the related resource, and `field()` reads the evaluated one, which the docs imply ("use `[field()]` to check equivalence with values in the `if` condition") rather than state; the conformance suite is to confirm it. `-Related @()` means none exist; without `-Related`, the result is inconclusive.
 - A conformance suite whose expected results come from a recorded sandbox run, as the earlier verification scripts did (`build/verify-*`): each case's result from Azure's compliance scan, kept with the suite, so the evaluator is tested against what Azure did.
+  - Done on 2026-12-08, not yet recorded:
+    - **The cases:** 55 cases in `tests/Conformance/Cases.ps1`, each a rule against one of three free fixtures, a route table and two network security groups. They cover:
+      - operators and case;
+      - booleans compared with text;
+      - a missing alias;
+      - ARM expressions;
+      - `[*]` fields outside a count, and counts;
+      - which conditions decide whether a policy applies;
+      - existence conditions, including whether `field()` in one reads the evaluated resource.
+    - **The script:** `build/verify-conformance/Invoke-ConformanceVerification.ps1` deploys them and records Azure's result for each. It also records the fixtures as Azure Resource Manager returns them, with ids scrubbed.
+    - **The test:** `tests/Conformance/Conformance.Tests.ps1` compares the evaluator with the recording, and skips a case that isn't recorded or whose rule changed since.
+    - **Checked against recorded results:** it already checks the evaluator against the 103 field and value results recorded for ADR-0004 and ADR-0025, and they agree. Agreement needed three changes:
+      - a missing resource group or subscription tag reads as an empty string, as measured;
+      - `containsKey` on text is false;
+      - `field()` of a `[*]` field outside a count is the list of its values, where every element has one.
+    - **Still to do:** a sandbox run to record the rest.
 - Diagnostics from azure-policy-linter's rules that alias types make possible (#78): an ordering operator on a string or boolean field, and `-Be` on a whole array or object, for the aliases whose type Azure gives, which the snapshot already keeps. They are warnings, which a minor release may add. A `Deny` on a read-only property needs a read-only flag, which Azure doesn't report (checked 2026-12-08), so it waits for another source.
 - Docs: behaviour tests in the Testing policies guide, an example test beside the examples, and the commands' help.
   - Done on 2026-12-08: behaviour tests beside four examples, `*.Tests.ps1`, which the build runs with the tests and analyses, and a section on them in the examples README. The Testing policies guide and the Agent Skill are still to do.

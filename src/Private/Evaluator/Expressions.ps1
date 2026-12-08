@@ -203,6 +203,15 @@ function Invoke-BylawEvaluatorExpressionNode {
         'Index' {
             $target = Invoke-BylawEvaluatorExpressionNode -Node $Node.Target -Context $Context -Expression $Expression
             $key = Invoke-BylawEvaluatorExpressionNode -Node $Node.Index -Context $Context -Expression $Expression
+            # A tag the resource group or subscription doesn't have reads as an empty string in Azure
+            # Policy, not as an error (measured 2026-11-26, build/verify-missing-field): the built-in
+            # tag inheritance policies rely on that.
+            $tagsOf = $Node.Target
+            if ($tagsOf.Kind -eq 'Member' -and $tagsOf.Name -eq 'tags' -and $tagsOf.Target.Kind -eq 'Call' -and
+                $tagsOf.Target.Name -in 'resourceGroup', 'subscription' -and $target -is [System.Collections.IDictionary] -and
+                $key -is [string] -and -not ([System.Collections.IDictionary] $target).Contains($key)) {
+                return ''
+            }
             return , (Get-BylawEvaluatorMember -Target $target -Key $key -Expression $Expression)
         }
     }
@@ -247,7 +256,14 @@ function Invoke-BylawEvaluatorExpressionNode {
                 throw [System.NotSupportedException]::new($read.Reason)
             }
             if ($read.Kind -eq 'Elements') {
-                throw [System.NotSupportedException]::new("$Expression reads a [*] field outside a count, which the evaluator doesn't cover yet.")
+                # Outside a count, a [*] field reads as the list of its elements' values.
+                if (-not $read.Present) {
+                    return $null
+                }
+                if (@($read.Items | Where-Object { -not $_.Present }).Count) {
+                    throw [System.NotSupportedException]::new("$Expression reads a [*] field that some elements don't have, and how Azure lists those isn't measured.")
+                }
+                return , [object[]] @(foreach ($item in $read.Items) { , $item.Value })
             }
             if (-not $read.Present) {
                 return $null
