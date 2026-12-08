@@ -1,6 +1,12 @@
 # Testing policies
 
-`Build-Bylaw` already rejects many mistakes: misspelled aliases, invalid operators, undeclared parameters and Azure's limits. A build that passes means the policy is valid, not that it does what you meant. Two kinds of test help with that.
+`Build-Bylaw` already rejects many mistakes: misspelled aliases, invalid operators, undeclared parameters and Azure's limits. A build that passes means the policy is valid, not that it does what you meant. Three kinds of test help with that:
+
+| Test | Answers | Needs |
+|---|---|---|
+| [Snapshot](#snapshot-tests-did-the-output-change) | Did the compiled JSON change? | Pester |
+| [Behaviour](#behaviour-tests-does-the-policy-do-what-you-meant) | Does the policy pass the resources it should, and catch the ones it should? | Pester 5 or later |
+| [Sandbox](#sandbox-tests-does-azure-do-what-you-expect) | Does Azure do what you expect? | An Azure subscription |
 
 ## Snapshot tests: did the output change?
 
@@ -40,6 +46,221 @@ Bylaw writes LF line endings. Add `*.json text eol=lf` to `.gitattributes`, so a
 
 A snapshot test catches regressions, but not a rule that is wrong from the start: a policy that compiles to exactly what you wrote passes, even when what you wrote isn't what you meant.
 
+## Behaviour tests: does the policy do what you meant?
+
+A behaviour test checks example resources against a built policy, without Azure. You write a resource that should comply and one that shouldn't, and the test says whether the policy agrees. It runs in seconds, so it can run on every change, beside your snapshot tests.
+
+### A first test
+
+Put the test beside the policy, as `storage-require-secure-transfer.Tests.ps1`:
+
+```powershell
+BeforeAll {
+    Import-Module Bylaw -Force
+    $policy = Build-Bylaw "$PSScriptRoot/storage-require-secure-transfer.bylaw.ps1" -PassThru
+}
+
+Describe 'A storage account' {
+    It 'complies with HTTPS only and TLS 1.2' {
+        @{
+            type       = 'Microsoft.Storage/storageAccounts'
+            name       = 'st1'
+            properties = @{ supportsHttpsTrafficOnly = $true; minimumTlsVersion = 'TLS1_2' }
+        } | Should -BeCompliantWith $policy
+    }
+
+    It 'is audited when it allows HTTP' {
+        @{
+            type       = 'Microsoft.Storage/storageAccounts'
+            name       = 'st1'
+            properties = @{ supportsHttpsTrafficOnly = $false; minimumTlsVersion = 'TLS1_2' }
+        } | Should -ViolatePolicy $policy
+    }
+}
+```
+
+Run it with `Invoke-Pester`. You need Pester 5 or later, which PowerShell 7 doesn't include: install it with `Install-Module Pester -MinimumVersion 5.0 -Scope CurrentUser`. Bylaw itself doesn't need Pester, so installing Bylaw doesn't install it.
+
+`Import-Module Bylaw -Force` goes in `BeforeAll`. There it runs after Pester has loaded, so Bylaw adds its assertions to `Should`. Without `-Force`, a Bylaw already imported in the session, such as from your profile, isn't imported again, and the assertions may be missing.
+
+### The assertions
+
+| Assertion | Passes when |
+|---|---|
+| `Should -BeCompliantWith $policy` | The policy applies to the resource, and the resource complies. |
+| `Should -ViolatePolicy $policy` | The policy applies to the resource, and the resource doesn't comply. |
+| `Should -NotApplyTo $policy` | The policy doesn't apply to the resource: another type, a `When` that excludes it, or an assignment that sets the effect to `Disabled`. |
+
+Each takes the same parameters as [Test-BylawCompliance](../reference/Test-BylawCompliance.md): `-Parameters`, `-Related`, `-ResourceGroup`, `-Subscription` and `-AliasCachePath`. They are explained below.
+
+What "doesn't comply" means depends on the effect:
+
+- **`Deny`:** Azure would deny the request.
+- **`Audit`:** Azure would report the resource.
+- **`Modify` and `Append`:** Azure would remediate the resource. The operations aren't applied, so a test can't check the resource they would produce.
+- **`AuditIfNotExists` and `DeployIfNotExists`:** no related resource satisfies the existence condition. See [Related resources](#related-resources).
+
+Whether a policy applies follows Azure's rules. For most effects, only the `type`, `name` and `kind` conditions decide it. A resource of another type isn't evaluated, so it is `NotApplicable`, not compliant. For `AuditIfNotExists` and `DeployIfNotExists`, the whole `if` decides.
+
+### Example resources
+
+A resource is in the shape Azure Resource Manager returns: `type`, `name`, and the `properties` the policy's aliases read, with `location`, `tags`, `kind` and `id` where the policy reads them. You only need the parts the policy reads.
+
+You can write it as a hashtable, as above, or give JSON text, or an object from `ConvertFrom-Json`. The JSON view of a resource in the Azure portal is in this shape, and so is a resource from `Get-AzResource` with `-ExpandProperties`:
+
+```powershell
+$resource = Get-AzResource -ResourceId $id -ExpandProperties
+$resource | Should -BeCompliantWith $policy
+```
+
+Without `-ExpandProperties`, `Get-AzResource` returns no properties, and Bylaw warns. The objects from commands such as `Get-AzStorageAccount` have property names of their own, not ARM's, so Bylaw refuses them, and the error says to use `Get-AzResource` instead.
+
+A test usually needs many resources that differ in one property. A function that returns a compliant resource, with some properties changed, keeps each test to the property it is about:
+
+```powershell
+BeforeAll {
+    Import-Module Bylaw -Force
+    $policy = Build-Bylaw "$PSScriptRoot/storage-require-secure-transfer.bylaw.ps1" -PassThru
+
+    function New-StorageAccount {
+        # A storage account that complies, with the properties given changed.
+        param([hashtable] $Properties = @{})
+        $settings = @{ supportsHttpsTrafficOnly = $true; minimumTlsVersion = 'TLS1_2' }
+        foreach ($key in $Properties.Keys) { $settings[$key] = $Properties[$key] }
+        @{ type = 'Microsoft.Storage/storageAccounts'; name = 'st1'; properties = $settings }
+    }
+}
+
+Describe 'A storage account' {
+    It 'is audited with TLS <Version>' -ForEach @(
+        @{ Version = 'TLS1_0' }
+        @{ Version = 'TLS1_1' }
+    ) {
+        New-StorageAccount -Properties @{ minimumTlsVersion = $Version } | Should -ViolatePolicy $policy
+    }
+
+    It 'is audited without a minimum TLS version' {
+        $account = New-StorageAccount
+        $account.properties.Remove('minimumTlsVersion')
+        $account | Should -ViolatePolicy $policy
+    }
+}
+```
+
+Test the edge cases that policies most often get wrong:
+
+- a property that is missing, which a `Require` treats as a violation unless the `Must` has `-IfPresent`;
+- an empty array;
+- a value in another case: Azure ignores case in most comparisons, and Bylaw's evaluator does too;
+- a resource of another type, with `Should -NotApplyTo`.
+
+### Parameters and effects
+
+`-Parameters` gives the values an assignment would. A parameter you don't give takes its default:
+
+```powershell
+New-StorageAccount | Should -ViolatePolicy $policy -Parameters @{ AllowedTlsVersions = @('TLS1_3') }
+New-StorageAccount -Properties @{ supportsHttpsTrafficOnly = $false } |
+    Should -NotApplyTo $policy -Parameters @{ Effect = 'Disabled' }
+```
+
+A build of several policies returns one result for each. Pick the one to test with `Where-Object`:
+
+```powershell
+$results = Build-Bylaw ./policies -PassThru
+$policy = $results | Where-Object Name -EQ 'storage-require-secure-transfer'
+```
+
+### When a test fails
+
+A failed assertion shows the result, its reason, and a trace of every condition in the rule. Each line has where the condition is in the rule, what it compares, the value it read from the resource, and whether it was true. This trace is for a storage account with TLS 1.0, tested with `Should -BeCompliantWith`:
+
+```text
+Expected 'st1' to comply with 'Storage accounts should use secure transfer', but it is NonCompliant. The if condition is true: Azure reports it as non-compliant.
+Trace:
+  True    if.allOf[0]: field 'type' equals 'Microsoft.Storage/storageAccounts', read 'Microsoft.Storage/storageAccounts'
+  False   if.allOf[1].anyOf[0]: field 'Microsoft.Storage/storageAccounts/supportsHttpsTrafficOnly' notEquals true, read true
+  True    if.allOf[1].anyOf[1]: field 'Microsoft.Storage/storageAccounts/minimumTlsVersion' notIn '[parameters(''allowedTlsVersions'')]', read 'TLS1_0'
+  False   if.allOf[1].anyOf[2]: field 'Microsoft.Storage/storageAccounts/allowBlobPublicAccess' equals true, read missing
+```
+
+The trace is of the compiled rule, so a `Require` appears inverted: the rule finds a violation, and `True` marks the condition that found it. Here, `minimumTlsVersion` is `TLS1_0`, which isn't in the allowed list. `read missing` means the resource doesn't have the property.
+
+To look at a result in a test, or outside Pester, call `Test-BylawCompliance`. It returns `Result`, `Applies`, `Effect`, `Reason` and `Trace`:
+
+```powershell
+$result = Test-BylawCompliance -Policy $policy -Resource (New-StorageAccount -Properties @{ minimumTlsVersion = 'TLS1_0' })
+$result.Result   # NonCompliant
+$result.Trace | Where-Object State -EQ 'True'
+```
+
+### Inconclusive results
+
+Bylaw evaluates the policy with its own copy of Azure's rules. Where it can't be sure what Azure would do, it says so rather than guess: the result is `Inconclusive`, and the reason names what it couldn't evaluate. That happens for:
+
+- an ARM function it doesn't cover yet, such as `utcNow()`;
+- an alias with no known path in the alias snapshot;
+- values Azure would compare with an error, such as text with a number;
+- a parameter with no value and no default;
+- `resourceGroup()` or `subscription()` without `-ResourceGroup` or `-Subscription`;
+- an `AuditIfNotExists` or `DeployIfNotExists` policy without `-Related`.
+
+An inconclusive result fails every assertion, with or without `-Not`, so a test never passes on a guess:
+
+```text
+Expected 'st1' to comply with 'the policy', but the evaluator couldn't decide: if.allOf[1], value '[utcNow()]' equals 'x': [utcNow()] uses utcNow(), which the evaluator doesn't cover yet.
+An inconclusive result fails the assertion. To expect one, check (Test-BylawCompliance ...).Result instead.
+```
+
+Give what's missing, such as `-ResourceGroup` or a parameter's value, or test that part of the policy in a sandbox.
+
+### Related resources
+
+An `AuditIfNotExists` or `DeployIfNotExists` policy checks for other resources, such as a virtual machine's extensions or a vault's diagnostic settings. Give those with `-Related`, in the same shape:
+
+```powershell
+$vault = @{
+    type = 'Microsoft.KeyVault/vaults'; name = 'kv1'
+    id   = '/subscriptions/0000/resourceGroups/rg/providers/Microsoft.KeyVault/vaults/kv1'
+}
+$setting = @{
+    type       = 'Microsoft.Insights/diagnosticSettings'; name = 'to-workspace'
+    id         = "$($vault.id)/providers/Microsoft.Insights/diagnosticSettings/to-workspace"
+    properties = @{ workspaceId = $workspaceId; logs = @(@{ categoryGroup = 'allLogs'; enabled = $true }) }
+}
+
+$assignment = @{ WorkspaceId = $workspaceId }
+$vault | Should -BeCompliantWith $policy -Related $setting -Parameters $assignment
+$vault | Should -ViolatePolicy $policy -Related @() -Parameters $assignment
+```
+
+Bylaw looks only at the related resources Azure would look at:
+
+- **Type:** resources of the policy's `details.type`.
+- **Where:** a child type has to be under the resource, and an extension resource, such as a diagnostic setting, has to be on it. Any other type has to be in the same resource group, or in the subscription for an `existenceScope` of `Subscription`. That is checked when the resources have an `id`.
+- **Name:** when the policy gives `details.name`, the resource has to have that name.
+
+The resource complies when one of them satisfies the existence condition, or, when there is no existence condition, when one exists. Inside the existence condition, fields are the related resource's, and `field()` reads the evaluated resource's. Give `-Related @()` for a resource with none.
+
+### Resource groups and subscriptions
+
+A policy that reads `resourceGroup()` or `subscription()` needs them. Give them with `-ResourceGroup` and `-Subscription`, as hashtables in the same shape:
+
+```powershell
+$group = @{ name = 'rg-app'; location = 'westeurope'; tags = @{ CostCenter = '42' } }
+$resource | Should -BeCompliantWith $policy -ResourceGroup $group
+```
+
+A tag the resource group doesn't have reads as an empty string, as it does in Azure.
+
+### What behaviour tests can't tell you
+
+- **The evaluator is a second implementation of Azure's rules.** Its answers are tested against answers recorded from Azure in a sandbox, and it says `Inconclusive` rather than guess, but it can still differ from Azure where neither has caught it.
+- **It evaluates a resource, not a request.** A `Deny` policy in Azure sees the request to create or update a resource, which may not have every property the resource will have, such as one Azure sets later. Write example resources as the request would have them when that matters.
+- **It doesn't deploy anything.** `Modify`, `Append` and `DeployIfNotExists` report whether they would act, not what the result would be.
+
+The [examples](https://github.com/markwragg/PowerShell-Bylaw/tree/main/examples) include four behaviour test files to copy from, for `Deny` with arrays, parameters and `-IfPresent`, `DeployIfNotExists` with related resources, and a policy for every type.
+
 ## Sandbox tests: does Azure do what you expect?
 
 The only full proof is Azure itself. In a test subscription:
@@ -51,4 +272,4 @@ The only full proof is Azure itself. In a test subscription:
 
 Remove the resources and the assignment afterwards. The scripts in [build/](https://github.com/markwragg/PowerShell-Bylaw/tree/main/build), such as `build/verify-initiatives`, show this pattern: deploy, record what Azure did, and remove everything again.
 
-Sandbox tests are slow and need Azure access, so they suit the rules that matter most and the patterns you're unsure of. Testing policies against example resources without Azure is being considered for a later release ([ADR-0038](../decisions/0038-policy-behaviour-tests.md), proposed).
+Sandbox tests are slow and need Azure access, so they suit the rules that matter most, the patterns you're unsure of, and the parts of a policy a behaviour test finds inconclusive. A resource from the sandbox, read with `Get-AzResource -ExpandProperties`, makes a good example resource for a behaviour test, so what you learn there keeps being tested. The design of the behaviour tests is in [ADR-0038](../decisions/0038-policy-behaviour-tests.md).

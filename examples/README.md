@@ -10,30 +10,6 @@ Build-Bylaw ./examples -OutputPath ./out
 
 The JSON files are also the golden files for the tests: `tests/Golden/Golden.Tests.ps1` checks that the build reproduces them byte for byte, and that they have the plain definition structure.
 
-## Behaviour tests
-
-Some examples have a `*.Tests.ps1` file beside them, which tests what the policy does: example resources, in the shape Azure Resource Manager returns them, checked against the built policy with Pester (ADR-0038). They run without Azure, as part of the repository's tests, or on their own with `Invoke-Pester ./examples`. Pester 5 or later is needed.
-
-```powershell
-BeforeAll {
-    Import-Module Bylaw -Force
-    $policy = Build-Bylaw ./storage-require-secure-transfer.bylaw.ps1 -PassThru
-}
-
-It 'is audited when it allows HTTP' {
-    @{ type = 'Microsoft.Storage/storageAccounts'; name = 'st1'; properties = @{ supportsHttpsTrafficOnly = $false; minimumTlsVersion = 'TLS1_2' } } |
-        Should -ViolatePolicy $policy
-}
-```
-
-`Import-Module Bylaw -Force` comes after Pester has loaded, so Bylaw adds its assertions to Pester: `Should -BeCompliantWith`, `Should -ViolatePolicy` and `Should -NotApplyTo`. A failed assertion shows each condition with the value it read. A result the evaluator can't decide, such as for an ARM function it doesn't cover yet, fails the assertion and names what it couldn't evaluate. The examples import this repository's source in place of `Import-Module Bylaw`.
-
-| Tests | Show |
-|---|---|
-| [network-deny-inbound-from-internet](network/network-deny-inbound-from-internet.Tests.ps1) | Each assertion, rules that are and aren't selected by `-Where`, an assignment's effect, and the second policy's rules |
-| [storage-require-secure-transfer](storage/storage-require-secure-transfer.Tests.ps1) | `-Parameters` for an assignment's values, a missing field with and without `-IfPresent`, and reading the trace |
-| [key-vault-deploy-diagnostics](key-vault/key-vault-deploy-diagnostics.Tests.ps1) | `-Related` for a `DeployIfNotExists` policy: diagnostic settings that do and don't satisfy it, on this vault and another |
-| [general-name-matches-a-pattern](general/general-name-matches-a-pattern.Tests.ps1) | A policy for every resource type, and a value count over the assignment's patterns |
 | Example | Shows |
 |---|---|
 | [storage-deny-public-network-access](storage/storage-deny-public-network-access.bylaw.ps1) | The example from the specification: `When`, two `Require` blocks, `Each` over objects, an effect parameter |
@@ -65,6 +41,31 @@ It 'is audited when it allows HTTP' {
 Template files live in `templates` folders. They are inputs, not golden files.
 
 Each `.bylaw.ps1` file is named after the policy or initiative it defines, so its JSON file has the same name beside it. A file that generates several is named after the prefix they share.
+
+## Behaviour tests
+
+Some examples have a `*.Tests.ps1` file beside them, which tests what the policy does: example resources, in the shape Azure Resource Manager returns them, checked against the built policy with Pester (ADR-0038). They run without Azure, as part of the repository's tests, or on their own with `Invoke-Pester ./examples`. Pester 5 or later is needed. The [Testing policies](https://bylaw.cloud/latest/guide/testing/) guide explains how to write them.
+
+```powershell
+BeforeAll {
+    Import-Module Bylaw -Force
+    $policy = Build-Bylaw ./storage-require-secure-transfer.bylaw.ps1 -PassThru
+}
+
+It 'is audited when it allows HTTP' {
+    @{ type = 'Microsoft.Storage/storageAccounts'; name = 'st1'; properties = @{ supportsHttpsTrafficOnly = $false; minimumTlsVersion = 'TLS1_2' } } |
+        Should -ViolatePolicy $policy
+}
+```
+
+`Import-Module Bylaw -Force` comes after Pester has loaded, so Bylaw adds its assertions to Pester: `Should -BeCompliantWith`, `Should -ViolatePolicy` and `Should -NotApplyTo`. A failed assertion shows each condition with the value it read. A result the evaluator can't decide, such as for an ARM function it doesn't cover yet, fails the assertion and names what it couldn't evaluate. The examples import this repository's source in place of `Import-Module Bylaw`.
+
+| Tests | Show |
+|---|---|
+| [network-deny-inbound-from-internet](network/network-deny-inbound-from-internet.Tests.ps1) | Each assertion, rules that are and aren't selected by `-Where`, an assignment's effect, and the second policy's rules |
+| [storage-require-secure-transfer](storage/storage-require-secure-transfer.Tests.ps1) | `-Parameters` for an assignment's values, a missing field with and without `-IfPresent`, and reading the trace |
+| [key-vault-deploy-diagnostics](key-vault/key-vault-deploy-diagnostics.Tests.ps1) | `-Related` for a `DeployIfNotExists` policy: diagnostic settings that do and don't satisfy it, on this vault and another |
+| [general-name-matches-a-pattern](general/general-name-matches-a-pattern.Tests.ps1) | A policy for every resource type, and a value count over the assignment's patterns |
 
 ## PowerShell in a policy file
 

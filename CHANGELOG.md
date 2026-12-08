@@ -16,6 +16,7 @@ A `## !Deploy` heading publishes the changes under it to the PowerShell Gallery 
     * a tag the resource group or subscription doesn't have, in `resourceGroup().tags['name']`, reads as an empty string;
     * `containsKey` on text is false;
     * `field()` of a `[*]` field outside a count is the list of the elements' values.
+  * The [Testing policies](https://bylaw.cloud/latest/guide/testing/) guide explains how to write behaviour tests: example resources, the assertions, reading a failed test's trace, inconclusive results, and related resources.
   * Four examples have behaviour tests beside them, such as [examples/storage/storage-require-secure-transfer.Tests.ps1](examples/storage/storage-require-secure-transfer.Tests.ps1), to copy from: example resources that comply and that don't, an assignment's parameters, and `-Related` for a `DeployIfNotExists` policy.
 * Two new warnings, for operators that don't fit a field's data type, follow azure-policy-linter's rules (#78, ADR-0053). Only aliases whose type Azure gives are checked. That covers 1,375 aliases, including most `Boolean` settings and the arrays of network rules.
   * BYL3175: `-BeGreaterThan`, `-BeGreaterOrEqual`, `-BeLessThan` or `-BeLessOrEqual` on a `Boolean`, `Array` or `Object` field. Text isn't reported, since Azure orders it, as policies on minimum TLS versions rely on.
