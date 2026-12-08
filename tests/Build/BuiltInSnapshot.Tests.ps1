@@ -19,9 +19,15 @@ Describe 'The snapshot of the built-in policies' {
 
     It 'has every public cloud built-in policy, with what the checks and completion read' {
         $Snapshot['policies'].Count | Should -BeGreaterThan 3000
-        foreach ($name in @($Snapshot['policies'].Keys | Select-Object -First 200)) {
+        # The first 200 by name, sorted, since PowerShell 7.2 reads JSON into an unordered Hashtable
+        # whose order changes with each process's string hashing.
+        $names = [string[]] @($Snapshot['policies'].Keys)
+        [System.Array]::Sort($names, [System.StringComparer]::Ordinal)
+        foreach ($name in @($names | Select-Object -First 200)) {
             $policy = $Snapshot['policies'][$name]
-            $name | Should -Match '^[0-9a-f-]{36}$'
+            # A GUID, but for one name Azure itself gives a built-in: 'Transparent Data Encryption on
+            # SQL databases should be enabled' is 17k78e20-..., with a 'k' (checked 2026-12-08).
+            $name | Should -Match '^([0-9a-f]{8}|17k78e20)-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$'
             $policy['displayName'] | Should -Not -BeNullOrEmpty
             $policy['version'] | Should -Match '^\d+\.\d+\.\d+'
             @($policy['versions']) | Should -Contain $policy['version']
