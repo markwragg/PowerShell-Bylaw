@@ -997,7 +997,7 @@ class BylawAliasSnapshot {
         $this.GeneratedAt = $generatedAt
         $this.Types = $types
         $this.TypeNames = [System.Collections.Generic.Dictionary[string, string]]::new([System.StringComparer]::OrdinalIgnoreCase)
-        foreach ($name in $types.PSBase.Keys) {
+        foreach ($name in $types.Keys) {
             $this.TypeNames[$name] = $name
         }
         $this.TypeIndex = [System.Collections.Generic.Dictionary[string, System.Collections.Generic.Dictionary[string, string]]]::new([System.StringComparer]::OrdinalIgnoreCase)
@@ -1014,7 +1014,7 @@ class BylawAliasSnapshot {
 
     # Every type name in the snapshot, sorted, for Get-BylawAlias.
     [string[]] GetTypeNames() {
-        $names = [string[]] @($this.Types.PSBase.Keys)
+        $names = [string[]] @($this.Types.Keys)
         [System.Array]::Sort($names, [System.StringComparer]::OrdinalIgnoreCase)
         return $names
     }
@@ -1040,7 +1040,7 @@ class BylawAliasSnapshot {
     [string] FindAlias([string] $alias) {
         if ($null -eq $this.GlobalIndex) {
             $this.GlobalIndex = [System.Collections.Generic.Dictionary[string, string]]::new([System.StringComparer]::OrdinalIgnoreCase)
-            foreach ($type in $this.Types.PSBase.Keys) {
+            foreach ($type in $this.Types.Keys) {
                 foreach ($entry in $this.GetAliases($type).GetEnumerator()) {
                     $this.GlobalIndex[$entry.Key] = $entry.Value
                 }
