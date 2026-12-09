@@ -668,6 +668,17 @@
 </li>
         
           <li class="md-nav__item">
+  <a href="#writing-a-first-file-with-new-bylawtest" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Writing a first file with New-BylawTest
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
   <a href="#the-assertions" class="md-nav__link">
     <span class="md-ellipsis">
       <span class="md-typeset">
@@ -1016,6 +1027,8 @@
       
         
       
+        
+      
     
     
     
@@ -1126,6 +1139,33 @@
     
   
   Get-BylawAlias
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../reference/New-BylawTest/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  New-BylawTest
 
     
   </span>
@@ -2733,6 +2773,8 @@
   
     
     
+      
+        
       
         
       
@@ -5068,6 +5110,41 @@
 
                 
               
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../decisions/0063-behaviour-tests-written-from-a-policy/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  0063: New-BylawTest writes behaviour tests from a policy, each one checked with Test-BylawCompliance
+
+    
+  </span>
+  
+  
+    
+  
+  
+    <span class="md-status md-status--accepted" title="Accepted">
+    </span>
+  
+
+  
+
+      </a>
+    </li>
+  
+
+                
+              
             </ul>
           </nav>
         
@@ -5153,6 +5230,17 @@
     <span class="md-ellipsis">
       <span class="md-typeset">
         A first test
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#writing-a-first-file-with-new-bylawtest" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Writing a first file with New-BylawTest
       </span>
     </span>
   </a>
@@ -5377,6 +5465,19 @@
 </code></pre></div>
 <p>Run it with <code>Invoke-Pester</code>. You need Pester 5 or later, which PowerShell 7 doesn't include: install it with <code>Install-Module Pester -MinimumVersion 5.0 -Scope CurrentUser</code>. Bylaw itself doesn't need Pester, so installing Bylaw doesn't install it.</p>
 <p><code>Import-Module Bylaw -Force</code> goes in <code>BeforeAll</code>. There it runs after Pester has loaded, so Bylaw adds its assertions to <code>Should</code>. Without <code>-Force</code>, a Bylaw already imported in the session, such as from your profile, isn't imported again, and the assertions may be missing.</p>
+<h3 id="writing-a-first-file-with-new-bylawtest">Writing a first file with New-BylawTest<a class="headerlink" href="#writing-a-first-file-with-new-bylawtest" title="Permanent link">&para;</a></h3>
+<p><code>New-BylawTest</code> writes a first file of tests for you, beside each <code>.bylaw.ps1</code> file, named as it is with <code>.Tests.ps1</code>:</p>
+<div class="highlight"><pre><span></span><code><span class="nb">New-BylawTest</span> <span class="p">./</span><span class="n">policies</span><span class="p">/</span><span class="n">storage-require-secure-transfer</span><span class="p">.</span><span class="n">bylaw</span><span class="p">.</span><span class="n">ps1</span>   <span class="c"># one file</span>
+<span class="nb">New-BylawTest</span> <span class="p">./</span><span class="n">policies</span>                                             <span class="c"># every file without tests</span>
+</code></pre></div>
+<p>For each policy, it reads which fields the rule reads and the values its conditions suggest, and evaluates example resources with <code>Test-BylawCompliance</code> until it finds:</p>
+<ul>
+<li>a resource that complies;</li>
+<li>for each field, a change that makes the resource violate the policy, or puts it out of the policy's reach;</li>
+<li>for <code>AuditIfNotExists</code> and <code>DeployIfNotExists</code>, a related resource that satisfies the existence condition, and the changes to it that make the resource violate the policy.</li>
+</ul>
+<p>Every test it writes has been checked, so the file passes as it is. It's a start, not a finished set: rename the tests for what they mean, change the values to ones that matter to you, and add the cases it couldn't find. Where it can't find a violation, such as one that needs more items in an array, it writes a test marked TODO, which fails until you fill it in. For a policy <code>Test-BylawCompliance</code> can't decide, such as one with a <code>DenyAction</code> effect, a comment says why instead. A test file that exists is left as it is; <code>-Force</code> replaces it, and <code>-PassThru</code> returns the text without writing anything.</p>
+<p>In VS Code, the <a href="https://marketplace.visualstudio.com/items?itemName=Bylaw.bylaw">Bylaw extension</a> does the same from <strong>Bylaw: Create Behaviour Test</strong>, on the command palette or a <code>.bylaw.ps1</code> file's right-click menu, and its <code>bylaw-test</code> snippets insert a test file or a single test.</p>
 <h3 id="the-assertions">The assertions<a class="headerlink" href="#the-assertions" title="Permanent link">&para;</a></h3>
 <table>
 <thead>
