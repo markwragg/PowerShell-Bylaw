@@ -171,16 +171,11 @@ async function createTest(context: vscode.ExtensionContext, uri?: vscode.Uri): P
     if (open?.isDirty) {
         await open.save();
     }
-    const folders = (vscode.workspace.workspaceFolders ?? []).filter((folder) => folder.uri.scheme === 'file').map((folder) => folder.uri.fsPath);
     let text: string;
     try {
         text = await vscode.window.withProgress(
             { location: vscode.ProgressLocation.Notification, title: `Bylaw: writing behaviour tests for ${path.basename(file)}` },
-            () => getSession(context).scaffoldTest({
-                path: file,
-                project: projectFolder(file, folders, (candidate) => fs.existsSync(candidate)),
-                restricted: !vscode.workspace.isTrusted,
-            }),
+            () => getSession(context).scaffoldTest({ path: file, restricted: !vscode.workspace.isTrusted }),
         );
     } catch (error) {
         void vscode.window.showErrorMessage(`Bylaw can't create behaviour tests for ${path.basename(file)}: ${(error as Error).message}`);

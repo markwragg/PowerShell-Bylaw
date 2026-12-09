@@ -35,6 +35,13 @@ export interface CompileRequest {
     restricted: boolean;
 }
 
+export interface TestRequest {
+    /** The .bylaw.ps1 file to write behaviour tests for. */
+    path: string;
+    /** Build it in restricted mode (New-BylawTest -Restricted), for files VS Code doesn't trust. */
+    restricted: boolean;
+}
+
 /** A policy or initiative the file compiles to, as Build-Bylaw writes it. */
 export interface CompiledResult {
     kind: 'Policy' | 'Initiative';
@@ -158,8 +165,8 @@ export class BylawSession {
         return (await this.send({ command: 'compile', ...request })).results ?? [];
     }
 
-    /** A Pester file of behaviour tests for a .bylaw.ps1 file's policies, for Bylaw: Create Behaviour Test. Needs Bylaw 1.0.0 or later. */
-    async scaffoldTest(request: CompileRequest): Promise<string> {
+    /** A Pester file of behaviour tests for a .bylaw.ps1 file's policies, from New-BylawTest -PassThru, for Bylaw: Create Behaviour Test. Needs Bylaw 1.1.0 or later. */
+    async scaffoldTest(request: TestRequest): Promise<string> {
         return (await this.send({ command: 'scaffoldTest', ...request })).text ?? '';
     }
 

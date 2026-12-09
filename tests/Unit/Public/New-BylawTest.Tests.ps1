@@ -1,0 +1,226 @@
+# New-BylawTest (ADR-0063): behaviour tests written from a policy. What it writes must be true of
+# this version of Bylaw: for every example policy, the tests it writes pass with Pester, except the
+# ones it marks TODO, which fail until they are filled in.
+
+BeforeDiscovery {
+    $script:Examples = @(Get-ChildItem -Path (Join-Path $PSScriptRoot '../../../examples') -Recurse -Filter '*.bylaw.ps1' |
+            Where-Object { $_.Directory.Name -ne 'initiatives' } |
+            ForEach-Object { @{ Name = $_.Name -replace '\.bylaw\.ps1$', '' } })
+}
+
+BeforeAll {
+    Set-StrictMode -Version Latest
+    . (Join-Path $PSScriptRoot '../../Helpers/BylawTestHelpers.ps1')
+    $script:RepositoryRoot = (Resolve-Path (Join-Path $PSScriptRoot '../../..')).Path
+    $script:ModulePath = Join-Path $RepositoryRoot 'src/Bylaw.psd1'
+    Import-Module -Name $ModulePath -Force
+
+    $script:Clean = @(
+        "Policy 'clean' {"
+        "    Properties @{ DisplayName = 'Clean'; Mode = 'Indexed' }"
+        "    Resource 'Microsoft.Storage/storageAccounts' {"
+        "        Require 'r' { Field publicNetworkAccess | Must -Be 'Disabled' }"
+        '    }'
+        '    Effect Deny'
+        '}'
+    ) -join "`n"
+
+    function script:New-Project([hashtable] $Files) {
+        # A folder of files, in a repository of its own, so no bylaw.json above it is found.
+        $root = Join-Path $TestDrive ([guid]::NewGuid().ToString('n'))
+        $null = New-Item -ItemType Directory -Path (Join-Path $root '.git') -Force
+        foreach ($name in $Files.Keys) {
+            Set-Content -LiteralPath (Join-Path $root $name) -Value $Files[$name] -Encoding utf8NoBOM
+        }
+        $root
+    }
+}
+
+AfterAll {
+    Remove-Module -Name Bylaw -Force -ErrorAction SilentlyContinue
+}
+
+Describe 'New-BylawTest, for the examples' {
+    BeforeAll {
+        # Each example's tests, written to TestDrive with its policy's path in full, run at once.
+        $script:Folder = Join-Path $TestDrive 'scaffold'
+        $null = New-Item -ItemType Directory -Path $Folder -Force
+        $script:Texts = @{}
+        $files = Get-ChildItem -Path (Join-Path $RepositoryRoot 'examples') -Recurse -Filter '*.bylaw.ps1' | Where-Object { $_.Directory.Name -ne 'initiatives' }
+        foreach ($file in $files) {
+            $name = $file.Name -replace '\.bylaw\.ps1$', ''
+            $written = New-BylawTest -Path $file.FullName -PassThru -ModulePath $ModulePath
+            $Texts[$name] = $written.Text
+            $text = $written.Text.Replace("(Join-Path `$PSScriptRoot '", "(Join-Path '$($file.DirectoryName.Replace("'", "''"))' '")
+            # The examples' module, by its path from this folder rather than theirs.
+            $text = [regex]::Replace($text, "Import-Module \(Join-Path \`$PSScriptRoot '[^']*'\) -Force", "Import-Module '$($ModulePath.Replace("'", "''"))' -Force")
+            Set-Content -LiteralPath (Join-Path $Folder "$name.Tests.ps1") -Value $text -Encoding utf8NoBOM -NoNewline
+        }
+        $script:Run = @(Invoke-BylawTestPester -Path $Folder)
+    }
+
+    It '<Name> has tests, or says why it can''t' -ForEach $Examples {
+        $text = $Texts[$Name]
+        $text | Should -Match "It '|# Test-BylawCompliance can't say"
+        $text | Should -Match 'Build-Bylaw \(Join-Path \$PSScriptRoot '
+        # The examples import this repository's source, by its path from the test.
+        $text | Should -Match "Import-Module \(Join-Path \`$PSScriptRoot '\.\./\.\./src/Bylaw\.psd1'\) -Force"
+    }
+
+    It '<Name>''s tests pass, but for those marked TODO' -ForEach $Examples {
+        $file = Join-Path $Folder "$Name.Tests.ps1"
+        $tests = @($Run | Where-Object { $_.File -eq $file })
+        if ($Texts[$Name] -match "It '") {
+            $tests.Count | Should -BeGreaterThan 0 -Because "$Name's tests should run"
+        }
+        foreach ($test in $tests) {
+            if ($test.Name -match 'when TODO$') {
+                $test.Result | Should -Be 'Failed' -Because 'a TODO test fails until it is filled in'
+            }
+            else {
+                $test.Result | Should -Be 'Passed' -Because "$($test.Name) failed: $($test.Message)"
+            }
+        }
+    }
+
+    It 'finds the violations and exemptions of storage-deny-public-network-access' {
+        $text = $Texts['storage-deny-public-network-access']
+        $names = @([regex]::Matches($text, "It '([^']*(?:''[^']*)*)'") | ForEach-Object { $_.Groups[1].Value.Replace("''", "'") })
+        $names | Should -Be @(
+            'complies'
+            'is denied when publicNetworkAccess is Enabled'
+            'is denied when networkAcls.ipRules[*].value is 0.0.0.0/0'
+            "isn't checked when kind is other-value"
+        )
+        $text | Should -Match "kind\s+= 'StorageV2'"
+        $text | Should -Match "\`$resource\.properties\.networkAcls\.ipRules\[0\]\.value = '0\.0\.0\.0/0'"
+    }
+
+    It 'tests an AuditIfNotExists policy with and without its related resource' {
+        $text = $Texts['compute-audit-antimalware']
+        $text | Should -Match 'function script:New-VirtualMachine'
+        $text | Should -Match 'function script:New-Extension'
+        $text | Should -Match "It 'complies with an extension' \{"
+        $text | Should -Match 'New-VirtualMachine \| Should -ViolatePolicy \$Policy -Related @\(\)'
+        $text | Should -Match "It 'isn''t checked when storageProfile\.osDisk\.osType is other-value'"
+    }
+
+    It 'gives the parameters with no default a value, and the resource group a policy reads' {
+        $text = $Texts['tags-inherit-if-missing']
+        $text | Should -Match '\$script:Parameters = @\{ tagName = ''example'' \}'
+        $text | Should -Match '\$script:ResourceGroup = '
+        $text | Should -Match 'Should -BeCompliantWith \$Policy -Parameters \$Parameters -ResourceGroup \$ResourceGroup'
+    }
+
+    It 'says why for a policy Test-BylawCompliance can''t decide' {
+        $Texts['storage-protect-from-deletion'] | Should -Match '# The effect is DenyAction'
+    }
+
+    It 'picks each policy from a file with several' {
+        $text = $Texts['allowed-skus']
+        $text | Should -Match '\$script:Results = Build-Bylaw'
+        ([regex]::Matches($text, '\$script:Policy = \$Results \| Where-Object Name -EQ ')).Count | Should -Be 3
+    }
+}
+
+Describe 'New-BylawTest' {
+    It 'writes a .Tests.ps1 file beside the policy''s, importing Bylaw by name' {
+        $root = New-Project @{ 'clean.bylaw.ps1' = $Clean }
+        New-BylawTest -Path (Join-Path $root 'clean.bylaw.ps1') 6>$null
+        $written = Join-Path $root 'clean.Tests.ps1'
+        $written | Should -Exist
+        $text = Get-Content -LiteralPath $written -Raw
+        $text | Should -Match 'Import-Module Bylaw -Force'
+        $text | Should -Match "It 'is denied when publicNetworkAccess is Enabled'"
+    }
+
+    It 'writes a file for each .bylaw.ps1 file in a folder' {
+        $root = New-Project @{ 'a.bylaw.ps1' = $Clean; 'b.bylaw.ps1' = $Clean.Replace("'clean'", "'other'") }
+        New-BylawTest -Path $root 6>$null
+        Join-Path $root 'a.Tests.ps1' | Should -Exist
+        Join-Path $root 'b.Tests.ps1' | Should -Exist
+    }
+
+    It 'leaves a test file that exists, with a warning, and replaces it with -Force' {
+        $root = New-Project @{ 'clean.bylaw.ps1' = $Clean; 'clean.Tests.ps1' = '# mine' }
+        $file = Join-Path $root 'clean.Tests.ps1'
+        New-BylawTest -Path $root -WarningVariable warned -WarningAction SilentlyContinue 6>$null
+        Get-Content -LiteralPath $file -Raw | Should -Match '^# mine'
+        "$warned" | Should -Match 'exists, so it''s left as it is\. -Force replaces it\.'
+        New-BylawTest -Path $root -Force 6>$null
+        Get-Content -LiteralPath $file -Raw | Should -Match 'New-BylawTest'
+    }
+
+    It 'writes nothing with -WhatIf' {
+        $root = New-Project @{ 'clean.bylaw.ps1' = $Clean }
+        New-BylawTest -Path $root -WhatIf 6>$null
+        Join-Path $root 'clean.Tests.ps1' | Should -Not -Exist
+    }
+
+    It 'returns the text, and writes nothing, with -PassThru' {
+        $root = New-Project @{ 'clean.bylaw.ps1' = $Clean }
+        $result = New-BylawTest -Path (Join-Path $root 'clean.bylaw.ps1') -PassThru
+        $result.PSObject.TypeNames | Should -Contain 'Bylaw.TestFile'
+        $result.Path | Should -Be (Join-Path $root 'clean.Tests.ps1')
+        $result.SourceFile | Should -Be (Join-Path $root 'clean.bylaw.ps1')
+        $result.Text | Should -Match "Describe 'Clean'"
+        Join-Path $root 'clean.Tests.ps1' | Should -Not -Exist
+    }
+
+    It 'imports a module by its path from the test, with -ModulePath' {
+        $root = New-Project @{ 'clean.bylaw.ps1' = $Clean }
+        $null = New-Item -ItemType Directory -Path (Join-Path $root 'src') -Force
+        $text = (New-BylawTest -Path (Join-Path $root 'clean.bylaw.ps1') -PassThru -ModulePath (Join-Path $root 'src/Bylaw.psd1')).Text
+        $text | Should -Match "Import-Module \(Join-Path \`$PSScriptRoot 'src/Bylaw\.psd1'\) -Force"
+    }
+
+    It 'builds the project for a file with an initiative whose members are in other files' {
+        $root = New-Project @{
+            'clean.bylaw.ps1' = $Clean
+            'set.bylaw.ps1'   = $Clean.Replace("'clean'", "'second'") + "`nInitiative 'set' {`n    Properties @{ DisplayName = 'Set' }`n    PolicyDefinition 'clean'`n}"
+            'bylaw.json'      = '{ "languageVersion": "1.0", "definitionScope": "/providers/Microsoft.Management/managementGroups/contoso" }'
+        }
+        $text = (New-BylawTest -Path (Join-Path $root 'set.bylaw.ps1') -PassThru).Text
+        $text | Should -Match '\$script:Results = Build-Bylaw'
+        $text | Should -Match "Where-Object Name -EQ 'second'"
+    }
+
+    It 'refuses a file with only an initiative' {
+        $root = New-Project @{ 'set.bylaw.ps1' = "Initiative 'set' {`n    Properties @{ DisplayName = 'Set' }`n    PolicyDefinition -Id '/providers/Microsoft.Authorization/policyDefinitions/404c3081-a854-4457-ae30-26a93ef643f9' -ReferenceId 'secure-transfer'`n}" }
+        { New-BylawTest -Path (Join-Path $root 'set.bylaw.ps1') -PassThru -ErrorAction Stop } | Should -Throw '*has no policies to test*'
+    }
+
+    It 'says a file that doesn''t build has no tests, with its errors' {
+        $root = New-Project @{ 'a.bylaw.ps1' = $Clean.Replace('publicNetworkAccess', 'publicNetworkAccez') }
+        { New-BylawTest -Path (Join-Path $root 'a.bylaw.ps1') -PassThru -ErrorAction Stop } | Should -Throw "*doesn't build, so there are no tests to write*BYL2001*"
+    }
+
+    It 'says when a path doesn''t exist' {
+        { New-BylawTest -Path (Join-Path $TestDrive 'nothing-here') -ErrorAction Stop 6>$null } | Should -Throw '*No file or folder at*'
+    }
+}
+
+Describe 'New-BylawTest''s helpers' {
+    It 'names a helper for its type: <Type>' -ForEach @(
+        @{ Type = 'Microsoft.Storage/storageAccounts'; Expected = 'New-StorageAccount' }
+        @{ Type = 'Microsoft.Authorization/policies'; Expected = 'New-Policy' }
+        @{ Type = 'Microsoft.Network/publicIPAddresses'; Expected = 'New-PublicIPAddress' }
+        @{ Type = 'Microsoft.Network/networkSecurityGroups/securityRules'; Expected = 'New-SecurityRule' }
+    ) {
+        InModuleScope Bylaw -Parameters @{ Type = $Type } { param($Type) Get-BylawScaffoldFunctionName -Type $Type } | Should -BeExactly $Expected
+    }
+
+    It 'gives a noun its article' {
+        InModuleScope Bylaw { Get-BylawScaffoldNoun -Type 'Microsoft.Compute/virtualMachines/extensions' -Article -Capital } | Should -BeExactly 'An extension'
+        InModuleScope Bylaw { Get-BylawScaffoldNoun -Type 'Microsoft.Storage/storageAccounts' -Article } | Should -BeExactly 'a storage account'
+    }
+
+    It 'works out a field made with concat' {
+        InModuleScope Bylaw { Resolve-BylawScaffoldField -Field "[concat('tags[', parameters('tagName'), ']')]" -Parameters @{ tagName = 'costCenter' } } | Should -BeExactly 'tags[costCenter]'
+        InModuleScope Bylaw { Resolve-BylawScaffoldField -Field "[concat('tags[', field('name'), ']')]" -Parameters @{} } | Should -BeNullOrEmpty
+    }
+
+    It 'writes a value as PowerShell' {
+        InModuleScope Bylaw { ConvertTo-BylawScaffoldLiteral -Value ([ordered]@{ a = 'it''s'; 'b c' = $true; d = @(1, 2); e = @{} }) } | Should -BeExactly "@{ a = 'it''s'; 'b c' = `$true; d = @(1, 2); e = @{} }"
+    }
+}

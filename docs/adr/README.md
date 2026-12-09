@@ -66,3 +66,4 @@ Bylaw records significant design decisions as [MADR 4.0.0](https://adr.github.io
 | [0060](0060-vs-code-extension-in-this-repository.md) | The VS Code extension lives in this repository, in editors/vscode, and is released on its own | Accepted |
 | [0061](0061-diagnostics-as-data.md) | Test-Bylaw checks files without building them, and returns every diagnostic as an object | Accepted |
 | [0062](0062-running-a-file-builds-it.md) | Running a .bylaw.ps1 file builds it and returns its JSON | Accepted |
+| [0063](0063-behaviour-tests-written-from-a-policy.md) | New-BylawTest writes behaviour tests from a policy, each one checked with Test-BylawCompliance | Accepted |

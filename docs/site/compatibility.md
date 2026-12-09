@@ -16,7 +16,7 @@ It holds from 1.0.0. The betas, 0.11.0-beta and 0.12.0-beta, held to it too.
 
 ### Your scripts and pipelines
 
-- **The commands.** `Build-Bylaw`, `ConvertTo-Bylaw`, `Get-BylawAlias`, `Test-Bylaw`, `Test-BylawCompliance`, `Update-BylawAliasCache` and `Update-BylawRoleCache`, with their parameters, and the Pester assertions `Should -BeCompliantWith`, `-ViolatePolicy` and `-NotApplyTo`, names and positions. New parameters may be added, never required ones.
+- **The commands.** `Build-Bylaw`, `ConvertTo-Bylaw`, `Get-BylawAlias`, `New-BylawTest`, `Test-Bylaw`, `Test-BylawCompliance`, `Update-BylawAliasCache` and `Update-BylawRoleCache`, with their parameters, and the Pester assertions `Should -BeCompliantWith`, `-ViolatePolicy` and `-NotApplyTo`, names and positions. New parameters may be added, never required ones.
 - **What they return.** The properties of `Build-Bylaw -PassThru`'s results, `ConvertTo-Bylaw`'s results and `Get-BylawAlias`'s results, and of the diagnostics in them: `Code`, `Severity`, `Message`, `Location` and `HelpUri`. The properties of `Test-Bylaw`'s diagnostics: `Severity`, `Code`, `Message`, `File`, `Line`, `Column`, `Keyword`, `HelpUri`, `Suppressed` and `SuppressionReason`, and that `-Quiet` returns whether a build would succeed. The properties of `Test-BylawCompliance`'s results: `Policy`, `Resource`, `Result`, `Applies`, `Effect`, `Reason` and `Trace`. New properties may be added.
 - **`bylaw.json`.** Every key and what it means. New keys may be added. An unknown key stays an error, so a misspelling is never ignored.
 - **Diagnostic codes.** A code always means the same check. Codes are never reused or renumbered. A check that is removed keeps its code retired. Each code's `HelpUri` keeps leading to its page.

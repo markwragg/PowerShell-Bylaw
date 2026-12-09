@@ -38,9 +38,9 @@ While a file doesn't compile, the preview shows its errors, above the JSON it la
 
 ## Behaviour tests
 
-**Bylaw: Create Behaviour Test**, from the command palette or by right-clicking a `.bylaw.ps1` file, writes a Pester file of behaviour tests for its policies beside it, named as it is with `.Tests.ps1`, and opens it. If that file already exists, it's opened as it is. The tests use `Test-BylawCompliance` and its `Should` assertions, so they need Bylaw 1.0.0 or later and Pester 5. Run them with `Invoke-Pester`.
+**Bylaw: Create Behaviour Test**, from the command palette or by right-clicking a `.bylaw.ps1` file, writes a Pester file of behaviour tests for its policies beside it, named as it is with `.Tests.ps1`, and opens it. If that file already exists, it's opened as it is. It uses Bylaw's `New-BylawTest`, so it needs Bylaw 1.1.0 or later, and the tests need Pester 5. Run them with `Invoke-Pester`, or write tests for a whole folder with `New-BylawTest ./policies`.
 
-For each policy, the extension works out from the compiled JSON which fields it reads and what values its conditions suggest. It then evaluates example resources with those values to find:
+For each policy, `New-BylawTest` works out from the compiled JSON which fields it reads and what values its conditions suggest. It then evaluates example resources with those values to find:
 
 - a resource that complies;
 - for each field, a change that makes it violate the policy, or puts it out of the policy's reach;

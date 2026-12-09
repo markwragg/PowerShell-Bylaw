@@ -1,5 +1,5 @@
-# Bylaw: Create Behaviour Test. A Pester file of behaviour tests for a .bylaw.ps1 file's policies,
-# for the user to rename and add to. Dot-sourced by server.ps1, with Bylaw imported.
+# Behaviour tests written from a policy (ADR-0063), for New-BylawTest: a Pester file for a
+# .bylaw.ps1 file's policies, for the user to rename and add to.
 #
 # Each test's resource is one Test-BylawCompliance gave the result the test expects. For each policy:
 # the fields its if reads, from the compiled JSON, each with values its conditions suggest; a
@@ -8,14 +8,14 @@
 # the related resource's existence condition. A resource that can't be found is left with a TODO, so
 # the test fails until it is filled in, rather than claiming what wasn't checked.
 
-$script:ScaffoldAbsent = [pscustomobject]@{ Absent = $true }
-$script:ScaffoldExampleTypes = 'Microsoft.Storage/storageAccounts', 'Microsoft.Network/virtualNetworks'
-$script:ScaffoldOpposites = @{ Enabled = 'Disabled'; Disabled = 'Enabled'; Allow = 'Deny'; Deny = 'Allow'; On = 'Off'; Off = 'On'; True = 'False'; False = 'True' }
-$script:ScaffoldMaxCandidates = 128
+$script:BylawScaffoldAbsent = [pscustomobject]@{ Absent = $true }
+$script:BylawScaffoldExampleTypes = 'Microsoft.Storage/storageAccounts', 'Microsoft.Network/virtualNetworks'
+$script:BylawScaffoldOpposites = @{ Enabled = 'Disabled'; Disabled = 'Enabled'; Allow = 'Deny'; Deny = 'Allow'; On = 'Off'; Off = 'On'; True = 'False'; False = 'True' }
+$script:BylawScaffoldMaxCandidates = 128
 
-function New-BylawTestScaffold {
-    # The test file's text, for the Build-Bylaw -PassThru results of one .bylaw.ps1 file.
-    [Diagnostics.CodeAnalysis.SuppressMessageAttribute('PSUseShouldProcessForStateChangingFunctions', '', Justification = 'Returns text only.')]
+function Get-BylawScaffoldText {
+    # The test file's text, for the Build-Bylaw -PassThru results of one .bylaw.ps1 file, with at
+    # least one policy.
     [OutputType([string])]
     param(
         [Parameter(Mandatory)] [object[]] $Results,
@@ -25,14 +25,12 @@ function New-BylawTestScaffold {
     )
 
     $policies = @($Results | Where-Object Kind -EQ 'Policy')
-    if ($policies.Count -eq 0) {
-        throw "$([System.IO.Path]::GetFileName($SourceFile)) has no policies to test: an initiative's behaviour is its policies'."
-    }
-    $aliasPaths = Get-BylawScaffoldAliasPath
+    $aliasPaths = Get-BylawScaffoldAliasPath -Policy $policies[0]
     $file = [System.IO.Path]::GetFileName($SourceFile)
+    $single = $policies.Count -eq 1 -and @($Results).Count -eq 1
 
     $lines = [System.Collections.Generic.List[string]]::new()
-    $lines.Add("# Behaviour tests for $file, from Bylaw: Create Behaviour Test.")
+    $lines.Add("# Behaviour tests for $file, written by New-BylawTest.")
     $lines.Add('# Each resource is one Test-BylawCompliance gave the result its test expects. Rename the')
     $lines.Add('# tests for what they mean, change the values to ones that matter to you, and add the')
     $lines.Add('# cases that are missing. Run them with Invoke-Pester.')
@@ -41,7 +39,7 @@ function New-BylawTestScaffold {
     $lines.Add("    $ImportLine")
     $lines.Add('')
     $build = "Build-Bylaw (Join-Path `$PSScriptRoot '$($file.Replace("'", "''"))') -PassThru"
-    if ($policies.Count -eq 1 -and @($Results).Count -eq 1) {
+    if ($single) {
         $lines.Add("    `$script:Policy = $build")
     }
     else {
@@ -51,7 +49,7 @@ function New-BylawTestScaffold {
 
     foreach ($policy in $policies) {
         $lines.Add('')
-        foreach ($line in (Get-BylawScaffoldDescribe -Policy $policy -AliasPaths $aliasPaths -Single:($policies.Count -eq 1 -and @($Results).Count -eq 1))) {
+        foreach ($line in (Get-BylawScaffoldDescribe -Policy $policy -AliasPaths $aliasPaths -Single:$single)) {
             $lines.Add($line)
         }
     }
@@ -59,15 +57,66 @@ function New-BylawTestScaffold {
 }
 
 function Get-BylawScaffoldAliasPath {
-    # The bundled alias paths, from the module's evaluator, or none: then an alias of the policy's
-    # type is taken to be under properties, which Test-BylawCompliance checks.
-    $module = Get-Module -Name Bylaw | Select-Object -First 1
+    # Each alias's path, from the snapshot Test-BylawCompliance reads for the policy: aliasCache in
+    # the bylaw.json above its source, the user cache, or the bundled snapshot. None when that can't
+    # be read: then an alias of the policy's type is taken to be under properties, which
+    # Test-BylawCompliance checks.
+    param([Parameter(Mandatory)] [object] $Policy)
+
     try {
-        & $module { Read-BylawAliasPathData -SnapshotPath (Get-BylawBundledAliasSnapshotPath) }
+        $settings = Read-BylawSettingsFile -Path (Find-BylawSettingsFile -StartPath (Get-BylawEvaluatorPolicyFolder -Policy $Policy))
+        Read-BylawAliasPathData -SnapshotPath (Resolve-BylawAliasSnapshotPath -SettingsAliasCache $settings.Settings.AliasCache)
     }
     catch {
+        Write-Verbose "No alias paths for $($Policy.Name): $($_.Exception.Message)"
         $null
     }
+}
+
+function Get-BylawScaffoldBuildResult {
+    # The Build-Bylaw -PassThru results for a file or folder, built in memory. A file builds alone,
+    # except one whose initiative's members are in other files (BYL3120): then its project is
+    # built, the folder of the bylaw.json above it or its own, and its results are kept. A build
+    # that fails throws its errors, one a line. Its blocks and summary on the console are dropped.
+    param([Parameter(Mandatory)] [string] $Path, [bool] $IsFile, [bool] $Restricted)
+
+    $build = @{ PassThru = $true; Restricted = $Restricted; ErrorAction = 'Stop'; WarningAction = 'SilentlyContinue'; InformationAction = 'Ignore'; WhatIf = $false; Confirm = $false }
+    try {
+        return @(Build-Bylaw -Path $Path @build 6>$null)
+    }
+    catch {
+        $failure = $_
+    }
+    $codes = @(if ($failure.Exception -is [BylawCompileException]) { $failure.Exception.Diagnostics | ForEach-Object { $_.Code } | Select-Object -Unique })
+    if ($IsFile -and $codes.Count -gt 0 -and @($codes | Where-Object { $_ -ne 'BYL3120' }).Count -eq 0) {
+        $folder = [System.IO.Path]::GetDirectoryName($Path)
+        $settings = Find-BylawSettingsFile -StartPath $folder
+        $project = if ($settings) { [System.IO.Path]::GetDirectoryName($settings) } else { $folder }
+        $comparison = if ($IsWindows) { [System.StringComparison]::OrdinalIgnoreCase } else { [System.StringComparison]::Ordinal }
+        try {
+            return @(Build-Bylaw -Path $project @build 6>$null | Where-Object { [string]::Equals([System.IO.Path]::GetFullPath($_.SourceFile), $Path, $comparison) })
+        }
+        catch {
+            $failure = $_
+        }
+    }
+    throw (New-BylawErrorRecord -Message "$Path doesn't build, so there are no tests to write:`n$($failure.Exception.Message)" -Id 'BylawTestBuildFailed' -Category InvalidData)
+}
+
+function Get-BylawScaffoldImportLine {
+    # How a test imports Bylaw: by name, or a module's path from the test's folder, as the
+    # repository's examples import its source.
+    param([string] $ModulePath, [Parameter(Mandatory)] [string] $TestFolder, [Parameter(Mandatory)] [System.Management.Automation.PSCmdlet] $Cmdlet)
+
+    if (-not $ModulePath) {
+        return 'Import-Module Bylaw -Force'
+    }
+    $full = [System.IO.Path]::GetFullPath($Cmdlet.GetUnresolvedProviderPathFromPSPath($ModulePath))
+    $relative = [System.IO.Path]::GetRelativePath($TestFolder, $full)
+    if ([System.IO.Path]::IsPathRooted($relative)) {
+        return "Import-Module '$($full.Replace("'", "''"))' -Force"
+    }
+    "Import-Module (Join-Path `$PSScriptRoot '$($relative.Replace([string][char]92, '/').Replace("'", "''"))') -Force"
 }
 
 function Get-BylawScaffoldDescribe {
@@ -118,7 +167,7 @@ function Get-BylawScaffoldDescribe {
     Get-BylawScaffoldLeaf -Condition $rule['if'] -Leaves $leaves -Parameters $values
     $type = Get-BylawScaffoldType -Leaves $leaves
     $knownType = [bool] $type
-    if (-not $type) { $type = $script:ScaffoldExampleTypes[0] }
+    if (-not $type) { $type = $script:BylawScaffoldExampleTypes[0] }
     $main = New-BylawScaffoldSubject -Type $type -Leaves $leaves -Parameters $values -AliasPaths $AliasPaths -WithId:$ifNotExists
 
     $usesGroup = $Policy.Json -match 'resourceGroup\(\)'
@@ -238,7 +287,7 @@ function Get-BylawScaffoldDescribe {
             $tests.Add('    }')
         }
         if ($exempt -eq 0 -and $knownType) {
-            $other = @($script:ScaffoldExampleTypes | Where-Object { $_ -ne $type })[0]
+            $other = @($script:BylawScaffoldExampleTypes | Where-Object { $_ -ne $type })[0]
             $resource = [ordered]@{ type = $other; name = 'example' }
             if (@(Invoke-BylawScaffoldEvaluation -Context $context -Resources @(, $resource))[0] -eq 'NotApplicable') {
                 Add-BylawScaffoldIt -Lines $tests -Name "doesn't apply to $(Get-BylawScaffoldNoun $other -Article)" -Body @("@{ type = '$other'; name = 'example' } | Should -NotApplyTo `$Policy$tail")
@@ -269,7 +318,7 @@ function Get-BylawScaffoldDescribe {
 
 function Resolve-BylawScaffoldValue {
     # A condition's value, with [parameters('x')], a resource group's tag and current() replaced by
-    # their values. $script:ScaffoldAbsent for any other expression, which the scaffold can't work
+    # their values. $script:BylawScaffoldAbsent for any other expression, which the scaffold can't work
     # out.
     param([AllowNull()] [object] $Value, [System.Collections.IDictionary] $Parameters, [System.Collections.IDictionary] $Currents)
 
@@ -283,10 +332,10 @@ function Resolve-BylawScaffoldValue {
         $name = if ($Matches[2]) { $Matches[2] } else { '' }
         if ($Currents.Contains($name)) {
             $source = Resolve-BylawScaffoldValue -Value $Currents[$name] -Parameters $Parameters
-            if (-not [object]::ReferenceEquals($source, $script:ScaffoldAbsent) -and @($source).Count) { return @($source)[0] }
+            if (-not [object]::ReferenceEquals($source, $script:BylawScaffoldAbsent) -and @($source).Count) { return @($source)[0] }
         }
     }
-    $script:ScaffoldAbsent
+    $script:BylawScaffoldAbsent
 }
 
 function Write-BylawScaffoldValue {
@@ -413,7 +462,7 @@ function Get-BylawScaffoldCandidate {
     param([Parameter(Mandatory)] [hashtable] $Leaf, [System.Collections.IDictionary] $Parameters)
 
     $value = Resolve-BylawScaffoldValue -Value $Leaf.Value -Parameters $Parameters -Currents $Leaf.Currents
-    if ([object]::ReferenceEquals($value, $script:ScaffoldAbsent)) { return @() }
+    if ([object]::ReferenceEquals($value, $script:BylawScaffoldAbsent)) { return @() }
     $other = 'other-value'
     switch -Regex ($Leaf.Operator) {
         '^exists$' { return @('example') }
@@ -421,7 +470,7 @@ function Get-BylawScaffoldCandidate {
             if ($value -is [bool]) { return @($value, -not $value) }
             if ($value -is [int] -or $value -is [long] -or $value -is [double] -or $value -is [decimal]) { return @($value, ($value + 1)) }
             if ($value -is [string]) {
-                $opposite = if ($script:ScaffoldOpposites.ContainsKey($value)) { $script:ScaffoldOpposites[$value] } else { $other }
+                $opposite = if ($script:BylawScaffoldOpposites.ContainsKey($value)) { $script:BylawScaffoldOpposites[$value] } else { $other }
                 return @($value, $opposite)
             }
             return @(, $value)
@@ -452,7 +501,7 @@ function Get-BylawScaffoldCandidate {
 
 function New-BylawScaffoldSubject {
     # A resource to search for: its fixed fields, and each field the conditions read with the values
-    # to try, $script:ScaffoldAbsent last for the field left out.
+    # to try, $script:BylawScaffoldAbsent last for the field left out.
     [Diagnostics.CodeAnalysis.SuppressMessageAttribute('PSUseShouldProcessForStateChangingFunctions', '', Justification = 'Creates an in-memory object only.')]
     param(
         [Parameter(Mandatory)] [string] $Type,
@@ -506,7 +555,7 @@ function New-BylawScaffoldSubject {
     }
     foreach ($entry in $fields) {
         if ($entry.Values.Count -eq 0) { $entry.Values.Add('example') }
-        $entry.Values.Add($script:ScaffoldAbsent)
+        $entry.Values.Add($script:BylawScaffoldAbsent)
     }
     @{ Base = $base; Fields = $fields; First = [int[]] @(foreach ($entry in $fields) { 0 }) }
 }
@@ -549,7 +598,7 @@ function Copy-BylawScaffoldValue {
 
 function Set-BylawScaffoldField {
     # Sets a field, making the objects and one-element arrays above it; leaves it out for
-    # $script:ScaffoldAbsent.
+    # $script:BylawScaffoldAbsent.
     [Diagnostics.CodeAnalysis.SuppressMessageAttribute('PSUseShouldProcessForStateChangingFunctions', '', Justification = 'Sets a field of an in-memory object only.')]
     param([System.Collections.IDictionary] $Resource, [object[]] $Path, [AllowNull()] [object] $Value)
 
@@ -558,11 +607,11 @@ function Set-BylawScaffoldField {
         $segment = $Path[$index]
         $last = $index -eq $Path.Count - 1
         if ($last -and -not $segment.Array) {
-            if ([object]::ReferenceEquals($Value, $script:ScaffoldAbsent)) { $node.Remove($segment.Name) } else { $node[$segment.Name] = Copy-BylawScaffoldValue $Value }
+            if ([object]::ReferenceEquals($Value, $script:BylawScaffoldAbsent)) { $node.Remove($segment.Name) } else { $node[$segment.Name] = Copy-BylawScaffoldValue $Value }
             return
         }
         if ($last) {
-            if ([object]::ReferenceEquals($Value, $script:ScaffoldAbsent)) { $node.Remove($segment.Name) } else { $node[$segment.Name] = [object[]] @(Copy-BylawScaffoldValue $Value) }
+            if ([object]::ReferenceEquals($Value, $script:BylawScaffoldAbsent)) { $node.Remove($segment.Name) } else { $node[$segment.Name] = [object[]] @(Copy-BylawScaffoldValue $Value) }
             return
         }
         if ($segment.Array) {
@@ -604,7 +653,7 @@ function Find-BylawScaffoldResource {
 
     $choices = [System.Collections.Generic.List[int[]]]::new()
     $choice = [int[]] $Subject.First.Clone()
-    while ($choices.Count -lt $script:ScaffoldMaxCandidates) {
+    while ($choices.Count -lt $script:BylawScaffoldMaxCandidates) {
         $choices.Add([int[]] $choice.Clone())
         # The next choice, counting in each field's number of values.
         $index = 0
@@ -639,7 +688,7 @@ function Get-BylawScaffoldChange {
             $changed[$field] = $value
             $entry = $Subject.Fields[$field]
             $new = $entry.Values[$value]
-            $description = if ([object]::ReferenceEquals($new, $script:ScaffoldAbsent)) { "$($entry.Label) is missing" }
+            $description = if ([object]::ReferenceEquals($new, $script:BylawScaffoldAbsent)) { "$($entry.Label) is missing" }
             else { "$($entry.Label) is $(Format-BylawScaffoldShort $new)" }
             $changes.Add(@{ Path = $entry.Path; Value = $new; Description = $description; Field = $field })
             $resources.Add((New-BylawScaffoldResource -Subject $Subject -Choice $changed))
@@ -692,7 +741,7 @@ function Get-BylawScaffoldAssignment {
         if ($path[$index].Array) { $target += '[0]' }
     }
     $last = $path[-1]
-    if ([object]::ReferenceEquals($Change.Value, $script:ScaffoldAbsent)) {
+    if ([object]::ReferenceEquals($Change.Value, $script:BylawScaffoldAbsent)) {
         return "$target.Remove('$($last.Name.Replace("'", "''"))')"
     }
     $value = if ($last.Array) { ConvertTo-BylawScaffoldLiteral -Value ([object[]] @($Change.Value)) -Indent 8 } else { ConvertTo-BylawScaffoldLiteral -Value $Change.Value -Indent 8 }
