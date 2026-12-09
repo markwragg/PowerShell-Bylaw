@@ -46,7 +46,7 @@ For each policy, `New-BylawTest` works out from the compiled JSON which fields i
 - for each field, a change that makes it violate the policy, or puts it out of the policy's reach;
 - for AuditIfNotExists and DeployIfNotExists, a related resource that satisfies the existence condition, and the changes that make it stop.
 
-Every test it writes has been checked to give the result it expects, so the file passes as it is. Rename the tests for what they mean, change the values to ones that matter to you, and add the cases it couldn't find. Where it can't find one, such as a violation that needs more items in an array, it leaves a test marked TODO, which fails until you fill it in. For a policy `Test-BylawCompliance` can't decide, such as one with a DenyAction effect, a comment says why.
+Every test it writes has been checked to give the result it expects, so the file passes as it is. Rename the tests for what they mean, change the values to ones that matter to you, and add the cases it couldn't find. Where it can't find one, such as a violation that needs more items in an array, it leaves a test marked TODO, which fails until you fill it in. For a policy `Test-BylawCompliance` can't decide, such as one with a Manual effect, a comment says why.
 
 ## Keyword highlighting
 

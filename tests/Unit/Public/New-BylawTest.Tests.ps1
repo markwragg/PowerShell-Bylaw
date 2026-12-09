@@ -113,7 +113,21 @@ Describe 'New-BylawTest, for the examples' {
     }
 
     It 'says why for a policy Test-BylawCompliance can''t decide' {
-        $Texts['storage-protect-from-deletion'] | Should -Match '# The effect is DenyAction'
+        $Texts['general-attest-access-review'] | Should -Match '# The effect is Manual'
+    }
+
+    It 'tests a DenyAction policy with what it protects from deletion' {
+        $Texts['storage-protect-from-deletion'] | Should -Match "It 'can''t be deleted when the protection tag is locked'"
+    }
+
+    It 'varies the request a policy on the caller reads (ADR-0044)' {
+        $text = $Texts['general-allowed-client-apps']
+        $text | Should -Match 'function script:New-RequestContext \{'
+        $text | Should -Match "@\{ identity = @\{ idtyp = 'app'; appid = 'example' \} \}"
+        $text | Should -Match 'Should -BeCompliantWith \$Policy -Parameters \$Parameters -RequestContext \(New-RequestContext\)'
+        $text | Should -Match "\`$request.identity.appid = 'other-value'"
+        $text | Should -Match 'Should -ViolatePolicy \$Policy -Parameters \$Parameters -RequestContext \$request'
+        $Texts['storage-delete-from-trusted-network'] | Should -Match "clientIpAddress = '203.0.113.1'"
     }
 
     It 'picks each policy from a file with several' {
@@ -222,5 +236,18 @@ Describe 'New-BylawTest''s helpers' {
 
     It 'writes a value as PowerShell' {
         InModuleScope Bylaw { ConvertTo-BylawScaffoldLiteral -Value ([ordered]@{ a = 'it''s'; 'b c' = $true; d = @(1, 2); e = @{} }) } | Should -BeExactly "@{ a = 'it''s'; 'b c' = `$true; d = @(1, 2); e = @{} }"
+    }
+
+    It 'picks an address in <Range>, and one outside it' -ForEach @(
+        @{ Range = '203.0.113.0/24'; Expected = @('203.0.113.1', '203.0.114.0') }
+        @{ Range = '198.51.100.10-198.51.100.20'; Expected = @('198.51.100.11', '198.51.100.21') }
+        @{ Range = '10.0.0.5'; Expected = @('10.0.0.5', '10.0.0.6') }
+        @{ Range = '255.255.255.255'; Expected = @('255.255.255.255', '255.255.255.254') }
+        @{ Range = '0.0.0.0/0'; Expected = @('0.0.0.1') }
+        @{ Range = '2001:db8::/32'; Expected = @('2001:db8::1', '2001:db9::') }
+        @{ Range = 'not a range'; Expected = @() }
+    ) {
+        $addresses = @(InModuleScope Bylaw -Parameters @{ Range = $Range } { param($Range) Get-BylawScaffoldAddress -Range $Range })
+        $addresses | Should -Be $Expected
     }
 }

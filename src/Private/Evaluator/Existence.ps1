@@ -149,7 +149,7 @@ function Invoke-BylawEvaluatorExistence {
         return @{ State = 'True'; Reason = "A related $described exists, and the policy has no existence condition."; Type = $type }
     }
     $states = foreach ($candidate in $candidates) {
-        $relatedContext = New-BylawEvaluatorContext -Resource $candidate.Resource -Parameters $Context.Parameters -AliasPaths $Context.AliasPaths -ResourceGroup $Context['resourceGroup'] -Subscription $Context['subscription']
+        $relatedContext = New-BylawEvaluatorContext -Resource $candidate.Resource -Parameters $Context.Parameters -AliasPaths $Context.AliasPaths -ResourceGroup $Context['resourceGroup'] -Subscription $Context['subscription'] -RequestContext $Context['requestContext']
         $relatedContext.FieldContext = $Context
         $relatedContext.Trace = $Context.Trace
         Invoke-BylawEvaluatorCondition -Condition $details['existenceCondition'] -Context $relatedContext -Path "then.details.existenceCondition[related $($candidate.Index)]"

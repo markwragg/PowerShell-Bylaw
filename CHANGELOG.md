@@ -8,6 +8,12 @@ A `## !Deploy` heading publishes the changes under it to the PowerShell Gallery 
   * Give it files or folders, as `Build-Bylaw`. A test file that exists is left as it is, with a warning; `-Force` replaces it, and `-WhatIf` says what it would write. `-PassThru` writes nothing and returns each file's text. `-ModulePath` has the tests import a module by its path, such as a clone's `src/Bylaw.psd1`, rather than Bylaw by name. `-Restricted` builds the files in restricted mode.
   * The VS Code extension's **Bylaw: Create Behaviour Test** uses it.
   * The [Testing policies](https://bylaw.cloud/latest/guide/testing/) guide shows how to use it.
+  * For a policy on the caller, it writes a `New-RequestContext` function and varies the request's claims and IP address as it varies the resource.
+* `Test-BylawCompliance` and the `Should` assertions take `-RequestContext`: the request a resource is made in, with the caller's claims (`identity`) and IP address (`clientIpAddress`), for a policy that tests the caller (ADR-0044). Azure tests these only when a request is made, so a compliance scan never reports them, and a behaviour test is the way to check one without Azure. The [Testing policies](https://bylaw.cloud/latest/guide/testing/) guide shows how.
+* Changes to `Test-BylawCompliance`'s results, as the [Compatibility](https://bylaw.cloud/latest/compatibility/) page allows. Each was `Inconclusive`:
+  * `DenyAction` is decided: `NonCompliant` when the `if` is true, as Azure denies the request to delete the resource, and `Compliant` when it is false.
+  * The ARM functions `requestContext()`, `contains()`, `tryGet()`, `split()`, `coalesce()` and `ipRangeContains()` are evaluated. `requestContext()` needs `-RequestContext`, and is still `Inconclusive` without it. A claim read with `tryGet()` that the identity doesn't have is still `Inconclusive`, as Azure fails the evaluation and denies the request; `Caller` tests for the claim first. `ipRangeContains()` is false for an IPv4 address in an IPv6 range, and `Inconclusive` for an IPv6 address in an IPv4 range, as Azure fails the evaluation.
+* The examples `general-allowed-client-apps`, `storage-delete-from-trusted-network` and `storage-protect-from-deletion` have behaviour tests.
 
 ## [1.0.0] - 2026-12-09
 

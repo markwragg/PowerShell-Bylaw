@@ -224,11 +224,12 @@ function Invoke-BylawEvaluatorPolicy {
         [AllowNull()] [System.Collections.IDictionary] $AliasPaths,
         [AllowNull()] [object] $ResourceGroup,
         [AllowNull()] [object] $Subscription,
+        [AllowNull()] [object] $RequestContext,
         # The related resources, for AuditIfNotExists and DeployIfNotExists; $null when not given.
         [AllowNull()] [AllowEmptyCollection()] [object[]] $Related
     )
 
-    $context = New-BylawEvaluatorContext -Resource $Resource -Parameters $Parameters -AliasPaths $AliasPaths -ResourceGroup $ResourceGroup -Subscription $Subscription
+    $context = New-BylawEvaluatorContext -Resource $Resource -Parameters $Parameters -AliasPaths $AliasPaths -ResourceGroup $ResourceGroup -Subscription $Subscription -RequestContext $RequestContext
     $finish = {
         param($Effect, $Applies, $Result, $Reason, $Trace)
         @{ Effect = $Effect; Applies = $Applies; Result = $Result; Reason = $Reason; Trace = [hashtable[]] @($Trace) }
@@ -305,11 +306,11 @@ function Invoke-BylawEvaluatorPolicy {
     # as passing.
     switch ($effect) {
         'Manual' { return (& $finish $effect $true 'Inconclusive' 'The effect is Manual: compliance is set by attestation, not by the resource.' $trace) }
-        'DenyAction' { return (& $finish $effect $true 'Inconclusive' 'The effect is DenyAction, which blocks delete requests rather than reporting compliance.' $trace) }
     }
     if ($state -eq 'True') {
         $what = switch ($effect) {
             'Deny' { 'Azure denies a request that would make it so.' }
+            'DenyAction' { 'Azure denies a request to delete it, and reports it as protected.' }
             'Audit' { 'Azure reports it as non-compliant.' }
             default { "Azure would remediate it with $effect." }
         }
