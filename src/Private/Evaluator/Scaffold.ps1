@@ -31,7 +31,9 @@ function Get-BylawScaffoldText {
         [Parameter(Mandatory)] [object[]] $Results,
         [Parameter(Mandatory)] [string] $SourceFile,
         # How the test imports Bylaw.
-        [string] $ImportLine = 'Import-Module Bylaw -Force'
+        [string] $ImportLine = 'Import-Module Bylaw -Force',
+        # The source is a policy definition's JSON file, which the tests read as it is.
+        [switch] $Json
     )
 
     $policies = @($Results | Where-Object Kind -EQ 'Policy')
@@ -49,7 +51,11 @@ function Get-BylawScaffoldText {
     $lines.Add("    $ImportLine")
     $lines.Add('')
     $build = "Build-Bylaw (Join-Path `$PSScriptRoot '$($file.Replace("'", "''"))') -PassThru"
-    if ($single) {
+    if ($Json) {
+        # Test-BylawCompliance and the assertions read a policy definition's JSON file by its path.
+        $lines.Add("    `$script:Policy = Join-Path `$PSScriptRoot '$($file.Replace("'", "''"))'")
+    }
+    elseif ($single) {
         $lines.Add("    `$script:Policy = $build")
     }
     else {
@@ -111,6 +117,36 @@ function Get-BylawScaffoldBuildResult {
         }
     }
     throw (New-BylawErrorRecord -Message "$Path doesn't build, so there are no tests to write:`n$($failure.Exception.Message)" -Id 'BylawTestBuildFailed' -Category InvalidData)
+}
+
+function Get-BylawScaffoldJsonResult {
+    # A policy definition's JSON file as a Build-Bylaw -PassThru result, for the scaffold: its name,
+    # and its JSON with a properties object. Throws, with what is wrong, for a policy set definition
+    # or anything else that isn't a policy definition.
+    param([Parameter(Mandatory)] [string] $Path)
+
+    $name = [System.IO.Path]::GetFileName($Path)
+    $fail = {
+        param([string] $Message, [string] $Id)
+        throw (New-BylawErrorRecord -Message $Message -Id $Id -Category InvalidData)
+    }
+    try {
+        $definition = ConvertFrom-Json -InputObject ([System.IO.File]::ReadAllText($Path)) -AsHashtable -Depth 100
+    }
+    catch {
+        & $fail "$name isn't JSON: $($_.Exception.Message)" 'BylawTestInvalidJson'
+    }
+    if ($definition -isnot [System.Collections.IDictionary]) { & $fail "$name isn't a policy definition: it holds no JSON object." 'BylawTestNotPolicy' }
+    $properties = if ($definition['properties'] -is [System.Collections.IDictionary]) { $definition['properties'] } else { $definition }
+    if ($properties.Contains('policyDefinitions')) {
+        & $fail "$name is an initiative (a policy set definition), so it has no policies to test: an initiative's behaviour is its policies'. Give New-BylawTest its policies' files." 'BylawTestNoPolicies'
+    }
+    if ($properties['policyRule'] -isnot [System.Collections.IDictionary]) {
+        & $fail "$name isn't a policy definition: it has no policyRule." 'BylawTestNotPolicy'
+    }
+    $policyName = if ($definition['name'] -is [string] -and $definition['name']) { $definition['name'] } else { [System.IO.Path]::GetFileNameWithoutExtension($Path) }
+    $json = [ordered]@{ name = $policyName; properties = $properties } | ConvertTo-Json -Depth 100
+    [pscustomobject]@{ PSTypeName = 'Bylaw.BuildResult'; Kind = 'Policy'; Name = $policyName; Json = $json; SourceFile = $Path }
 }
 
 function Get-BylawScaffoldImportLine {
