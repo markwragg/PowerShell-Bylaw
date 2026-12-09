@@ -2,7 +2,7 @@
 
 A `## !Deploy` heading publishes the changes under it to the PowerShell Gallery when they reach `main`, and the build replaces it with the version and date. `## !Deploy 0.2.0` or `## !Deploy 0.2.0-beta` sets the version; without one, the build takes the next patch after the newest published version. See [ADR-0036](docs/adr/0036-release-process.md).
 
-## !Deploy 1.0.0
+## [1.0.0] - 2026-12-09
 
 * **1.0.** The promise on the [Compatibility](https://bylaw.cloud/1.0/compatibility/) page now holds. A minor or patch release won't break the language, the output a policy builds to, `bylaw.json`, the commands and what they return, or the diagnostic codes. This release adds policy behaviour tests: `Test-BylawCompliance`, and the Pester assertions `Should -BeCompliantWith`, `-ViolatePolicy` and `-NotApplyTo`. They check what a policy does with an example resource, without Azure, and are tested against answers recorded from Azure.
 * **No breaking changes or output changes since 0.12.0-beta.** A policy that built with 0.12.0-beta builds to the same files. What may differ, as the Compatibility page allows:
