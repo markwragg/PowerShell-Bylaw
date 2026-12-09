@@ -1089,6 +1089,17 @@
   
 </li>
         
+          <li class="md-nav__item">
+  <a href="#example-4" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        EXAMPLE 4
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
       </ul>
     </nav>
   
@@ -5371,6 +5382,17 @@
   
 </li>
         
+          <li class="md-nav__item">
+  <a href="#example-4" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        EXAMPLE 4
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
       </ul>
     </nav>
   
@@ -5561,7 +5583,8 @@
 
 <h1 id="new-bylawtest">New-BylawTest<a class="headerlink" href="#new-bylawtest" title="Permanent link">&para;</a></h1>
 <h2 id="synopsis">SYNOPSIS<a class="headerlink" href="#synopsis" title="Permanent link">&para;</a></h2>
-<p>Writes behaviour tests for the policies in *.bylaw.ps1 files: a Pester file beside each one.</p>
+<p>Writes behaviour tests for the policies in *.bylaw.ps1 files, or a policy definition's JSON
+file: a Pester file beside each one.</p>
 <h2 id="syntax">SYNTAX<a class="headerlink" href="#syntax" title="Permanent link">&para;</a></h2>
 <div class="highlight"><pre><span></span><code>New-BylawTest [[-Path] &lt;String[]&gt;] [-ModulePath &lt;String&gt;] [-Force] [-PassThru] [-Restricted]
  [-WhatIf] [-Confirm] [&lt;CommonParameters&gt;]
@@ -5572,6 +5595,11 @@ beside it, named as it is with .Tests.ps1, such as storage-tls.Tests.ps1 for
 storage-tls.bylaw.ps1.
 It's a start: rename the tests for what they mean, change the values
 to ones that matter to you, and add the cases that matter.</p>
+<p>It also writes tests for a policy definition written as JSON, given by its file's path, such
+as one from the portal or the Azure Landing Zones Library: storage-tls.json gets
+storage-tls.Tests.ps1, whose tests read the JSON file.
+A folder gives only its .bylaw.ps1
+files, as the JSON beside them is usually what they build.</p>
 <p>For each policy, it reads which fields the compiled rule reads, with values its conditions
 suggest, and evaluates example resources with Test-BylawCompliance to find:</p>
 <ul>
@@ -5586,8 +5614,7 @@ it is.
 Where it can't find a case, such as a violation that needs more items in an array, it
 writes a test marked TODO, which fails until it is filled in.
 For a policy
-Test-BylawCompliance can't decide, such as one with a DenyAction effect, a comment says
-why.
+Test-BylawCompliance can't decide, such as one with a Manual effect, a comment says why.
 A parameter with no default is given a value to change, in $Parameters.</p>
 <p>A test file that exists is left as it is, and a warning says so: -Force replaces it.
 A file
@@ -5606,13 +5633,18 @@ The tests need Pester 5 or later to run.</p>
 </code></pre></div>
 <p>Writes tests for every .bylaw.ps1 file in ./policies without them.</p>
 <h3 id="example-3">EXAMPLE 3<a class="headerlink" href="#example-3" title="Permanent link">&para;</a></h3>
+<div class="highlight"><pre><span></span><code>New-BylawTest ./definitions/deny-public-ip.json
+</code></pre></div>
+<p>Writes ./definitions/deny-public-ip.Tests.ps1, for the policy definition in the JSON file.</p>
+<h3 id="example-4">EXAMPLE 4<a class="headerlink" href="#example-4" title="Permanent link">&para;</a></h3>
 <div class="highlight"><pre><span></span><code>(New-BylawTest ./policies/storage-tls.bylaw.ps1 -PassThru).Text
 </code></pre></div>
 <p>Shows the tests without writing them.</p>
 <h2 id="parameters">PARAMETERS<a class="headerlink" href="#parameters" title="Permanent link">&para;</a></h2>
 <h3 id="-path">-Path<a class="headerlink" href="#-path" title="Permanent link">&para;</a></h3>
-<p>Source files or folders, as for Build-Bylaw.
-Defaults to the current folder.</p>
+<p>Source files or folders, as for Build-Bylaw, or a policy definition's JSON file.
+Defaults to
+the current folder.</p>
 <div class="highlight"><pre><span></span><code><span class="nt">Type</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">String[]</span>
 <span class="nt">Parameter Sets</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">(All)</span>
 <span class="nt">Aliases</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">FullName</span>

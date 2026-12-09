@@ -5491,7 +5491,9 @@
 <p><code>New-BylawTest</code> writes a first file of tests for you, beside each <code>.bylaw.ps1</code> file, named as it is with <code>.Tests.ps1</code>:</p>
 <div class="highlight"><pre><span></span><code><span class="nb">New-BylawTest</span> <span class="p">./</span><span class="n">policies</span><span class="p">/</span><span class="n">storage-require-secure-transfer</span><span class="p">.</span><span class="n">bylaw</span><span class="p">.</span><span class="n">ps1</span>   <span class="c"># one file</span>
 <span class="nb">New-BylawTest</span> <span class="p">./</span><span class="n">policies</span>                                             <span class="c"># every file without tests</span>
+<span class="nb">New-BylawTest</span> <span class="p">./</span><span class="n">definitions</span><span class="p">/</span><span class="nb">deny-public</span><span class="n">-ip</span><span class="p">.</span><span class="n">json</span>                      <span class="c"># a policy definition's JSON</span>
 </code></pre></div>
+<p>A policy definition written as JSON, such as one from the portal or the Azure Landing Zones Library, gets tests too when you give its file: <code>deny-public-ip.json</code> gets <code>deny-public-ip.Tests.ps1</code>, whose tests read the JSON file as it is, with no build. A folder gives only its <code>.bylaw.ps1</code> files, as the JSON beside them is usually what they build. A policy set definition is refused: an initiative's behaviour is its policies'.</p>
 <p>For each policy, it reads which fields the rule reads and the values its conditions suggest, and evaluates example resources with <code>Test-BylawCompliance</code> until it finds:</p>
 <ul>
 <li>a resource that complies;</li>

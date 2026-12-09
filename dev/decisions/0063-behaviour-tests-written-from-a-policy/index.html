@@ -5248,6 +5248,7 @@
 </ul>
 <p>For an AuditIfNotExists or DeployIfNotExists policy, it does the same for the related resource and the existence condition.</p>
 <p>Added on 2026-12-09: for a policy on the caller (ADR-0044), the claims and the IP address Caller compiles to are fields too, of the request rather than the resource. It writes a <code>New-RequestContext</code> function beside the resource's and gives every assertion <code>-RequestContext</code>. A test that changes the request changes a copy of it. Of the resources that comply, it starts from the first one that a single change makes violate the policy, when there is one, so that changes find violations.</p>
+<p>Added on 2026-12-09: a policy definition's JSON file, given by its path, gets tests too, which read the file with no build; it was the same search on the same JSON. A folder still gives only its <code>.bylaw.ps1</code> files, since the JSON beside them is usually their output, and testing both would test each policy twice.</p>
 <p>Only what it checked becomes a test:</p>
 <ul>
 <li>If no change gives a violation, it writes a test marked TODO, which fails until it's filled in.</li>
