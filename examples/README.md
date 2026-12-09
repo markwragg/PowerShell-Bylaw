@@ -96,12 +96,13 @@ It 'is audited when it allows HTTP' {
 | [tags-inherit-from-resource-group](tags/tags-inherit-from-resource-group.Tests.ps1) | `-ResourceGroup` for `resourceGroup()`, a `Modify` policy, and a `When` on something other than the type, which makes a resource compliant rather than out of scope |
 | [allowed-skus](powershell/allowed-skus.Tests.ps1) | Tests for policies built from a data file, driven by the same data |
 | [key-vault-deny-purge-permission](key-vault/key-vault-deny-purge-permission.Tests.ps1) | `Each` inside `Each`, over each access policy's permission lists |
+| [general-allowed-client-apps](general/general-allowed-client-apps.Tests.ps1) | `-RequestContext` for a policy on the caller: approved and other apps, a token without a claim, and people |
+| [storage-delete-from-trusted-network](storage/storage-delete-from-trusted-network.Tests.ps1) | A `DenyAction` policy, and `-RequestContext` with the client's IPv4 and IPv6 addresses, at the edges of each range |
 
 The examples without tests are those whose result the evaluator can't decide, so a test could only check that it is `Inconclusive`:
 
-- `Manual` and `DenyAction` policies: [general-attest-access-review](general/general-attest-access-review.bylaw.ps1), [storage-delete-from-trusted-network](storage/storage-delete-from-trusted-network.bylaw.ps1) and [storage-protect-from-deletion](storage/storage-protect-from-deletion.bylaw.ps1).
+- A `Manual` policy, whose compliance is set by attestation: [general-attest-access-review](general/general-attest-access-review.bylaw.ps1).
 - Resource provider modes: [kubernetes-block-host-namespace](kubernetes/kubernetes-block-host-namespace.bylaw.ps1) and [network-avnm-production-group](network/network-avnm-production-group.bylaw.ps1).
-- The caller's identity, which isn't part of a resource: [general-allowed-client-apps](general/general-allowed-client-apps.bylaw.ps1).
 
 The initiatives in `initiatives/` have no tests of their own: the evaluator tests one policy at a time, and their policies are tested beside them.
 

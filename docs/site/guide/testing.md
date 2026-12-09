@@ -98,7 +98,7 @@ For each policy, it reads which fields the rule reads and the values its conditi
 - for each field, a change that makes the resource violate the policy, or puts it out of the policy's reach;
 - for `AuditIfNotExists` and `DeployIfNotExists`, a related resource that satisfies the existence condition, and the changes to it that make the resource violate the policy.
 
-Every test it writes has been checked, so the file passes as it is. It's a start, not a finished set: rename the tests for what they mean, change the values to ones that matter to you, and add the cases it couldn't find. Where it can't find a violation, such as one that needs more items in an array, it writes a test marked TODO, which fails until you fill it in. For a policy `Test-BylawCompliance` can't decide, such as one with a `DenyAction` effect, a comment says why instead. A test file that exists is left as it is; `-Force` replaces it, and `-PassThru` returns the text without writing anything.
+Every test it writes has been checked, so the file passes as it is. It's a start, not a finished set: rename the tests for what they mean, change the values to ones that matter to you, and add the cases it couldn't find. Where it can't find a violation, such as one that needs more items in an array, it writes a test marked TODO, which fails until you fill it in. For a policy on the caller, it writes a `New-RequestContext` function beside the resource's, and changes the request as it changes the resource. For a policy `Test-BylawCompliance` can't decide, such as one with a `Manual` effect, a comment says why instead. A test file that exists is left as it is; `-Force` replaces it, and `-PassThru` returns the text without writing anything.
 
 In VS Code, the [Bylaw extension](https://marketplace.visualstudio.com/items?itemName=Bylaw.bylaw) does the same from **Bylaw: Create Behaviour Test**, on the command palette or a `.bylaw.ps1` file's right-click menu, and its `bylaw-test` snippets insert a test file or a single test.
 
@@ -110,12 +110,13 @@ In VS Code, the [Bylaw extension](https://marketplace.visualstudio.com/items?ite
 | `Should -ViolatePolicy $policy` | The policy applies to the resource, and the resource doesn't comply. |
 | `Should -NotApplyTo $policy` | The policy doesn't apply to the resource: another type, a `When` that excludes it, or an assignment that sets the effect to `Disabled`. |
 
-Each takes the same parameters as [Test-BylawCompliance](../reference/Test-BylawCompliance.md): `-Parameters`, `-Related`, `-ResourceGroup`, `-Subscription` and `-AliasCachePath`. They are explained below.
+Each takes the same parameters as [Test-BylawCompliance](../reference/Test-BylawCompliance.md): `-Parameters`, `-Related`, `-ResourceGroup`, `-Subscription`, `-RequestContext` and `-AliasCachePath`. They are explained below.
 
 What "doesn't comply" means depends on the effect:
 
 - **`Deny`:** Azure would deny the request.
 - **`Audit`:** Azure would report the resource.
+- **`DenyAction`:** Azure would deny a request to delete the resource, and report it as protected.
 - **`Modify` and `Append`:** Azure would remediate the resource. The operations aren't applied, so a test can't check the resource they would produce.
 - **`AuditIfNotExists` and `DeployIfNotExists`:** no related resource satisfies the existence condition. See [Related resources](#related-resources).
 
@@ -222,6 +223,8 @@ Bylaw evaluates the policy with its own copy of Azure's rules. Where it can't be
 - values Azure would compare with an error, such as text with a number;
 - a parameter with no value and no default;
 - `resourceGroup()` or `subscription()` without `-ResourceGroup` or `-Subscription`;
+- `requestContext()`, which `Caller` reads, without `-RequestContext`, or a claim read with `tryGet()` that the identity doesn't have (see [The request](#the-request));
+- a `Manual` effect, whose compliance is set by attestation;
 - an `AuditIfNotExists` or `DeployIfNotExists` policy without `-Related`.
 
 An inconclusive result fails every assertion, with or without `-Not`, so a test never passes on a guess:
@@ -276,10 +279,26 @@ $resource | Should -BeCompliantWith $policy -ResourceGroup $group
 
 A tag the resource group doesn't have reads as an empty string, as it does in Azure.
 
+### The request
+
+A policy that tests the caller, with `Caller`, reads the request a resource is made in: the identity's claims and the client's IP address. They aren't part of the resource, so give them with `-RequestContext`, as a hashtable or JSON:
+
+```powershell
+$app = @{ identity = @{ idtyp = 'app'; appid = '11111111-1111-1111-1111-111111111111' } }
+$group | Should -BeCompliantWith $policy -RequestContext $app -Parameters $assignment
+
+@{ type = 'Microsoft.Storage/storageAccounts'; name = 'st1' } |
+    Should -ViolatePolicy $policy -RequestContext @{ clientIpAddress = '192.0.2.1' }
+```
+
+`identity` holds the claims of the caller's token, by the names Azure reads, such as `appid`, `idtyp` and `oid`. A claim the token doesn't have is left out. `Caller` tests whether a claim is there before reading it, as Azure fails the evaluation of a missing claim and denies the request, so a test can leave one out to check what happens. A policy written as JSON that reads a missing claim with `tryGet()`, without that test, is `Inconclusive`. `clientIpAddress` is the address the request came from, IPv4 or IPv6.
+
+Azure tests the caller only when a request is made, so a compliance scan never reports these policies. The tests are the way to check them without Azure.
+
 ### What behaviour tests can't tell you
 
 - **The evaluator is a second implementation of Azure's rules.** Its answers are tested against answers recorded from Azure in a sandbox, and it says `Inconclusive` rather than guess, but it can still differ from Azure where neither has caught it.
-- **It evaluates a resource, not a request.** A `Deny` policy in Azure sees the request to create or update a resource, which may not have every property the resource will have, such as one Azure sets later. Write example resources as the request would have them when that matters.
+- **It evaluates a resource, not a request.** A `Deny` policy in Azure sees the request to create or update a resource, which may not have every property the resource will have, such as one Azure sets later. Write example resources as the request would have them when that matters. A `DenyAction` policy is evaluated against the resource, as Azure evaluates it when the delete request is made; the tests can't check `-CascadeBehavior`, which acts on the resource group.
 - **It doesn't deploy anything.** `Modify`, `Append` and `DeployIfNotExists` report whether they would act, not what the result would be.
 
 The [examples](https://github.com/markwragg/PowerShell-Bylaw/tree/main/examples) include four behaviour test files to copy from, for `Deny` with arrays, parameters and `-IfPresent`, `DeployIfNotExists` with related resources, and a policy for every type.

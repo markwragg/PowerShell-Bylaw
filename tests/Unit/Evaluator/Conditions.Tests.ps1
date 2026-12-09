@@ -50,10 +50,10 @@ BeforeAll {
 
     function script:Invoke-TestCondition {
         # A condition, as JSON, against a resource: @{ State; Trace }.
-        param([string] $Json, [object] $Resource = $Resource, [hashtable] $Parameters = @{}, [object] $ResourceGroup)
-        InModuleScope Bylaw -Parameters @{ Json = $Json; Resource = $Resource; Parameters = $Parameters; ResourceGroup = $ResourceGroup; Paths = $Paths } {
-            param($Json, $Resource, $Parameters, $ResourceGroup, $Paths)
-            $context = New-BylawEvaluatorContext -Resource $Resource -Parameters $Parameters -AliasPaths $Paths -ResourceGroup $ResourceGroup
+        param([string] $Json, [object] $Resource = $Resource, [hashtable] $Parameters = @{}, [object] $ResourceGroup, [object] $RequestContext)
+        InModuleScope Bylaw -Parameters @{ Json = $Json; Resource = $Resource; Parameters = $Parameters; ResourceGroup = $ResourceGroup; RequestContext = $RequestContext; Paths = $Paths } {
+            param($Json, $Resource, $Parameters, $ResourceGroup, $RequestContext, $Paths)
+            $context = New-BylawEvaluatorContext -Resource $Resource -Parameters $Parameters -AliasPaths $Paths -ResourceGroup $ResourceGroup -RequestContext $RequestContext
             $condition = ConvertTo-BylawEvaluatorValue -InputObject ($Json | ConvertFrom-Json)
             $state = Invoke-BylawEvaluatorCondition -Condition $condition -Context $context
             @{ State = $state; Trace = $context.Trace.ToArray() }
@@ -61,8 +61,8 @@ BeforeAll {
     }
 
     function script:Get-TestState {
-        param([string] $Json, [hashtable] $Parameters = @{}, [object] $ResourceGroup)
-        (Invoke-TestCondition -Json $Json -Parameters $Parameters -ResourceGroup $ResourceGroup).State
+        param([string] $Json, [hashtable] $Parameters = @{}, [object] $ResourceGroup, [object] $RequestContext)
+        (Invoke-TestCondition -Json $Json -Parameters $Parameters -ResourceGroup $ResourceGroup -RequestContext $RequestContext).State
     }
 }
 
@@ -306,6 +306,27 @@ Describe 'A count' {
 
 Describe 'An ARM expression' {
     It '<Expression> is <Expected>' -ForEach @(
+        @{ Expression = "[contains(parameters('object'), 'KEY')]"; Expected = $true }
+        @{ Expression = "[contains(parameters('object'), 'nope')]"; Expected = $false }
+        @{ Expression = "[contains(parameters('list'), 'b')]"; Expected = $true }
+        @{ Expression = "[contains(parameters('list'), 'B')]"; Expected = $false }
+        @{ Expression = "[contains('2001:db8::1', ':')]"; Expected = $true }
+        @{ Expression = "[contains('abc', 'B')]"; Expected = $false }
+        @{ Expression = "[tryGet(parameters('object'), 'key')]"; Expected = 'value' }
+        @{ Expression = "[tryGet(parameters('object'), 'nope')]"; Expected = $null }
+        @{ Expression = "[tryGet(parameters('nested'), 'a', 'b')]"; Expected = 'c' }
+        @{ Expression = "[tryGet(parameters('nested'), 'a', 'nope')]"; Expected = $null }
+        @{ Expression = "[length(split('a,b;c', parameters('delimiters')))]"; Expected = 3 }
+        @{ Expression = "[split('a,b', ',')[1]]"; Expected = 'b' }
+        @{ Expression = "[coalesce(tryGet(parameters('object'), 'nope'), 'fallback')]"; Expected = 'fallback' }
+        @{ Expression = "[ipRangeContains('10.0.0.0/8', '10.255.255.255')]"; Expected = $true }
+        @{ Expression = "[ipRangeContains('10.0.0.0/8', '11.0.0.0')]"; Expected = $false }
+        @{ Expression = "[ipRangeContains('10.0.0.5-10.0.0.9', '10.0.0.9')]"; Expected = $true }
+        @{ Expression = "[ipRangeContains('10.0.0.5-10.0.0.9', '10.0.0.10')]"; Expected = $false }
+        @{ Expression = "[ipRangeContains('10.0.0.5', '10.0.0.5')]"; Expected = $true }
+        @{ Expression = "[ipRangeContains('2001:db8::/32', '2001:db8:ffff::1')]"; Expected = $true }
+        @{ Expression = "[ipRangeContains('2001:db8::/32', '2001:db9::1')]"; Expected = $false }
+        @{ Expression = "[ipRangeContains('::/0', '10.0.0.1')]"; Expected = $false }
         @{ Expression = "[concat('a', 'b')]"; Expected = 'ab' }
         @{ Expression = "[toUpper('a')]"; Expected = 'A' }
         @{ Expression = "[ concat( 'a' , 'b' ) ]"; Expected = 'ab' }
@@ -315,9 +336,42 @@ Describe 'An ARM expression' {
     ) {
         $result = InModuleScope Bylaw -Parameters @{ Expression = $Expression } {
             param($Expression)
-            $context = New-BylawEvaluatorContext -Resource @{} -Parameters @{ list = @('a', 'b', 'c') }
+            $parameters = @{ list = @('a', 'b', 'c'); object = @{ key = 'value' }; nested = @{ a = @{ b = 'c' } }; delimiters = @(',', ';') }
+            $context = New-BylawEvaluatorContext -Resource @{} -Parameters $parameters
             Invoke-BylawEvaluatorExpression -Expression $Expression -Context $context
         }
         $result | Should -Be $Expected
+    }
+
+    It 'can''t decide <Expression>, as <Because>' -ForEach @(
+        @{ Expression = "[ipRangeContains('10.0.0.0/8', '2001:db8::1')]"; Because = 'Azure fails the evaluation of an IPv4 range with an IPv6 address' }
+        @{ Expression = "[ipRangeContains('10.0.0.0/33', '10.0.0.1')]"; Because = 'the prefix is too long' }
+        @{ Expression = "[ipRangeContains('not an address', '10.0.0.1')]"; Because = 'it isn''t an address' }
+        @{ Expression = "[tryGet(requestContext().identity, 'appid')]"; Because = 'Azure fails the evaluation of a claim the identity lacks' }
+        @{ Expression = "[requestContext().clientIpAddress]"; Because = 'there''s no -RequestContext' }
+    ) {
+        $request = if ($Expression -like '*tryGet*') { @{ identity = @{ idtyp = 'app' } } }
+        {
+            InModuleScope Bylaw -Parameters @{ Expression = $Expression; Request = $request } {
+                param($Expression, $Request)
+                $context = New-BylawEvaluatorContext -Resource @{} -Parameters @{} -RequestContext $Request
+                Invoke-BylawEvaluatorExpression -Expression $Expression -Context $context
+            }
+        } | Should -Throw -ExceptionType ([System.NotSupportedException])
+    }
+}
+
+Describe 'A request context (ADR-0044)' {
+    It 'reads the identity''s claims and the client''s address, ignoring the case of their names' {
+        $request = @{ identity = @{ idtyp = 'app'; AppId = 'abc' }; clientIpAddress = '203.0.113.5' }
+        Get-TestState -RequestContext $request -Json '{ "value": "[tryGet(requestContext().identity, ''appid'')]", "equals": "abc" }' | Should -Be 'True'
+        Get-TestState -RequestContext $request -Json '{ "value": "[contains(requestContext().identity, ''oid'')]", "equals": false }' | Should -Be 'True'
+        Get-TestState -RequestContext $request -Json '{ "value": "[ipRangeContains(''203.0.113.0/24'', requestContext().clientIpAddress)]", "equals": true }' | Should -Be 'True'
+    }
+
+    It 'is Unknown, naming the parameter, when there''s no request context' {
+        $result = Invoke-TestCondition -Json '{ "value": "[requestContext().clientIpAddress]", "equals": "x" }'
+        $result.State | Should -Be 'Unknown'
+        $result.Trace[-1].Reason | Should -BeLike '*-RequestContext*'
     }
 }

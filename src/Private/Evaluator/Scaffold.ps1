@@ -12,6 +12,9 @@ $script:BylawScaffoldAbsent = [pscustomobject]@{ Absent = $true }
 $script:BylawScaffoldExampleTypes = 'Microsoft.Storage/storageAccounts', 'Microsoft.Network/virtualNetworks'
 $script:BylawScaffoldOpposites = @{ Enabled = 'Disabled'; Disabled = 'Enabled'; Allow = 'Deny'; Deny = 'Allow'; On = 'Off'; Off = 'On'; True = 'False'; False = 'True' }
 $script:BylawScaffoldMaxCandidates = 128
+# A candidate resource keeps the request it's made in under this key, which no resource has, so
+# the request's claims and address are searched and changed as its fields are (ADR-0044).
+$script:BylawScaffoldRequestKey = ' requestContext'
 
 function Get-BylawScaffoldText {
     # The test file's text, for the Build-Bylaw -PassThru results of one .bylaw.ps1 file, with at
@@ -168,9 +171,10 @@ function Get-BylawScaffoldDescribe {
     $type = Get-BylawScaffoldType -Leaves $leaves
     $knownType = [bool] $type
     if (-not $type) { $type = $script:BylawScaffoldExampleTypes[0] }
-    $main = New-BylawScaffoldSubject -Type $type -Leaves $leaves -Parameters $values -AliasPaths $AliasPaths -WithId:$ifNotExists
+    $main = New-BylawScaffoldSubject -Type $type -Leaves $leaves -Parameters $values -AliasPaths $AliasPaths -WithId:$ifNotExists -WithRequest:($Policy.Json -match 'requestContext\(\)')
 
     $usesGroup = $Policy.Json -match 'resourceGroup\(\)'
+    $usesRequest = $Policy.Json -match 'requestContext\(\)'
     $groupTags = [ordered]@{}
     foreach ($leaf in $leaves) {
         if ($leaf.Field -match "^tags\[\s*'?([^'\]]+)'?\s*\]$" -or $leaf.Field -match '^tags\.(.+)$') { $groupTags[$Matches[1]] = 'example' }
@@ -184,6 +188,9 @@ function Get-BylawScaffoldDescribe {
     $tail = ''
     if ($chosen.Count) { $tail += ' -Parameters $Parameters' }
     if ($usesGroup) { $tail += ' -ResourceGroup $ResourceGroup' }
+    # The arguments without the request, for a test that changes it.
+    $plainTail = $tail
+    if ($usesRequest) { $tail += ' -RequestContext (New-RequestContext)' }
     $verb = Get-BylawScaffoldVerb -Effect "$effect"
 
     $mainName = Get-BylawScaffoldFunctionName -Type $type
@@ -208,8 +215,13 @@ function Get-BylawScaffoldDescribe {
         $satisfies = if ($applies) { Find-BylawScaffoldResource -Subject $related -Context $context -Expected 'Compliant' -Resource $mainResource } else { $null }
         $relatedResource = if ($satisfies) { $satisfies.Resource } else { New-BylawScaffoldResource -Subject $related -Choice $related.First }
 
-        Add-BylawScaffoldFunction -Lines $setup -Name $mainName -Resource $mainResource -Comment $(if ($applies) { "$(Get-BylawScaffoldNoun $type -Article -Capital) the policy applies to." } else { "TODO: $(Get-BylawScaffoldNoun $type -Article) the policy applies to. Bylaw couldn't find one." })
+        $parts = Split-BylawScaffoldRequest -Resource $mainResource
+        Add-BylawScaffoldFunction -Lines $setup -Name $mainName -Resource $parts.Resource -Comment $(if ($applies) { "$(Get-BylawScaffoldNoun $type -Article -Capital) the policy applies to." } else { "TODO: $(Get-BylawScaffoldNoun $type -Article) the policy applies to. Bylaw couldn't find one." })
         $setup.Add('')
+        if ($usesRequest) {
+            Add-BylawScaffoldFunction -Lines $setup -Name 'New-RequestContext' -Resource $parts.Request -Comment (Get-BylawScaffoldRequestComment -Request $parts.Request)
+            $setup.Add('')
+        }
         Add-BylawScaffoldFunction -Lines $setup -Name $relatedName -Resource $relatedResource -Comment $(if ($satisfies) { "$(Get-BylawScaffoldNoun $relatedType -Article -Capital) that satisfies the existence condition." } else { "TODO: $(Get-BylawScaffoldNoun $relatedType -Article) that satisfies the existence condition. Bylaw couldn't find one." })
 
         $relatedNoun = Get-BylawScaffoldNoun $relatedType
@@ -225,7 +237,7 @@ function Get-BylawScaffoldDescribe {
             }
             foreach ($change in (Get-BylawScaffoldChange -Subject $main -Choice $applies.Choice -Context $context -Related @($relatedResource))) {
                 if ($change.Result -ne 'NotApplicable') { continue }
-                $body = @("`$resource = $mainName") + (Get-BylawScaffoldAssignment -Variable 'resource' -Change $change) + @("`$resource | Should -NotApplyTo `$Policy -Related @()$tail")
+                $body = Get-BylawScaffoldChangeBody -Change $change -Function $mainName -Assertion 'Should -NotApplyTo $Policy -Related @()' -Tail $tail -PlainTail $plainTail
                 Add-BylawScaffoldIt -Lines $tests -Name "isn't checked when $($change.Description)" -Body $body
             }
         }
@@ -233,21 +245,28 @@ function Get-BylawScaffoldDescribe {
     else {
         $noun = Get-BylawScaffoldNoun $type
         $aNoun = Get-BylawScaffoldNoun $type -Article -Capital
-        $found = Find-BylawScaffoldResource -Subject $main -Context $context -Expected 'Compliant'
+        # A resource that complies, and one a single change makes violate it, when there is one.
+        $found = Find-BylawScaffoldResource -Subject $main -Context $context -Expected 'Compliant' -Near 'NonCompliant'
         # A policy nothing complies with, such as a Manual one or one on the request, starts from a
         # resource that violates it.
         $violating = if (-not $found) { Find-BylawScaffoldResource -Subject $main -Context $context -Expected 'NonCompliant' } else { $null }
         $base = if ($found) { $found } else { $violating }
         $resource = if ($base) { $base.Resource } else { New-BylawScaffoldResource -Subject $main -Choice $main.First }
         $comment = if ($found) { "$aNoun that complies." } elseif ($violating) { "$aNoun the policy finds non-compliant. Bylaw couldn't find one that complies." } else { "$aNoun, for the tests to change." }
-        Add-BylawScaffoldFunction -Lines $setup -Name $mainName -Resource $resource -Comment $comment
+        $parts = Split-BylawScaffoldRequest -Resource $resource
+        Add-BylawScaffoldFunction -Lines $setup -Name $mainName -Resource $parts.Resource -Comment $comment
+        if ($usesRequest) {
+            $setup.Add('')
+            Add-BylawScaffoldFunction -Lines $setup -Name 'New-RequestContext' -Resource $parts.Request -Comment (Get-BylawScaffoldRequestComment -Request $parts.Request)
+        }
         $violations = 0
         $exempt = 0
         $undecided = $null
         if (-not $base) {
             # Nothing either complies or violates: say why, rather than write tests that fail.
-            $arguments = @{ Policy = $Policy; Resource = $resource; Parameters = $values; WarningAction = 'SilentlyContinue' }
+            $arguments = @{ Policy = $Policy; Resource = $parts.Resource; Parameters = $values; WarningAction = 'SilentlyContinue' }
             if ($context.Group) { $arguments.ResourceGroup = $context.Group }
+            if ($null -ne $parts.Request) { $arguments.RequestContext = $parts.Request }
             $undecided = (Test-BylawCompliance @arguments).Reason
         }
         if ($undecided) {
@@ -268,19 +287,19 @@ function Get-BylawScaffoldDescribe {
             foreach ($change in @($changes | Where-Object Result -EQ 'NonCompliant') + @($changes | Where-Object Result -EQ 'NotApplicable')) {
                 if ($change.Result -eq 'NonCompliant' -and $found -and $violations -lt 6) {
                     $violations++
-                    $body = @("`$resource = $mainName") + (Get-BylawScaffoldAssignment -Variable 'resource' -Change $change) + @("`$resource | Should -ViolatePolicy `$Policy$tail")
+                    $body = Get-BylawScaffoldChangeBody -Change $change -Function $mainName -Assertion 'Should -ViolatePolicy $Policy' -Tail $tail -PlainTail $plainTail
                     Add-BylawScaffoldIt -Lines $tests -Name "$verb when $($change.Description)" -Body $body
                 }
                 elseif ($change.Result -eq 'NotApplicable' -and $exempt -lt 3) {
                     $exempt++
-                    $body = @("`$resource = $mainName") + (Get-BylawScaffoldAssignment -Variable 'resource' -Change $change) + @("`$resource | Should -NotApplyTo `$Policy$tail")
+                    $body = Get-BylawScaffoldChangeBody -Change $change -Function $mainName -Assertion 'Should -NotApplyTo $Policy' -Tail $tail -PlainTail $plainTail
                     Add-BylawScaffoldIt -Lines $tests -Name "isn't checked when $($change.Description)" -Body $body
                 }
             }
         }
         if ($violations -eq 0 -and -not $undecided) {
             $tests.Add('')
-            $tests.Add("    It '$verb when TODO' {")
+            $tests.Add("    It '$($verb.Replace("'", "''")) when TODO' {")
             $tests.Add("        # TODO: change what makes the $noun break the policy. Bylaw couldn't find a change that does.")
             $tests.Add("        `$resource = $mainName")
             $tests.Add("        `$resource | Should -ViolatePolicy `$Policy$tail")
@@ -289,6 +308,7 @@ function Get-BylawScaffoldDescribe {
         if ($exempt -eq 0 -and $knownType) {
             $other = @($script:BylawScaffoldExampleTypes | Where-Object { $_ -ne $type })[0]
             $resource = [ordered]@{ type = $other; name = 'example' }
+            if ($null -ne $parts.Request) { $resource[$script:BylawScaffoldRequestKey] = $parts.Request }
             if (@(Invoke-BylawScaffoldEvaluation -Context $context -Resources @(, $resource))[0] -eq 'NotApplicable') {
                 Add-BylawScaffoldIt -Lines $tests -Name "doesn't apply to $(Get-BylawScaffoldNoun $other -Article)" -Body @("@{ type = '$other'; name = 'example' } | Should -NotApplyTo `$Policy$tail")
             }
@@ -398,6 +418,11 @@ function Get-BylawScaffoldLeaf {
         }
         return
     }
+    if ($Condition.Contains('value') -and $Condition['value'] -is [string]) {
+        $leaf = Get-BylawScaffoldRequestLeaf -Condition $Condition -Currents $Currents
+        if ($leaf) { $Leaves.Add($leaf) }
+        return
+    }
     if ($Condition.Contains('field') -and $Condition['field'] -is [string]) {
         $field = Resolve-BylawScaffoldField -Field $Condition['field'] -Parameters $Parameters
         if (-not $field) { return }
@@ -415,6 +440,120 @@ function Get-BylawScaffoldLeaf {
             }
         }
     }
+}
+
+function Get-BylawScaffoldRequestLeaf {
+    # A value condition on the request, as Caller compiles it (ADR-0044), as a leaf whose Path is in
+    # the request: a claim read with tryGet, whether the identity has a claim, whether a list claim
+    # holds a member, and whether the client's address is in a range. $null for any other.
+    param([System.Collections.IDictionary] $Condition, [hashtable] $Currents)
+
+    $operator = @('equals', 'notEquals', 'like', 'notLike', 'match', 'notMatch', 'matchInsensitively', 'notMatchInsensitively', 'contains', 'notContains', 'in', 'notIn', 'less', 'lessOrEquals', 'greater', 'greaterOrEquals', 'exists') |
+        Where-Object { $Condition.Contains($_) } | Select-Object -First 1
+    if (-not $operator) { return }
+    $expression = $Condition['value']
+    $identity = "requestContext\(\)\.identity,\s*'((?:[^']|'')+)'"
+    $request = @{ Name = $script:BylawScaffoldRequestKey; Array = $false }
+    # An argument as a condition's value: a string, or [parameters('x')].
+    $argument = {
+        param([string] $Text)
+        if ($Text -match "^'((?:[^']|'')*)'$") { return $Matches[1].Replace("''", "'") }
+        if ($Text -match "^parameters\('[^']+'\)$") { return "[$Text]" }
+        $null
+    }
+    # A leaf on a claim of the identity.
+    $claimLeaf = {
+        param([string] $Claim, [string] $Operator, [AllowNull()] [object] $Value)
+        @{
+            Field    = "requestContext().identity['$Claim']"
+            Operator = $Operator
+            Value    = $Value
+            Currents = $Currents
+            Path     = @($request, @{ Name = 'identity'; Array = $false }, @{ Name = $Claim; Array = $false })
+            Label    = "the caller's $Claim claim"
+        }
+    }
+    if ($expression -match "^\[tryGet\($identity\)\]$") {
+        return (& $claimLeaf $Matches[1].Replace("''", "'") $operator $Condition[$operator])
+    }
+    if ($expression -match "^\[contains\($identity\)\]$") {
+        return (& $claimLeaf $Matches[1].Replace("''", "'") 'exists' $true)
+    }
+    if ($expression -match "^\[contains\(split\(tryGet\($identity\),\s*','\),\s*(.+)\)\]$") {
+        $claim = $Matches[1].Replace("''", "'")
+        $member = & $argument $Matches[2].Trim()
+        if ($null -eq $member) { return }
+        return (& $claimLeaf $claim 'equals' $member)
+    }
+    if ($expression -match '^\[ipRangeContains\((.+),\s*requestContext\(\)\.clientIpAddress\)\]$') {
+        $range = & $argument $Matches[1].Trim()
+        if ($null -eq $range) { return }
+        return @{
+            Field    = 'requestContext().clientIpAddress'
+            Operator = 'ipRange'
+            Value    = $range
+            Currents = $Currents
+            Path     = @($request, @{ Name = 'clientIpAddress'; Array = $false })
+            Label    = "the caller's IP address"
+        }
+    }
+    $null
+}
+
+function Get-BylawScaffoldAddress {
+    # Two addresses for a range: one in it, and one just past it, or just before it at the top of its
+    # family's addresses. @() for text that isn't a range.
+    param([string] $Range)
+
+    try { $parsed = ConvertTo-BylawEvaluatorIpRange -Text $Range -Expression $Range }
+    catch { return @() }
+    $length = if ($parsed.Family -eq 'InterNetworkV6') { 16 } else { 4 }
+    $top = [System.Numerics.BigInteger]::Subtract([System.Numerics.BigInteger]::Pow(2, $length * 8), [System.Numerics.BigInteger]::One)
+    # The second address of a range larger than one, as the first of a CIDR range is its network's.
+    $inside = if ($parsed.End.CompareTo($parsed.Start) -gt 0) { [System.Numerics.BigInteger]::Add($parsed.Start, [System.Numerics.BigInteger]::One) } else { $parsed.Start }
+    $outside = if ($parsed.End.CompareTo($top) -lt 0) { [System.Numerics.BigInteger]::Add($parsed.End, [System.Numerics.BigInteger]::One) }
+    elseif ($parsed.Start.CompareTo([System.Numerics.BigInteger]::Zero) -gt 0) { [System.Numerics.BigInteger]::Subtract($parsed.Start, [System.Numerics.BigInteger]::One) }
+    else { $null }
+    @(foreach ($number in @($inside, $outside)) {
+            if ($null -eq $number) { continue }
+            $bytes = [byte[]]::new($length)
+            $little = $number.ToByteArray()
+            for ($index = 0; $index -lt $length -and $index -lt $little.Length; $index++) { $bytes[$length - 1 - $index] = $little[$index] }
+            [System.Net.IPAddress]::new($bytes).ToString()
+        })
+}
+
+function Split-BylawScaffoldRequest {
+    # A candidate resource as @{ Resource; Request }: the resource without the request it's made in,
+    # and that request, or $null.
+    param([Parameter(Mandatory)] [System.Collections.IDictionary] $Resource)
+
+    if (-not $Resource.Contains($script:BylawScaffoldRequestKey)) { return @{ Resource = $Resource; Request = $null } }
+    $copy = [ordered]@{}
+    foreach ($key in @($Resource.Keys)) { if ($key -ne $script:BylawScaffoldRequestKey) { $copy[$key] = $Resource[$key] } }
+    @{ Resource = $copy; Request = $Resource[$script:BylawScaffoldRequestKey] }
+}
+
+function Get-BylawScaffoldRequestComment {
+    # What the request function gives: the request, with the caller's claims, IP address or both.
+    param([AllowNull()] [System.Collections.IDictionary] $Request)
+
+    $what = @(
+        if ($Request -and $Request.Contains('identity')) { "the caller's claims" }
+        if ($Request -and $Request.Contains('clientIpAddress')) { "the caller's IP address" }
+    )
+    if ($what.Count) { "The request it is made in, with $($what -join ' and ')." } else { 'The request it is made in.' }
+}
+
+function Get-BylawScaffoldChangeBody {
+    # The lines of a test that changes one field: of the resource, or of the request it's made in.
+    param([hashtable] $Change, [string] $Function, [string] $Assertion, [string] $Tail, [string] $PlainTail)
+
+    if (@($Change.Path)[0].Name -eq $script:BylawScaffoldRequestKey) {
+        $inRequest = @{ Path = @($Change.Path | Select-Object -Skip 1); Value = $Change.Value }
+        return @('$request = New-RequestContext') + (Get-BylawScaffoldAssignment -Variable 'request' -Change $inRequest) + @("$Function | $Assertion$PlainTail -RequestContext `$request")
+    }
+    @("`$resource = $Function") + (Get-BylawScaffoldAssignment -Variable 'resource' -Change $Change) + @("`$resource | $Assertion$Tail")
 }
 
 function Get-BylawScaffoldType {
@@ -466,6 +605,7 @@ function Get-BylawScaffoldCandidate {
     $other = 'other-value'
     switch -Regex ($Leaf.Operator) {
         '^exists$' { return @('example') }
+        '^ipRange$' { return @(Get-BylawScaffoldAddress -Range ([string] @($value)[0])) }
         '^(equals|notEquals)$' {
             if ($value -is [bool]) { return @($value, -not $value) }
             if ($value -is [int] -or $value -is [long] -or $value -is [double] -or $value -is [decimal]) { return @($value, ($value + 1)) }
@@ -509,6 +649,8 @@ function New-BylawScaffoldSubject {
         [System.Collections.IDictionary] $Parameters,
         [AllowNull()] [object] $AliasPaths,
         [switch] $WithId,
+        # Whether the policy reads the request it is made in, kept under the request key.
+        [switch] $WithRequest,
         [System.Collections.IDictionary] $RelatedTo,
         [string] $Name
     )
@@ -533,16 +675,18 @@ function New-BylawScaffoldSubject {
         $base['id'] = "$group/providers/$Type/$($base['name'])"
     }
     if ($Type -notmatch '^Microsoft\.(Insights|Authorization|Security)/') { $base['location'] = 'uksouth' }
+    if ($WithRequest) { $base[$script:BylawScaffoldRequestKey] = [ordered]@{} }
 
     $fields = [System.Collections.Generic.List[hashtable]]::new()
     foreach ($leaf in $Leaves) {
         if ($leaf.Field -eq 'type') { continue }
-        $path = @(ConvertTo-BylawScaffoldPath -Field $leaf.Field -Type $Type -AliasPaths $AliasPaths)
+        if ($leaf.ContainsKey('Path') -and -not $WithRequest) { continue }
+        $path = @(if ($leaf.ContainsKey('Path')) { $leaf.Path } else { ConvertTo-BylawScaffoldPath -Field $leaf.Field -Type $Type -AliasPaths $AliasPaths })
         if ($path.Count -eq 0) { continue }
         $key = ($path | ForEach-Object { $_.Name + $(if ($_.Array) { '[*]' }) }) -join '.'
         $entry = $fields | Where-Object { $_.Key -eq $key } | Select-Object -First 1
         if (-not $entry) {
-            $label = Get-BylawScaffoldLabel -Field $leaf.Field -Type $Type -Path $path
+            $label = if ($leaf.ContainsKey('Label')) { $leaf.Label } else { Get-BylawScaffoldLabel -Field $leaf.Field -Type $Type -Path $path }
             $entry = @{ Key = $key; Path = $path; Label = $label; Values = [System.Collections.Generic.List[object]]::new() }
             $fields.Add($entry)
         }
@@ -633,23 +777,45 @@ function Invoke-BylawScaffoldEvaluation {
     $arguments = @{ Policy = $Context.Policy; Parameters = $Context.Parameters; ErrorAction = 'Stop'; WarningAction = 'SilentlyContinue' }
     if ($Context.Group) { $arguments.ResourceGroup = $Context.Group }
     if ($Resource) {
-        return @(foreach ($candidate in $Resources) { (Test-BylawCompliance @arguments -Resource $Resource -Related @(, $candidate)).Result })
+        $parts = Split-BylawScaffoldRequest -Resource $Resource
+        if ($null -ne $parts.Request) { $arguments.RequestContext = $parts.Request }
+        return @(foreach ($candidate in $Resources) { (Test-BylawCompliance @arguments -Resource $parts.Resource -Related @(, $candidate)).Result })
     }
     if ($PSBoundParameters.ContainsKey('Related')) { $arguments.Related = [object[]] $Related }
-    try {
-        $results = @(Test-BylawCompliance @arguments -Resource $Resources)
-        if ($results.Count -eq $Resources.Count) { return @($results.Result) }
+    # The request is one for each call, so the resources are evaluated together for each request.
+    $results = [object[]]::new($Resources.Count)
+    $groups = [ordered]@{}
+    $plain = [object[]]::new($Resources.Count)
+    $requests = @{}
+    for ($index = 0; $index -lt $Resources.Count; $index++) {
+        $parts = Split-BylawScaffoldRequest -Resource $Resources[$index]
+        $plain[$index] = $parts.Resource
+        $key = if ($null -eq $parts.Request) { '' } else { ConvertTo-Json -InputObject $parts.Request -Compress -Depth 10 }
+        if (-not $groups.Contains($key)) { $groups[$key] = [System.Collections.Generic.List[int]]::new(); $requests[$key] = $parts.Request }
+        $groups[$key].Add($index)
     }
-    catch {
-        Write-Verbose $_.Exception.Message
+    foreach ($key in @($groups.Keys)) {
+        $indices = $groups[$key]
+        $call = $arguments.Clone()
+        if ($null -ne $requests[$key]) { $call.RequestContext = $requests[$key] }
+        try {
+            $found = @(Test-BylawCompliance @call -Resource @(foreach ($index in $indices) { , $plain[$index] }))
+            if ($found.Count -eq $indices.Count) {
+                for ($at = 0; $at -lt $indices.Count; $at++) { $results[$indices[$at]] = $found[$at].Result }
+            }
+        }
+        catch {
+            Write-Verbose $_.Exception.Message
+        }
     }
-    @(foreach ($candidate in $Resources) { 'Inconclusive' })
+    @(foreach ($result in $results) { if ($result) { $result } else { 'Inconclusive' } })
 }
 
 function Find-BylawScaffoldResource {
     # The first choice of values whose resource has the result expected: @{ Choice; Resource }, or
-    # $null. -Resource is the resource the subject is related to.
-    param([hashtable] $Subject, [hashtable] $Context, [string] $Expected, [object[]] $Related, [System.Collections.IDictionary] $Resource)
+    # $null. -Resource is the resource the subject is related to. With -Near, the first choice that
+    # also has a neighbour, a choice with one value changed, with that result, if there is one.
+    param([hashtable] $Subject, [hashtable] $Context, [string] $Expected, [object[]] $Related, [System.Collections.IDictionary] $Resource, [string] $Near)
 
     $choices = [System.Collections.Generic.List[int[]]]::new()
     $choice = [int[]] $Subject.First.Clone()
@@ -669,6 +835,17 @@ function Find-BylawScaffoldResource {
     $arguments = @{ Context = $Context; Resources = $resources }
     if ($Resource) { $arguments.Resource = $Resource } elseif ($PSBoundParameters.ContainsKey('Related')) { $arguments.Related = $Related }
     $results = @(Invoke-BylawScaffoldEvaluation @arguments)
+    if ($Near) {
+        $others = @(for ($index = 0; $index -lt $results.Count; $index++) { if ($results[$index] -eq $Near) { , $choices[$index] } })
+        for ($index = 0; $index -lt $results.Count; $index++) {
+            if ($results[$index] -ne $Expected) { continue }
+            foreach ($other in $others) {
+                $differences = 0
+                for ($field = 0; $field -lt $other.Count; $field++) { if ($other[$field] -ne $choices[$index][$field]) { $differences++ } }
+                if ($differences -eq 1) { return @{ Choice = $choices[$index]; Resource = $resources[$index] } }
+            }
+        }
+    }
     for ($index = 0; $index -lt $results.Count; $index++) {
         if ($results[$index] -eq $Expected) { return @{ Choice = $choices[$index]; Resource = $resources[$index] } }
     }
@@ -833,7 +1010,7 @@ function Get-BylawScaffoldVerb {
         'DeployIfNotExists' { 'needs a deployment' }
         'Modify' { 'is modified' }
         'Append' { 'is appended to' }
-        'DenyAction' { 'is protected' }
+        'DenyAction' { "can't be deleted" }
         default { 'violates the policy' }
     }
 }

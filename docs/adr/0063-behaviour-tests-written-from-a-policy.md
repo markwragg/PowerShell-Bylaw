@@ -48,10 +48,12 @@ For each policy, it:
 
 For an AuditIfNotExists or DeployIfNotExists policy, it does the same for the related resource and the existence condition.
 
+Added on 2026-12-09: for a policy on the caller (ADR-0044), the claims and the IP address Caller compiles to are fields too, of the request rather than the resource. It writes a `New-RequestContext` function beside the resource's and gives every assertion `-RequestContext`. A test that changes the request changes a copy of it. Of the resources that comply, it starts from the first one that a single change makes violate the policy, when there is one, so that changes find violations.
+
 Only what it checked becomes a test:
 
 * If no change gives a violation, it writes a test marked TODO, which fails until it's filled in.
-* If the evaluator can't decide the policy, it writes a comment with the reason, such as a DenyAction effect or a resource provider mode.
+* If the evaluator can't decide the policy, it writes a comment with the reason, such as a Manual effect or a resource provider mode.
 * A test file that exists is left alone. `-Force` replaces it.
 
 The template was rejected because it fits no particular policy, and a snippet already provides it. Keeping the script in the extension was rejected because it depends on the module's internals and only helps VS Code users.

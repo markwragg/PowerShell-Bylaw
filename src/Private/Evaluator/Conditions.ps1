@@ -15,7 +15,9 @@ function New-BylawEvaluatorContext {
         [AllowNull()] [System.Collections.IDictionary] $Parameters,
         [AllowNull()] [System.Collections.IDictionary] $AliasPaths,
         [AllowNull()] [object] $ResourceGroup,
-        [AllowNull()] [object] $Subscription
+        [AllowNull()] [object] $Subscription,
+        # The request, for requestContext(): identity, clientIpAddress and apiVersion (ADR-0044).
+        [AllowNull()] [object] $RequestContext
     )
 
     $resourceValue = ConvertTo-BylawEvaluatorValue -InputObject $Resource
@@ -30,17 +32,18 @@ function New-BylawEvaluatorContext {
         }
     }
     @{
-        Resource      = $resourceValue
-        ResourceType  = $resourceType
-        AliasPaths    = $AliasPaths
-        KnownAliases  = $null
-        Parameters    = $parameterValues
-        resourceGroup = ConvertTo-BylawEvaluatorValue -InputObject $ResourceGroup
-        subscription  = ConvertTo-BylawEvaluatorValue -InputObject $Subscription
+        Resource       = $resourceValue
+        ResourceType   = $resourceType
+        AliasPaths     = $AliasPaths
+        KnownAliases   = $null
+        Parameters     = $parameterValues
+        resourceGroup  = ConvertTo-BylawEvaluatorValue -InputObject $ResourceGroup
+        subscription   = ConvertTo-BylawEvaluatorValue -InputObject $Subscription
+        requestContext = ConvertTo-BylawEvaluatorValue -InputObject $RequestContext
         # The counts being evaluated, innermost last: @{ Kind = 'Field'; Alias; Tokens; Value } or
         # @{ Kind = 'Value'; Name; Value }.
-        Scopes        = [System.Collections.Generic.List[hashtable]]::new()
-        Trace         = [System.Collections.Generic.List[hashtable]]::new()
+        Scopes         = [System.Collections.Generic.List[hashtable]]::new()
+        Trace          = [System.Collections.Generic.List[hashtable]]::new()
     }
 }
 

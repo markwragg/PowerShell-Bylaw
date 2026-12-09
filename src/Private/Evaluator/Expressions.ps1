@@ -1,12 +1,14 @@
-# The ARM expressions the evaluator covers first (ADR-0038): parameters(), field(), current(),
+# The ARM expressions the evaluator covers (ADR-0038): parameters(), field(), current(),
 # concat(), length(), empty(), equals(), not(), and(), or(), if(), toLower(), toUpper(), true(),
-# false(), and resourceGroup() and subscription() from what the caller gives. Anything else
-# throws NotSupportedException, which the evaluator reports as an inconclusive result naming the
-# expression, never a guess.
+# false(), and resourceGroup(), subscription() and requestContext() from what the caller gives.
+# For the caller (ADR-0044), also contains(), tryGet(), split(), coalesce() and ipRangeContains(),
+# as Azure was measured to evaluate them. Anything else throws NotSupportedException, which the
+# evaluator reports as an inconclusive result naming the expression, never a guess.
 
 $script:BylawEvaluatorFunctions = @(
     'parameters', 'field', 'current', 'concat', 'length', 'empty', 'equals', 'not', 'and', 'or', 'if',
-    'toLower', 'toUpper', 'true', 'false', 'resourceGroup', 'subscription'
+    'toLower', 'toUpper', 'true', 'false', 'resourceGroup', 'subscription', 'requestContext',
+    'contains', 'tryGet', 'split', 'coalesce', 'ipRangeContains'
 )
 
 function Test-BylawEvaluatorExpression {
@@ -364,14 +366,158 @@ function Invoke-BylawEvaluatorExpressionNode {
         }
         'true' { & $need 0; return $true }
         'false' { & $need 0; return $false }
-        { $_ -in 'resourceGroup', 'subscription' } {
+        { $_ -in 'resourceGroup', 'subscription', 'requestContext' } {
             & $need 0
             $value = $Context[$function]
             if ($null -eq $value) {
-                $parameter = if ($function -eq 'resourceGroup') { '-ResourceGroup' } else { '-Subscription' }
+                $parameter = switch ($function) { 'resourceGroup' { '-ResourceGroup' } 'subscription' { '-Subscription' } default { '-RequestContext' } }
                 throw [System.NotSupportedException]::new("$Expression reads $function(), which needs $parameter.")
             }
             return , $value
         }
+        'contains' {
+            # ARM's contains(): an object's key, ignoring case; an array's item; or text in a string,
+            # matching case. On requestContext().identity, it tells a missing claim from a present one
+            # without failing (measured 2026-12-06, ADR-0044).
+            & $need 2
+            $container = & $argument 0
+            $item = & $argument 1
+            if ($container -is [System.Collections.IDictionary]) {
+                if ($item -isnot [string]) {
+                    throw [System.NotSupportedException]::new("$Expression looks for a $(Get-BylawEvaluatorKind $item) key in an object.")
+                }
+                return ([System.Collections.IDictionary] $container).Contains($item)
+            }
+            if ($container -is [array]) {
+                foreach ($member in $container) {
+                    if ((Test-BylawEvaluatorSame -Left $member -Right $item)) { return $true }
+                }
+                return $false
+            }
+            if ($container -is [string]) {
+                if ($item -isnot [string]) {
+                    throw [System.NotSupportedException]::new("$Expression looks for a $(Get-BylawEvaluatorKind $item) in a string.")
+                }
+                return $container.Contains($item, [System.StringComparison]::Ordinal)
+            }
+            throw [System.NotSupportedException]::new("$Expression looks in a $(Get-BylawEvaluatorKind $container), which contains() doesn't take.")
+        }
+        'tryGet' {
+            # ARM's tryGet(): a property or item, or null when it isn't there. But a claim missing
+            # from requestContext().identity fails evaluation in Azure, which denies the request,
+            # whatever reads it (measured 2026-12-06, ADR-0044), so the evaluator can't say more.
+            if ($count -lt 2) { & $need 2 }
+            $value = & $argument 0
+            for ($index = 1; $index -lt $count; $index++) {
+                $key = & $argument $index
+                $present = $false
+                if ($value -is [System.Collections.IDictionary] -and $key -is [string]) {
+                    $present = ([System.Collections.IDictionary] $value).Contains($key)
+                    if ($present) { $value = $value[$key] }
+                }
+                elseif ($value -is [array] -and ($key -is [decimal] -or $key -is [double])) {
+                    $position = [int] $key
+                    $present = $position -ge 0 -and $position -lt $value.Count
+                    if ($present) { $value = $value[$position] }
+                }
+                elseif ($null -ne $value) {
+                    throw [System.NotSupportedException]::new("$Expression reads $(Format-BylawEvaluatorValue $key) from a $(Get-BylawEvaluatorKind $value).")
+                }
+                if (-not $present) {
+                    $source = $Node.Arguments[0]
+                    if ($index -eq 1 -and $source.Kind -eq 'Member' -and $source.Name -eq 'identity' -and $source.Target.Kind -eq 'Call' -and $source.Target.Name -eq 'requestContext') {
+                        throw [System.NotSupportedException]::new("$Expression reads the claim $(Format-BylawEvaluatorValue $key), which the caller's identity doesn't have. In Azure that fails evaluation, which denies the request, whatever the condition (ADR-0044). Guard it with contains(requestContext().identity, $(Format-BylawEvaluatorValue $key)), as Caller does.")
+                    }
+                    return $null
+                }
+            }
+            return , $value
+        }
+        'split' {
+            & $need 2
+            $text = & $argument 0
+            $delimiters = & $argument 1
+            if ($text -isnot [string]) {
+                throw [System.NotSupportedException]::new("$Expression splits a $(Get-BylawEvaluatorKind $text).")
+            }
+            $separators = @(if ($delimiters -is [array]) { $delimiters } else { , $delimiters })
+            if (@($separators | Where-Object { $_ -isnot [string] }).Count) {
+                throw [System.NotSupportedException]::new("$Expression splits on something other than text.")
+            }
+            return , [object[]] @($text.Split([string[]] $separators, [System.StringSplitOptions]::None))
+        }
+        'coalesce' {
+            if ($count -lt 1) { & $need 1 }
+            for ($index = 0; $index -lt $count; $index++) {
+                $value = & $argument $index
+                if ($null -ne $value) { return , $value }
+            }
+            return $null
+        }
+        'ipRangeContains' {
+            # Whether a range holds an address or a range: each an address, a CIDR range or
+            # start-end. Learn says ranges of different families fail evaluation. Measured on
+            # 2026-12-06 (ADR-0044), ::/0 with an IPv4 address was false instead; the other
+            # direction wasn't measured, so the evaluator can't say.
+            & $need 2
+            $rangeText = & $argument 0
+            $targetText = & $argument 1
+            $range = ConvertTo-BylawEvaluatorIpRange -Text $rangeText -Expression $Expression
+            $target = ConvertTo-BylawEvaluatorIpRange -Text $targetText -Expression $Expression
+            if ($range.Family -ne $target.Family) {
+                if ($range.Family -eq 'InterNetworkV6') { return $false }
+                throw [System.NotSupportedException]::new("$Expression tests an IPv6 address against an IPv4 range, which Learn says fails evaluation.")
+            }
+            return ($target.Start.CompareTo($range.Start) -ge 0 -and $target.End.CompareTo($range.End) -le 0)
+        }
     }
+}
+
+function Test-BylawEvaluatorSame {
+    # Whether two values are the same, as ARM's equals() decides: text matching case.
+    [OutputType([bool])]
+    param([AllowNull()] [object] $Left, [AllowNull()] [object] $Right)
+
+    if ($Left -is [string] -and $Right -is [string]) { return [string]::Equals($Left, $Right, [System.StringComparison]::Ordinal) }
+    if (($Left -is [decimal] -or $Left -is [double]) -and ($Right -is [decimal] -or $Right -is [double])) { return [double] $Left -eq [double] $Right }
+    if ($Left -is [bool] -and $Right -is [bool]) { return $Left -eq $Right }
+    if ($null -eq $Left -and $null -eq $Right) { return $true }
+    $false
+}
+
+function ConvertTo-BylawEvaluatorIpRange {
+    # An address, CIDR range or start-end range, as @{ Family; Start; End }, the first and last
+    # addresses as numbers.
+    param([AllowNull()] [object] $Text, [Parameter(Mandatory)] [string] $Expression)
+
+    $message = "$Expression gives ipRangeContains() $(Format-BylawEvaluatorValue $Text), which isn't an IP address or range."
+    $bad = { throw [System.NotSupportedException]::new($message) }
+    if ($Text -isnot [string] -or -not $Text.Trim()) { & $bad }
+    $number = {
+        param([System.Net.IPAddress] $Address)
+        $bytes = $Address.GetAddressBytes()
+        [System.Numerics.BigInteger]::new([byte[]] (@([byte[]] $bytes)[($bytes.Length - 1)..0] + [byte] 0))
+    }
+    $address = $null
+    $trimmed = $Text.Trim()
+    if ($trimmed.Contains('/')) {
+        $parts = $trimmed.Split('/')
+        $prefix = 0
+        if ($parts.Count -ne 2 -or -not [System.Net.IPAddress]::TryParse($parts[0], [ref] $address) -or -not [int]::TryParse($parts[1], [ref] $prefix)) { & $bad }
+        $bits = $address.GetAddressBytes().Length * 8
+        if ($prefix -lt 0 -or $prefix -gt $bits) { & $bad }
+        $size = [System.Numerics.BigInteger]::Pow(2, $bits - $prefix)
+        $start = [System.Numerics.BigInteger]::Multiply([System.Numerics.BigInteger]::Divide((& $number $address), $size), $size)
+        return @{ Family = [string] $address.AddressFamily; Start = $start; End = [System.Numerics.BigInteger]::Subtract([System.Numerics.BigInteger]::Add($start, $size), [System.Numerics.BigInteger]::One) }
+    }
+    if ($trimmed.Contains('-')) {
+        $parts = $trimmed.Split('-')
+        $last = $null
+        if ($parts.Count -ne 2 -or -not [System.Net.IPAddress]::TryParse($parts[0].Trim(), [ref] $address) -or -not [System.Net.IPAddress]::TryParse($parts[1].Trim(), [ref] $last) -or
+            $address.AddressFamily -ne $last.AddressFamily) { & $bad }
+        return @{ Family = [string] $address.AddressFamily; Start = (& $number $address); End = (& $number $last) }
+    }
+    if (-not [System.Net.IPAddress]::TryParse($trimmed, [ref] $address)) { & $bad }
+    $value = & $number $address
+    @{ Family = [string] $address.AddressFamily; Start = $value; End = $value }
 }

@@ -362,6 +362,15 @@ Describe 'The result for each effect' {
         $result.Effect | Should -BeIn 'Modify', 'Append', 'Audit'
     }
 
+    It 'for DenyAction, is NonCompliant when the if is true, as Azure would deny deleting it, and Compliant when it is false' {
+        $policy = New-TestPolicy -Then @{ effect = 'DenyAction'; details = @{ actionNames = @('delete') } }
+        $result = Test-BylawCompliance -Policy $policy -Resource (New-TestAccount -Tls 'TLS1_0') -AliasCachePath $Cache
+        $result.Result | Should -Be 'NonCompliant'
+        $result.Effect | Should -Be 'DenyAction'
+        $result.Reason | Should -BeLike '*denies a request to delete it*'
+        (Test-BylawCompliance -Policy $policy -Resource (New-TestAccount) -AliasCachePath $Cache).Result | Should -Be 'Compliant'
+    }
+
     It 'for AuditIfNotExists, is NotApplicable when the whole if is false, and Inconclusive when it is true' {
         $policy = New-TestPolicy -Then @{ effect = 'AuditIfNotExists'; details = @{ type = 'Microsoft.Insights/diagnosticSettings' } }
         (Test-BylawCompliance -Policy $policy -Resource (New-TestAccount) -AliasCachePath $Cache).Result | Should -Be 'NotApplicable'
@@ -373,7 +382,6 @@ Describe 'The result for each effect' {
 
     It 'is Inconclusive for <Effect>, with the reason' -ForEach @(
         @{ Effect = 'Manual'; Reason = '*attestation*' }
-        @{ Effect = 'DenyAction'; Reason = '*delete requests*' }
         @{ Effect = 'Block'; Reason = "*'Block' isn't one Azure has*" }
         @{ Effect = "[parameters('missing')]"; Reason = "*effect couldn't be read*" }
     ) {
@@ -426,6 +434,49 @@ Describe 'The Pester assertions' {
         $policy = New-TestPolicy -Effect 'Manual'
         { New-TestAccount -Tls 'TLS1_0' | Should -ViolatePolicy $policy -AliasCachePath $Cache } | Should -Throw "*couldn't decide*attestation*"
         { New-TestAccount -Tls 'TLS1_0' | Should -Not -ViolatePolicy $policy -AliasCachePath $Cache } | Should -Throw "*couldn't decide*"
+    }
+}
+
+Describe 'The request a resource is made in (-RequestContext, ADR-0044)' {
+    BeforeAll {
+        # Only approved apps: the shape Caller AppId compiles to.
+        $script:AppPolicy = New-TestPolicy -If @{ allOf = @(
+                @{ value = "[contains(requestContext().identity, 'idtyp')]"; equals = $true }
+                @{ value = "[tryGet(requestContext().identity, 'idtyp')]"; equals = 'app' }
+                @{ value = "[tryGet(requestContext().identity, 'appid')]"; notIn = @('good') }
+            )
+        }
+    }
+
+    It 'reads the identity and address it is given' {
+        $result = Test-BylawCompliance -Policy $AppPolicy -Resource (New-TestAccount) -RequestContext @{ identity = @{ idtyp = 'app'; appid = 'bad' } } -AliasCachePath $Cache
+        $result.Result | Should -Be 'NonCompliant'
+        (Test-BylawCompliance -Policy $AppPolicy -Resource (New-TestAccount) -RequestContext @{ identity = @{ idtyp = 'app'; appid = 'good' } } -AliasCachePath $Cache).Result | Should -Be 'Compliant'
+        (Test-BylawCompliance -Policy $AppPolicy -Resource (New-TestAccount) -RequestContext @{ identity = @{ idtyp = 'user' } } -AliasCachePath $Cache).Result | Should -Be 'Compliant'
+    }
+
+    It 'takes the request as an object, such as JSON read with ConvertFrom-Json' {
+        $request = '{ "identity": { "idtyp": "app", "appid": "bad" } }' | ConvertFrom-Json
+        (Test-BylawCompliance -Policy $AppPolicy -Resource (New-TestAccount) -RequestContext $request -AliasCachePath $Cache).Result | Should -Be 'NonCompliant'
+    }
+
+    It 'is Inconclusive without -RequestContext, naming the parameter' {
+        $result = Test-BylawCompliance -Policy $AppPolicy -Resource (New-TestAccount) -AliasCachePath $Cache
+        $result.Result | Should -Be 'Inconclusive'
+        $result.Reason | Should -BeLike '*-RequestContext*'
+    }
+
+    It 'is Inconclusive for a claim read with tryGet that the identity lacks, as Azure fails the evaluation' {
+        $result = Test-BylawCompliance -Policy $AppPolicy -Resource (New-TestAccount) -RequestContext @{ identity = @{ idtyp = 'app' } } -AliasCachePath $Cache
+        $result.Result | Should -Be 'Inconclusive'
+        $result.Reason | Should -BeLike "*'appid'*Guard it with contains(*"
+    }
+
+    It 'is passed on by the Pester assertions' {
+        $app = @{ identity = @{ idtyp = 'app'; appid = 'bad' } }
+        New-TestAccount | Should -ViolatePolicy $AppPolicy -RequestContext $app -AliasCachePath $Cache
+        New-TestAccount | Should -BeCompliantWith $AppPolicy -RequestContext @{ identity = @{ idtyp = 'user' } } -AliasCachePath $Cache
+        { New-TestAccount | Should -BeCompliantWith $AppPolicy -AliasCachePath $Cache } | Should -Throw '*-RequestContext*'
     }
 }
 
