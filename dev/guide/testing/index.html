@@ -723,6 +723,17 @@
 </li>
         
           <li class="md-nav__item">
+  <a href="#newer-aliases" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Newer aliases
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
   <a href="#related-resources" class="md-nav__link">
     <span class="md-ellipsis">
       <span class="md-typeset">
@@ -5204,6 +5215,17 @@
 </li>
         
           <li class="md-nav__item">
+  <a href="#newer-aliases" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Newer aliases
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
   <a href="#related-resources" class="md-nav__link">
     <span class="md-ellipsis">
       <span class="md-typeset">
@@ -5459,7 +5481,7 @@ Trace:
 <p>Bylaw evaluates the policy with its own copy of Azure's rules. Where it can't be sure what Azure would do, it says so rather than guess: the result is <code>Inconclusive</code>, and the reason names what it couldn't evaluate. That happens for:</p>
 <ul>
 <li>an ARM function it doesn't cover yet, such as <code>utcNow()</code>;</li>
-<li>an alias with no known path in the alias snapshot;</li>
+<li>an alias with no known path in the alias snapshot (see <a href="#newer-aliases">Newer aliases</a>);</li>
 <li>values Azure would compare with an error, such as text with a number;</li>
 <li>a parameter with no value and no default;</li>
 <li><code>resourceGroup()</code> or <code>subscription()</code> without <code>-ResourceGroup</code> or <code>-Subscription</code>;</li>
@@ -5469,6 +5491,8 @@ Trace:
 <div class="highlight"><pre><span></span><code>Expected 'st1' to comply with 'the policy', but the evaluator couldn't decide: if.allOf[1], value '[utcNow()]' equals 'x': [utcNow()] uses utcNow(), which the evaluator doesn't cover yet.
 An inconclusive result fails the assertion. To expect one, check (Test-BylawCompliance ...).Result instead.
 </code></pre></div>
+<h3 id="newer-aliases">Newer aliases<a class="headerlink" href="#newer-aliases" title="Permanent link">&para;</a></h3>
+<p>To read a field, the evaluator needs the alias's path in a resource, such as <code>properties.minimumTlsVersion</code>. <code>Update-BylawAliasCache</code> writes the paths beside the alias snapshot, as <code>aliases.paths.json</code> beside <code>aliases.json</code>. The evaluator uses the same snapshot a build does: <code>-AliasCachePath</code>, then <code>aliasCache</code> in <code>bylaw.json</code>, then <code>~/.bylaw/aliases.json</code>, then the snapshot bundled with Bylaw. It looks for <code>bylaw.json</code> above the <code>.bylaw.ps1</code> file a <code>Build-Bylaw -PassThru</code> result came from, or above a policy JSON file, and otherwise above the current folder. So a project that refreshes its alias cache for a new alias can test policies that use it.</p>
 <p>Give what's missing, such as <code>-ResourceGroup</code> or a parameter's value, or test that part of the policy in a sandbox.</p>
 <h3 id="related-resources">Related resources<a class="headerlink" href="#related-resources" title="Permanent link">&para;</a></h3>
 <p>An <code>AuditIfNotExists</code> or <code>DeployIfNotExists</code> policy checks for other resources, such as a virtual machine's extensions or a vault's diagnostic settings. Give those with <code>-Related</code>, in the same shape:</p>
