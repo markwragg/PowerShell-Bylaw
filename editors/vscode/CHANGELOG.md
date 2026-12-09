@@ -2,7 +2,7 @@
 
 The Bylaw extension for VS Code. A `vscode-v<version>` tag publishes it to the Marketplace (ADR-0060); the version is the one in `package.json`, which the release checks matches the tag.
 
-## Unreleased
+## 0.1.2 - 2026-12-09
 
 * Bylaw 1.0.0 is a stable release, so the README installs it without `-Prerelease`, and the message for a Bylaw too old for the extension says to update it with `Update-PSResource Bylaw`.
 
