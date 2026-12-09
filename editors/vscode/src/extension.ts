@@ -5,7 +5,7 @@
 import * as fs from 'fs';
 import * as path from 'path';
 import * as vscode from 'vscode';
-import { testFileFor } from './behaviourTest';
+import { testableFile, testFileFor } from './behaviourTest';
 import { BylawDiagnostic, groupByFile, PlacedDiagnostic, placeDiagnostic } from './diagnostics';
 import { PreviewState, previewText, projectFolder } from './preview';
 import { BylawSession } from './session';
@@ -150,13 +150,14 @@ async function compilePreview(context: vscode.ExtensionContext, uri: vscode.Uri)
 }
 
 /**
- * Writes behaviour tests for a .bylaw.ps1 file's policies beside it, as <name>.Tests.ps1, and opens
- * them: the file given, or the active editor's, as saved. Opens the test file instead if it exists.
+ * Writes behaviour tests for a .bylaw.ps1 file's policies, or a policy definition's JSON file, beside
+ * it, as <name>.Tests.ps1, and opens them: the file given, or the active editor's, as saved. Opens the
+ * test file instead if it exists.
  */
 async function createTest(context: vscode.ExtensionContext, uri?: vscode.Uri): Promise<void> {
     const source = uri ?? vscode.window.activeTextEditor?.document.uri;
-    if (!source || source.scheme !== 'file' || !bylawFile.test(source.fsPath)) {
-        void vscode.window.showInformationMessage('Open a .bylaw.ps1 file to create behaviour tests for its policies.');
+    if (!source || source.scheme !== 'file' || !testableFile.test(source.fsPath)) {
+        void vscode.window.showInformationMessage('Open a .bylaw.ps1 file, or a policy definition\'s JSON file, to create behaviour tests for its policies.');
         return;
     }
     const file = source.fsPath;
