@@ -12,6 +12,13 @@ $script:BylawScaffoldAbsent = [pscustomobject]@{ Absent = $true }
 $script:BylawScaffoldExampleTypes = 'Microsoft.Storage/storageAccounts', 'Microsoft.Network/virtualNetworks'
 $script:BylawScaffoldOpposites = @{ Enabled = 'Disabled'; Disabled = 'Enabled'; Allow = 'Deny'; Deny = 'Allow'; On = 'Off'; Off = 'On'; True = 'False'; False = 'True' }
 $script:BylawScaffoldMaxCandidates = 128
+# The subscription the tests give a policy that reads subscription().
+$script:BylawScaffoldSubscription = [ordered]@{
+    id             = '/subscriptions/00000000-0000-0000-0000-000000000000'
+    subscriptionId = '00000000-0000-0000-0000-000000000000'
+    tenantId       = '00000000-0000-0000-0000-000000000001'
+    displayName    = 'example'
+}
 # A candidate resource keeps the request it's made in under this key, which no resource has, so
 # the request's claims and address are searched and changed as its fields are (ADR-0044).
 $script:BylawScaffoldRequestKey = ' requestContext'
@@ -134,6 +141,12 @@ function Get-BylawScaffoldDescribe {
     $definitions = if ($properties['parameters']) { $properties['parameters'] } else { @{} }
     $values = [ordered]@{}
     $chosen = [ordered]@{}
+    # The parameters a type condition reads, such as type equals [parameters('resourceType')].
+    $typeLeaves = [System.Collections.Generic.List[hashtable]]::new()
+    Get-BylawScaffoldLeaf -Condition $rule['if'] -Leaves $typeLeaves -Parameters @{}
+    $typeParameters = @(foreach ($leaf in $typeLeaves) {
+            if ($leaf.Field -eq 'type' -and $leaf.Operator -in 'equals', 'in' -and $leaf.Value -is [string] -and $leaf.Value -match "^\[parameters\('([^']+)'\)\]$") { $Matches[1] }
+        })
     foreach ($name in @($definitions.PSBase.Keys)) {
         $definition = $definitions[$name]
         $allowed = @(if ($definition['allowedValues']) { $definition['allowedValues'] })
@@ -147,6 +160,9 @@ function Get-BylawScaffoldDescribe {
             continue
         }
         $value = if ($allowed.Count) { $allowed[0] }
+        elseif ($name -in $typeParameters) {
+            if ($definition['type'] -eq 'Array') { , @($script:BylawScaffoldExampleTypes[0]) } else { $script:BylawScaffoldExampleTypes[0] }
+        }
         else {
             switch ($definition['type']) {
                 'Array' { , @(if ($definition['metadata'] -and $definition['metadata']['strongType'] -eq 'location') { 'uksouth' } else { 'example' }) }
@@ -168,26 +184,29 @@ function Get-BylawScaffoldDescribe {
 
     $leaves = [System.Collections.Generic.List[hashtable]]::new()
     Get-BylawScaffoldLeaf -Condition $rule['if'] -Leaves $leaves -Parameters $values
-    $type = Get-BylawScaffoldType -Leaves $leaves
+    $type = Get-BylawScaffoldType -Leaves $leaves -Parameters $values
     $knownType = [bool] $type
     if (-not $type) { $type = $script:BylawScaffoldExampleTypes[0] }
     $main = New-BylawScaffoldSubject -Type $type -Leaves $leaves -Parameters $values -AliasPaths $AliasPaths -WithId:$ifNotExists -WithRequest:($Policy.Json -match 'requestContext\(\)')
 
     $usesGroup = $Policy.Json -match 'resourceGroup\(\)'
+    $usesSubscription = $Policy.Json -match 'subscription\(\)'
     $usesRequest = $Policy.Json -match 'requestContext\(\)'
     $groupTags = [ordered]@{}
     foreach ($leaf in $leaves) {
         if ($leaf.Field -match "^tags\[\s*'?([^'\]]+)'?\s*\]$" -or $leaf.Field -match '^tags\.(.+)$') { $groupTags[$Matches[1]] = 'example' }
     }
     $context = @{
-        Policy     = $Policy
-        Parameters = $values
+        Policy       = $Policy
+        Parameters   = $values
         # The resource group's tags, for resourceGroup().tags: each tag the policy reads.
-        Group      = if ($usesGroup) { [ordered]@{ name = 'rg-example'; location = 'uksouth'; tags = $groupTags } } else { $null }
+        Group        = if ($usesGroup) { [ordered]@{ name = 'rg-example'; location = 'uksouth'; tags = $groupTags } } else { $null }
+        Subscription = if ($usesSubscription) { $script:BylawScaffoldSubscription } else { $null }
     }
     $tail = ''
     if ($chosen.Count) { $tail += ' -Parameters $Parameters' }
     if ($usesGroup) { $tail += ' -ResourceGroup $ResourceGroup' }
+    if ($usesSubscription) { $tail += ' -Subscription $Subscription' }
     # The arguments without the request, for a test that changes it.
     $plainTail = $tail
     if ($usesRequest) { $tail += ' -RequestContext (New-RequestContext)' }
@@ -266,6 +285,7 @@ function Get-BylawScaffoldDescribe {
             # Nothing either complies or violates: say why, rather than write tests that fail.
             $arguments = @{ Policy = $Policy; Resource = $parts.Resource; Parameters = $values; WarningAction = 'SilentlyContinue' }
             if ($context.Group) { $arguments.ResourceGroup = $context.Group }
+            if ($context.Subscription) { $arguments.Subscription = $context.Subscription }
             if ($null -ne $parts.Request) { $arguments.RequestContext = $parts.Request }
             $undecided = (Test-BylawCompliance @arguments).Reason
         }
@@ -328,6 +348,9 @@ function Get-BylawScaffoldDescribe {
     if ($usesGroup) {
         $out.Add("        `$script:ResourceGroup = $(ConvertTo-BylawScaffoldLiteral -Value $context.Group -Indent 8)")
     }
+    if ($usesSubscription) {
+        $out.Add("        `$script:Subscription = $(ConvertTo-BylawScaffoldLiteral -Value $context.Subscription -Indent 8)")
+    }
     if ($out.Count -gt 2) { $out.Add('') }
     foreach ($line in $setup) { $out.Add($(if ($line) { "        $line" } else { '' })) }
     $out.Add('    }')
@@ -348,6 +371,7 @@ function Resolve-BylawScaffoldValue {
         return (Write-BylawScaffoldValue $Parameters[$Matches[1]])
     }
     if ($Value -match "^\[resourceGroup\(\)\.tags\[") { return 'example' }
+    if ($Value -match "^\[subscription\(\)\.(\w+)\]$" -and $script:BylawScaffoldSubscription.Contains($Matches[1])) { return $script:BylawScaffoldSubscription[$Matches[1]] }
     if ($Value -match "^\[current\(('([^']*)')?\)\]$" -and $Currents) {
         $name = if ($Matches[2]) { $Matches[2] } else { '' }
         if ($Currents.Contains($name)) {
@@ -558,11 +582,13 @@ function Get-BylawScaffoldChangeBody {
 
 function Get-BylawScaffoldType {
     # The resource type the conditions name: the first a type condition equals, or is in.
-    param([System.Collections.Generic.List[hashtable]] $Leaves)
+    param([System.Collections.Generic.List[hashtable]] $Leaves, [System.Collections.IDictionary] $Parameters)
 
     foreach ($leaf in $Leaves) {
         if ($leaf.Field -eq 'type' -and $leaf.Operator -in 'equals', 'in') {
-            $first = @($leaf.Value)[0]
+            $value = Resolve-BylawScaffoldValue -Value $leaf.Value -Parameters $Parameters
+            if ([object]::ReferenceEquals($value, $script:BylawScaffoldAbsent)) { continue }
+            $first = @($value) | Select-Object -First 1
             if ($first -is [string] -and -not $first.StartsWith('[')) { return $first }
         }
     }
@@ -605,7 +631,7 @@ function Get-BylawScaffoldCandidate {
     $other = 'other-value'
     switch -Regex ($Leaf.Operator) {
         '^exists$' { return @('example') }
-        '^ipRange$' { return @(Get-BylawScaffoldAddress -Range ([string] @($value)[0])) }
+        '^ipRange$' { return @(Get-BylawScaffoldAddress -Range ([string] (@($value) | Select-Object -First 1))) }
         '^(equals|notEquals)$' {
             if ($value -is [bool]) { return @($value, -not $value) }
             if ($value -is [int] -or $value -is [long] -or $value -is [double] -or $value -is [decimal]) { return @($value, ($value + 1)) }
@@ -616,7 +642,7 @@ function Get-BylawScaffoldCandidate {
             return @(, $value)
         }
         '^(in|notIn)$' {
-            $first = @($value)[0]
+            $first = @($value) | Select-Object -First 1
             return @($(if ($null -ne $first) { $first }), $other)
         }
         '^(like|notLike)$' { return @(([string] $value).Replace('*', 'example').Replace('?', 'x'), $other) }
@@ -776,6 +802,7 @@ function Invoke-BylawScaffoldEvaluation {
 
     $arguments = @{ Policy = $Context.Policy; Parameters = $Context.Parameters; ErrorAction = 'Stop'; WarningAction = 'SilentlyContinue' }
     if ($Context.Group) { $arguments.ResourceGroup = $Context.Group }
+    if ($Context.Subscription) { $arguments.Subscription = $Context.Subscription }
     if ($Resource) {
         $parts = Split-BylawScaffoldRequest -Resource $Resource
         if ($null -ne $parts.Request) { $arguments.RequestContext = $parts.Request }

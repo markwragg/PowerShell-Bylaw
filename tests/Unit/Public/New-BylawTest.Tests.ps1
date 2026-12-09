@@ -238,6 +238,49 @@ Describe 'New-BylawTest''s helpers' {
         InModuleScope Bylaw { ConvertTo-BylawScaffoldLiteral -Value ([ordered]@{ a = 'it''s'; 'b c' = $true; d = @(1, 2); e = @{} }) } | Should -BeExactly "@{ a = 'it''s'; 'b c' = `$true; d = @(1, 2); e = @{} }"
     }
 
+    It 'gives a policy that reads subscription() a subscription, and a type a parameter gives an example type' -ForEach @(
+        @{
+            Rule     = @{
+                if   = @{
+                    allOf = @(
+                        @{ field = 'type'; equals = 'Microsoft.Storage/storageAccounts' }
+                        @{ field = 'Microsoft.Storage/storageAccounts/minimumTlsVersion'; notEquals = '[subscription().tenantId]' }
+                    )
+                }
+                then = @{ effect = 'Deny' }
+            }
+            Patterns = @('\$script:Subscription = ', "It 'is denied when minimumTlsVersion is other-value'", 'Should -BeCompliantWith \$Policy -Parameters \$Parameters -Subscription \$Subscription')
+        }
+        @{
+            Rule     = @{
+                if   = @{
+                    allOf = @(
+                        @{ field = 'type'; equals = "[parameters('resourceType')]" }
+                        @{ field = 'name'; like = "[parameters('resourceName')]" }
+                    )
+                }
+                then = @{ effect = 'DenyAction'; details = @{ actionNames = @('delete') } }
+            }
+            Patterns = @("resourceType = 'Microsoft.Storage/storageAccounts'", "It 'can''t be deleted when name is example'")
+        }
+    ) {
+        $text = InModuleScope Bylaw -Parameters @{ Rule = $Rule } {
+            param($Rule)
+            $parameters = @{ resourceType = @{ type = 'String' }; resourceName = @{ type = 'String' } }
+            $json = @{ name = 'example'; properties = @{ mode = 'All'; parameters = $parameters; policyRule = $Rule } } | ConvertTo-Json -Depth 20
+            $policy = [pscustomobject]@{ PSTypeName = 'Bylaw.BuildResult'; Kind = 'Policy'; Name = 'example'; Json = $json; SourceFile = (Join-Path $TestDrive 'example.json') }
+            (Get-BylawScaffoldDescribe -Policy $policy -AliasPaths $null -Single) -join "`n"
+        }
+        foreach ($pattern in $Patterns) { $text | Should -Match $pattern }
+    }
+
+    It 'tries a value outside a parameter whose default is an empty list' {
+        $candidates = @(InModuleScope Bylaw {
+                Get-BylawScaffoldCandidate -Leaf @{ Field = 'name'; Operator = 'notIn'; Value = "[parameters('allowed')]"; Currents = @{} } -Parameters @{ allowed = @() }
+            })
+        $candidates | Should -Be @('other-value')
+    }
+
     It 'picks an address in <Range>, and one outside it' -ForEach @(
         @{ Range = '203.0.113.0/24'; Expected = @('203.0.113.1', '203.0.114.0') }
         @{ Range = '198.51.100.10-198.51.100.20'; Expected = @('198.51.100.11', '198.51.100.21') }
