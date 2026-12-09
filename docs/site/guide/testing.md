@@ -199,7 +199,7 @@ $result.Trace | Where-Object State -EQ 'True'
 Bylaw evaluates the policy with its own copy of Azure's rules. Where it can't be sure what Azure would do, it says so rather than guess: the result is `Inconclusive`, and the reason names what it couldn't evaluate. That happens for:
 
 - an ARM function it doesn't cover yet, such as `utcNow()`;
-- an alias with no known path in the alias snapshot;
+- an alias with no known path in the alias snapshot (see [Newer aliases](#newer-aliases));
 - values Azure would compare with an error, such as text with a number;
 - a parameter with no value and no default;
 - `resourceGroup()` or `subscription()` without `-ResourceGroup` or `-Subscription`;
@@ -211,6 +211,10 @@ An inconclusive result fails every assertion, with or without `-Not`, so a test 
 Expected 'st1' to comply with 'the policy', but the evaluator couldn't decide: if.allOf[1], value '[utcNow()]' equals 'x': [utcNow()] uses utcNow(), which the evaluator doesn't cover yet.
 An inconclusive result fails the assertion. To expect one, check (Test-BylawCompliance ...).Result instead.
 ```
+
+### Newer aliases
+
+To read a field, the evaluator needs the alias's path in a resource, such as `properties.minimumTlsVersion`. `Update-BylawAliasCache` writes the paths beside the alias snapshot, as `aliases.paths.json` beside `aliases.json`. The evaluator uses the same snapshot a build does: `-AliasCachePath`, then `aliasCache` in `bylaw.json`, then `~/.bylaw/aliases.json`, then the snapshot bundled with Bylaw. It looks for `bylaw.json` above the `.bylaw.ps1` file a `Build-Bylaw -PassThru` result came from, or above a policy JSON file, and otherwise above the current folder. So a project that refreshes its alias cache for a new alias can test policies that use it.
 
 Give what's missing, such as `-ResourceGroup` or a parameter's value, or test that part of the policy in a sandbox.
 

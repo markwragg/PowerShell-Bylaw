@@ -9,6 +9,31 @@
 
 $script:BylawEvaluatorEffects = @('Audit', 'Deny', 'Disabled', 'Modify', 'Append', 'AuditIfNotExists', 'DeployIfNotExists', 'Manual', 'DenyAction')
 
+function Get-BylawEvaluatorPolicyFolder {
+    # Where to look for the policy's bylaw.json from: the folder of the .bylaw.ps1 file a build
+    # result came from, or of a policy JSON file, and otherwise the current folder, as for a policy
+    # given as a hashtable or text.
+    [OutputType([string])]
+    param([AllowNull()] [object] $Policy)
+
+    foreach ($item in @($Policy)) {
+        $file = $null
+        if ($item -is [psobject] -and $item.PSObject.TypeNames -contains 'Bylaw.BuildResult') {
+            if ($item.Kind -eq 'Policy') { $file = $item.SourceFile }
+        }
+        elseif ($item -is [System.IO.FileInfo]) {
+            $file = $item.FullName
+        }
+        elseif ($item -is [string] -and -not $item.TrimStart().StartsWith('{') -and (Test-Path -LiteralPath $item -PathType Leaf)) {
+            $file = (Resolve-Path -LiteralPath $item).ProviderPath
+        }
+        if ($file) {
+            return [System.IO.Path]::GetDirectoryName([System.IO.Path]::GetFullPath($file))
+        }
+    }
+    (Get-Location -PSProvider FileSystem).ProviderPath
+}
+
 function ConvertTo-BylawEvaluatorPolicy {
     # The policy to evaluate, from a Build-Bylaw -PassThru result, policy JSON as text or a file, or
     # a hashtable or object: @{ Name; Mode; Parameters (definitions); Rule }. Throws
