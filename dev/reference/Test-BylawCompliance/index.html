@@ -1227,6 +1227,17 @@
 </li>
         
           <li class="md-nav__item">
+  <a href="#-requestcontext" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        -RequestContext
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
   <a href="#-aliascachepath" class="md-nav__link">
     <span class="md-ellipsis">
       <span class="md-typeset">
@@ -5455,6 +5466,17 @@
 </li>
         
           <li class="md-nav__item">
+  <a href="#-requestcontext" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        -RequestContext
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
   <a href="#-aliascachepath" class="md-nav__link">
     <span class="md-ellipsis">
       <span class="md-typeset">
@@ -5565,8 +5587,8 @@
 complies.</p>
 <h2 id="syntax">SYNTAX<a class="headerlink" href="#syntax" title="Permanent link">&para;</a></h2>
 <div class="highlight"><pre><span></span><code>Test-BylawCompliance [-Policy] &lt;Object&gt; [-Resource] &lt;Object[]&gt; [-Parameters &lt;IDictionary&gt;]
- [-Related &lt;Object[]&gt;] [-ResourceGroup &lt;Object&gt;] [-Subscription &lt;Object&gt;] [-AliasCachePath &lt;String&gt;]
- [&lt;CommonParameters&gt;]
+ [-Related &lt;Object[]&gt;] [-ResourceGroup &lt;Object&gt;] [-Subscription &lt;Object&gt;] [-RequestContext &lt;Object&gt;]
+ [-AliasCachePath &lt;String&gt;] [&lt;CommonParameters&gt;]
 </code></pre></div>
 <h2 id="description">DESCRIPTION<a class="headerlink" href="#description" title="Permanent link">&para;</a></h2>
 <p>Tests what a policy does, without Azure (ADR-0038).
@@ -5595,11 +5617,14 @@ that would make the resource so.
 For Audit, it reports the resource.
 For Modify and Append,
 Azure would remediate it.
-The operations themselves aren't applied.</p>
+The operations themselves aren't applied.
+For DenyAction, Azure
+denies a request to delete the resource, and reports it as protected.</p>
 <p>Inconclusive means the evaluator can't say what Azure would.
 Some examples:
 - an ARM function it doesn't cover yet;
 - an alias with no known path;
+- requestContext() without -RequestContext;
 - values Azure would compare with an error;
 - a parameter with no value;
 - related resources it can't evaluate the existence condition on.
@@ -5717,6 +5742,26 @@ Without -Related, the result for an IfNotExists policy that applies is Inconclus
 <h3 id="-subscription">-Subscription<a class="headerlink" href="#-subscription" title="Permanent link">&para;</a></h3>
 <p>The subscription, for subscription(): a hashtable such as
 @{ subscriptionId = '...'; displayName = '...' }.</p>
+<div class="highlight"><pre><span></span><code><span class="nt">Type</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">Object</span>
+<span class="nt">Parameter Sets</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">(All)</span>
+<span class="nt">Aliases</span><span class="p">:</span>
+
+<span class="nt">Required</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">False</span>
+<span class="nt">Position</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">Named</span>
+<span class="nt">Default value</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">None</span>
+<span class="nt">Accept pipeline input</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">False</span>
+<span class="nt">Accept wildcard characters</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">False</span>
+</code></pre></div>
+<h3 id="-requestcontext">-RequestContext<a class="headerlink" href="#-requestcontext" title="Permanent link">&para;</a></h3>
+<p>The request, for requestContext(), which a policy reads to test who makes a request or
+from where, as Caller does (ADR-0044): a hashtable such as
+@{ identity = @{ idtyp = 'app'; appid = '\&lt;application ID&gt;' }; clientIpAddress = '203.0.113.5' }.
+identity holds the claims of the caller's token, by their names.
+A claim the identity
+doesn't have is missing, as in a token without it: a policy that reads one without a
+contains() guard is Inconclusive, since Azure fails its evaluation, which denies.
+Without
+-RequestContext, a policy that reads requestContext() is Inconclusive.</p>
 <div class="highlight"><pre><span></span><code><span class="nt">Type</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">Object</span>
 <span class="nt">Parameter Sets</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">(All)</span>
 <span class="nt">Aliases</span><span class="p">:</span>

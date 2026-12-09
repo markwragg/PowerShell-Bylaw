@@ -5247,10 +5247,11 @@
 <li>changes one field at a time, and keeps each change that gives NonCompliant or NotApplicable as a test.</li>
 </ul>
 <p>For an AuditIfNotExists or DeployIfNotExists policy, it does the same for the related resource and the existence condition.</p>
+<p>Added on 2026-12-09: for a policy on the caller (ADR-0044), the claims and the IP address Caller compiles to are fields too, of the request rather than the resource. It writes a <code>New-RequestContext</code> function beside the resource's and gives every assertion <code>-RequestContext</code>. A test that changes the request changes a copy of it. Of the resources that comply, it starts from the first one that a single change makes violate the policy, when there is one, so that changes find violations.</p>
 <p>Only what it checked becomes a test:</p>
 <ul>
 <li>If no change gives a violation, it writes a test marked TODO, which fails until it's filled in.</li>
-<li>If the evaluator can't decide the policy, it writes a comment with the reason, such as a DenyAction effect or a resource provider mode.</li>
+<li>If the evaluator can't decide the policy, it writes a comment with the reason, such as a Manual effect or a resource provider mode.</li>
 <li>A test file that exists is left alone. <code>-Force</code> replaces it.</li>
 </ul>
 <p>The template was rejected because it fits no particular policy, and a snippet already provides it. Keeping the script in the extension was rejected because it depends on the module's internals and only helps VS Code users.</p>
