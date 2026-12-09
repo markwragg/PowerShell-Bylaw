@@ -75,7 +75,10 @@ function Test-BylawCompliance {
 
     .PARAMETER AliasCachePath
         The alias snapshot whose paths to read fields with, such as one Update-BylawAliasCache
-        wrote, which has its paths beside it. Defaults to the bundled snapshot.
+        wrote, which has its paths beside it. Without it, the snapshot is the one a build uses:
+        aliasCache in bylaw.json, then the alias cache at ~/.bylaw/aliases.json, then the bundled
+        snapshot. bylaw.json is looked for above the .bylaw.ps1 file a Build-Bylaw result came from,
+        or above a policy JSON file, and otherwise above the current folder.
 
     .EXAMPLE
         $policy = Build-Bylaw ./policies/storage-tls.bylaw.ps1 -PassThru
@@ -135,7 +138,20 @@ function Test-BylawCompliance {
             $full
         }
         else {
-            Get-BylawBundledAliasSnapshotPath
+            # As a build finds it: aliasCache in the bylaw.json above the policy's source, or above
+            # the current folder, then the user cache, then the bundled snapshot.
+            $settingsFile = Find-BylawSettingsFile -StartPath (Get-BylawEvaluatorPolicyFolder -Policy $Policy)
+            $settings = Read-BylawSettingsFile -Path $settingsFile
+            $problem = @($settings.Diagnostics | Where-Object Severity -EQ ([BylawSeverity]::Error)) | Select-Object -First 1
+            if ($problem) {
+                $PSCmdlet.ThrowTerminatingError((New-BylawErrorRecord -Message "$($problem.Code): $($problem.Message) ($settingsFile)" -Id 'BylawComplianceInvalidSettings' -Category InvalidData))
+            }
+            try {
+                Resolve-BylawAliasSnapshotPath -SettingsAliasCache $settings.Settings.AliasCache
+            }
+            catch [System.IO.FileNotFoundException] {
+                $PSCmdlet.ThrowTerminatingError((New-BylawErrorRecord -Message "$($_.Exception.Message) ($settingsFile)" -Id 'BylawComplianceAliasCacheNotFound' -Category ObjectNotFound))
+            }
         }
         $aliasPaths = Read-BylawAliasPathData -SnapshotPath $snapshot
 

@@ -134,6 +134,98 @@ Describe 'Test-BylawCompliance' {
     }
 }
 
+Describe 'The alias snapshot Test-BylawCompliance reads, without -AliasCachePath' {
+    BeforeAll {
+        function script:New-TestSnapshot {
+            # A snapshot, and paths beside it that put minimumTlsVersion where only they would look,
+            # so a result shows which paths were read.
+            param([string] $Path, [string] $TlsPath)
+            $null = New-Item -ItemType Directory -Path (Split-Path $Path) -Force
+            @{ schemaVersion = 1; generatedAt = '2026-12-08T00:00:00Z'; types = @{} } | ConvertTo-Json | Set-Content -LiteralPath $Path -Encoding utf8NoBOM
+            @{
+                schemaVersion = 1
+                generatedAt   = '2026-12-08T00:00:00Z'
+                types         = @{ 'Microsoft.Storage/storageAccounts' = @{ 'Microsoft.Storage/storageAccounts/minimumTlsVersion' = $TlsPath } }
+            } | ConvertTo-Json -Depth 5 | Set-Content -LiteralPath ($Path -replace '\.json$', '.paths.json') -Encoding utf8NoBOM
+        }
+
+        $script:Project = Join-Path $TestDrive 'project'
+        $null = New-Item -ItemType Directory -Path (Join-Path $Project '.git'), (Join-Path $Project 'policies/out'), (Join-Path $Project 'tests') -Force
+        New-TestSnapshot -Path (Join-Path $Project 'data/aliases.json') -TlsPath 'properties.projectTls'
+        '{ "aliasCache": "./data/aliases.json" }' | Set-Content -LiteralPath (Join-Path $Project 'bylaw.json')
+        $script:PolicyFile = Join-Path $Project 'policies/out/storage-tls.json'
+        New-TestPolicy | ConvertTo-Json -Depth 20 | Set-Content -LiteralPath $PolicyFile
+
+        # Read from properties.projectTls only with the project's paths.
+        $script:Account = @{ type = 'Microsoft.Storage/storageAccounts'; name = 'st1'; properties = @{ projectTls = 'TLS1_0'; userTls = 'TLS1_0' } }
+        $script:NoUserCache = Join-Path $TestDrive 'nobody/.bylaw/aliases.json'
+    }
+
+    BeforeEach {
+        Mock Get-BylawUserAliasCachePath -ModuleName Bylaw { $NoUserCache }
+    }
+
+    It 'is aliasCache in the bylaw.json above a policy file' {
+        (Test-BylawCompliance -Policy $PolicyFile -Resource $Account).Result | Should -Be 'NonCompliant'
+        (Test-BylawCompliance -Policy (Get-Item -LiteralPath $PolicyFile) -Resource $Account).Result | Should -Be 'NonCompliant'
+    }
+
+    It 'is aliasCache in the bylaw.json above the .bylaw.ps1 file a build result came from' {
+        $built = [pscustomobject]@{
+            PSTypeName = 'Bylaw.BuildResult'; Kind = 'Policy'; Name = 'storage-tls'
+            SourceFile = Join-Path $Project 'policies/storage-tls.bylaw.ps1'; Json = Get-Content -LiteralPath $PolicyFile -Raw
+        }
+        (Test-BylawCompliance -Policy $built -Resource $Account).Result | Should -Be 'NonCompliant'
+        $Account | Should -ViolatePolicy $built
+    }
+
+    It 'is aliasCache in the bylaw.json above the current folder, for a policy given as a hashtable' {
+        Push-Location -LiteralPath (Join-Path $Project 'tests')
+        try {
+            (Test-BylawCompliance -Policy (New-TestPolicy) -Resource $Account).Result | Should -Be 'NonCompliant'
+        }
+        finally {
+            Pop-Location
+        }
+    }
+
+    It 'is the user cache, when there is no bylaw.json' {
+        $user = Join-Path $TestDrive 'user/.bylaw/aliases.json'
+        New-TestSnapshot -Path $user -TlsPath 'properties.userTls'
+        Mock Get-BylawUserAliasCachePath -ModuleName Bylaw { $user }
+        Push-Location -LiteralPath $TestDrive
+        try {
+            (Test-BylawCompliance -Policy (New-TestPolicy) -Resource $Account).Result | Should -Be 'NonCompliant'
+        }
+        finally {
+            Pop-Location
+        }
+    }
+
+    It 'is -AliasCachePath when it is given, over bylaw.json' {
+        # The paths beside $Cache read properties.minimumTlsVersion, which $Account hasn't got.
+        (Test-BylawCompliance -Policy $PolicyFile -Resource $Account -AliasCachePath $Cache).Trace[1].Value | Should -Be 'missing'
+    }
+
+    It 'fails, naming bylaw.json, when its aliasCache isn''t there' {
+        $broken = Join-Path $TestDrive 'broken'
+        $null = New-Item -ItemType Directory -Path (Join-Path $broken '.git') -Force
+        '{ "aliasCache": "./missing.json" }' | Set-Content -LiteralPath (Join-Path $broken 'bylaw.json')
+        $file = Join-Path $broken 'policy.json'
+        New-TestPolicy | ConvertTo-Json -Depth 20 | Set-Content -LiteralPath $file
+        { Test-BylawCompliance -Policy $file -Resource $Account } | Should -Throw "*BYL2010*missing.json*aliasCache*$([WildcardPattern]::Escape((Join-Path $broken 'bylaw.json')))*"
+    }
+
+    It 'fails when bylaw.json has an error' {
+        $broken = Join-Path $TestDrive 'typo'
+        $null = New-Item -ItemType Directory -Path (Join-Path $broken '.git') -Force
+        '{ "aliasCach": "./aliases.json" }' | Set-Content -LiteralPath (Join-Path $broken 'bylaw.json')
+        $file = Join-Path $broken 'policy.json'
+        New-TestPolicy | ConvertTo-Json -Depth 20 | Set-Content -LiteralPath $file
+        { Test-BylawCompliance -Policy $file -Resource $Account } | Should -Throw "*BYL5002*aliasCach*"
+    }
+}
+
 Describe 'The policy Test-BylawCompliance takes' {
     It 'is read from <Form>' -ForEach @(
         @{ Form = 'JSON text' }
