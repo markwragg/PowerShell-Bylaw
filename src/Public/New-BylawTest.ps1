@@ -1,13 +1,19 @@
 function New-BylawTest {
     <#
     .SYNOPSIS
-        Writes behaviour tests for the policies in *.bylaw.ps1 files: a Pester file beside each one.
+        Writes behaviour tests for the policies in *.bylaw.ps1 files, or a policy definition's JSON
+        file: a Pester file beside each one.
 
     .DESCRIPTION
         Writes a first file of behaviour tests for each .bylaw.ps1 file's policies (ADR-0063),
         beside it, named as it is with .Tests.ps1, such as storage-tls.Tests.ps1 for
         storage-tls.bylaw.ps1. It's a start: rename the tests for what they mean, change the values
         to ones that matter to you, and add the cases that matter.
+
+        It also writes tests for a policy definition written as JSON, given by its file's path, such
+        as one from the portal or the Azure Landing Zones Library: storage-tls.json gets
+        storage-tls.Tests.ps1, whose tests read the JSON file. A folder gives only its .bylaw.ps1
+        files, as the JSON beside them is usually what they build.
 
         For each policy, it reads which fields the compiled rule reads, with values its conditions
         suggest, and evaluates example resources with Test-BylawCompliance to find:
@@ -21,8 +27,7 @@ function New-BylawTest {
         Every test it writes has been checked to give the result it expects, so the file passes as
         it is. Where it can't find a case, such as a violation that needs more items in an array, it
         writes a test marked TODO, which fails until it is filled in. For a policy
-        Test-BylawCompliance can't decide, such as one with a DenyAction effect, a comment says
-        why. A parameter with no default is given a value to change, in $Parameters.
+        Test-BylawCompliance can't decide, such as one with a Manual effect, a comment says why. A parameter with no default is given a value to change, in $Parameters.
 
         A test file that exists is left as it is, and a warning says so: -Force replaces it. A file
         with only initiatives has no tests: an initiative's behaviour is its policies'. Building a
@@ -30,7 +35,8 @@ function New-BylawTest {
         -Restricted. The tests need Pester 5 or later to run.
 
     .PARAMETER Path
-        Source files or folders, as for Build-Bylaw. Defaults to the current folder.
+        Source files or folders, as for Build-Bylaw, or a policy definition's JSON file. Defaults to
+        the current folder.
 
     .PARAMETER ModulePath
         The Bylaw module the tests import, such as a clone's src/Bylaw.psd1, by its path from the
@@ -56,6 +62,11 @@ function New-BylawTest {
         New-BylawTest ./policies
 
         Writes tests for every .bylaw.ps1 file in ./policies without them.
+
+    .EXAMPLE
+        New-BylawTest ./definitions/deny-public-ip.json
+
+        Writes ./definitions/deny-public-ip.Tests.ps1, for the policy definition in the JSON file.
 
     .EXAMPLE
         (New-BylawTest ./policies/storage-tls.bylaw.ps1 -PassThru).Text
@@ -107,8 +118,10 @@ function New-BylawTest {
                 continue
             }
             $isFile = Test-Path -LiteralPath $full -PathType Leaf
+            $isJson = $isFile -and $full.EndsWith('.json', [System.StringComparison]::OrdinalIgnoreCase)
             try {
-                $results = @(Get-BylawScaffoldBuildResult -Path $full -IsFile $isFile -Restricted $Restricted.IsPresent)
+                $results = if ($isJson) { @(Get-BylawScaffoldJsonResult -Path $full) }
+                else { @(Get-BylawScaffoldBuildResult -Path $full -IsFile $isFile -Restricted $Restricted.IsPresent) }
             }
             catch {
                 $PSCmdlet.WriteError($_)
@@ -117,7 +130,8 @@ function New-BylawTest {
 
             $sources = @($results | Group-Object -Property SourceFile)
             if ($isFile -and -not @($results | Where-Object Kind -EQ 'Policy')) {
-                $PSCmdlet.WriteError((New-BylawErrorRecord -Message "$([System.IO.Path]::GetFileName($full)) has no policies to test: an initiative's behaviour is its policies'." -Id 'BylawTestNoPolicies' -Category InvalidArgument))
+                $why = if (@($results | Where-Object Kind -EQ 'Initiative')) { ": an initiative's behaviour is its policies'" } else { '' }
+                $PSCmdlet.WriteError((New-BylawErrorRecord -Message "$([System.IO.Path]::GetFileName($full)) has no policies to test$why." -Id 'BylawTestNoPolicies' -Category InvalidArgument))
                 continue
             }
             foreach ($source in $sources) {
@@ -126,7 +140,7 @@ function New-BylawTest {
                     Write-Verbose "$file has no policies, so no tests."
                     continue
                 }
-                $testFile = [regex]::Replace($file, '\.bylaw\.ps1$', '.Tests.ps1', [System.Text.RegularExpressions.RegexOptions]::IgnoreCase)
+                $testFile = [regex]::Replace($file, '(\.bylaw\.ps1|\.json)$', '.Tests.ps1', [System.Text.RegularExpressions.RegexOptions]::IgnoreCase)
                 if ($testFile -eq $file) { $testFile = "$file.Tests.ps1" }
                 if (-not $PassThru -and -not $Force -and (Test-Path -LiteralPath $testFile)) {
                     Write-Warning "$testFile exists, so it's left as it is. -Force replaces it."
@@ -134,7 +148,7 @@ function New-BylawTest {
                     continue
                 }
                 $import = Get-BylawScaffoldImportLine -ModulePath $ModulePath -TestFolder ([System.IO.Path]::GetDirectoryName($testFile)) -Cmdlet $PSCmdlet
-                $text = Get-BylawScaffoldText -Results @($source.Group) -SourceFile $file -ImportLine $import
+                $text = Get-BylawScaffoldText -Results @($source.Group) -SourceFile $file -ImportLine $import -Json:$isJson
                 if ($PassThru) {
                     [pscustomobject]@{ PSTypeName = 'Bylaw.TestFile'; SourceFile = $file; Path = $testFile; Text = $text }
                     continue

@@ -2,13 +2,14 @@
 # concat(), length(), empty(), equals(), not(), and(), or(), if(), toLower(), toUpper(), true(),
 # false(), and resourceGroup(), subscription() and requestContext() from what the caller gives.
 # For the caller (ADR-0044), also contains(), tryGet(), split(), coalesce() and ipRangeContains(),
-# as Azure was measured to evaluate them. Anything else throws NotSupportedException, which the
+# as Azure was measured to evaluate them. indexOf() and lastIndexOf() of text, and string() of text,
+# whole numbers, objects and arrays, as Learn documents them. Anything else throws NotSupportedException, which the
 # evaluator reports as an inconclusive result naming the expression, never a guess.
 
 $script:BylawEvaluatorFunctions = @(
     'parameters', 'field', 'current', 'concat', 'length', 'empty', 'equals', 'not', 'and', 'or', 'if',
     'toLower', 'toUpper', 'true', 'false', 'resourceGroup', 'subscription', 'requestContext',
-    'contains', 'tryGet', 'split', 'coalesce', 'ipRangeContains'
+    'contains', 'tryGet', 'split', 'coalesce', 'ipRangeContains', 'indexOf', 'lastIndexOf', 'string'
 )
 
 function Test-BylawEvaluatorExpression {
@@ -364,6 +365,24 @@ function Invoke-BylawEvaluatorExpressionNode {
             }
             return $(if ($function -eq 'toLower') { $value.ToLowerInvariant() } else { $value.ToUpperInvariant() })
         }
+        { $_ -in 'indexOf', 'lastIndexOf' } {
+            & $need 2
+            # Of text, ignoring case, as Learn documents; -1 when it isn't there.
+            $text = & $argument 0
+            $find = & $argument 1
+            if ($text -isnot [string] -or $find -isnot [string]) {
+                throw [System.NotSupportedException]::new("$Expression looks for a $(Get-BylawEvaluatorKind $find) in a $(Get-BylawEvaluatorKind $text): the evaluator covers $function() of text only.")
+            }
+            if ($find.Length -eq 0) {
+                throw [System.NotSupportedException]::new("$Expression looks for empty text, which the evaluator doesn't decide.")
+            }
+            $at = if ($function -eq 'indexOf') { $text.IndexOf($find, [System.StringComparison]::OrdinalIgnoreCase) } else { $text.LastIndexOf($find, [System.StringComparison]::OrdinalIgnoreCase) }
+            return [decimal] $at
+        }
+        'string' {
+            & $need 1
+            return (ConvertTo-BylawEvaluatorString -Value (& $argument 0) -Expression $Expression)
+        }
         'true' { & $need 0; return $true }
         'false' { & $need 0; return $false }
         { $_ -in 'resourceGroup', 'subscription', 'requestContext' } {
@@ -483,6 +502,30 @@ function Test-BylawEvaluatorSame {
     if ($Left -is [bool] -and $Right -is [bool]) { return $Left -eq $Right }
     if ($null -eq $Left -and $null -eq $Right) { return $true }
     $false
+}
+
+function ConvertTo-BylawEvaluatorString {
+    # string(): text as it is, a whole number, and an object or array as compact JSON, as Learn
+    # documents it, such as {"valueA":10,"valueB":"Example Text"}. A boolean, null or a number with
+    # a fraction throws NotSupportedException: how Azure writes them isn't measured.
+    param([AllowNull()] [object] $Value, [Parameter(Mandatory)] [string] $Expression, [switch] $Nested)
+
+    if ($Value -is [string]) {
+        if ($Nested) { return (ConvertTo-Json -InputObject $Value -Compress) }
+        return $Value
+    }
+    if ($Value -is [decimal] -and $Value -eq [decimal]::Truncate($Value)) {
+        return [decimal]::Truncate($Value).ToString([System.Globalization.CultureInfo]::InvariantCulture)
+    }
+    if ($Value -is [System.Collections.IDictionary]) {
+        $entries = @(foreach ($key in @($Value.Keys)) { (ConvertTo-Json -InputObject ([string] $key) -Compress) + ':' + (ConvertTo-BylawEvaluatorString -Value $Value[$key] -Expression $Expression -Nested) })
+        return '{' + ($entries -join ',') + '}'
+    }
+    if ($Value -is [array]) {
+        $items = @(foreach ($item in $Value) { ConvertTo-BylawEvaluatorString -Value $item -Expression $Expression -Nested })
+        return '[' + ($items -join ',') + ']'
+    }
+    throw [System.NotSupportedException]::new("$Expression makes text of $(Format-BylawEvaluatorValue $Value), which the evaluator doesn't decide: string() is covered for text, whole numbers, objects and arrays.")
 }
 
 function ConvertTo-BylawEvaluatorIpRange {

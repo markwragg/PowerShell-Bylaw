@@ -327,6 +327,13 @@ Describe 'An ARM expression' {
         @{ Expression = "[ipRangeContains('2001:db8::/32', '2001:db8:ffff::1')]"; Expected = $true }
         @{ Expression = "[ipRangeContains('2001:db8::/32', '2001:db9::1')]"; Expected = $false }
         @{ Expression = "[ipRangeContains('::/0', '10.0.0.1')]"; Expected = $false }
+        @{ Expression = "[indexOf('abcDEF', 'cd')]"; Expected = 2 }
+        @{ Expression = "[lastIndexOf('abcabc', 'B')]"; Expected = 4 }
+        @{ Expression = "[indexOf('abc', 'z')]"; Expected = -1 }
+        @{ Expression = "[string(parameters('nested'))]"; Expected = '{"a":{"b":"c"}}' }
+        @{ Expression = "[string(parameters('list'))]"; Expected = '["a","b","c"]' }
+        @{ Expression = "[string(length(parameters('list')))]"; Expected = '3' }
+        @{ Expression = "[string('it''s')]"; Expected = "it's" }
         @{ Expression = "[concat('a', 'b')]"; Expected = 'ab' }
         @{ Expression = "[toUpper('a')]"; Expected = 'A' }
         @{ Expression = "[ concat( 'a' , 'b' ) ]"; Expected = 'ab' }
@@ -349,6 +356,9 @@ Describe 'An ARM expression' {
         @{ Expression = "[ipRangeContains('not an address', '10.0.0.1')]"; Because = 'it isn''t an address' }
         @{ Expression = "[tryGet(requestContext().identity, 'appid')]"; Because = 'Azure fails the evaluation of a claim the identity lacks' }
         @{ Expression = "[requestContext().clientIpAddress]"; Because = 'there''s no -RequestContext' }
+        @{ Expression = "[string(true())]"; Because = 'how Azure writes a boolean isn''t measured' }
+        @{ Expression = "[indexOf(parameters('list'), 'a')]"; Because = 'it covers indexOf() of text only' }
+        @{ Expression = "[indexOf('abc', '')]"; Because = 'it doesn''t decide a search for empty text' }
     ) {
         $request = if ($Expression -like '*tryGet*') { @{ identity = @{ idtyp = 'app' } } }
         {

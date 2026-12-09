@@ -204,6 +204,41 @@ Describe 'New-BylawTest' {
         { New-BylawTest -Path (Join-Path $root 'set.bylaw.ps1') -PassThru -ErrorAction Stop } | Should -Throw '*has no policies to test*'
     }
 
+    It 'writes tests for a policy definition''s JSON file, which read the file, and pass' {
+        $root = New-Project @{}
+        Copy-Item -LiteralPath (Join-Path $PSScriptRoot '../../../examples/storage/storage-deny-public-network-access.json') -Destination (Join-Path $root 'public.json')
+        New-BylawTest -Path (Join-Path $root 'public.json') -ModulePath (Join-Path $PSScriptRoot '../../../src/Bylaw.psd1') 6>$null
+        $written = Join-Path $root 'public.Tests.ps1'
+        $written | Should -Exist
+        Get-Content -LiteralPath $written -Raw | Should -Match "\`$script:Policy = Join-Path \`$PSScriptRoot 'public\.json'"
+        $run = @(Invoke-BylawTestPester -Path $written)
+        $run.Count | Should -BeGreaterThan 1
+        @($run | Where-Object Result -NE 'Passed') | Should -BeNullOrEmpty
+    }
+
+    It 'takes a policy definition without its properties object, named by its file' {
+        $root = New-Project @{ 'bare.json' = '{ "mode": "All", "policyRule": { "if": { "field": "type", "equals": "Microsoft.Storage/storageAccounts" }, "then": { "effect": "deny" } } }' }
+        $result = New-BylawTest -Path (Join-Path $root 'bare.json') -PassThru
+        $result.Path | Should -Be (Join-Path $root 'bare.Tests.ps1')
+        $result.Text | Should -Match "Describe 'bare'"
+    }
+
+    It 'refuses <Because>' -ForEach @(
+        @{ Json = '{ "properties": { "policyDefinitions": [] } }'; Message = '*is an initiative (a policy set definition), so it has no policies to test*'; Because = 'a policy set definition''s JSON file' }
+        @{ Json = '{ "properties": { "displayName": "x" } }'; Message = "*isn't a policy definition: it has no policyRule.*"; Because = 'JSON that isn''t a policy definition' }
+        @{ Json = '{ nope'; Message = "*isn't JSON*"; Because = 'a file that isn''t JSON' }
+    ) {
+        $root = New-Project @{ 'x.json' = $Json }
+        { New-BylawTest -Path (Join-Path $root 'x.json') -PassThru -ErrorAction Stop } | Should -Throw $Message
+    }
+
+    It 'writes tests for a folder''s .bylaw.ps1 files, and not the JSON beside them' {
+        $root = New-Project @{ 'clean.bylaw.ps1' = $Clean; 'other.json' = '{ "properties": { "mode": "All", "policyRule": { "if": { "field": "type", "equals": "x" }, "then": { "effect": "deny" } } } }' }
+        $results = @(New-BylawTest -Path $root -PassThru)
+        $results.Count | Should -Be 1
+        $results[0].SourceFile | Should -BeLike '*clean.bylaw.ps1'
+    }
+
     It 'says a file that doesn''t build has no tests, with its errors' {
         $root = New-Project @{ 'a.bylaw.ps1' = $Clean.Replace('publicNetworkAccess', 'publicNetworkAccez') }
         { New-BylawTest -Path (Join-Path $root 'a.bylaw.ps1') -PassThru -ErrorAction Stop } | Should -Throw "*doesn't build, so there are no tests to write*BYL2001*"
@@ -236,6 +271,49 @@ Describe 'New-BylawTest''s helpers' {
 
     It 'writes a value as PowerShell' {
         InModuleScope Bylaw { ConvertTo-BylawScaffoldLiteral -Value ([ordered]@{ a = 'it''s'; 'b c' = $true; d = @(1, 2); e = @{} }) } | Should -BeExactly "@{ a = 'it''s'; 'b c' = `$true; d = @(1, 2); e = @{} }"
+    }
+
+    It 'gives a policy that reads subscription() a subscription, and a type a parameter gives an example type' -ForEach @(
+        @{
+            Rule     = @{
+                if   = @{
+                    allOf = @(
+                        @{ field = 'type'; equals = 'Microsoft.Storage/storageAccounts' }
+                        @{ field = 'Microsoft.Storage/storageAccounts/minimumTlsVersion'; notEquals = '[subscription().tenantId]' }
+                    )
+                }
+                then = @{ effect = 'Deny' }
+            }
+            Patterns = @('\$script:Subscription = ', "It 'is denied when minimumTlsVersion is other-value'", 'Should -BeCompliantWith \$Policy -Parameters \$Parameters -Subscription \$Subscription')
+        }
+        @{
+            Rule     = @{
+                if   = @{
+                    allOf = @(
+                        @{ field = 'type'; equals = "[parameters('resourceType')]" }
+                        @{ field = 'name'; like = "[parameters('resourceName')]" }
+                    )
+                }
+                then = @{ effect = 'DenyAction'; details = @{ actionNames = @('delete') } }
+            }
+            Patterns = @("resourceType = 'Microsoft.Storage/storageAccounts'", "It 'can''t be deleted when name is example'")
+        }
+    ) {
+        $text = InModuleScope Bylaw -Parameters @{ Rule = $Rule } {
+            param($Rule)
+            $parameters = @{ resourceType = @{ type = 'String' }; resourceName = @{ type = 'String' } }
+            $json = @{ name = 'example'; properties = @{ mode = 'All'; parameters = $parameters; policyRule = $Rule } } | ConvertTo-Json -Depth 20
+            $policy = [pscustomobject]@{ PSTypeName = 'Bylaw.BuildResult'; Kind = 'Policy'; Name = 'example'; Json = $json; SourceFile = (Join-Path $TestDrive 'example.json') }
+            (Get-BylawScaffoldDescribe -Policy $policy -AliasPaths $null -Single) -join "`n"
+        }
+        foreach ($pattern in $Patterns) { $text | Should -Match $pattern }
+    }
+
+    It 'tries a value outside a parameter whose default is an empty list' {
+        $candidates = @(InModuleScope Bylaw {
+                Get-BylawScaffoldCandidate -Leaf @{ Field = 'name'; Operator = 'notIn'; Value = "[parameters('allowed')]"; Currents = @{} } -Parameters @{ allowed = @() }
+            })
+        $candidates | Should -Be @('other-value')
     }
 
     It 'picks an address in <Range>, and one outside it' -ForEach @(

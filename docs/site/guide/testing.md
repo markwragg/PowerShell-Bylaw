@@ -90,7 +90,10 @@ Run it with `Invoke-Pester`. You need Pester 5 or later, which PowerShell 7 does
 ```powershell
 New-BylawTest ./policies/storage-require-secure-transfer.bylaw.ps1   # one file
 New-BylawTest ./policies                                             # every file without tests
+New-BylawTest ./definitions/deny-public-ip.json                      # a policy definition's JSON
 ```
+
+A policy definition written as JSON, such as one from the portal or the Azure Landing Zones Library, gets tests too when you give its file: `deny-public-ip.json` gets `deny-public-ip.Tests.ps1`, whose tests read the JSON file as it is, with no build. A folder gives only its `.bylaw.ps1` files, as the JSON beside them is usually what they build. A policy set definition is refused: an initiative's behaviour is its policies'.
 
 For each policy, it reads which fields the rule reads and the values its conditions suggest, and evaluates example resources with `Test-BylawCompliance` until it finds:
 

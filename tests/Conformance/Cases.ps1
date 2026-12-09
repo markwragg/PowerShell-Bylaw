@@ -147,6 +147,13 @@ function Get-BylawConformanceCase {
     & $case 'exists-sibling' rt -Then (& $exists "{ `"type`": `"Microsoft.Network/networkSecurityGroups`", `"existenceCondition`": { `"field`": `"name`", `"equals`": `"nsg-bylaw-conf`" } }") -Note 'A resource in the same resource group.'
     & $case 'exists-sibling-name' rt -Then (& $exists "{ `"type`": `"Microsoft.Network/networkSecurityGroups`", `"name`": `"nsg-bylaw-conf-empty`" }")
     & $case 'exists-none' nsgEmpty -Then (& $exists "{ `"type`": `"$rules`" }") -Note 'No child resources.'
+
+    # indexOf(), lastIndexOf() and string(), as the ALZ library's Deny-APIM-TLS uses them.
+    & $case 'expr-indexof-case' rt '{ "value": "[indexOf(field(''name''), ''BYLAW'')]", "equals": 3 }' -Note 'Whether indexOf ignores case, as Learn says.'
+    & $case 'expr-indexof-missing' rt '{ "value": "[indexOf(field(''name''), ''zzz'')]", "equals": -1 }'
+    & $case 'expr-lastindexof' rt '{ "value": "[lastIndexOf(field(''name''), ''-'')]", "equals": 8 }'
+    & $case 'expr-string-object' rt '{ "value": "[string(field(''tags''))]", "equals": "{\"bylawPresent\":\"abc\",\"bylawEmpty\":\"\",\"Env\":\"Prod\"}" }' -Note 'string() of an object: compact JSON, in the order Azure keeps the keys.' -Inconclusive 'The order Azure keeps tags in may differ from the order they were written.'
+    & $case 'expr-string-indexof' rt '{ "value": "[indexOf(toLower(string(field(''tags''))), ''\"env\":\"prod\"'')]", "greater": 0 }' -Note 'The form Deny-APIM-TLS uses.'
 }
 
 function Get-BylawConformanceRule {
