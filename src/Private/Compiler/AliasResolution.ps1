@@ -343,7 +343,7 @@ function Get-BylawResolvedAlias {
         return ConvertTo-BylawAliasTypeCasing -Alias $canonical -Type $Context.Type
     }
     $suffix = "/$name"
-    $suffixMatches = @($aliases.Values | Where-Object { $_.EndsWith($suffix, [System.StringComparison]::OrdinalIgnoreCase) })
+    $suffixMatches = @($aliases.PSBase.Values | Where-Object { $_.EndsWith($suffix, [System.StringComparison]::OrdinalIgnoreCase) })
     if ($suffixMatches.Count -eq 1) {
         return ConvertTo-BylawAliasTypeCasing -Alias $suffixMatches[0] -Type $Context.Type
     }
@@ -356,7 +356,7 @@ function Get-BylawResolvedAlias {
 
     # A short name that is also a reserved field would resolve to the reserved field, so suggest
     # the full alias for those.
-    $shortNames = @($aliases.Values | Where-Object { -not $_.Contains('[*]') } | ForEach-Object {
+    $shortNames = @($aliases.PSBase.Values | Where-Object { -not $_.Contains('[*]') } | ForEach-Object {
             $short = if ($_.StartsWith("$($Context.Type)/", [System.StringComparison]::OrdinalIgnoreCase)) { $_.Substring($Context.Type.Length + 1) } else { $_.Substring($_.LastIndexOf('/') + 1) }
             if (Get-BylawReservedField -Name $short) { ConvertTo-BylawAliasTypeCasing -Alias $_ -Type $Context.Type } else { $short }
         })

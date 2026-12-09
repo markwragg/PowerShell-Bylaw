@@ -86,7 +86,7 @@ function Write-BylawJsonValue {
     # A typed list, so PowerShell never unrolls a single key/value pair into its parts.
     $entries = [System.Collections.Generic.List[object[]]]::new()
     if ($Value -is [System.Collections.IDictionary]) {
-        $keys = @($Value.Keys)
+        $keys = @($Value.PSBase.Keys)
         foreach ($key in $keys) {
             if ($key -isnot [string]) {
                 throw [System.ArgumentException]::new("JSON object keys must be strings (found $($key.GetType().Name)).")

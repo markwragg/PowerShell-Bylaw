@@ -13,9 +13,9 @@ function ConvertTo-BylawSourceHashtable {
     if ($Entries.Count -eq 0) {
         return "$Name @{ }"
     }
-    $width = ($Entries.Keys | ForEach-Object { ([string] $_).Length } | Measure-Object -Maximum).Maximum
+    $width = ($Entries.PSBase.Keys | ForEach-Object { ([string] $_).Length } | Measure-Object -Maximum).Maximum
     "$Name @{"
-    foreach ($key in $Entries.Keys) {
+    foreach ($key in $Entries.PSBase.Keys) {
         $text = if ([string] $key -in $Verbatim) { $Entries[$key] } else { ConvertTo-BylawSourceLiteral -Value $Entries[$key] }
         # A value over several lines, such as a Schema, is returned as lines, so the caller indents
         # each of them; a line break inside a string stays in its line, as part of the value.
@@ -127,7 +127,7 @@ function ConvertTo-BylawSourceLiteral {
         return $Value.ToString([cultureinfo]::InvariantCulture)
     }
     if ($Value -is [System.Collections.IDictionary]) {
-        $pairs = foreach ($key in $Value.Keys) {
+        $pairs = foreach ($key in $Value.PSBase.Keys) {
             "$(ConvertTo-BylawSourceKey -Text ([string] $key)) = $(ConvertTo-BylawSourceLiteral -Value $Value[$key])"
         }
         return "[ordered]@{ $($pairs -join '; ') }"
@@ -157,7 +157,7 @@ function ConvertTo-BylawSourceBlockLiteral {
     $pad = ' ' * ($Indent + 4)
     $close = ' ' * $Indent
     if ($isDictionary) {
-        $lines = foreach ($key in $Value.Keys) {
+        $lines = foreach ($key in $Value.PSBase.Keys) {
             "$pad$(ConvertTo-BylawSourceKey -Text ([string] $key)) = $(ConvertTo-BylawSourceBlockLiteral -Value $Value[$key] -Indent ($Indent + 4))"
         }
         return "[ordered]@{`n$($lines -join "`n")`n$close}"

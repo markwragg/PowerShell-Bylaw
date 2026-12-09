@@ -307,7 +307,7 @@ function Deployment {
     if ($spec.Contains('Parameters')) {
         # An [ordered] hashtable keeps its order. A plain one is sorted, as the JSON writer does
         # (ADR-0009): its own order changes from one process to the next.
-        $keys = [string[]] @($Parameters.Keys)
+        $keys = [string[]] @($Parameters.PSBase.Keys)
         if ($Parameters -isnot [System.Collections.Specialized.IOrderedDictionary]) {
             [array]::Sort($keys, [System.StringComparer]::Ordinal)
         }
@@ -429,7 +429,7 @@ function Get-BylawTemplateKey {
     # or $null.
     param([Parameter(Mandatory)] [System.Collections.IDictionary] $Object, [Parameter(Mandatory)] [string] $Key)
 
-    foreach ($candidate in $Object.Keys) {
+    foreach ($candidate in $Object.PSBase.Keys) {
         if ([string]::Equals([string] $candidate, $Key, [System.StringComparison]::OrdinalIgnoreCase)) {
             return @{ Key = [string] $candidate; Value = $Object[$candidate] }
         }

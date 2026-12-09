@@ -168,7 +168,7 @@ function PolicyDefinition {
     if ($null -ne $spec['Parameters']) {
         $memberParameters = $spec['Parameters']
         # An [ordered] hashtable keeps its order; a plain one is sorted, so the output is stable.
-        $keys = [string[]] @($memberParameters.Keys)
+        $keys = [string[]] @($memberParameters.PSBase.Keys)
         if ($memberParameters -isnot [System.Collections.Specialized.IOrderedDictionary]) {
             [array]::Sort($keys, [System.StringComparer]::Ordinal)
         }

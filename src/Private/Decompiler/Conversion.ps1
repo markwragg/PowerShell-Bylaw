@@ -159,11 +159,11 @@ function ConvertTo-BylawConversion {
             $properties = $copy
         }
         $members = @((Get-BylawDictionaryValue -Dictionary $properties -Key 'policyDefinitions') | Where-Object { $null -ne $_ })
-        foreach ($index in $converted.ReferenceIds.Keys) {
+        foreach ($index in $converted.ReferenceIds.PSBase.Keys) {
             $members[[int] $index]['policyDefinitionReferenceId'] = $converted.ReferenceIds[$index]
         }
         $result.Definition = $copy
-        $names = @($converted.ReferenceIds.Values | ForEach-Object { "'$_'" }) -join ', '
+        $names = @($converted.ReferenceIds.PSBase.Values | ForEach-Object { "'$_'" }) -join ', '
         $result.Diagnostics.Add([BylawDiagnostic]::new([BylawSeverity]::Warning, 'BYL6010', "$($converted.ReferenceIds.Count) member(s) have no policyDefinitionReferenceId, so they are named after their policies: $names. Azure generates one for a member without it, so if the initiative is already deployed, set -ReferenceId to the ID Azure gave each member: assignments, exemptions and non-compliance messages refer to members by it.", $location))
     }
     if ($converted.DefinitionScope) {
@@ -216,7 +216,7 @@ function ConvertTo-BylawRuleDefinition {
 
     $parameters = [ordered]@{}
     $types = Get-BylawRuleParameterType -Value $Rule
-    foreach ($parameterName in $types.Keys) {
+    foreach ($parameterName in $types.PSBase.Keys) {
         $parameters[$parameterName] = [ordered]@{ type = $types[$parameterName] }
         if ($parameterName -eq $effectParameter) {
             $parameters[$parameterName]['allowedValues'] = @($effects)
@@ -248,7 +248,7 @@ function Get-BylawRuleParameterType {
         }
     }
     elseif ($Value -is [System.Collections.IDictionary]) {
-        foreach ($key in @($Value.Keys)) {
+        foreach ($key in @($Value.PSBase.Keys)) {
             $item = $Value[$key]
             $listName = if ([string] $key -in 'in', 'notIn') {
                 & $listOf $item
@@ -288,12 +288,12 @@ function Get-BylawUnknownParameterKey {
     if ($parameters -isnot [System.Collections.IDictionary]) {
         return
     }
-    foreach ($name in @($parameters.Keys)) {
+    foreach ($name in @($parameters.PSBase.Keys)) {
         $parameter = $parameters[$name]
         if ($parameter -isnot [System.Collections.IDictionary]) {
             continue
         }
-        $unknown = @($parameter.Keys | Where-Object { [string] $_ -notin $script:BylawParameterKeys } | ForEach-Object { [string] $_ })
+        $unknown = @($parameter.PSBase.Keys | Where-Object { [string] $_ -notin $script:BylawParameterKeys } | ForEach-Object { [string] $_ })
         if ($unknown.Count -gt 0) {
             $keys = if ($unknown.Count -eq 1) { $unknown[0] } else { "$($unknown[0..($unknown.Count - 2)] -join ', ') and $($unknown[-1])" }
             [pscustomobject]@{ Name = [string] $name; Keys = $keys }
@@ -309,7 +309,7 @@ function Get-BylawWrappedRule {
 
     $only = {
         param([object] $Item, [string] $Key)
-        if ($Item -is [System.Collections.IDictionary] -and $Item.Count -eq 1) {
+        if ($Item -is [System.Collections.IDictionary] -and $Item.PSBase.Count -eq 1) {
             Get-BylawDictionaryValue -Dictionary $Item -Key $Key
         }
     }
@@ -343,10 +343,10 @@ function Get-BylawDefinitionFragment {
     $groupKeys = 'name', 'displayName', 'category', 'description', 'additionalMetadataId'
     $shape = {
         param([object] $Item)
-        if ($Item -isnot [System.Collections.IDictionary] -or $Item.Count -eq 0) {
+        if ($Item -isnot [System.Collections.IDictionary] -or $Item.PSBase.Count -eq 0) {
             return $null
         }
-        $keys = @($Item.Keys | ForEach-Object { [string] $_ })
+        $keys = @($Item.PSBase.Keys | ForEach-Object { [string] $_ })
         if (@($keys | Where-Object { $_ -notin $memberKeys }).Count -eq 0 -and ($keys -contains 'policyDefinitionId' -or $keys -contains 'policyDefinitionName')) {
             return 'Members'
         }
@@ -364,7 +364,7 @@ function Get-BylawDefinitionFragment {
         }
         return $null
     }
-    if ($Json -isnot [System.Collections.IDictionary] -or $Json.Count -eq 0) {
+    if ($Json -isnot [System.Collections.IDictionary] -or $Json.PSBase.Count -eq 0) {
         return $null
     }
     $schema = Get-BylawDictionaryValue -Dictionary $Json -Key '$schema'
@@ -387,7 +387,7 @@ function Get-BylawDefinitionFragment {
     if ($null -ne (Get-BylawDictionaryValue -Dictionary $Json -Key 'if') -and $null -ne (Get-BylawDictionaryValue -Dictionary $Json -Key 'then')) {
         return $parts.Rule
     }
-    foreach ($value in $Json.Values) {
+    foreach ($value in $Json.PSBase.Values) {
         if ($value -isnot [System.Collections.IDictionary] -or $null -eq (Get-BylawDictionaryValue -Dictionary $value -Key 'type')) {
             return $null
         }
@@ -451,7 +451,7 @@ function Write-BylawConversionTemplate {
     [Diagnostics.CodeAnalysis.SuppressMessageAttribute('PSUseShouldProcessForStateChangingFunctions', '', Justification = 'The caller decides whether to write; the proof writes to its own temporary folder.')]
     param([Parameter(Mandatory)] [object] $Result, [Parameter(Mandatory)] [string] $Folder)
 
-    foreach ($relative in $Result.Templates.Keys) {
+    foreach ($relative in $Result.Templates.PSBase.Keys) {
         $path = Join-Path $Folder $relative
         $null = New-Item -ItemType Directory -Path ([System.IO.Path]::GetDirectoryName($path)) -Force -WhatIf:$false
         [System.IO.File]::WriteAllText($path, $Result.Templates[$relative], [System.Text.UTF8Encoding]::new($false))
@@ -525,7 +525,7 @@ function Restore-BylawSourceMessage {
     if ($parameters -isnot [System.Collections.IDictionary]) {
         return $text
     }
-    foreach ($name in @($parameters.Keys)) {
+    foreach ($name in @($parameters.PSBase.Keys)) {
         # Only where a message names a parameter: "Parameter 'x'", "parameter 'x'".
         $text = [regex]::Replace($text, "(?i)(?<=\bparameter ')$([regex]::Escape($name))(?=')", $name.Replace('$', '$$'))
     }
@@ -673,7 +673,7 @@ function Find-BylawInvalidCondition {
     if ($kinds.Count -ne 1) {
         return , @()
     }
-    $key = @($Node.Keys | Where-Object { [string]::Equals([string] $_, $kinds[0], [System.StringComparison]::OrdinalIgnoreCase) })[0]
+    $key = @($Node.PSBase.Keys | Where-Object { [string]::Equals([string] $_, $kinds[0], [System.StringComparison]::OrdinalIgnoreCase) })[0]
     # Each child condition with its path from Node.
     $children = [System.Collections.Generic.List[object]]::new()
     switch ($kinds[0]) {
@@ -709,7 +709,7 @@ function Find-BylawParameterCondition {
         return $null
     }
     if ($Node -is [System.Collections.IDictionary]) {
-        foreach ($key in @($Node.Keys)) {
+        foreach ($key in @($Node.PSBase.Keys)) {
             $value = $Node[$key]
             if ([string] $key -in $Operator -and $value -is [string] -and $value -match "^\[\s*parameters\(\s*'$([regex]::Escape($Name))'\s*\)\s*\]$") {
                 return , @([string] $key)
@@ -749,7 +749,7 @@ function Resolve-BylawJsonPath {
         if ($Node -isnot [System.Collections.IDictionary]) {
             break
         }
-        $key = $Node.Keys | Where-Object { [string]::Equals([string] $_, [string] $segment, [System.StringComparison]::OrdinalIgnoreCase) } | Select-Object -First 1
+        $key = $Node.PSBase.Keys | Where-Object { [string]::Equals([string] $_, [string] $segment, [System.StringComparison]::OrdinalIgnoreCase) } | Select-Object -First 1
         if ($null -eq $key) {
             break
         }

@@ -114,7 +114,7 @@ function Resolve-BylawRoleDefinitionId {
 
     $hint = ''
     if ($Role -and $RoleData.Roles.Count -gt 0) {
-        $closest = Get-BylawClosestMatch -Value $Role -Candidates @($RoleData.Roles.Keys)
+        $closest = Get-BylawClosestMatch -Value $Role -Candidates @($RoleData.Roles.PSBase.Keys)
         if ($closest) {
             $hint = " Did you mean '$closest'?"
         }

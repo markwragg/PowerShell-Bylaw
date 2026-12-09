@@ -86,7 +86,7 @@ function Test-BylawPolicyProperty {
     }
     $unserializable = $false
     if ($properties.Metadata) {
-        foreach ($key in $properties.Metadata.Keys) {
+        foreach ($key in $properties.Metadata.PSBase.Keys) {
             # A value of the type Properties takes belongs there. One of another type, such as
             # preview = 'true', can't be set from Properties, so it is kept as written (ADR-0016),
             # unless Properties sets the key too, which would overwrite it.

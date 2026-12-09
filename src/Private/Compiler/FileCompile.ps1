@@ -23,7 +23,7 @@ $module = Get-Module -Name Bylaw
 if (-not $module) {
     $module = Import-Module -Name $ModuleManifest -PassThru -Force -ErrorAction Stop
     if ($ProjectRoot) {
-        foreach ($command in $module.ExportedCommands.Values) {
+        foreach ($command in $module.ExportedCommands.PSBase.Values) {
             if ($command.Name -notin 'Policy', 'Initiative') {
                 $command.Visibility = [System.Management.Automation.SessionStateEntryVisibility]::Private
             }

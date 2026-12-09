@@ -79,7 +79,7 @@ function Test-BylawInitiativeMemberSet {
             $index[$policy.Name] = $policy
         }
     }
-    $policyNames = [string[]] @($index.Keys)
+    $policyNames = [string[]] @($index.PSBase.Keys)
 
     foreach ($initiative in $Initiatives) {
         $initiativeParameters = [System.Collections.Generic.Dictionary[string, object]]::new([System.StringComparer]::OrdinalIgnoreCase)

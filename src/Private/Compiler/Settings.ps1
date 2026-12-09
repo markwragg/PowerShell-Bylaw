@@ -86,7 +86,7 @@ function Read-BylawSettingsFile {
         return $result
     }
 
-    foreach ($key in $data.Keys) {
+    foreach ($key in $data.PSBase.Keys) {
         if ($key -cnotin $script:BylawSettingsKeys -and $key -cnotin $script:BylawSettingsIgnoredKeys) {
             $suggestion = Get-BylawClosestMatch -Value $key -Candidates $script:BylawSettingsKeys
             $hint = if ($suggestion) { " Did you mean '$suggestion'?" } else { '' }
@@ -151,7 +151,7 @@ function Read-BylawSettingsFile {
             & $add 'BYL5008' 'suppress must be an object of codes and the reasons they are accepted, e.g. { "BYL3029": "Parameters are kept for assignments that set them." }.'
         }
         else {
-            foreach ($code in @($suppress.Keys)) {
+            foreach ($code in @($suppress.PSBase.Keys)) {
                 $reason = $suppress[$code]
                 if ([string] $code -notmatch '^BYL\d{4}$') {
                     & $add 'BYL5008' "suppress has '$code', which isn't a Bylaw diagnostic code, such as BYL3029."

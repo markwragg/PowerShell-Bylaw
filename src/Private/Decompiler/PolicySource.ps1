@@ -190,7 +190,7 @@ function Copy-BylawDecompileRule {
     Repair-BylawDecompileCondition -Value $rule
     $details = Get-BylawDictionaryValue -Dictionary (Get-BylawDictionaryValue -Dictionary $rule -Key 'then') -Key 'details'
     if ($details -is [System.Collections.IDictionary]) {
-        foreach ($key in @($details.Keys)) {
+        foreach ($key in @($details.PSBase.Keys)) {
             if ([string]::Equals([string] $key, 'existenceCondition', [System.StringComparison]::OrdinalIgnoreCase)) {
                 $details[$key] = ConvertTo-BylawPositiveCondition -Condition $details[$key] -Snapshot $Snapshot -KeepArrays $KeepArrays
             }
@@ -257,7 +257,7 @@ function Get-BylawParameterSpecList {
 
     $parameterData = Get-BylawDictionaryValue -Dictionary $Properties -Key 'parameters'
     if ($parameterData -is [System.Collections.IDictionary]) {
-        foreach ($jsonName in $parameterData.Keys) {
+        foreach ($jsonName in $parameterData.PSBase.Keys) {
             ConvertTo-BylawParameterSpec -JsonName ([string] $jsonName) -Data $parameterData[$jsonName]
         }
     }
@@ -323,7 +323,7 @@ function Split-BylawRuleCondition {
             $type = [string] (Get-BylawDictionaryValue -Dictionary $conjunct -Key 'equals')
             $null = $conjuncts.Remove($conjunct)
         }
-        elseif ($null -eq $type -and ($Kubernetes -or (Test-BylawTypeListCondition -Condition $conjunct -Snapshot $Snapshot)) -and $conjunct -is [System.Collections.IDictionary] -and @($conjunct.Keys).Count -eq 2 -and
+        elseif ($null -eq $type -and ($Kubernetes -or (Test-BylawTypeListCondition -Condition $conjunct -Snapshot $Snapshot)) -and $conjunct -is [System.Collections.IDictionary] -and @($conjunct.PSBase.Keys).Count -eq 2 -and
             [string] (Get-BylawDictionaryValue -Dictionary $conjunct -Key 'field') -eq 'type' -and (Get-BylawDictionaryValue -Dictionary $conjunct -Key 'in') -is [System.Collections.IList]) {
             # type in [ ... ]: written as Resource with each type (ADR-0051, ADR-0055).
             $types = @((Get-BylawDictionaryValue -Dictionary $conjunct -Key 'in') | ForEach-Object { [string] $_ })
@@ -432,7 +432,7 @@ function Get-BylawOverCountedArray {
     if ($details -is [System.Collections.IDictionary]) {
         Measure-BylawJsonFieldCount -Condition (Get-BylawDictionaryValue -Dictionary $details -Key 'existenceCondition') -Counts $counts
     }
-    @($counts.Keys | Where-Object { $counts[$_] -gt 5 })
+    @($counts.PSBase.Keys | Where-Object { $counts[$_] -gt 5 })
 }
 
 function Get-BylawPolicyBodySource {
@@ -554,7 +554,7 @@ function Repair-BylawDecompileCondition {
     param([AllowNull()] [object] $Value)
 
     if ($Value -is [System.Collections.IDictionary]) {
-        foreach ($key in @($Value.Keys)) {
+        foreach ($key in @($Value.PSBase.Keys)) {
             $item = $Value[$key]
             if ([string] $key -eq 'exists' -and $item -is [string] -and $item -in 'true', 'false') {
                 $Value[$key] = [bool]::Parse($item)
@@ -577,7 +577,7 @@ function Measure-BylawJsonFieldCount {
     param([AllowNull()] [object] $Condition, [Parameter(Mandatory)] [hashtable] $Counts)
 
     if ($Condition -is [System.Collections.IDictionary]) {
-        foreach ($key in @($Condition.Keys)) {
+        foreach ($key in @($Condition.PSBase.Keys)) {
             $item = $Condition[$key]
             if ([string] $key -eq 'count' -and $item -is [System.Collections.IDictionary]) {
                 $field = Get-BylawDictionaryValue -Dictionary $item -Key 'field'
@@ -604,7 +604,7 @@ function Test-BylawDecompileUnknownAlias {
     while ($pending.Count -gt 0) {
         $value = $pending.Pop()
         if ($value -is [System.Collections.IDictionary]) {
-            foreach ($key in @($value.Keys)) {
+            foreach ($key in @($value.PSBase.Keys)) {
                 $item = $value[$key]
                 $name = [string] $key
                 if ($item -is [string] -and $name -eq 'field' -and $item.Contains('/') -and -not $item.StartsWith('[') -and -not $Snapshot.FindAlias($item)) {

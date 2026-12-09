@@ -305,7 +305,7 @@ function ConvertTo-BylawKubernetesDetailsObject {
     }
     if ($null -ne $Kubernetes.Values) {
         $values = [ordered]@{}
-        foreach ($name in $Kubernetes.Values.Keys) {
+        foreach ($name in $Kubernetes.Values.PSBase.Keys) {
             $values[$name] = ConvertTo-BylawValueObject -Value $Kubernetes.Values[$name] -Policy $Policy
         }
         $details['values'] = $values

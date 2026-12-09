@@ -325,7 +325,7 @@ function ConvertTo-Bylaw {
                 $folder = if ($result.Relative) { Join-Path $outputRoot $result.Relative } else { $outputRoot }
                 $file = Join-Path $folder "$($result.Name).bylaw.ps1"
                 # The script and its templates are written together, or not at all.
-                $existing = @(@($file) + @($result.Templates.Keys | ForEach-Object { Join-Path $folder $_ }) | Where-Object { Test-Path -LiteralPath $_ })
+                $existing = @(@($file) + @($result.Templates.PSBase.Keys | ForEach-Object { Join-Path $folder $_ }) | Where-Object { Test-Path -LiteralPath $_ })
                 if ($existing.Count -gt 0 -and -not $Force) {
                     Write-BylawDiagnosticBlock -Diagnostics ([BylawDiagnostic]::new([BylawSeverity]::Warning, 'BYL6006', "The file already exists, so $($result.Name) wasn't written. Use -Force to replace it.", [BylawSourceLocation]::new($existing[0], 0, 0, $null)))
                 }
@@ -335,7 +335,7 @@ function ConvertTo-Bylaw {
                     Write-BylawConversionTemplate -Result $result -Folder $folder
                     $result.OutputFile = $file
                     Write-Verbose "$($result.Status): $file"
-                    foreach ($relative in $result.Templates.Keys) {
+                    foreach ($relative in $result.Templates.PSBase.Keys) {
                         Write-Verbose "Template: $(Join-Path $folder $relative)"
                     }
                 }

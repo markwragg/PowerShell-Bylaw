@@ -8,7 +8,7 @@ function ConvertTo-BylawParameterSpec {
     $metadata = Get-BylawDictionaryValue -Dictionary $Data -Key 'metadata'
     $other = [ordered]@{}
     if ($metadata -is [System.Collections.IDictionary]) {
-        foreach ($key in $metadata.Keys) {
+        foreach ($key in $metadata.PSBase.Keys) {
             if ([string] $key -notin 'displayName', 'description') {
                 $other[[string] $key] = $metadata[$key]
             }
@@ -22,7 +22,7 @@ function ConvertTo-BylawParameterSpec {
     }
     $dsl = $dsl.Substring(0, 1).ToUpperInvariant() + $dsl.Substring(1)
     $roundTrips = ($dsl.Substring(0, 1).ToLowerInvariant() + $dsl.Substring(1)) -ceq $JsonName
-    $hasDefault = $Data -is [System.Collections.IDictionary] -and $null -ne (@($Data.Keys) | Where-Object { [string] $_ -eq 'defaultValue' })
+    $hasDefault = $Data -is [System.Collections.IDictionary] -and $null -ne (@($Data.PSBase.Keys) | Where-Object { [string] $_ -eq 'defaultValue' })
     [pscustomobject]@{
         JsonName      = $JsonName
         DslName       = $dsl
@@ -65,7 +65,7 @@ function Get-BylawPropertiesSource {
     $metadata = Get-BylawDictionaryValue -Dictionary $Properties -Key 'metadata'
     $other = [ordered]@{}
     if ($metadata -is [System.Collections.IDictionary]) {
-        foreach ($key in $metadata.Keys) {
+        foreach ($key in $metadata.PSBase.Keys) {
             $lower = ([string] $key).ToLowerInvariant()
             switch ($lower) {
                 # Properties takes a string Category and Version and a boolean Preview and

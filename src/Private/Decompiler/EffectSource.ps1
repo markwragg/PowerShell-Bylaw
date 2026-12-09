@@ -109,7 +109,7 @@ function Get-BylawEffectSource {
         'AddToNetworkGroup' {
             # Exactly networkGroupId, written out: Azure takes nothing else there (ADR-0056).
             $id = Get-BylawDictionaryValue -Dictionary $details -Key 'networkGroupId'
-            $others = @($details.Keys | Where-Object { [string] $_ -ne 'networkGroupId' })
+            $others = @($details.PSBase.Keys | Where-Object { [string] $_ -ne 'networkGroupId' })
             if ($others.Count -gt 0 -or $id -isnot [string] -or $id -notmatch $script:BylawNetworkGroupIdPattern) {
                 $result.Problem = 'Its addToNetworkGroup details aren''t one network group ID written out, which is all Azure accepts (ADR-0056).'
                 return $result
@@ -244,15 +244,15 @@ function Get-BylawKeyVaultSecretSource {
     # (ADR-0043); $null for anything else.
     param([AllowNull()] [object] $Entry, [Parameter(Mandatory)] [pscustomobject] $Context)
 
-    if ($Entry -isnot [System.Collections.IDictionary] -or @($Entry.Keys).Count -ne 1 -or -not $Entry.Contains('reference')) {
+    if ($Entry -isnot [System.Collections.IDictionary] -or @($Entry.PSBase.Keys).Count -ne 1 -or -not $Entry.Contains('reference')) {
         return $null
     }
     $reference = $Entry['reference']
-    if ($reference -isnot [System.Collections.IDictionary] -or @($reference.Keys | Where-Object { [string] $_ -cnotin 'keyVault', 'secretName', 'secretVersion' }).Count -gt 0) {
+    if ($reference -isnot [System.Collections.IDictionary] -or @($reference.PSBase.Keys | Where-Object { [string] $_ -cnotin 'keyVault', 'secretName', 'secretVersion' }).Count -gt 0) {
         return $null
     }
     $vault = $reference['keyVault']
-    if ($vault -isnot [System.Collections.IDictionary] -or @($vault.Keys).Count -ne 1 -or -not $vault.Contains('id')) {
+    if ($vault -isnot [System.Collections.IDictionary] -or @($vault.PSBase.Keys).Count -ne 1 -or -not $vault.Contains('id')) {
         return $null
     }
     $parts = [ordered]@{ VaultId = $vault['id']; SecretName = $reference['secretName'] }
@@ -285,7 +285,7 @@ function Get-BylawKubernetesSource {
 
     $result = [pscustomobject]@{ Keyword = $null; Lines = @(); Templates = [ordered]@{}; Problem = $null }
     $known = @('templateInfo', 'mutationInfo', 'values') + @($script:BylawKubernetesMatchOptions.Values)
-    $unknown = @($Details.Keys | Where-Object { [string] $_ -cnotin $known })
+    $unknown = @($Details.PSBase.Keys | Where-Object { [string] $_ -cnotin $known })
     if ($unknown.Count -gt 0) {
         $result.Problem = "Its Kubernetes details have $(($unknown | ForEach-Object { "'$_'" }) -join ', '), which Bylaw doesn't write (ADR-0051)."
         return $result
@@ -342,7 +342,7 @@ function Get-BylawKubernetesSource {
 
     foreach ($option in $script:BylawKubernetesMatchOptions.Keys) {
         $key = $script:BylawKubernetesMatchOptions[$option]
-        if (@($Details.Keys) -ccontains $key) {
+        if (@($Details.PSBase.Keys) -ccontains $key) {
             $entries[$option] = ConvertTo-BylawArgumentSource -Value $Details[$key] -Context $Context
         }
     }
@@ -352,19 +352,19 @@ function Get-BylawKubernetesSource {
             $result.Problem = 'Its Kubernetes values aren''t an object.'
             return $result
         }
-        $pairs = foreach ($key in $values.Keys) {
+        $pairs = foreach ($key in $values.PSBase.Keys) {
             "$(ConvertTo-BylawSourceKey -Text ([string] $key)) = $(ConvertTo-BylawArgumentSource -Value $values[$key] -Context $Context)"
         }
         $entries['Values'] = if (@($pairs).Count -gt 0) { "@{ $(@($pairs) -join '; ') }" } else { '@{ }' }
     }
 
     # One line when it fits, otherwise the hashtable form, one option per line.
-    $line = 'Kubernetes ' + (@($entries.Keys | ForEach-Object { "-$_ $($entries[$_])" }) -join ' ')
+    $line = 'Kubernetes ' + (@($entries.PSBase.Keys | ForEach-Object { "-$_ $($entries[$_])" }) -join ' ')
     $result.Lines = if ($line.Length -le 120) {
         @($line)
     }
     else {
-        @(ConvertTo-BylawSourceHashtable -Name 'Kubernetes' -Entries $entries -Verbatim @($entries.Keys))
+        @(ConvertTo-BylawSourceHashtable -Name 'Kubernetes' -Entries $entries -Verbatim @($entries.PSBase.Keys))
     }
     $result
 }
@@ -388,7 +388,7 @@ function Get-BylawDeploymentSource {
         return $result
     }
     # Deployment writes a mode, a template and its parameters, which is all Learn documents.
-    $others = @($properties.Keys | Where-Object { [string] $_ -notin 'mode', 'template', 'parameters' })
+    $others = @($properties.PSBase.Keys | Where-Object { [string] $_ -notin 'mode', 'template', 'parameters' })
     if ($others.Count -gt 0) {
         $result.Problem = "Its deployment's properties have $(@($others | ForEach-Object { "'$_'" }) -join ', '), which Deployment doesn't write: it takes a mode, a template and its parameters."
         return $result
@@ -398,12 +398,12 @@ function Get-BylawDeploymentSource {
     $line = "Deployment -TemplateFile $(ConvertTo-BylawSourceString -Text "./$path")"
     $parameters = Get-BylawDictionaryValue -Dictionary $properties -Key 'parameters'
     $pairs = [System.Collections.Generic.List[string]]::new()
-    if ($parameters -is [System.Collections.IDictionary] -and @($parameters.Keys).Count -gt 0) {
+    if ($parameters -is [System.Collections.IDictionary] -and @($parameters.PSBase.Keys).Count -gt 0) {
         # One per line, aligned, in the template's order.
-        $keys = @($parameters.Keys | ForEach-Object { ConvertTo-BylawSourceKey -Text ([string] $_) })
+        $keys = @($parameters.PSBase.Keys | ForEach-Object { ConvertTo-BylawSourceKey -Text ([string] $_) })
         $width = ($keys | Measure-Object -Property Length -Maximum).Maximum
         $index = 0
-        foreach ($key in $parameters.Keys) {
+        foreach ($key in $parameters.PSBase.Keys) {
             $entry = $parameters[$key]
             $secret = Get-BylawKeyVaultSecretSource -Entry $entry -Context $Context
             if ($secret) {
@@ -411,7 +411,7 @@ function Get-BylawDeploymentSource {
                 $index++
                 continue
             }
-            if ($entry -isnot [System.Collections.IDictionary] -or @($entry.Keys).Count -ne 1 -or -not $entry.Contains('value')) {
+            if ($entry -isnot [System.Collections.IDictionary] -or @($entry.PSBase.Keys).Count -ne 1 -or -not $entry.Contains('value')) {
                 $result.Problem = "Its deployment passes template parameter $key as something other than { value } or a Key Vault reference, which Deployment -Parameters can't write."
                 return $result
             }
@@ -445,10 +445,10 @@ function Get-BylawDeploymentSource {
     if ($pairs.Count -gt 0) {
         $entries['Parameters'] = '[ordered]@{'
     }
-    $width = ($entries.Keys | ForEach-Object { $_.Length } | Measure-Object -Maximum).Maximum
+    $width = ($entries.PSBase.Keys | ForEach-Object { $_.Length } | Measure-Object -Maximum).Maximum
     $lines = [System.Collections.Generic.List[string]]::new()
     $lines.Add('Deployment @{')
-    foreach ($key in $entries.Keys) {
+    foreach ($key in $entries.PSBase.Keys) {
         $lines.Add("    $($key.PadRight($width)) = $($entries[$key])")
     }
     if ($pairs.Count -gt 0) {

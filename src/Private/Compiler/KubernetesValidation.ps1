@@ -56,7 +56,7 @@ function Get-BylawKubernetesValue {
         }
     }
     if ($null -ne $Kubernetes.Values) {
-        foreach ($value in $Kubernetes.Values.Values) {
+        foreach ($value in $Kubernetes.Values.PSBase.Values) {
             if ($null -ne $value) {
                 $value
             }

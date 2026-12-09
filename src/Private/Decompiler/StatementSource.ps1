@@ -31,7 +31,7 @@ function Test-BylawTypeCondition {
     param([AllowNull()] [object] $Condition)
 
     $value = Get-BylawDictionaryValue -Dictionary $Condition -Key 'equals'
-    $Condition -is [System.Collections.IDictionary] -and @($Condition.Keys).Count -eq 2 -and
+    $Condition -is [System.Collections.IDictionary] -and @($Condition.PSBase.Keys).Count -eq 2 -and
     [string] (Get-BylawDictionaryValue -Dictionary $Condition -Key 'field') -eq 'type' -and
     $value -is [string] -and $value.Contains('/') -and -not $value.StartsWith('[')
 }
@@ -39,7 +39,7 @@ function Test-BylawTypeCondition {
 function Test-BylawGroupCondition {
     param([AllowNull()] [object] $Condition, [Parameter(Mandatory)] [string] $Kind)
 
-    $Condition -is [System.Collections.IDictionary] -and @($Condition.Keys).Count -eq 1 -and $null -ne (Get-BylawDictionaryValue -Dictionary $Condition -Key $Kind)
+    $Condition -is [System.Collections.IDictionary] -and @($Condition.PSBase.Keys).Count -eq 1 -and $null -ne (Get-BylawDictionaryValue -Dictionary $Condition -Key $Kind)
 }
 
 function Get-BylawLeafCondition {
@@ -47,15 +47,15 @@ function Get-BylawLeafCondition {
     # operator and the value. $null for anything else.
     param([AllowNull()] [object] $Condition)
 
-    if ($Condition -isnot [System.Collections.IDictionary] -or @($Condition.Keys).Count -ne 2) {
+    if ($Condition -isnot [System.Collections.IDictionary] -or @($Condition.PSBase.Keys).Count -ne 2) {
         return $null
     }
     foreach ($subject in 'field', 'value') {
-        $subjectKey = @($Condition.Keys) | Where-Object { [string] $_ -eq $subject } | Select-Object -First 1
+        $subjectKey = @($Condition.PSBase.Keys) | Where-Object { [string] $_ -eq $subject } | Select-Object -First 1
         if ($null -eq $subjectKey) {
             continue
         }
-        $operatorKey = @($Condition.Keys) | Where-Object { [string] $_ -ne $subject } | Select-Object -First 1
+        $operatorKey = @($Condition.PSBase.Keys) | Where-Object { [string] $_ -ne $subject } | Select-Object -First 1
         $operator = [BylawOperator]::Canonical([string] $operatorKey)
         if (-not $operator) {
             return $null
@@ -452,7 +452,7 @@ function Get-BylawViolationStatement {
     }
 
     $count = Get-BylawDictionaryValue -Dictionary $Condition -Key 'count'
-    if ($count -is [System.Collections.IDictionary] -and @($Condition.Keys).Count -eq 2) {
+    if ($count -is [System.Collections.IDictionary] -and @($Condition.PSBase.Keys).Count -eq 2) {
         $each = Get-BylawEachStatement -Condition $Condition -Context $Context -ArrayAlias $ArrayAlias -Compliance:$Compliance
         if ($each) {
             return $each
@@ -657,7 +657,7 @@ function Get-BylawEachStatement {
     $field = Get-BylawDictionaryValue -Dictionary $count -Key 'field'
     $where = Get-BylawDictionaryValue -Dictionary $count -Key 'where'
     $isZero = ($greater -is [long] -or $greater -is [int]) -and $greater -eq 0
-    if ($null -eq $field -or $null -eq $where -or -not $isZero -or @($count.Keys).Count -ne 2) {
+    if ($null -eq $field -or $null -eq $where -or -not $isZero -or @($count.PSBase.Keys).Count -ne 2) {
         return $null
     }
     $path = ConvertTo-BylawArrayPathSource -Name ([string] $field) -Context $Context -ArrayAlias $ArrayAlias
@@ -748,7 +748,7 @@ function Get-BylawConditionFieldName {
     param([AllowNull()] [object] $Condition)
 
     if ($Condition -is [System.Collections.IDictionary]) {
-        foreach ($key in @($Condition.Keys)) {
+        foreach ($key in @($Condition.PSBase.Keys)) {
             $value = $Condition[$key]
             if ([string] $key -eq 'field' -and $value -is [string]) {
                 $value
@@ -837,7 +837,7 @@ function Get-BylawCountStatement {
     param([Parameter(Mandatory)] [System.Collections.IDictionary] $Condition, [Parameter(Mandatory)] [pscustomobject] $Context, [AllowNull()] [string] $ArrayAlias, [Parameter(Mandatory)] [bool] $Invert)
 
     $count = Get-BylawDictionaryValue -Dictionary $Condition -Key 'count'
-    $operatorKey = @($Condition.Keys) | Where-Object { [string] $_ -ne 'count' } | Select-Object -First 1
+    $operatorKey = @($Condition.PSBase.Keys) | Where-Object { [string] $_ -ne 'count' } | Select-Object -First 1
     $operator = [BylawOperator]::Canonical([string] $operatorKey)
     if ($operator -notin 'equals', 'notEquals', 'greater', 'greaterOrEquals', 'less', 'lessOrEquals', 'in', 'notIn') {
         return $null
@@ -929,7 +929,7 @@ function Get-BylawSelectionStatement {
         return Format-BylawBlock -Header 'AnyOf' -Body @($body)
     }
     $count = Get-BylawDictionaryValue -Dictionary $Condition -Key 'count'
-    if ($count -is [System.Collections.IDictionary] -and @($Condition.Keys).Count -eq 2) {
+    if ($count -is [System.Collections.IDictionary] -and @($Condition.PSBase.Keys).Count -eq 2) {
         $counted = Get-BylawCountStatement -Condition $Condition -Context $Context -ArrayAlias $ArrayAlias -Invert $false
         if ($counted) {
             return $counted

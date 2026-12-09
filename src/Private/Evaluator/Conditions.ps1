@@ -230,8 +230,8 @@ function Resolve-BylawEvaluatorFieldPath {
     if ($null -eq $Context.KnownAliases) {
         $known = [System.Collections.Generic.HashSet[string]]::new([System.StringComparer]::OrdinalIgnoreCase)
         if ($paths) {
-            foreach ($typePaths in $paths.Values) {
-                $known.UnionWith([string[]] @($typePaths.Keys))
+            foreach ($typePaths in $paths.PSBase.Values) {
+                $known.UnionWith([string[]] @($typePaths.PSBase.Keys))
             }
         }
         $Context.KnownAliases = $known
@@ -322,7 +322,7 @@ function Get-BylawEvaluatorConditionOperator {
     # The operator of a field, value or count condition: its one key that isn't field, value,
     # count, where or name. $null when it hasn't exactly one.
     param([Parameter(Mandatory)] [System.Collections.IDictionary] $Condition)
-    $operators = @($Condition.Keys | Where-Object { $_ -notin 'field', 'value', 'count', 'where', 'name' })
+    $operators = @($Condition.PSBase.Keys | Where-Object { $_ -notin 'field', 'value', 'count', 'where', 'name' })
     if ($operators.Count -eq 1) { [string] $operators[0] }
 }
 

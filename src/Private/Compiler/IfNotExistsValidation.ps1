@@ -16,7 +16,7 @@ function Test-BylawDeployment {
     $source = if ($Deployment.TemplateFile) { "template file '$([System.IO.Path]::GetFileName($Deployment.TemplateFile))'" } else { 'template' }
     $declared = Get-BylawTemplateKey -Object $Deployment.Template -Key 'parameters'
     $templateParameters = if ($null -ne $declared -and $declared.Value -is [System.Collections.IDictionary]) { $declared.Value } else { [ordered]@{} }
-    $names = @($templateParameters.Keys | ForEach-Object { [string] $_ })
+    $names = @($templateParameters.PSBase.Keys | ForEach-Object { [string] $_ })
 
     foreach ($entry in $Deployment.Parameters.GetEnumerator()) {
         $match = $names | Where-Object { [string]::Equals($_, $entry.Key, [System.StringComparison]::OrdinalIgnoreCase) } | Select-Object -First 1
@@ -35,7 +35,7 @@ function Test-BylawDeployment {
     foreach ($name in $names) {
         $definition = $templateParameters[$name]
         $hasDefault = $definition -is [System.Collections.IDictionary] -and $null -ne (Get-BylawTemplateKey -Object $definition -Key 'defaultValue')
-        $given = @($Deployment.Parameters.Keys | Where-Object { [string]::Equals([string] $_, $name, [System.StringComparison]::OrdinalIgnoreCase) }).Count -gt 0
+        $given = @($Deployment.Parameters.PSBase.Keys | Where-Object { [string]::Equals([string] $_, $name, [System.StringComparison]::OrdinalIgnoreCase) }).Count -gt 0
         if (-not $hasDefault -and -not $given) {
             & $Add 'BYL3094' "The $source requires parameter '$name', which has no defaultValue. Pass it: Deployment ... -Parameters @{ $name = ... }." $Deployment.Location
         }

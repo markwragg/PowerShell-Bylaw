@@ -79,7 +79,7 @@ function Invoke-BylawInitiativeValidation {
     # A group with no members is allowed: a regulatory compliance initiative declares one for each
     # control, including those no policy checks, so they show in the compliance view. One warning
     # for them all, at the first, since such an initiative can have hundreds.
-    $empty = @($groups.Values | Where-Object { -not $usedGroups.Contains($_.Name) })
+    $empty = @($groups.PSBase.Values | Where-Object { -not $usedGroups.Contains($_.Name) })
     if ($empty.Count -gt 0) {
         $shown = @($empty | Select-Object -First 5 | ForEach-Object { "'$($_.Name)'" }) -join ', '
         $more = if ($empty.Count -gt 5) { " and $($empty.Count - 5) more" } else { '' }
@@ -124,7 +124,7 @@ function Get-BylawInitiativeUsedParameterName {
 
     $used = [System.Collections.Generic.HashSet[string]]::new([System.StringComparer]::OrdinalIgnoreCase)
     foreach ($member in $Initiative.Members) {
-        foreach ($value in $member.Parameters.Values) {
+        foreach ($value in $member.Parameters.PSBase.Values) {
             foreach ($reference in Get-BylawValueParameterReference -Value $value) {
                 $null = $used.Add($reference.Name)
             }

@@ -196,8 +196,8 @@ function Get-BylawCompletionBinding {
 
     $parameters = $Command.Parameters.Values | Where-Object { $_.Name -notin [System.Management.Automation.PSCmdlet]::CommonParameters }
     $positional = [System.Collections.Generic.List[string]]::new()
-    foreach ($parameter in $parameters | Sort-Object { ($_.ParameterSets.Values | Select-Object -First 1).Position }) {
-        $position = ($parameter.ParameterSets.Values | Select-Object -First 1).Position
+    foreach ($parameter in $parameters | Sort-Object { ($_.ParameterSets.PSBase.Values | Select-Object -First 1).Position }) {
+        $position = ($parameter.ParameterSets.PSBase.Values | Select-Object -First 1).Position
         if ($position -ge 0) {
             $positional.Add($parameter.Name)
         }

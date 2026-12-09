@@ -110,7 +110,7 @@ function Invoke-BylawSuppression {
     }
 
     # A retired code suppresses nothing: say so, as Information, so an upgrade fails no build.
-    foreach ($code in @($Project.Keys | Sort-Object)) {
+    foreach ($code in @($Project.PSBase.Keys | Sort-Object)) {
         if ($script:BylawRetiredDiagnostics.ContainsKey([string] $code)) {
             $location = if ($ProjectPath) { [BylawSourceLocation]::new($ProjectPath, 0, 0, $null) } else { $null }
             $added.Add([BylawDiagnostic]::new([BylawSeverity]::Information, 'BYL5053', "suppress in bylaw.json names $code, which was $($script:BylawRetiredDiagnostics[[string] $code]), so it is never reported. Remove it from suppress.", $location))
@@ -153,7 +153,7 @@ function Invoke-BylawSuppression {
     }
 
     if ($Report) {
-        foreach ($list in $byPlace.Values) {
+        foreach ($list in $byPlace.PSBase.Values) {
             foreach ($comment in $list) {
                 if (-not $used.Contains($comment)) {
                     $location = [BylawSourceLocation]::new($comment.File, $comment.Line, 0, $null)
