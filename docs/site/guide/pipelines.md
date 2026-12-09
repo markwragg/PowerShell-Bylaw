@@ -119,7 +119,7 @@ permissions:
   contents: read
 
 env:
-  BYLAW_VERSION: '0.10.0-alpha'
+  BYLAW_VERSION: '1.0.0'
 
 jobs:
   build:
@@ -129,7 +129,7 @@ jobs:
 
       - name: Install Bylaw
         shell: pwsh
-        run: Install-PSResource -Name Bylaw -Version $env:BYLAW_VERSION -Prerelease -TrustRepository
+        run: Install-PSResource -Name Bylaw -Version $env:BYLAW_VERSION -TrustRepository
 
       - name: Build policies
         shell: pwsh
@@ -190,7 +190,7 @@ pr:
     include: [main]
 
 variables:
-  BYLAW_VERSION: '0.10.0-alpha'
+  BYLAW_VERSION: '1.0.0'
   managementGroup: 'contoso'
 
 stages:
@@ -202,7 +202,7 @@ stages:
         steps:
           - checkout: self
 
-          - pwsh: Install-PSResource -Name Bylaw -Version $env:BYLAW_VERSION -Prerelease -TrustRepository
+          - pwsh: Install-PSResource -Name Bylaw -Version $env:BYLAW_VERSION -TrustRepository
             displayName: Install Bylaw
 
           - pwsh: ./pipeline/Build-Policies.ps1 -OutputPath "$(Build.ArtifactStagingDirectory)/definitions"

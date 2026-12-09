@@ -13,7 +13,7 @@ In Claude Code:
 
 The skill is in the [repository](https://github.com/markwragg/PowerShell-Bylaw/tree/main/skills/bylaw), and Claude Code updates it from there. Other agents that read [Agent Skills](https://agentskills.io) can use it too: download [bylaw-skill.zip](../bylaw-skill.zip), the skill for this version, and unzip it into the agent's skills folder. An agent without skills can read [llms.txt](../llms.txt), a map of this site, and [llms-full.txt](../llms-full.txt), the whole language on one page.
 
-The agent needs PowerShell 7.2 or later and Bylaw installed where it runs: `Install-PSResource -Name Bylaw -Prerelease`.
+The agent needs PowerShell 7.2 or later and Bylaw installed where it runs: `Install-PSResource -Name Bylaw`.
 
 ## What the skill tells the agent
 

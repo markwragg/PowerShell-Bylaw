@@ -9,10 +9,10 @@ Bylaw files are `.bylaw.ps1`, so the [PowerShell extension](https://marketplace.
 Checking files and the JSON preview need [PowerShell 7.2 or later](https://learn.microsoft.com/powershell/scripting/install/installing-powershell), as `pwsh` on your path or set in `bylaw.powerShellPath`, and the Bylaw PowerShell module, 0.12.0-beta or later. Windows PowerShell 5.1 can't run Bylaw. Install the module from the PowerShell Gallery:
 
 ```powershell
-Install-PSResource Bylaw -Prerelease
+Install-PSResource Bylaw
 ```
 
-Or, with PowerShellGet 2, `Install-Module Bylaw -AllowPrerelease`. Then open a folder with `.bylaw.ps1` files, and the extension finds Bylaw when you open or save one. The **Bylaw** output channel says which version it found, or why it couldn't start. Snippets and keyword highlighting work without the module.
+Or, with PowerShellGet 2, `Install-Module Bylaw`. Then open a folder with `.bylaw.ps1` files, and the extension finds Bylaw when you open or save one. The **Bylaw** output channel says which version it found, or why it couldn't start. Snippets and keyword highlighting work without the module.
 
 New to Bylaw? [Getting started](https://bylaw.cloud/latest/) walks through writing and building a first policy.
 

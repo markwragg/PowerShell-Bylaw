@@ -2,6 +2,10 @@
 
 Bylaw's Agent Skill. It has no version: Claude Code takes it from this repository's `main` branch, so each change is released when it merges, and is listed here under the date it did. The documentation site's `bylaw-skill.zip` is the skill as it was at that site version's module release.
 
+## 2026-12-09
+
+* Bylaw 1.0.0 is a stable release, so the skill installs it with `Install-PSResource -Name Bylaw`, without `-Prerelease`. `Test-BylawCompliance`, which the skill uses to check a policy's behaviour, is in 1.0.0.
+
 ## 2026-12-08
 
 * After a clean build, the skill has an agent check that the policy does what was asked. It evaluates an example resource that should comply and one that shouldn't, for each `Require`, with `Test-BylawCompliance`, and fixes the policy when a result is wrong. A new reference, `references/testing.md`, covers:
