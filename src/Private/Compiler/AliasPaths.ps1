@@ -129,7 +129,7 @@ function Read-BylawAliasPathData {
             # A limited cache decides for what it covers, so a type or alias Azure removed is gone.
             $namespaces = [System.Collections.Generic.HashSet[string]]::new([string[]] @($file.Covers.Namespaces), $ignoreCase)
             $coveredTypes = [System.Collections.Generic.HashSet[string]]::new([string[]] @($file.Covers.ResourceTypes), $ignoreCase)
-            foreach ($name in @($types.Keys)) {
+            foreach ($name in @($types.PSBase.Keys)) {
                 if ($namespaces.Contains($name.Split('/')[0]) -or $coveredTypes.Contains($name)) {
                     $null = $types.Remove($name)
                 }

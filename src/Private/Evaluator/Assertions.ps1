@@ -119,7 +119,7 @@ function Register-BylawShouldOperator {
         ViolatePolicy   = ${function:Test-BylawShouldViolatePolicy}
         NotApplyTo      = ${function:Test-BylawShouldNotApplyTo}
     }
-    foreach ($name in $operators.Keys) {
+    foreach ($name in $operators.PSBase.Keys) {
         try {
             Pester\Add-ShouldOperator -Name $name -Test $operators[$name]
         }

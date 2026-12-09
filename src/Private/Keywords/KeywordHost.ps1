@@ -215,7 +215,7 @@ function Resolve-BylawOptionTable {
 
     $allowed = if ($NoName) { @($ValidKeys) } else { @('Name') + $ValidKeys }
     if ($null -ne $table) {
-        foreach ($key in $table.Keys) {
+        foreach ($key in $table.PSBase.Keys) {
             $canonical = $allowed | Where-Object { $_ -eq [string] $key } | Select-Object -First 1
             if (-not $canonical) {
                 $message = "Unknown $Keyword key '$key'. Valid keys: $($allowed -join ', ')."

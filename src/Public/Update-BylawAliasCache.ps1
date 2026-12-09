@@ -152,7 +152,7 @@ function Update-BylawAliasCache {
     }
     # The paths file has the same header, so a limited one covers what its snapshot covers.
     $pathFile = [ordered]@{}
-    foreach ($key in $snapshot.Keys) {
+    foreach ($key in $snapshot.PSBase.Keys) {
         $pathFile[$key] = $snapshot[$key]
     }
     $pathFile['schemaVersion'] = $script:BylawAliasPathSchemaVersion

@@ -53,7 +53,7 @@ function Properties {
     $properties = [BylawProperties]::new()
     $properties.Location = $location
 
-    foreach ($key in $Values.Keys) {
+    foreach ($key in $Values.PSBase.Keys) {
         $canonical = $validKeys | Where-Object { $_ -eq $key } | Select-Object -First 1
         $value = $Values[$key]
         if (-not $canonical) {

@@ -73,7 +73,7 @@ function Compare-BylawDefinition {
         Remove-BylawEmptyDisplayText -Dictionary $rest
         $parameters = $rest['parameters']
         if ($parameters -is [System.Collections.IDictionary]) {
-            foreach ($parameter in @($parameters.Values | Where-Object { $_ -is [System.Collections.IDictionary] })) {
+            foreach ($parameter in @($parameters.PSBase.Values | Where-Object { $_ -is [System.Collections.IDictionary] })) {
                 if ($parameter.Contains('allowedvalues') -and ($null -eq $parameter['allowedvalues'] -or ($parameter['allowedvalues'] -is [System.Collections.IList] -and $parameter['allowedvalues'].Count -eq 0))) {
                     $parameter.Remove('allowedvalues')
                 }
@@ -195,7 +195,7 @@ function ConvertTo-BylawComparableDefinition {
     # its properties: it is the name, as in the other shapes, not one of the properties.
     $flat = [ordered]@{}
     $name = $null
-    foreach ($key in $data.Keys) {
+    foreach ($key in $data.PSBase.Keys) {
         if ([string]::Equals([string] $key, 'name', [System.StringComparison]::OrdinalIgnoreCase)) {
             $name = $data[$key]
         }
@@ -213,7 +213,7 @@ function Get-BylawDictionaryValue {
     if ($Dictionary -isnot [System.Collections.IDictionary]) {
         return $null
     }
-    foreach ($candidate in $Dictionary.Keys) {
+    foreach ($candidate in $Dictionary.PSBase.Keys) {
         if ([string]::Equals([string] $candidate, $Key, [System.StringComparison]::OrdinalIgnoreCase)) {
             return , $Dictionary[$candidate]
         }
@@ -249,7 +249,7 @@ function ConvertTo-BylawComparableValue {
 
     if ($Value -is [System.Collections.IDictionary]) {
         $result = [ordered]@{}
-        $keys = @($Value.Keys | ForEach-Object { [string] $_ } | Sort-Object { $_.ToLowerInvariant() } -Culture ([cultureinfo]::InvariantCulture))
+        $keys = @($Value.PSBase.Keys | ForEach-Object { [string] $_ } | Sort-Object { $_.ToLowerInvariant() } -Culture ([cultureinfo]::InvariantCulture))
         foreach ($name in $keys) {
             $lower = $name.ToLowerInvariant()
             if ($lower -in $Exclude) {
@@ -307,7 +307,7 @@ function Find-BylawValueDifference {
     param([AllowNull()] [object] $Left, [AllowNull()] [object] $Right, [Parameter(Mandatory)] [string] $Path)
 
     if ($Left -is [System.Collections.IDictionary] -and $Right -is [System.Collections.IDictionary]) {
-        foreach ($name in @(@($Left.Keys) + @($Right.Keys) | Sort-Object -Unique)) {
+        foreach ($name in @(@($Left.PSBase.Keys) + @($Right.PSBase.Keys) | Sort-Object -Unique)) {
             if (-not $Left.Contains($name)) {
                 [pscustomobject]@{ Path = "$Path.$name"; Message = "Only the second has $name." }
             }
@@ -335,7 +335,7 @@ function Compare-BylawKeyedSet {
 
     $leftMap = Get-BylawKeyedMap -Items $Left -IdKey $IdKey
     $rightMap = Get-BylawKeyedMap -Items $Right -IdKey $IdKey
-    foreach ($id in @(@($leftMap.Keys) + @($rightMap.Keys) | Sort-Object -Unique)) {
+    foreach ($id in @(@($leftMap.PSBase.Keys) + @($rightMap.PSBase.Keys) | Sort-Object -Unique)) {
         if (-not $leftMap.Contains($id)) {
             [pscustomobject]@{ Path = "$Path[$id]"; Message = "Only the second has '$id'." }
             continue
@@ -432,9 +432,9 @@ function Join-BylawFormNode {
         return New-BylawFormNode -Kind $neutral
     }
     if ($unique.Count -eq 1) {
-        return @($unique.Values)[0]
+        return @($unique.PSBase.Values)[0]
     }
-    New-BylawFormNode -Kind $Kind -Children ([object[]] @($unique.Values))
+    New-BylawFormNode -Kind $Kind -Children ([object[]] @($unique.PSBase.Values))
 }
 
 function ConvertTo-BylawNormalForm {
@@ -467,7 +467,7 @@ function ConvertTo-BylawNormalForm {
 
     $count = Get-BylawDictionaryValue -Dictionary $Condition -Key 'count'
     $subjectKey = if ($null -ne $count) { 'count' } elseif ($null -ne (Get-BylawDictionaryValue -Dictionary $Condition -Key 'field')) { 'field' } else { 'value' }
-    $operatorKeys = @($Condition.Keys | Where-Object { -not [string]::Equals([string] $_, $subjectKey, [System.StringComparison]::OrdinalIgnoreCase) })
+    $operatorKeys = @($Condition.PSBase.Keys | Where-Object { -not [string]::Equals([string] $_, $subjectKey, [System.StringComparison]::OrdinalIgnoreCase) })
     if ($operatorKeys.Count -ne 1) {
         return New-BylawFormNode -Kind 'atom' -Key ('raw|' + (ConvertTo-BylawJson -InputObject (ConvertTo-BylawComparableValue -Value $Condition)).Trim()) -Negated $Negate
     }

@@ -56,7 +56,7 @@ function Update-BylawRoleCache {
 
     # Sorted by name, so a refresh only shows real changes in a diff.
     $roles = [ordered]@{}
-    foreach ($name in ($byName.Keys | Sort-Object -Culture ([cultureinfo]::InvariantCulture))) {
+    foreach ($name in ($byName.PSBase.Keys | Sort-Object -Culture ([cultureinfo]::InvariantCulture))) {
         $roles[$name] = $byName[$name]
     }
     $map = [ordered]@{

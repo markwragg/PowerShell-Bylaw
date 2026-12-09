@@ -69,7 +69,7 @@ function Test-BylawNestedValue {
         return $true
     }
     if ($Value -is [System.Collections.IDictionary]) {
-        foreach ($item in $Value.Values) {
+        foreach ($item in $Value.PSBase.Values) {
             if (Test-BylawNestedValue -Value $item) {
                 return $true
             }

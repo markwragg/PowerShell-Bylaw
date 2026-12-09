@@ -139,7 +139,7 @@ function Get-BylawUsedParameterName {
     if ($Policy.Effect -is [BylawDeployIfNotExists] -and $null -ne $Policy.Effect.Deployment) {
         # Values passed to the template, and its location (ADR-0031).
         $deployment = $Policy.Effect.Deployment
-        foreach ($value in @($deployment.Parameters.Values) + @($deployment.DeploymentLocation)) {
+        foreach ($value in @($deployment.Parameters.PSBase.Values) + @($deployment.DeploymentLocation)) {
             # A Key Vault secret's parts (ADR-0043).
             $parts = if ($value -is [BylawKeyVaultSecret]) { @($value.VaultId, $value.SecretName, $value.SecretVersion) } else { @($value) }
             foreach ($part in $parts) {
@@ -206,7 +206,7 @@ function Get-BylawLiteralExpressionText {
         }
     }
     elseif ($Value -is [System.Collections.IDictionary]) {
-        foreach ($item in $Value.Values) {
+        foreach ($item in $Value.PSBase.Values) {
             Get-BylawLiteralExpressionText -Value $item
         }
     }

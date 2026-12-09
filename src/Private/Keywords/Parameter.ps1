@@ -110,7 +110,7 @@ function Parameter {
             return
         }
         $validKeys = @('Name', 'Type', 'AllowedValues', 'Default', 'DisplayName', 'Description', 'JsonName', 'Metadata', 'Schema')
-        foreach ($key in $table.Keys) {
+        foreach ($key in $table.PSBase.Keys) {
             $canonical = $validKeys | Where-Object { $_ -eq $key } | Select-Object -First 1
             if (-not $canonical) {
                 Add-BylawDiagnostic -Severity Error -Code 'BYL1015' -Location $location -Message (

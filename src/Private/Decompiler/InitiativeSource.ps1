@@ -19,7 +19,7 @@ function Get-BylawInitiativeBodySource {
         $header = "DefinitionGroup $(ConvertTo-BylawSourceString -Text $groupName)"
         $line = $header
         $entries = [ordered]@{}
-        foreach ($key in @($group.Keys)) {
+        foreach ($key in @($group.PSBase.Keys)) {
             $option = @('displayName', 'category', 'description', 'additionalMetadataId') | Where-Object { $_ -eq [string] $key } | Select-Object -First 1
             if ([string] $key -eq 'name') {
                 continue
@@ -41,7 +41,7 @@ function Get-BylawInitiativeBodySource {
             continue
         }
         # Too long for one line: the options in a hashtable after the name, one per line (ADR-0033).
-        foreach ($sourceLine in ConvertTo-BylawSourceHashtable -Name $header -Entries $entries -Verbatim @($entries.Keys)) {
+        foreach ($sourceLine in ConvertTo-BylawSourceHashtable -Name $header -Entries $entries -Verbatim @($entries.PSBase.Keys)) {
             $result.Lines.Add($sourceLine)
         }
     }
@@ -86,7 +86,7 @@ function Get-BylawInitiativeBodySource {
         }
         # effectiveDefinitionVersion and latestDefinitionVersion are set by Azure, on built-in and
         # deployed initiatives, to report the version it resolved: they're ignored, like versions.
-        $unknown = @($member.Keys | Where-Object { [string] $_ -notin 'policyDefinitionReferenceId', 'policyDefinitionName', 'policyDefinitionId', 'definitionVersion', 'parameters', 'groupNames', 'effectiveDefinitionVersion', 'latestDefinitionVersion' })
+        $unknown = @($member.PSBase.Keys | Where-Object { [string] $_ -notin 'policyDefinitionReferenceId', 'policyDefinitionName', 'policyDefinitionId', 'definitionVersion', 'parameters', 'groupNames', 'effectiveDefinitionVersion', 'latestDefinitionVersion' })
         if ($unknown.Count -gt 0) {
             $result.Problem = "Its member $(Get-BylawDictionaryValue -Dictionary $member -Key 'policyDefinitionReferenceId') has $($unknown -join ', '), which Bylaw can't write."
             return $result
@@ -139,9 +139,9 @@ function Get-BylawInitiativeBodySource {
         $values = [System.Collections.Generic.List[string]]::new()
         $memberParameters = Get-BylawDictionaryValue -Dictionary $member -Key 'parameters'
         if ($memberParameters -is [System.Collections.IDictionary]) {
-            foreach ($key in $memberParameters.Keys) {
+            foreach ($key in $memberParameters.PSBase.Keys) {
                 $entry = $memberParameters[$key]
-                if ($entry -isnot [System.Collections.IDictionary] -or @($entry.Keys).Count -ne 1 -or -not $entry.Contains('value')) {
+                if ($entry -isnot [System.Collections.IDictionary] -or @($entry.PSBase.Keys).Count -ne 1 -or -not $entry.Contains('value')) {
                     $result.Problem = "Its member $referenceId passes parameter $key as something other than { value }."
                     return $result
                 }
@@ -154,7 +154,7 @@ function Get-BylawInitiativeBodySource {
         if ($policyName) {
             $inline += " $(ConvertTo-BylawSourceString -Text $policyName)"
         }
-        foreach ($key in $options.Keys) {
+        foreach ($key in $options.PSBase.Keys) {
             $inline += " -$key $(ConvertTo-BylawMemberOptionSource -Value $options[$key])"
         }
         # PolicyDefinition 'name' -Group G -Parameters @{ one per line }, when its first line fits.
@@ -172,15 +172,15 @@ function Get-BylawInitiativeBodySource {
             $header += " $(ConvertTo-BylawSourceString -Text $policyName)"
         }
         $entries = [ordered]@{}
-        foreach ($key in $options.Keys) {
+        foreach ($key in $options.PSBase.Keys) {
             $entries[$key] = ConvertTo-BylawMemberOptionSource -Value $options[$key] -Expression
         }
         if ($values.Count -gt 0) {
             $entries['Parameters'] = $null
         }
-        $width = ($entries.Keys | ForEach-Object { $_.Length } | Measure-Object -Maximum).Maximum
+        $width = ($entries.PSBase.Keys | ForEach-Object { $_.Length } | Measure-Object -Maximum).Maximum
         $result.Lines.Add("$header @{")
-        foreach ($key in $entries.Keys) {
+        foreach ($key in $entries.PSBase.Keys) {
             if ($key -eq 'Parameters') {
                 foreach ($line in Format-BylawMemberParameterBlock -Header "    $($key.PadRight($width)) =" -Values $values -Expression) {
                     $result.Lines.Add($(if ($line.StartsWith('    ')) { $line } else { "    $line" }))

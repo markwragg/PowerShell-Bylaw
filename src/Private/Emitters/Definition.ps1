@@ -107,7 +107,7 @@ function Get-BylawParameterMetadataText {
         return $direct
     }
     if ($null -ne $Parameter.Metadata) {
-        foreach ($candidate in $Parameter.Metadata.Keys) {
+        foreach ($candidate in $Parameter.Metadata.PSBase.Keys) {
             if ([string] $candidate -eq $Key -and $Parameter.Metadata[$candidate] -is [string]) {
                 return $Parameter.Metadata[$candidate]
             }
@@ -144,7 +144,7 @@ function Get-BylawDictionaryKey {
     if ($null -eq $Dictionary -or $Dictionary.Count -eq 0) {
         return
     }
-    $keys = [string[]] @($Dictionary.Keys)
+    $keys = [string[]] @($Dictionary.PSBase.Keys)
     if ($Dictionary -isnot [System.Collections.Specialized.IOrderedDictionary]) {
         [array]::Sort($keys, [System.StringComparer]::Ordinal)
     }

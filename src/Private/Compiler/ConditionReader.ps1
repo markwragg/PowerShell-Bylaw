@@ -11,7 +11,7 @@ function Find-BylawConditionKey {
     # The key in Dictionary that matches Name ignoring case, or $null.
     param([Parameter(Mandatory)] [System.Collections.IDictionary] $Dictionary, [Parameter(Mandatory)] [string] $Name)
 
-    foreach ($key in $Dictionary.Keys) {
+    foreach ($key in $Dictionary.PSBase.Keys) {
         if ([string]::Equals([string] $key, $Name, [System.StringComparison]::OrdinalIgnoreCase)) {
             return $key
         }
@@ -44,7 +44,7 @@ function ConvertFrom-BylawConditionObject {
     $key = Find-BylawConditionKey -Dictionary $Object -Name $kind
 
     if ($kind -in 'allOf', 'anyOf') {
-        if (@($Object.Keys).Count -ne 1) {
+        if (@($Object.PSBase.Keys).Count -ne 1) {
             $Errors.Add("$Path.$kind can't have other keys beside it.")
             return $null
         }
@@ -71,7 +71,7 @@ function ConvertFrom-BylawConditionObject {
     }
 
     if ($kind -eq 'not') {
-        if (@($Object.Keys).Count -ne 1) {
+        if (@($Object.PSBase.Keys).Count -ne 1) {
             $Errors.Add("$Path.not can't have other keys beside it.")
             return $null
         }
@@ -85,7 +85,7 @@ function ConvertFrom-BylawConditionObject {
     }
 
     # A field, value or count condition: the subject and exactly one operator.
-    $operators = @($Object.Keys | Where-Object { -not [string]::Equals([string] $_, $key, [System.StringComparison]::OrdinalIgnoreCase) })
+    $operators = @($Object.PSBase.Keys | Where-Object { -not [string]::Equals([string] $_, $key, [System.StringComparison]::OrdinalIgnoreCase) })
     $unknown = @($operators | Where-Object { -not [BylawOperator]::IsValid([string] $_) })
     if ($unknown.Count -gt 0) {
         $Errors.Add("$Path has $(if ($unknown.Count -eq 1) { 'an unknown key' } else { 'unknown keys' }): $($unknown -join ', '). A $kind condition takes one operator, such as equals, in, like or exists.")
@@ -138,7 +138,7 @@ function ConvertFrom-BylawConditionObject {
     $countValue = Find-BylawConditionKey -Dictionary $count -Name 'value'
     $countName = Find-BylawConditionKey -Dictionary $count -Name 'name'
     $countWhere = Find-BylawConditionKey -Dictionary $count -Name 'where'
-    $extra = @($count.Keys | Where-Object { $_ -notin @($countField, $countValue, $countName, $countWhere) })
+    $extra = @($count.PSBase.Keys | Where-Object { $_ -notin @($countField, $countValue, $countName, $countWhere) })
     if ($extra.Count -gt 0) {
         $Errors.Add("$Path.count has unknown keys: $($extra -join ', '). It takes field or value, name and where.")
         return $null

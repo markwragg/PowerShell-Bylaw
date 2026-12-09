@@ -309,7 +309,7 @@ function Invoke-BylawEvaluatorExpressionNode {
             $value = & $argument 0
             if ($value -is [string]) { return [decimal] $value.Length }
             if ($value -is [array]) { return [decimal] $value.Count }
-            if ($value -is [System.Collections.IDictionary]) { return [decimal] $value.Count }
+            if ($value -is [System.Collections.IDictionary]) { return [decimal] $value.PSBase.Count }
             throw [System.NotSupportedException]::new("$Expression asks the length of a $(Get-BylawEvaluatorKind $value).")
         }
         'empty' {
@@ -318,7 +318,7 @@ function Invoke-BylawEvaluatorExpressionNode {
             if ($null -eq $value) { return $true }
             if ($value -is [string]) { return $value.Length -eq 0 }
             if ($value -is [array]) { return $value.Count -eq 0 }
-            if ($value -is [System.Collections.IDictionary]) { return $value.Count -eq 0 }
+            if ($value -is [System.Collections.IDictionary]) { return $value.PSBase.Count -eq 0 }
             throw [System.NotSupportedException]::new("$Expression asks whether a $(Get-BylawEvaluatorKind $value) is empty.")
         }
         'equals' {

@@ -12,7 +12,7 @@ function ConvertTo-BylawPositiveCondition {
     if ($Condition -isnot [System.Collections.IDictionary]) {
         return , $Condition
     }
-    $keys = @($Condition.Keys)
+    $keys = @($Condition.PSBase.Keys)
     if ($keys.Count -eq 1 -and [string] $keys[0] -eq 'not') {
         # The leaf under the not is rewritten with the not, not on its own first: not(a[*] cond) is
         # one count, where not(count ...) would need Condition.
@@ -55,7 +55,7 @@ function ConvertTo-BylawPositiveCondition {
             $count = $Condition[$key]
             $field = Get-BylawDictionaryValue -Dictionary $count -Key 'field'
             $arrays = if ($field -is [string]) { @($CountArrays) + $field } else { $CountArrays }
-            foreach ($countKey in @($count.Keys)) {
+            foreach ($countKey in @($count.PSBase.Keys)) {
                 if ([string] $countKey -eq 'where') {
                     $count[$countKey] = ConvertTo-BylawPositiveCondition -Condition $count[$countKey] -Snapshot $Snapshot -CountArrays $arrays -KeepArrays $KeepArrays
                 }
@@ -70,10 +70,10 @@ function ConvertTo-BylawNegatedGroup {
     # group kind, with not around each child, so not(anyOf[ a, b ]) is allOf[ not(a), not(b) ].
     param([AllowNull()] [object] $Condition)
 
-    if ($Condition -isnot [System.Collections.IDictionary] -or @($Condition.Keys).Count -ne 1) {
+    if ($Condition -isnot [System.Collections.IDictionary] -or @($Condition.PSBase.Keys).Count -ne 1) {
         return $null
     }
-    $kind = [string] @($Condition.Keys)[0]
+    $kind = [string] @($Condition.PSBase.Keys)[0]
     $children = $Condition[$kind]
     if ($kind -notin 'allOf', 'anyOf' -or $children -isnot [System.Collections.IList]) {
         return $null
@@ -90,11 +90,11 @@ function ConvertTo-BylawPositiveCount {
     # comparison (ADR-0041) reads both as a range; against an expression it doesn't fold them.
     param([AllowNull()] [object] $Condition)
 
-    if ($Condition -isnot [System.Collections.IDictionary] -or @($Condition.Keys).Count -ne 2) {
+    if ($Condition -isnot [System.Collections.IDictionary] -or @($Condition.PSBase.Keys).Count -ne 2) {
         return $null
     }
     $count = Get-BylawDictionaryValue -Dictionary $Condition -Key 'count'
-    $operatorKey = @($Condition.Keys) | Where-Object { [string] $_ -ne 'count' } | Select-Object -First 1
+    $operatorKey = @($Condition.PSBase.Keys) | Where-Object { [string] $_ -ne 'count' } | Select-Object -First 1
     if ($count -isnot [System.Collections.IDictionary] -or $null -eq $operatorKey) {
         return $null
     }
