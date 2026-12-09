@@ -288,5 +288,86 @@
     "body": [
       "DefinitionGroup '${1:control-1}' -DisplayName '${2:Control 1}'"
     ]
+  },
+  "Behaviour test file": {
+    "prefix": "bylaw-test",
+    "description": "A Pester file of behaviour tests for the .bylaw.ps1 file beside it: a resource that complies, and one that violates the policy.",
+    "body": [
+      "BeforeAll {",
+      "\tImport-Module Bylaw -Force",
+      "",
+      "\t\\$script:Policy = Build-Bylaw (Join-Path \\$PSScriptRoot '${1:${TM_FILENAME_BASE/\\.Tests$//}}.bylaw.ps1') -PassThru",
+      "",
+      "\tfunction script:New-${2:StorageAccount} {",
+      "\t\tparam([string] \\$${3:PublicNetworkAccess} = '${4:Disabled}')",
+      "\t\t@{",
+      "\t\t\ttype       = '${5:Microsoft.Storage/storageAccounts}'",
+      "\t\t\tname       = 'example'",
+      "\t\t\tlocation   = 'uksouth'",
+      "\t\t\tproperties = @{ ${6:publicNetworkAccess} = \\$$3 }",
+      "\t\t}",
+      "\t}",
+      "}",
+      "",
+      "Describe '${7:A storage account}' {",
+      "\tIt '${8:complies with public network access disabled}' {",
+      "\t\tNew-$2 | Should -BeCompliantWith \\$Policy",
+      "\t}",
+      "",
+      "\tIt '${9:is denied with public network access enabled}' {",
+      "\t\tNew-$2 -$3 '${10:Enabled}' | Should -ViolatePolicy \\$Policy$0",
+      "\t}",
+      "}"
+    ]
+  },
+  "Behaviour test: complies": {
+    "prefix": "bylaw-test-compliant",
+    "description": "A behaviour test that a resource complies with the policy.",
+    "body": [
+      "It '${1:complies with public network access disabled}' {",
+      "\t@{ type = '${2:Microsoft.Storage/storageAccounts}'; name = 'example'; properties = @{ ${3:publicNetworkAccess} = '${4:Disabled}' } } |",
+      "\t\tShould -BeCompliantWith \\$Policy$0",
+      "}"
+    ]
+  },
+  "Behaviour test: violates": {
+    "prefix": "bylaw-test-violates",
+    "description": "A behaviour test that a resource violates the policy: Deny denies it, Audit reports it, Modify and Append would change it.",
+    "body": [
+      "It '${1:is denied with public network access enabled}' {",
+      "\t@{ type = '${2:Microsoft.Storage/storageAccounts}'; name = 'example'; properties = @{ ${3:publicNetworkAccess} = '${4:Enabled}' } } |",
+      "\t\tShould -ViolatePolicy \\$Policy$0",
+      "}"
+    ]
+  },
+  "Behaviour test: doesn't apply": {
+    "prefix": "bylaw-test-notapply",
+    "description": "A behaviour test that the policy doesn't apply to a resource: of another type, kind or name.",
+    "body": [
+      "It '${1:doesn''t apply to a virtual network}' {",
+      "\t@{ type = '${2:Microsoft.Network/virtualNetworks}'; name = 'example' } | Should -NotApplyTo \\$Policy$0",
+      "}"
+    ]
+  },
+  "Behaviour test: related resource": {
+    "prefix": "bylaw-test-related",
+    "description": "A behaviour test for AuditIfNotExists or DeployIfNotExists: a resource with and without the related resource the existence condition looks for.",
+    "body": [
+      "It '${1:complies only with the antimalware extension}' {",
+      "\t\\$resource = @{ type = '${2:Microsoft.Compute/virtualMachines}'; name = '${3:vm-app}'; properties = @{ storageProfile = @{ osDisk = @{ osType = 'Windows' } } } }",
+      "\t\\$related = @{ type = '${4:Microsoft.Compute/virtualMachines/extensions}'; name = '$3/${5:IaaSAntimalware}'; properties = @{ ${6:publisher} = '${7:Microsoft.Azure.Security}' } }",
+      "\t\\$resource | Should -BeCompliantWith \\$Policy -Related \\$related",
+      "\t\\$resource | Should -ViolatePolicy \\$Policy -Related @()$0",
+      "}"
+    ]
+  },
+  "Test-BylawCompliance": {
+    "prefix": "bylaw-test-compliance",
+    "description": "Test-BylawCompliance: a policy's result for a resource, with its effect, its reason, and the trace of each condition.",
+    "body": [
+      "\\$result = Test-BylawCompliance -Policy \\$Policy -Resource @{ type = '${1:Microsoft.Storage/storageAccounts}'; name = 'example'; properties = @{ ${2:publicNetworkAccess} = '${3:Enabled}' } }",
+      "\\$result.Result | Should -Be '${4|NonCompliant,Compliant,NotApplicable|}'",
+      "\\$result.Effect | Should -Be '${5:Deny}'$0"
+    ]
   }
 }

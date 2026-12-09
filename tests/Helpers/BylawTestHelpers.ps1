@@ -122,3 +122,36 @@ Policy 'test-policy' {
 }
 "@
 }
+
+function Invoke-BylawTestPester {
+    # Runs the Pester files in a folder in another PowerShell process, the one running these tests,
+    # with this Pester, as a user would run behaviour tests. Returns each test's @{ File, its path; Name;
+    # Result; Message }. A process of its own, since Pester can't run inside a test it is running.
+    param([Parameter(Mandatory)] [string] $Path)
+
+    $runner = Join-Path $TestDrive 'run-pester.ps1'
+    Set-Content -LiteralPath $runner -Encoding utf8NoBOM -Value @'
+param([string] $Path, [string] $PesterVersion)
+$ProgressPreference = 'SilentlyContinue'
+Import-Module -Name Pester -RequiredVersion $PesterVersion -Force
+$run = Invoke-Pester -Path $Path -PassThru -Output None
+$tests = foreach ($test in $run.Tests) {
+    $message = if ($test.ErrorRecord) { "$($test.ErrorRecord[0].Exception.Message)" } else { '' }
+    [ordered]@{ File = $test.ScriptBlock.File; Name = $test.ExpandedPath; Result = "$($test.Result)"; Message = $message }
+}
+# A file that fails before its tests run, such as in BeforeAll, has a container error instead.
+$containers = foreach ($container in $run.Containers) {
+    if ($container.Result -eq 'Failed' -and $container.ErrorRecord) {
+        [ordered]@{ File = "$($container.Item)"; Name = '(file)'; Result = 'Failed'; Message = "$($container.ErrorRecord[0].Exception.Message)" }
+    }
+}
+'BYLAW-TESTS:' + (ConvertTo-Json -InputObject @(@($tests) + @($containers)) -Depth 4 -Compress)
+'@
+    $pester = (Get-Module -Name Pester | Sort-Object -Property Version -Descending | Select-Object -First 1).Version
+    $output = & (Get-Process -Id $PID).Path -NoProfile -NonInteractive -File $runner -Path $Path -PesterVersion $pester 2>&1
+    $line = @($output | ForEach-Object { "$_" } | Where-Object { $_.StartsWith('BYLAW-TESTS:') }) | Select-Object -Last 1
+    if (-not $line) {
+        throw "The Pester run in $Path wrote no results:`n$($output -join "`n")"
+    }
+    @($line.Substring('BYLAW-TESTS:'.Length) | ConvertFrom-Json -AsHashtable | ForEach-Object { $_ })
+}

@@ -83,6 +83,25 @@ Run it with `Invoke-Pester`. You need Pester 5 or later, which PowerShell 7 does
 
 `Import-Module Bylaw -Force` goes in `BeforeAll`. There it runs after Pester has loaded, so Bylaw adds its assertions to `Should`. Without `-Force`, a Bylaw already imported in the session, such as from your profile, isn't imported again, and the assertions may be missing.
 
+### Writing a first file with New-BylawTest
+
+`New-BylawTest` writes a first file of tests for you, beside each `.bylaw.ps1` file, named as it is with `.Tests.ps1`:
+
+```powershell
+New-BylawTest ./policies/storage-require-secure-transfer.bylaw.ps1   # one file
+New-BylawTest ./policies                                             # every file without tests
+```
+
+For each policy, it reads which fields the rule reads and the values its conditions suggest, and evaluates example resources with `Test-BylawCompliance` until it finds:
+
+- a resource that complies;
+- for each field, a change that makes the resource violate the policy, or puts it out of the policy's reach;
+- for `AuditIfNotExists` and `DeployIfNotExists`, a related resource that satisfies the existence condition, and the changes to it that make the resource violate the policy.
+
+Every test it writes has been checked, so the file passes as it is. It's a start, not a finished set: rename the tests for what they mean, change the values to ones that matter to you, and add the cases it couldn't find. Where it can't find a violation, such as one that needs more items in an array, it writes a test marked TODO, which fails until you fill it in. For a policy `Test-BylawCompliance` can't decide, such as one with a `DenyAction` effect, a comment says why instead. A test file that exists is left as it is; `-Force` replaces it, and `-PassThru` returns the text without writing anything.
+
+In VS Code, the [Bylaw extension](https://marketplace.visualstudio.com/items?itemName=Bylaw.bylaw) does the same from **Bylaw: Create Behaviour Test**, on the command palette or a `.bylaw.ps1` file's right-click menu, and its `bylaw-test` snippets insert a test file or a single test.
+
 ### The assertions
 
 | Assertion | Passes when |

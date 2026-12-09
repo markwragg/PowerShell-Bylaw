@@ -5,6 +5,9 @@
 # A snippet that is a whole Policy or Initiative is compiled as it is. One that goes inside a block
 # is compiled in its host below, a small file with {{SNIPPET}} where it goes. A new snippet needs a
 # host, or a test fails.
+#
+# The behaviour test snippets, bylaw-test and those starting bylaw-test-, are Pester, not policies:
+# each is run with Pester in its host, against a policy another snippet inserts, and must pass.
 
 BeforeDiscovery {
     function script:Get-Snippet {
@@ -14,10 +17,13 @@ BeforeDiscovery {
         }
     }
     $script:Snippets = @(Get-Snippet)
+    $script:PolicySnippets = @($Snippets | Where-Object { $_.Prefix -notmatch '^bylaw-test(-|$)' })
+    $script:TestSnippets = @($Snippets | Where-Object { $_.Prefix -match '^bylaw-test(-|$)' })
 }
 
 BeforeAll {
     Set-StrictMode -Version Latest
+    . (Join-Path $PSScriptRoot '../Helpers/BylawTestHelpers.ps1')
     $script:Snippets = @(Get-Snippet)
     $script:RepositoryRoot = (Resolve-Path (Join-Path $PSScriptRoot '../..')).Path
     $script:Module = Import-Module -Name (Join-Path $RepositoryRoot 'src/Bylaw.psd1') -Force -PassThru
@@ -88,7 +94,7 @@ Describe 'The VS Code extension''s snippets' {
         Expand-Snippet $Body | Should -Not -Match '\$\{|\$\d'
     }
 
-    It '<Name> uses only Bylaw''s keywords' -ForEach $Snippets {
+    It '<Name> uses only Bylaw''s keywords' -ForEach $PolicySnippets {
         $keywords = @('Policy', 'Initiative') + @(& $Module { $script:BylawKeywordNames })
         $ast = [System.Management.Automation.Language.Parser]::ParseInput((Expand-Snippet $Body), [ref] $null, [ref] $null)
         $commands = @($ast.FindAll({ param($node) $node -is [System.Management.Automation.Language.CommandAst] }, $true) | ForEach-Object { $_.GetCommandName() })
@@ -97,7 +103,7 @@ Describe 'The VS Code extension''s snippets' {
         }
     }
 
-    It '<Name> compiles in restricted mode, with no errors or warnings' -ForEach $Snippets {
+    It '<Name> compiles in restricted mode, with no errors or warnings' -ForEach $PolicySnippets {
         $code = Expand-Snippet $Body
         if ($code -notmatch '^(Policy|Initiative) ') {
             $Hosts.ContainsKey($Name) | Should -BeTrue -Because "$Name goes inside a block, so it needs a host in this test"
@@ -111,6 +117,65 @@ Describe 'The VS Code extension''s snippets' {
         $result = @(Build-Bylaw -Path $path -Restricted -WarningsAsErrors -PassThru -AliasCachePath (Join-Path $Data 'aliases.json') -RoleCachePath (Join-Path $Data 'roles.json') -InformationAction Ignore -ErrorAction Stop -WarningAction SilentlyContinue)
         $result.Count | Should -BeGreaterThan 0
         @($result | ForEach-Object { $_.Warnings }) | Should -BeNullOrEmpty
+    }
+}
+
+Describe 'The VS Code extension''s behaviour test snippets' {
+    BeforeAll {
+        # Each test snippet's host, with {{SNIPPET}} where it goes, and the snippet whose policy it
+        # tests, written beside it as snippet-test.bylaw.ps1.
+        $before = "BeforeAll {`n    Import-Module Bylaw -Force`n    `$script:Policy = Build-Bylaw (Join-Path `$PSScriptRoot 'snippet-test.bylaw.ps1') -PassThru`n}`n"
+        $script:TestHosts = @{
+            'Behaviour test file'              = @{ Policy = 'Policy'; Text = '{{SNIPPET}}' }
+            'Behaviour test: complies'         = @{ Policy = 'Policy'; Text = "$before`nDescribe 'snippet' {`n{{SNIPPET}}`n}" }
+            'Behaviour test: violates'         = @{ Policy = 'Policy'; Text = "$before`nDescribe 'snippet' {`n{{SNIPPET}}`n}" }
+            'Behaviour test: doesn''t apply'   = @{ Policy = 'Policy'; Text = "$before`nDescribe 'snippet' {`n{{SNIPPET}}`n}" }
+            'Behaviour test: related resource' = @{ Policy = 'Policy with AuditIfNotExists'; Text = "$before`nDescribe 'snippet' {`n{{SNIPPET}}`n}" }
+            'Test-BylawCompliance'             = @{ Policy = 'Policy'; Text = "$before`nDescribe 'snippet' {`nIt 'gives the result' {`n{{SNIPPET}}`n}`n}" }
+        }
+
+        # Every test snippet in its host, each in a folder with its policy, run at once.
+        $script:TestFolders = @{}
+        $import = "Import-Module '$((Join-Path $RepositoryRoot 'src/Bylaw.psd1').Replace("'", "''"))' -Force"
+        $root = Join-Path $TestDrive 'test-snippets'
+        foreach ($snippet in $Snippets | Where-Object { $_.Prefix -match '^bylaw-test(-|$)' -and $TestHosts.ContainsKey($_.Name) }) {
+            $testHost = $TestHosts[$snippet.Name]
+            $folder = Join-Path $root ($snippet.Name -replace '\W', '-')
+            $null = New-Item -ItemType Directory -Path $folder -Force
+            $TestFolders[$snippet.Name] = $folder
+            $policy = $Snippets | Where-Object Name -EQ $testHost.Policy
+            Set-Content -LiteralPath (Join-Path $folder 'snippet-test.bylaw.ps1') -Value (Expand-Snippet $policy.Body) -Encoding utf8NoBOM
+            # The tests import this commit's module, where a user's import Bylaw.
+            $text = $testHost.Text.Replace('{{SNIPPET}}', (Expand-Snippet $snippet.Body)).Replace('Import-Module Bylaw -Force', $import)
+            Set-Content -LiteralPath (Join-Path $folder 'snippet-test.Tests.ps1') -Value $text -Encoding utf8NoBOM
+        }
+        $script:TestRun = @(Invoke-BylawTestPester -Path $root)
+    }
+
+    It 'has behaviour test snippets' {
+        $TestSnippets.Count | Should -BeGreaterOrEqual 5
+    }
+
+    It '<Name> uses only Pester''s commands, Bylaw''s and its own' -ForEach $TestSnippets {
+        $allowed = 'BeforeAll', 'Describe', 'It', 'Should', 'Import-Module', 'Join-Path', 'Build-Bylaw', 'Test-BylawCompliance'
+        $errors = $null
+        $ast = [System.Management.Automation.Language.Parser]::ParseInput((Expand-Snippet $Body), [ref] $null, [ref] $errors)
+        $errors | Should -BeNullOrEmpty
+        $own = @($ast.FindAll({ param($node) $node -is [System.Management.Automation.Language.FunctionDefinitionAst] }, $true) | ForEach-Object { $_.Name -replace '^script:', '' })
+        $commands = @($ast.FindAll({ param($node) $node -is [System.Management.Automation.Language.CommandAst] }, $true) | ForEach-Object { $_.GetCommandName() })
+        foreach ($command in $commands) {
+            @($allowed) + $own | Should -Contain $command -Because "$Name uses $command"
+        }
+    }
+
+    It '<Name> passes, with Pester, against the policy its host tests' -ForEach $TestSnippets {
+        $TestHosts.ContainsKey($Name) | Should -BeTrue -Because "$Name needs a host in this test"
+        $file = Join-Path $TestFolders[$Name] 'snippet-test.Tests.ps1'
+        $run = @($TestRun | Where-Object { $_.File -eq $file })
+        $run.Count | Should -BeGreaterThan 0 -Because "$Name's tests should run"
+        foreach ($test in $run) {
+            $test.Result | Should -Be 'Passed' -Because "$($test.Name) failed: $($test.Message)"
+        }
     }
 }
 
@@ -206,7 +271,7 @@ Describe 'The VS Code extension''s keyword grammar' {
         Get-ColouredKeyword $Line | Should -BeNullOrEmpty
     }
 
-    It 'colours every keyword in <Name>' -ForEach $Snippets {
+    It 'colours every keyword in <Name>' -ForEach $PolicySnippets {
         $code = Expand-Snippet $Body
         $lines = $code -split "`n"
         $ast = [System.Management.Automation.Language.Parser]::ParseInput($code, [ref] $null, [ref] $null)

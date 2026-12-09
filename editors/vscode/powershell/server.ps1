@@ -11,6 +11,9 @@
 #
 #   request:  {"id":2,"command":"compile","path":"C:/p/a.bylaw.ps1","project":"C:/p","restricted":false}
 #   answer:   BYLAW:{"id":2,"results":[{"kind":"Policy","name":"a","json":"{...}"}]}   or {"id":2,"error":"..."}
+#
+#   request:  {"id":3,"command":"scaffoldTest","path":"C:/p/a.bylaw.ps1","restricted":false}
+#   answer:   BYLAW:{"id":3,"text":"BeforeAll {..."}   or {"id":3,"error":"..."}
 
 param(
     # A module to import, such as a repository's src/Bylaw.psd1. Bylaw, as installed, by default.
@@ -51,6 +54,20 @@ function Get-CompiledJson([string] $Path, [string] $Project, [bool] $Restricted)
     }
 }
 
+function Get-TestScaffold([string] $Path, [bool] $Restricted) {
+    # Bylaw: Create Behaviour Test's file for a .bylaw.ps1 file, from New-BylawTest, which builds
+    # the file's project when it has to. With bylaw.modulePath set, the tests import that module,
+    # by its path from the test, as a repository's examples do.
+    if (-not (Get-Command -Name New-BylawTest -Module $module.Name -ErrorAction SilentlyContinue)) {
+        throw "Bylaw $($module.Version) doesn't have New-BylawTest, which writes behaviour tests. Update it to 1.1.0 or later with Update-PSResource Bylaw."
+    }
+    $arguments = @{ Path = $Path; PassThru = $true; Restricted = $Restricted; ErrorAction = 'Stop' }
+    if ($ModulePath -and (Test-Path -LiteralPath $ModulePath)) {
+        $arguments.ModulePath = $ModulePath
+    }
+    (New-BylawTest @arguments).Text
+}
+
 try {
     $name = if ($ModulePath) { $ModulePath } else { 'Bylaw' }
     $module = Import-Module -Name $name -PassThru -Force
@@ -73,6 +90,10 @@ while ($null -ne ($line = [Console]::In.ReadLine())) {
     try {
         $request = $line | ConvertFrom-Json -AsHashtable
         $id = $request['id']
+        if ($request['command'] -eq 'scaffoldTest') {
+            Write-Answer @{ id = $id; text = (Get-TestScaffold -Path $request['path'] -Restricted ([bool] $request['restricted'])) }
+            continue
+        }
         if ($request['command'] -eq 'compile') {
             Write-Answer @{ id = $id; results = @(Get-CompiledJson -Path $request['path'] -Project $request['project'] -Restricted ([bool] $request['restricted'])) }
             continue

@@ -1,10 +1,11 @@
 // The Bylaw extension (ADR-0060): BYL diagnostics in the Problems panel, from Test-Bylaw
-// (ADR-0061), and a preview of a file's compiled JSON. Snippets and keyword highlighting are
-// contributed in package.json.
+// (ADR-0061), a preview of a file's compiled JSON, and a file of behaviour tests for a file's
+// policies. Snippets and keyword highlighting are contributed in package.json.
 
 import * as fs from 'fs';
 import * as path from 'path';
 import * as vscode from 'vscode';
+import { testFileFor } from './behaviourTest';
 import { BylawDiagnostic, groupByFile, PlacedDiagnostic, placeDiagnostic } from './diagnostics';
 import { PreviewState, previewText, projectFolder } from './preview';
 import { BylawSession } from './session';
@@ -53,6 +54,7 @@ export function activate(context: vscode.ExtensionContext): void {
         }),
         previewChanged,
         vscode.commands.registerCommand('bylaw.showPreview', (uri?: vscode.Uri) => showPreview(uri)),
+        vscode.commands.registerCommand('bylaw.createTest', (uri?: vscode.Uri) => createTest(context, uri)),
         vscode.workspace.onDidChangeConfiguration((event) => {
             if (event.affectsConfiguration('bylaw.powerShellPath') || event.affectsConfiguration('bylaw.modulePath')) {
                 restartSession();
@@ -145,6 +147,47 @@ async function compilePreview(context: vscode.ExtensionContext, uri: vscode.Uri)
     } catch (error) {
         return previewText(file, state, undefined, (error as Error).message);
     }
+}
+
+/**
+ * Writes behaviour tests for a .bylaw.ps1 file's policies beside it, as <name>.Tests.ps1, and opens
+ * them: the file given, or the active editor's, as saved. Opens the test file instead if it exists.
+ */
+async function createTest(context: vscode.ExtensionContext, uri?: vscode.Uri): Promise<void> {
+    const source = uri ?? vscode.window.activeTextEditor?.document.uri;
+    if (!source || source.scheme !== 'file' || !bylawFile.test(source.fsPath)) {
+        void vscode.window.showInformationMessage('Open a .bylaw.ps1 file to create behaviour tests for its policies.');
+        return;
+    }
+    const file = source.fsPath;
+    const testFile = testFileFor(file);
+    if (fs.existsSync(testFile)) {
+        await vscode.window.showTextDocument(vscode.Uri.file(testFile));
+        void vscode.window.showInformationMessage(`${path.basename(testFile)} already exists, so it's opened as it is.`);
+        return;
+    }
+    // The tests are made from the file as saved.
+    const open = vscode.workspace.textDocuments.find((document) => fileKey(document.fileName) === fileKey(file));
+    if (open?.isDirty) {
+        await open.save();
+    }
+    let text: string;
+    try {
+        text = await vscode.window.withProgress(
+            { location: vscode.ProgressLocation.Notification, title: `Bylaw: writing behaviour tests for ${path.basename(file)}` },
+            () => getSession(context).scaffoldTest({ path: file, restricted: !vscode.workspace.isTrusted }),
+        );
+    } catch (error) {
+        void vscode.window.showErrorMessage(`Bylaw can't create behaviour tests for ${path.basename(file)}: ${(error as Error).message}`);
+        return;
+    }
+    // Not over a file made while the tests were being worked out.
+    if (fs.existsSync(testFile)) {
+        void vscode.window.showWarningMessage(`${path.basename(testFile)} was created meanwhile, so it's left as it is.`);
+        return;
+    }
+    fs.writeFileSync(testFile, text, { encoding: 'utf8' });
+    await vscode.window.showTextDocument(vscode.Uri.file(testFile));
 }
 
 function getSession(context: vscode.ExtensionContext): BylawSession {
