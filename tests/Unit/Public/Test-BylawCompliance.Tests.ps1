@@ -129,6 +129,27 @@ Describe 'Test-BylawCompliance' {
         @($problems | Where-Object { $_ -is [System.Management.Automation.ErrorRecord] -and $_.FullyQualifiedErrorId -like 'BylawComplianceInvalidResource*' }).Count | Should -Be 2
     }
 
+    It 'reads a hashtable with a key named <Name>, which PowerShell would read in place of its .<Name>' -ForEach @(
+        @{ Name = 'keys' }
+        @{ Name = 'values' }
+        @{ Name = 'count' }
+    ) {
+        # A Key Vault access policy's permissions have keys, secrets and certificates.
+        $permissions = @{ $Name = @('get'); secrets = @('get', 'purge') }
+        $if = @{ allOf = @(
+                @{ field = 'type'; equals = 'Microsoft.Storage/storageAccounts' }
+                @{ value = "[field('Microsoft.Storage/storageAccounts/minimumTlsVersion').secrets[1]]"; equals = 'purge' }
+            )
+        }
+        $account = New-TestAccount
+        $account.properties.minimumTlsVersion = $permissions
+        (Test-BylawCompliance -Policy (New-TestPolicy -If $if) -Resource $account -AliasCachePath $Cache).Result | Should -Be 'NonCompliant'
+        $parameters = @{ effect = 'Audit'; $Name = 'x' }
+        $policy = New-TestPolicy
+        $policy.properties.parameters[$Name] = @{ type = 'String'; defaultValue = 'y' }
+        (Test-BylawCompliance -Policy $policy -Resource (New-TestAccount -Tls 'TLS1_0') -Parameters $parameters -AliasCachePath $Cache).Result | Should -Be 'NonCompliant'
+    }
+
     It 'fails when there is no alias snapshot or paths file at -AliasCachePath' {
         { Test-BylawCompliance -Policy (New-TestPolicy) -Resource (New-TestAccount) -AliasCachePath (Join-Path $TestDrive 'nowhere/aliases.json') } | Should -Throw '*No alias snapshot or paths file*'
     }

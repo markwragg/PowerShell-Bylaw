@@ -44,7 +44,7 @@ Each `.bylaw.ps1` file is named after the policy or initiative it defines, so it
 
 ## Behaviour tests
 
-Some examples have a `*.Tests.ps1` file beside them, which tests what the policy does: example resources, in the shape Azure Resource Manager returns them, checked against the built policy with Pester (ADR-0038). They run without Azure, as part of the repository's tests, or on their own with `Invoke-Pester ./examples`. Pester 5 or later is needed. The [Testing policies](https://bylaw.cloud/latest/guide/testing/) guide explains how to write them.
+Each example policy has a `*.Tests.ps1` file beside it, which tests what the policy does: example resources, in the shape Azure Resource Manager returns them, checked against the built policy with Pester (ADR-0038). They run without Azure, as part of the repository's tests, or on their own with `Invoke-Pester ./examples`. Pester 5 or later is needed. The [Testing policies](https://bylaw.cloud/latest/guide/testing/) guide explains how to write them.
 
 ```powershell
 BeforeAll {
@@ -66,6 +66,18 @@ It 'is audited when it allows HTTP' {
 | [storage-require-secure-transfer](storage/storage-require-secure-transfer.Tests.ps1) | `-Parameters` for an assignment's values, a missing field with and without `-IfPresent`, and reading the trace |
 | [key-vault-deploy-diagnostics](key-vault/key-vault-deploy-diagnostics.Tests.ps1) | `-Related` for a `DeployIfNotExists` policy: diagnostic settings that do and don't satisfy it, on this vault and another |
 | [general-name-matches-a-pattern](general/general-name-matches-a-pattern.Tests.ps1) | A policy for every resource type, and a value count over the assignment's patterns |
+| [compute-audit-antimalware](compute/compute-audit-antimalware.Tests.ps1) | `-Related` for an `AuditIfNotExists` policy: no extensions, the wrong one, one that failed to provision |
+| [tags-inherit-from-resource-group](tags/tags-inherit-from-resource-group.Tests.ps1) | `-ResourceGroup` for `resourceGroup()`, a `Modify` policy, and a `When` on something other than the type, which makes a resource compliant rather than out of scope |
+| [allowed-skus](powershell/allowed-skus.Tests.ps1) | Tests for policies built from a data file, driven by the same data |
+| [key-vault-deny-purge-permission](key-vault/key-vault-deny-purge-permission.Tests.ps1) | `Each` inside `Each`, over each access policy's permission lists |
+
+The examples without tests are those whose result the evaluator can't decide, so a test could only check that it is `Inconclusive`:
+
+- `Manual` and `DenyAction` policies: [general-attest-access-review](general/general-attest-access-review.bylaw.ps1), [storage-delete-from-trusted-network](storage/storage-delete-from-trusted-network.bylaw.ps1) and [storage-protect-from-deletion](storage/storage-protect-from-deletion.bylaw.ps1).
+- Resource provider modes: [kubernetes-block-host-namespace](kubernetes/kubernetes-block-host-namespace.bylaw.ps1) and [network-avnm-production-group](network/network-avnm-production-group.bylaw.ps1).
+- The caller's identity, which isn't part of a resource: [general-allowed-client-apps](general/general-allowed-client-apps.bylaw.ps1).
+
+The initiatives in `initiatives/` have no tests of their own: the evaluator tests one policy at a time, and their policies are tested beside them.
 
 ## PowerShell in a policy file
 

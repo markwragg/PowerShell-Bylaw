@@ -108,19 +108,19 @@ function Get-BylawEvaluatorParameterValue {
     # ArgumentException for a value given for a parameter the policy doesn't have.
     param([Parameter(Mandatory)] [System.Collections.IDictionary] $Definitions, [AllowNull()] [System.Collections.IDictionary] $Values)
 
-    $names = [System.Collections.Generic.HashSet[string]]::new([string[]] @($Definitions.Keys), [System.StringComparer]::OrdinalIgnoreCase)
+    $names = [System.Collections.Generic.HashSet[string]]::new([string[]] @($Definitions.PSBase.Keys), [System.StringComparer]::OrdinalIgnoreCase)
     $given = [System.Collections.Generic.Dictionary[string, object]]::new([System.StringComparer]::OrdinalIgnoreCase)
     if ($Values) {
-        foreach ($key in $Values.Keys) {
+        foreach ($key in $Values.PSBase.Keys) {
             if (-not $names.Contains([string] $key)) {
-                $known = if ($names.Count) { "Its parameters are: $((@($Definitions.Keys) | Sort-Object) -join ', ')." } else { 'It has no parameters.' }
+                $known = if ($names.Count) { "Its parameters are: $((@($Definitions.PSBase.Keys) | Sort-Object) -join ', ')." } else { 'It has no parameters.' }
                 throw [System.ArgumentException]::new("The policy has no parameter '$key'. $known")
             }
             $given[[string] $key] = $Values[$key]
         }
     }
     $result = [System.Collections.Generic.Dictionary[string, object]]::new([System.StringComparer]::OrdinalIgnoreCase)
-    foreach ($key in $Definitions.Keys) {
+    foreach ($key in $Definitions.PSBase.Keys) {
         $definition = $Definitions[$key]
         if ($given.ContainsKey($key)) {
             $result[$key] = ConvertTo-BylawEvaluatorValue -InputObject $given[$key]
