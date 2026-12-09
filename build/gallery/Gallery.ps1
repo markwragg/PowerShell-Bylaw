@@ -445,7 +445,9 @@ function New-GallerySite {
     }
     $utf8NoBom = [System.Text.UTF8Encoding]::new($false)
     $module = Import-Module -Name (Join-Path $RepositoryRoot 'src/Bylaw.psd1') -Force -PassThru -ErrorAction Stop
-    $prerelease = $module.PrivateData.PSData.Prerelease
+    # A stable release has no Prerelease key: the release comments it out of the manifest.
+    $psData = $module.PrivateData.PSData
+    $prerelease = if ($psData.ContainsKey('Prerelease')) { $psData['Prerelease'] } else { $null }
     $bylawVersion = "$($module.Version)$(if ($prerelease) { "-$prerelease" })"
     $sources = @(Get-GallerySourceList -Path $SourcesPath | Where-Object { -not $SourceName -or $_.Name -in $SourceName })
     if ($sources.Count -eq 0) {
