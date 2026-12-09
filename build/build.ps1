@@ -337,7 +337,7 @@ function Invoke-Publish {
             [System.Management.Automation.SemanticVersion]::new($text)
         } | Sort-Object -Descending | Select-Object -First 1)
     $latest = if ($published.Count -gt 0) { $published[0] } else { $null }
-    $version = Get-ReleaseVersion -Requested $request.Version -Published $latest -ManifestVersion $manifest.ModuleVersion -ManifestPrerelease ([string] $manifest.PrivateData.PSData.Prerelease)
+    $version = Get-ReleaseVersion -Requested $request.Version -Published $latest -ManifestVersion $manifest.ModuleVersion -ManifestPrerelease ([string] $manifest.PrivateData.PSData['Prerelease'])
     Write-Information "Releasing Bylaw $version (newest on the Gallery: $(if ($latest) { $latest } else { 'none' }))." -InformationAction Continue
 
     $utf8NoBom = [System.Text.UTF8Encoding]::new($false)
