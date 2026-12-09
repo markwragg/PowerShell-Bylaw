@@ -1,6 +1,6 @@
 # Bylaw for VS Code
 
-Write Azure Policy in PowerShell with [Bylaw](https://bylaw.cloud). This extension shows errors and warnings in your Bylaw files as you save them, previews the Azure Policy JSON each one compiles to, and adds snippets and keyword highlighting.
+Write Azure Policy in PowerShell with [Bylaw](https://bylaw.cloud). This extension shows errors and warnings in your Bylaw files as you save them, previews the Azure Policy JSON each one compiles to, writes behaviour tests for your policies, and adds snippets and keyword highlighting.
 
 Bylaw files are `.bylaw.ps1`, so the [PowerShell extension](https://marketplace.visualstudio.com/items?itemName=ms-vscode.PowerShell) still handles them, with completion, its session and the debugger. This extension adds what it doesn't have.
 
@@ -36,6 +36,18 @@ When you open or save a `.bylaw.ps1` file, the extension checks it with Bylaw's 
 
 While a file doesn't compile, the preview shows its errors, above the JSON it last compiled to. An initiative whose members are defined in other files is compiled with its project, the folder holding the nearest `bylaw.json`, or the workspace, so their IDs and parameters are filled in. In a workspace you haven't trusted, it compiles in restricted mode, as checking does.
 
+## Behaviour tests
+
+**Bylaw: Create Behaviour Test**, from the command palette or by right-clicking a `.bylaw.ps1` file, writes a Pester file of behaviour tests for its policies beside it, named as it is with `.Tests.ps1`, and opens it. If that file already exists, it's opened as it is. The tests use `Test-BylawCompliance` and its `Should` assertions, so they need Bylaw 1.0.0 or later and Pester 5. Run them with `Invoke-Pester`.
+
+For each policy, the extension works out from the compiled JSON which fields it reads and what values its conditions suggest. It then evaluates example resources with those values to find:
+
+- a resource that complies;
+- for each field, a change that makes it violate the policy, or puts it out of the policy's reach;
+- for AuditIfNotExists and DeployIfNotExists, a related resource that satisfies the existence condition, and the changes that make it stop.
+
+Every test it writes has been checked to give the result it expects, so the file passes as it is. Rename the tests for what they mean, change the values to ones that matter to you, and add the cases it couldn't find. Where it can't find one, such as a violation that needs more items in an array, it leaves a test marked TODO, which fails until you fill it in. For a policy `Test-BylawCompliance` can't decide, such as one with a DenyAction effect, a comment says why.
+
 ## Keyword highlighting
 
 PowerShell's grammar leaves words such as `Policy`, `Require` and `Must` uncoloured. Only the PowerShell extension's session colours them, and only while it is running. This extension adds Bylaw's keywords to PowerShell's grammar, so they are always coloured, the way your theme colours commands.
@@ -59,10 +71,14 @@ Type `bylaw` in a PowerShell file to list them. Tab moves between the parts to f
 | `bylaw-anyof`, `bylaw-allof`, `bylaw-each`, `bylaw-count` | Alternatives and arrays |
 | `bylaw-effect`, `bylaw-modify`, `bylaw-auditifnotexists` | Effects |
 | `bylaw-policydefinition`, `bylaw-definitiongroup` | Initiative members and groups |
+| `bylaw-test` | A behaviour test file for the policy beside it, with a compliant and a violating resource |
+| `bylaw-test-compliant`, `bylaw-test-violates`, `bylaw-test-notapply` | A test that a resource complies, violates the policy, or isn't checked |
+| `bylaw-test-related` | A test with the related resource an AuditIfNotExists or DeployIfNotExists policy looks for |
+| `bylaw-test-compliance` | `Test-BylawCompliance`, with its result and effect |
 
 VS Code offers snippets by language, and Bylaw files are PowerShell, so they are offered in every PowerShell file. Each starts with `bylaw-` so they stay out of the way elsewhere.
 
-Every snippet is tested with the version of Bylaw it ships beside: with its placeholders as they are, it compiles in restricted mode with no errors or warnings, and every keyword in it is highlighted.
+Every snippet is tested with the version of Bylaw it ships beside: with its placeholders as they are, it compiles in restricted mode with no errors or warnings, and every keyword in it is highlighted. Each behaviour test snippet passes with Pester against the policy `bylaw-policy` or `bylaw-policy-auditifnotexists` inserts.
 
 ## Also useful
 

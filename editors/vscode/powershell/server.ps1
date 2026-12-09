@@ -11,6 +11,9 @@
 #
 #   request:  {"id":2,"command":"compile","path":"C:/p/a.bylaw.ps1","project":"C:/p","restricted":false}
 #   answer:   BYLAW:{"id":2,"results":[{"kind":"Policy","name":"a","json":"{...}"}]}   or {"id":2,"error":"..."}
+#
+#   request:  {"id":3,"command":"scaffoldTest","path":"C:/p/a.bylaw.ps1","project":"C:/p","restricted":false}
+#   answer:   BYLAW:{"id":3,"text":"BeforeAll {..."}   or {"id":3,"error":"..."}
 
 param(
     # A module to import, such as a repository's src/Bylaw.psd1. Bylaw, as installed, by default.
@@ -27,14 +30,14 @@ function Write-Answer([hashtable] $Answer) {
     [Console]::Out.Flush()
 }
 
-function Get-CompiledJson([string] $Path, [string] $Project, [bool] $Restricted) {
-    # The file's policies and initiatives, as Build-Bylaw writes them, compiled in memory. A file
+function Get-BuildResult([string] $Path, [string] $Project, [bool] $Restricted) {
+    # The file's policies and initiatives, compiled in memory with Build-Bylaw -PassThru. A file
     # compiles alone, with the settings of the bylaw.json above it, except an initiative whose
     # members are defined in other files (BYL3120): then its project is built, and this file's
     # results are kept. A build that fails throws its errors, one a line. Build-Bylaw's blocks and
     # summary, written to the host, are dropped: the check shows the same diagnostics.
     try {
-        $results = Build-Bylaw -Path $Path -PassThru -Restricted:$Restricted 6>$null 3>$null
+        Build-Bylaw -Path $Path -PassThru -Restricted:$Restricted 6>$null 3>$null
     }
     catch {
         $codes = @($_.Exception.Diagnostics | ForEach-Object Code | Select-Object -Unique)
@@ -43,13 +46,41 @@ function Get-CompiledJson([string] $Path, [string] $Project, [bool] $Restricted)
         }
         $full = [System.IO.Path]::GetFullPath($Path)
         $comparison = if ($IsWindows) { [System.StringComparison]::OrdinalIgnoreCase } else { [System.StringComparison]::Ordinal }
-        $results = Build-Bylaw -Path $Project -PassThru -Restricted:$Restricted 6>$null 3>$null |
+        Build-Bylaw -Path $Project -PassThru -Restricted:$Restricted 6>$null 3>$null |
             Where-Object { [string]::Equals([System.IO.Path]::GetFullPath($_.SourceFile), $full, $comparison) }
     }
-    foreach ($result in @($results)) {
+}
+
+function Get-CompiledJson([string] $Path, [string] $Project, [bool] $Restricted) {
+    foreach ($result in @(Get-BuildResult -Path $Path -Project $Project -Restricted $Restricted)) {
         [ordered]@{ kind = $result.Kind; name = $result.Name; line = $result.SourceLine; json = $result.Json }
     }
 }
+
+function Get-TestScaffold([string] $Path, [string] $Project, [bool] $Restricted) {
+    # Bylaw: Create Behaviour Test's file for a .bylaw.ps1 file, from TestScaffold.ps1.
+    if (-not (Get-Command -Name Test-BylawCompliance -Module $module.Name -ErrorAction SilentlyContinue)) {
+        throw "Bylaw $($module.Version) doesn't have Test-BylawCompliance, which behaviour tests need. Update it to 1.0.0 or later with Update-PSResource Bylaw."
+    }
+    $results = @(Get-BuildResult -Path $Path -Project $Project -Restricted $Restricted)
+    New-BylawTestScaffold -Results $results -SourceFile $Path -ImportLine (Get-ImportLine -TestFolder ([System.IO.Path]::GetDirectoryName([System.IO.Path]::GetFullPath($Path))))
+}
+
+function Get-ImportLine([string] $TestFolder) {
+    # How a test imports Bylaw: by name, or, with bylaw.modulePath set, as a repository's examples
+    # do, by its path from the test's folder.
+    if (-not $ModulePath -or -not (Test-Path -LiteralPath $ModulePath)) {
+        return 'Import-Module Bylaw -Force'
+    }
+    $full = [System.IO.Path]::GetFullPath($ModulePath)
+    $relative = [System.IO.Path]::GetRelativePath($TestFolder, $full)
+    if ([System.IO.Path]::IsPathRooted($relative)) {
+        return "Import-Module '$($full.Replace("'", "''"))' -Force"
+    }
+    "Import-Module (Join-Path `$PSScriptRoot '$($relative.Replace([string][char]92, '/').Replace("'", "''"))') -Force"
+}
+
+. (Join-Path $PSScriptRoot 'TestScaffold.ps1')
 
 try {
     $name = if ($ModulePath) { $ModulePath } else { 'Bylaw' }
@@ -73,6 +104,10 @@ while ($null -ne ($line = [Console]::In.ReadLine())) {
     try {
         $request = $line | ConvertFrom-Json -AsHashtable
         $id = $request['id']
+        if ($request['command'] -eq 'scaffoldTest') {
+            Write-Answer @{ id = $id; text = (Get-TestScaffold -Path $request['path'] -Project $request['project'] -Restricted ([bool] $request['restricted'])) }
+            continue
+        }
         if ($request['command'] -eq 'compile') {
             Write-Answer @{ id = $id; results = @(Get-CompiledJson -Path $request['path'] -Project $request['project'] -Restricted ([bool] $request['restricted'])) }
             continue

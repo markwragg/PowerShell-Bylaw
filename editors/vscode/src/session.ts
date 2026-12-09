@@ -1,7 +1,7 @@
 // The extension's PowerShell session: powershell/server.ps1, started once, which imports Bylaw and
-// answers each check with Test-Bylaw's diagnostics (ADR-0061), and each compile with Build-Bylaw's
-// JSON for the preview. Nothing here depends on VS Code, so
-// it can be tested in Node against the module in the same commit.
+// answers each check with Test-Bylaw's diagnostics (ADR-0061), each compile with Build-Bylaw's
+// JSON for the preview, and each request for behaviour tests with a Pester file. Nothing here
+// depends on VS Code, so it can be tested in Node against the module in the same commit.
 
 import { ChildProcessWithoutNullStreams, spawn } from 'child_process';
 import * as readline from 'readline';
@@ -50,6 +50,7 @@ interface Answer {
     id?: number;
     diagnostics?: BylawDiagnostic[];
     results?: CompiledResult[];
+    text?: string;
 }
 
 interface Pending {
@@ -155,6 +156,11 @@ export class BylawSession {
     /** Compiles a file in memory with Build-Bylaw -PassThru. Rejects with the build's errors, one a line. */
     async compile(request: CompileRequest): Promise<CompiledResult[]> {
         return (await this.send({ command: 'compile', ...request })).results ?? [];
+    }
+
+    /** A Pester file of behaviour tests for a .bylaw.ps1 file's policies, for Bylaw: Create Behaviour Test. Needs Bylaw 1.0.0 or later. */
+    async scaffoldTest(request: CompileRequest): Promise<string> {
+        return (await this.send({ command: 'scaffoldTest', ...request })).text ?? '';
     }
 
     private async send(request: object): Promise<Answer> {

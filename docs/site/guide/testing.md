@@ -83,6 +83,8 @@ Run it with `Invoke-Pester`. You need Pester 5 or later, which PowerShell 7 does
 
 `Import-Module Bylaw -Force` goes in `BeforeAll`. There it runs after Pester has loaded, so Bylaw adds its assertions to `Should`. Without `-Force`, a Bylaw already imported in the session, such as from your profile, isn't imported again, and the assertions may be missing.
 
+In VS Code, the [Bylaw extension](https://marketplace.visualstudio.com/items?itemName=Bylaw.bylaw) can write a first file for you. **Bylaw: Create Behaviour Test**, from the command palette or by right-clicking a `.bylaw.ps1` file, works out from each policy a resource that complies and the changes that make it violate the policy, checks each one with `Test-BylawCompliance`, and writes them as tests beside it. Its `bylaw-test` snippets insert a test file or a single test.
+
 ### The assertions
 
 | Assertion | Passes when |

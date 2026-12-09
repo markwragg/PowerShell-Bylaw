@@ -138,6 +138,30 @@ describe('BylawSession, with this commit\'s module', function () {
         assert.match(JSON.parse(results[0].json).properties.policyDefinitions[0].policyDefinitionId, /managementGroups\/contoso.*\/clean$/);
     });
 
+    it('writes behaviour tests that import the module it was given, by its path from the test', async () => {
+        const root = project({ 'clean.bylaw.ps1': clean });
+        const text = await session.scaffoldTest({ path: path.join(root, 'clean.bylaw.ps1'), restricted: false });
+        assert.match(text, /\$script:Policy = Build-Bylaw \(Join-Path \$PSScriptRoot 'clean\.bylaw\.ps1'\) -PassThru/);
+        assert.match(text, /Describe 'Clean' \{/);
+        assert.match(text, /publicNetworkAccess = 'Disabled'/);
+        assert.match(text, /New-StorageAccount \| Should -BeCompliantWith \$Policy/);
+        assert.match(text, /It 'is denied when publicNetworkAccess is Enabled'/);
+        // A different drive or root is named in full.
+        assert.match(text, /Import-Module (\(Join-Path \$PSScriptRoot '[^']*Bylaw\.psd1'\)|'[^']*Bylaw\.psd1') -Force/);
+    });
+
+    it('refuses behaviour tests for a file with only an initiative', async () => {
+        const initiative = [
+            "Initiative 'set' {",
+            "    Properties @{ DisplayName = 'Set' }",
+            "    PolicyDefinition -Id '/providers/Microsoft.Authorization/policyDefinitions/404c3081-a854-4457-ae30-26a93ef643f9' -ReferenceId 'secure-transfer'",
+            '}',
+            '',
+        ].join('\n');
+        const root = project({ 'set.bylaw.ps1': initiative });
+        await assert.rejects(session.scaffoldTest({ path: path.join(root, 'set.bylaw.ps1'), restricted: false }), /has no policies to test/);
+    });
+
     it('starts again after being stopped', async () => {
         session.dispose();
         const root = project({ 'clean.bylaw.ps1': clean });
