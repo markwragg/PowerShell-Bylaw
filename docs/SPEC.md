@@ -391,7 +391,7 @@ After the 0.11.0 beta, before 1.0, released as 0.12.0-beta. Staged for release o
 
 ### Milestone 12: policy behaviour tests
 
-Drafted on 2026-12-04. `Build-Bylaw` checks that a policy is valid, not that it means what its author intended. This milestone lets a policy be tested against example resources, locally, with Pester, without Azure (ADR-0038, accepted on 2026-12-08). It adds commands and Pester assertions without changing the language, so it could come either side of 1.0. It comes before 1.0 (decided 2026-12-08), released as a beta: the beta stays out for a while first, for users' feedback, so 1.0 isn't rushed, and this milestone uses that time. The evaluator is still measured against Azure in a sandbox before it is released.
+Released as 1.0.0, staged for release on 2026-12-09. Drafted on 2026-12-04. `Build-Bylaw` checks that a policy is valid, not that it means what its author intended. This milestone lets a policy be tested against example resources, locally, with Pester, without Azure (ADR-0038, accepted on 2026-12-08). It adds commands and Pester assertions without changing the language, so it could come either side of 1.0. It comes before 1.0 (decided 2026-12-08), released as a beta: the beta stays out for a while first, for users' feedback, so 1.0 isn't rushed, and this milestone uses that time. The evaluator is still measured against Azure in a sandbox before it is released.
 
 Running a `.bylaw.ps1` file builds it (ADR-0062, accepted on 2026-12-08 after a review of its handling of a `param` block) joined it on 2026-12-07. Like the behaviour tests, it makes Bylaw work the way a Pester user expects, and doesn't change the language. It doesn't depend on the evaluator, so it can be built first.
 

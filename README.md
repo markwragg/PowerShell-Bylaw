@@ -53,10 +53,10 @@ Bylaw is a preview, on its way to 1.0. Its keywords, commands and settings are n
 
 Bylaw needs PowerShell 7.2 or later, on Windows, Linux or macOS. Compiling needs no Azure modules and no Azure connection.
 
-Install it from the PowerShell Gallery. It is a prerelease, so it needs `-Prerelease`:
+Install it from the PowerShell Gallery:
 
 ```powershell
-Install-PSResource -Name Bylaw -Prerelease
+Install-PSResource -Name Bylaw
 ```
 
 Or build it from source:

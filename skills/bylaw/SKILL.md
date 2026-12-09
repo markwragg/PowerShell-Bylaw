@@ -2,7 +2,7 @@
 name: bylaw
 description: Write, fix and convert Azure Policy definitions and initiatives with Bylaw, a PowerShell module whose .bylaw.ps1 files compile to Azure Policy JSON. Use when asked to write or change an Azure Policy in a repository that has .bylaw.ps1 files or a bylaw.json, when asked to use Bylaw, or to convert Azure Policy JSON to Bylaw.
 license: MIT
-compatibility: Needs PowerShell 7.2 or later (pwsh) and the Bylaw module, from Install-PSResource -Name Bylaw -Prerelease.
+compatibility: Needs PowerShell 7.2 or later (pwsh) and the Bylaw module, from Install-PSResource -Name Bylaw.
 ---
 
 # Writing Azure Policy with Bylaw
@@ -11,7 +11,7 @@ A `.bylaw.ps1` file describes what a compliant resource looks like. `Build-Bylaw
 
 ## Before you write
 
-1. Check that Bylaw is installed: `pwsh -NoProfile -Command "Get-Module Bylaw -ListAvailable"`. If it isn't, ask the user before installing it with `Install-PSResource -Name Bylaw -Prerelease`.
+1. Check that Bylaw is installed: `pwsh -NoProfile -Command "Get-Module Bylaw -ListAvailable"`. If it isn't, ask the user before installing it with `Install-PSResource -Name Bylaw`.
 2. Look at the project's existing `.bylaw.ps1` files and its `bylaw.json`, if it has them, and follow them: the folder, the naming, `Properties`, and how they take the effect as a parameter.
 3. If a built-in policy does something similar, start from it: see [references/converting.md](references/converting.md).
 

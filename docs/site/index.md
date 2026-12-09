@@ -4,10 +4,10 @@ Bylaw is a PowerShell module for writing Azure Policy in a Pester-style language
 
 ## Install
 
-Bylaw needs PowerShell 7.2 or later, on Windows, Linux or macOS. Compiling needs no Azure modules and no Azure connection. It is a prerelease, so it needs `-Prerelease`:
+Bylaw needs PowerShell 7.2 or later, on Windows, Linux or macOS. Compiling needs no Azure modules and no Azure connection. Install it from the PowerShell Gallery:
 
 ```powershell
-Install-PSResource -Name Bylaw -Prerelease
+Install-PSResource -Name Bylaw
 ```
 
 ## Write a policy
