@@ -23,14 +23,14 @@
 <main class="wrap">
 <p class="crumbs"><a href="../../">Gallery</a> &rsaquo; <a href="../../categories/networking/">Networking</a> &rsaquo; Azure Landing Zones Library</p>
 <h1>Deploy-Private-DNS-Generic</h1>
-<p class="badges"><span class="badge status-converted">Converted</span> <span class="badge">Policy</span> <span class="badge">DeployIfNotExists</span> <span class="badge">Disabled</span> <span class="badge">Mode All</span> <span class="badge">Version 2.1.0</span></p>
+<p class="badges"><span class="badge status-converted">Converted</span> <span class="badge">Policy</span> <span class="badge">DeployIfNotExists</span> <span class="badge">Disabled</span> <span class="badge">Mode All</span> <span class="badge">Version 2.2.0</span></p>
 <p class="badges goals"><span class="muted">Protects:</span> <a class="badge goal" href="../../?goal=private-link">Private Link</a></p>
 <div class="description"><p>Configure private DNS zone group to override the DNS resolution for PaaS services private endpoint. See https://aka.ms/pepdnszones for information on values to provide to parameters in this policy.</p></div>
 <section class="outcome">
 <p><code>ConvertTo-Bylaw</code> converted this policy, and proved that the file compiles back to the same definition.</p>
 </section>
 <div class="panels">
-<div class="panel"><div class="label"><strong>Azure Policy JSON</strong><span>Deploy-Private-DNS-Generic.alz_policy_definition.json &middot; 187 lines</span></div><pre><code>{
+<div class="panel"><div class="label"><strong>Azure Policy JSON</strong><span>Deploy-Private-DNS-Generic.alz_policy_definition.json &middot; 195 lines</span></div><pre><code>{
   <span class="y">&quot;name&quot;</span>: <span class="s">&quot;Deploy-Private-DNS-Generic&quot;</span>,
   <span class="y">&quot;properties&quot;</span>: {
     <span class="y">&quot;description&quot;</span>: <span class="s">&quot;Configure private DNS zone group to override the DNS resolution for PaaS services private endpoint. See https://aka.ms/pepdnszones for information on values to provide to parameters in this policy.&quot;</span>,
@@ -43,7 +43,7 @@
       ],
       <span class="y">&quot;category&quot;</span>: <span class="s">&quot;Networking&quot;</span>,
       <span class="y">&quot;source&quot;</span>: <span class="s">&quot;https://github.com/Azure/Enterprise-Scale/&quot;</span>,
-      <span class="y">&quot;version&quot;</span>: <span class="s">&quot;2.1.0&quot;</span>
+      <span class="y">&quot;version&quot;</span>: <span class="s">&quot;2.2.0&quot;</span>
     },
     <span class="y">&quot;mode&quot;</span>: <span class="s">&quot;All&quot;</span>,
     <span class="y">&quot;parameters&quot;</span>: {
@@ -77,7 +77,7 @@
       <span class="y">&quot;location&quot;</span>: {
         <span class="y">&quot;defaultValue&quot;</span>: <span class="s">&quot;northeurope&quot;</span>,
         <span class="y">&quot;metadata&quot;</span>: {
-          <span class="y">&quot;description&quot;</span>: <span class="s">&quot;Specify the Private Endpoint location&quot;</span>,
+          <span class="y">&quot;description&quot;</span>: <span class="s">&quot;Specify the Private Endpoint location. Use &#39;*&#39; to match private endpoints in any location.&quot;</span>,
           <span class="y">&quot;displayName&quot;</span>: <span class="s">&quot;Location (Specify the Private Endpoint location)&quot;</span>,
           <span class="y">&quot;strongType&quot;</span>: <span class="s">&quot;location&quot;</span>
         },
@@ -104,8 +104,16 @@
       <span class="y">&quot;if&quot;</span>: {
         <span class="y">&quot;allOf&quot;</span>: [
           {
-            <span class="y">&quot;equals&quot;</span>: <span class="s">&quot;[parameters(&#39;location&#39;)]&quot;</span>,
-            <span class="y">&quot;field&quot;</span>: <span class="s">&quot;location&quot;</span>
+            <span class="y">&quot;anyOf&quot;</span>: [
+              {
+                <span class="y">&quot;equals&quot;</span>: <span class="s">&quot;*&quot;</span>,
+                <span class="y">&quot;value&quot;</span>: <span class="s">&quot;[parameters(&#39;location&#39;)]&quot;</span>
+              },
+              {
+                <span class="y">&quot;equals&quot;</span>: <span class="s">&quot;[parameters(&#39;location&#39;)]&quot;</span>,
+                <span class="y">&quot;field&quot;</span>: <span class="s">&quot;location&quot;</span>
+              }
+            ]
           },
           {
             <span class="y">&quot;equals&quot;</span>: <span class="s">&quot;Microsoft.Network/privateEndpoints&quot;</span>,
@@ -217,14 +225,14 @@
   },
   <span class="y">&quot;type&quot;</span>: <span class="s">&quot;Microsoft.Authorization/policyDefinitions&quot;</span>
 }</code></pre></div>
-<div class="panel"><div class="label"><strong>Bylaw</strong><span>Deploy-Private-DNS-Generic.bylaw.ps1 &middot; 77 lines</span></div><pre><code># Converted from Deploy-Private-DNS-Generic.alz_policy_definition.json by ConvertTo-Bylaw.
+<div class="panel"><div class="label"><strong>Bylaw</strong><span>Deploy-Private-DNS-Generic.bylaw.ps1 &middot; 80 lines</span></div><pre><code># Converted from Deploy-Private-DNS-Generic.alz_policy_definition.json by ConvertTo-Bylaw.
 <span class="k">Policy</span> <span class="s">&#39;Deploy-Private-DNS-Generic&#39;</span> {
 
     <span class="k">Properties</span> @{
         DisplayName = <span class="s">&#39;Deploy-Private-DNS-Generic&#39;</span>
         Description = <span class="s">&#39;Configure private DNS zone group to override the DNS resolution for PaaS services private endpoint. See https://aka.ms/pepdnszones for information on values to provide to parameters in this policy.&#39;</span>
         Category    = <span class="s">&#39;Networking&#39;</span>
-        Version     = <span class="s">&#39;2.1.0&#39;</span>
+        Version     = <span class="s">&#39;2.2.0&#39;</span>
         Mode        = <span class="s">&#39;All&#39;</span>
         Metadata    = [ordered]@{ alzCloudEnvironments = @(<span class="s">&#39;AzureCloud&#39;</span>, <span class="s">&#39;AzureChinaCloud&#39;</span>, <span class="s">&#39;AzureUSGovernment&#39;</span>); source = <span class="s">&#39;https://github.com/Azure/Enterprise-Scale/&#39;</span> }
     }
@@ -248,7 +256,7 @@
     <span class="k">Parameter</span> Location @{
         Default     = <span class="s">&#39;northeurope&#39;</span>
         DisplayName = <span class="s">&#39;Location (Specify the Private Endpoint location)&#39;</span>
-        Description = <span class="s">&#39;Specify the Private Endpoint location&#39;</span>
+        Description = <span class="s">&#39;Specify the Private Endpoint location. Use &#39;&#39;*&#39;&#39; to match private endpoints in any location.&#39;</span>
         Metadata    = [ordered]@{ strongType = <span class="s">&#39;location&#39;</span> }
     }
     <span class="k">Parameter</span> PrivateDnsZoneId @{
@@ -266,7 +274,10 @@
     <span class="k">Resource</span> <span class="s">&#39;Microsoft.Network/privateEndpoints&#39;</span> {
 
         <span class="k">When</span> {
-            <span class="k">Field</span> location | <span class="k">Must</span> <span class="p">-Be</span> (<span class="k">Param</span> Location)
+            <span class="k">AnyOf</span> {
+                <span class="k">Param</span> Location | <span class="k">Must</span> <span class="p">-Be</span> <span class="s">&#39;*&#39;</span>
+                <span class="k">Field</span> location | <span class="k">Must</span> <span class="p">-Be</span> (<span class="k">Param</span> Location)
+            }
             <span class="k">AnyOf</span> {
                 <span class="k">Count</span> <span class="s">&#39;privateLinkServiceConnections[*]&#39;</span> <span class="p">-Where</span> {
                     <span class="k">Field</span> privateLinkServiceId | <span class="k">Must</span> <span class="p">-ContainText</span> (<span class="k">Param</span> ResourceType)
@@ -301,7 +312,7 @@
 </main>
 <footer>
   <div class="wrap">
-    <span>Converted by Bylaw 0.12.0-beta from Azure Landing Zones Library at <a href="https://github.com/Azure/Azure-Landing-Zones-Library/tree/3ac1ed6753a709b90b9c29b40262d60ae11d6bf3">3ac1ed6</a>.</span>
+    <span>Converted by Bylaw 1.0.0 from Azure Landing Zones Library at <a href="https://github.com/Azure/Azure-Landing-Zones-Library/tree/3ac1ed6753a709b90b9c29b40262d60ae11d6bf3">3ac1ed6</a>.</span>
     <span><a href="../../notices/">Notices</a> · Bylaw is free and open source under the MIT licence.</span>
   </div>
 </footer>
