@@ -150,6 +150,26 @@ describe('BylawSession, with this commit\'s module', function () {
         assert.match(text, /Import-Module (\(Join-Path \$PSScriptRoot '[^']*Bylaw\.psd1'\)|'[^']*Bylaw\.psd1') -Force/);
     });
 
+    it('writes behaviour tests for a policy definition\'s JSON file, which read the file', async () => {
+        const definition = JSON.stringify({
+            name: 'deny-storage',
+            properties: {
+                displayName: 'No storage accounts',
+                mode: 'All',
+                policyRule: { if: { field: 'type', equals: 'Microsoft.Storage/storageAccounts' }, then: { effect: 'deny' } },
+            },
+        });
+        const root = project({ 'deny-storage.json': definition });
+        const text = await session.scaffoldTest({ path: path.join(root, 'deny-storage.json'), restricted: false });
+        assert.match(text, /\$script:Policy = Join-Path \$PSScriptRoot 'deny-storage\.json'/);
+        assert.match(text, /Describe 'No storage accounts' \{/);
+    });
+
+    it('refuses behaviour tests for JSON that isn\'t a policy definition', async () => {
+        const root = project({ 'package.json': '{ "name": "x" }' });
+        await assert.rejects(session.scaffoldTest({ path: path.join(root, 'package.json'), restricted: false }), /isn't a policy definition/);
+    });
+
     it('refuses behaviour tests for a file with only an initiative', async () => {
         const initiative = [
             "Initiative 'set' {",
