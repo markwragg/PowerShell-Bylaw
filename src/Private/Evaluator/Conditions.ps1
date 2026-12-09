@@ -25,7 +25,7 @@ function New-BylawEvaluatorContext {
     }
     $parameterValues = [System.Collections.Generic.Dictionary[string, object]]::new([System.StringComparer]::OrdinalIgnoreCase)
     if ($Parameters) {
-        foreach ($key in $Parameters.Keys) {
+        foreach ($key in $Parameters.PSBase.Keys) {
             $parameterValues[[string] $key] = ConvertTo-BylawEvaluatorValue -InputObject $Parameters[$key]
         }
     }

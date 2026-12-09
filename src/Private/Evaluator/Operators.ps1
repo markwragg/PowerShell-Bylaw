@@ -78,7 +78,7 @@ function ConvertTo-BylawEvaluatorValue {
     }
     if ($InputObject -is [System.Collections.IDictionary]) {
         $result = [System.Collections.Generic.Dictionary[string, object]]::new([System.StringComparer]::OrdinalIgnoreCase)
-        foreach ($key in $InputObject.Keys) {
+        foreach ($key in $InputObject.PSBase.Keys) {
             $result[[string] $key] = ConvertTo-BylawEvaluatorValue -InputObject $InputObject[$key] -Depth ($Depth + 1)
         }
         return $result
