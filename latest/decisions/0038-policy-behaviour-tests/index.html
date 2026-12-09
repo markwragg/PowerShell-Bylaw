@@ -12,7 +12,7 @@
       
       
       
-        <link rel="canonical" href="https://bylaw.cloud/0.12/decisions/0038-policy-behaviour-tests/">
+        <link rel="canonical" href="https://bylaw.cloud/1.0/decisions/0038-policy-behaviour-tests/">
       
       
       
@@ -816,6 +816,8 @@
       
         
       
+        
+      
     
     
     
@@ -953,6 +955,33 @@
     
   
   Test-Bylaw
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../reference/Test-BylawCompliance/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Test-BylawCompliance
 
     
   </span>
@@ -2633,6 +2662,8 @@
       
         
       
+        
+      
     
     
     
@@ -4000,7 +4031,7 @@
     
   
   
-    <span class="md-status md-status--proposed" title="Proposed">
+    <span class="md-status md-status--accepted" title="Accepted">
     </span>
   
 
@@ -4025,7 +4056,7 @@
     
   
   
-    <span class="md-status md-status--proposed" title="Proposed">
+    <span class="md-status md-status--accepted" title="Accepted">
     </span>
   
 
@@ -5040,6 +5071,41 @@
 
                 
               
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../0062-running-a-file-builds-it/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  0062: Running a .bylaw.ps1 file builds it and returns its JSON
+
+    
+  </span>
+  
+  
+    
+  
+  
+    <span class="md-status md-status--accepted" title="Accepted">
+    </span>
+  
+
+  
+
+      </a>
+    </li>
+  
+
+                
+              
             </ul>
           </nav>
         
@@ -5310,6 +5376,7 @@
 </ul>
 <h2 id="decision-outcome">Decision Outcome<a class="headerlink" href="#decision-outcome" title="Permanent link">&para;</a></h2>
 <p>Chosen option: "A local evaluator in Bylaw, with Pester assertions", because it is the only option that runs on every change and reads like a Pester test. Sandbox tests stay the final proof, and verify the evaluator itself.</p>
+<p>Reviewed on 2026-12-08, which settled the questions the SPEC listed before acceptance: the command is <code>Test-BylawCompliance</code>; the alias paths ship in a data file of their own, read only by the evaluator; an inconclusive result fails a Pester assertion; the ARM functions below come first; and Modify, Append and the IfNotExists effects report whether remediation would be triggered. PSRule for Azure was checked again (see An external policy engine). Accepted on 2026-12-08.</p>
 <h3 id="writing-a-test">Writing a test<a class="headerlink" href="#writing-a-test" title="Permanent link">&para;</a></h3>
 <div class="highlight"><pre><span></span><code><span class="n">Describe</span> <span class="s1">'nsg-inbound-ports-deny'</span> <span class="p">{</span>
     <span class="n">BeforeAll</span> <span class="p">{</span>
@@ -5337,18 +5404,27 @@
 </code></pre></div>
 <ul>
 <li>An example resource is a hashtable or JSON in the shape Azure Resource Manager returns: <code>type</code>, <code>name</code>, <code>location</code>, <code>tags</code>, <code>kind</code> and <code>properties</code>. That's what <code>Get-AzResource -ExpandProperties</code> and the portal's JSON view show, so a real resource can be copied into a test.</li>
-<li><strong><code>Test-BylawPolicy -Policy &lt;result or JSON&gt; -Resource &lt;resource&gt; [-Parameters @{...}]</code></strong> evaluates one resource and returns whether the policy applies to it, whether it is compliant, and a trace: each condition with the value it read and its result, so a failing test shows why. <code>-Parameters</code> gives assignment values; otherwise each parameter's default is used. Its name is to be settled before this ADR is accepted (noted 2026-12-07): ADR-0061 proposes <code>Test-Bylaw</code> for checking files, and <code>Test-BylawPolicy</code> beside it reads as the same check on one policy. Candidates are <code>Test-BylawCompliance</code>, for one policy against one resource, and <code>Invoke-BylawTest</code>, if it grows to run a set of behaviour tests, as <code>Invoke-Pester</code> does.</li>
+<li><strong><code>Test-BylawCompliance -Policy &lt;result or JSON&gt; -Resource &lt;resource&gt; [-Parameters @{...}]</code></strong> evaluates one resource and returns whether the policy applies to it, its result, <code>Compliant</code>, <code>NonCompliant</code> or <code>Inconclusive</code>, and a trace: each condition with the value it read and its result, so a failing test shows why. <code>-Parameters</code> gives assignment values; otherwise each parameter's default is used. A policy that doesn't apply gives <code>NotApplicable</code>, added on 2026-12-08 when the command was built, with <code>Applies</code> false, so <code>Should -NotApplyTo</code> has a result to check; whether a policy applies follows Microsoft's documented applicability logic.</li>
+<li>Named on 2026-12-08. <code>Test-Bylaw</code> (ADR-0061) checks files, so <code>Test-BylawPolicy</code> beside it would read as the same check on one policy. <code>Invoke-BylawTest</code> would suggest a runner for a set of tests, which is Pester's job here. <code>Test-BylawCompliance</code> says what it answers: whether a resource complies.</li>
 <li><strong><code>Should -BeCompliantWith</code></strong> and <strong><code>Should -ViolatePolicy</code></strong> are registered with <code>Add-ShouldOperator</code> when Pester is loaded, and show the trace on failure. <strong><code>Should -NotApplyTo</code></strong> checks the type condition and <code>When</code>.</li>
+<li><strong>An inconclusive result fails each assertion</strong>, with a message naming what the evaluator couldn't evaluate, such as the ARM expression, and the trace. It doesn't pass, since a wrong "compliant" is worse than no answer, and it isn't marked inconclusive or skipped in Pester, which a CI summary shows only as a count that is easy to miss. A test that expects it can call <code>Test-BylawCompliance</code> and check <code>Result</code> is <code>Inconclusive</code>.</li>
 </ul>
 <h3 id="what-the-evaluator-covers-first">What the evaluator covers first<a class="headerlink" href="#what-the-evaluator-covers-first" title="Permanent link">&para;</a></h3>
 <ul>
 <li>The <code>if</code> condition of policies built by Bylaw, or of any policy JSON: <code>allOf</code>, <code>anyOf</code>, <code>not</code>, every field operator, value conditions, <code>count</code> over fields and values with <code>where</code> and <code>current()</code>, and <code>[*]</code> fields, with Azure's documented and verified behaviour for missing fields, case and types.</li>
 <li>Reserved fields: <code>name</code>, <code>fullName</code>, <code>type</code>, <code>location</code>, <code>kind</code>, <code>id</code>, <code>tags</code>, <code>identity.*</code> and <code>extendedLocation.*</code>.</li>
 <li>ARM expressions: <code>parameters()</code>, <code>field()</code>, <code>current()</code>, <code>concat()</code>, <code>length()</code>, <code>empty()</code>, <code>equals()</code>, <code>not()</code>, <code>and()</code>, <code>or()</code>, <code>if()</code>, <code>toLower()</code> and <code>toUpper()</code>, and <code>resourceGroup()</code> and <code>subscription()</code> from optional <code>-ResourceGroup</code> and <code>-Subscription</code> hashtables. Anything else makes the result <strong>inconclusive</strong>, with the expression in the trace, never a guess.</li>
-<li>The result for the effect: Audit and Deny report compliant or not; Disabled reports that the policy doesn't apply. For Modify and Append, the result is whether remediation would be triggered; the operations aren't applied. AuditIfNotExists and DeployIfNotExists need the related resources too, so <code>-Related</code> takes them, and the existence condition is evaluated against each.</li>
+<li>The result for the effect: Audit and Deny report compliant or not; Disabled reports that the policy doesn't apply. For Modify and Append, the result is whether remediation would be triggered; the operations aren't applied, so a test can't check the resource they would produce (see Later). AuditIfNotExists and DeployIfNotExists need the related resources too, so <code>-Related</code> takes them, and the existence condition is evaluated against each; the result is whether the related resource is missing, and so whether a deployment would be triggered, not what the deployment would create. Confirmed on 2026-12-08. Built on 2026-12-08: the related resources considered are those Azure would query, by type, scope and name, and within the existence condition <code>field()</code> reads the evaluated resource, which the conformance suite confirmed against Azure on 2026-12-08.</li>
 </ul>
 <h3 id="alias-paths">Alias paths<a class="headerlink" href="#alias-paths" title="Permanent link">&para;</a></h3>
-<p>Reading a field from a resource needs each alias's path in the resource JSON, such as <code>properties.minimumTlsVersion</code> for <code>Microsoft.Storage/storageAccounts/minimumTlsVersion</code>. The alias snapshot stores alias names and flags, not paths. <code>Update-BylawAliasCache</code> will also store each alias's default path from <code>Get-AzPolicyAlias</code>, in snapshot schema version 2, and the bundled snapshot will be regenerated. A path that differs by API version uses the default path, as Azure does for resources without an explicit version. An alias with no path in the snapshot makes the result inconclusive.</p>
+<p>Reading a field from a resource needs each alias's path in the resource JSON, such as <code>properties.minimumTlsVersion</code> for <code>Microsoft.Storage/storageAccounts/minimumTlsVersion</code>. The alias snapshot stores alias names and flags, not paths. A path that differs by API version uses the default path, as Azure does for resources without an explicit version. An alias with no path makes the result inconclusive.</p>
+<p>Decided on 2026-12-08: the paths ship in a data file of their own beside the alias snapshot, not in it, named as the snapshot is with <code>.paths.json</code> in place of <code>.json</code>: <code>src/Data/aliases.paths.json</code> for the bundled <code>aliases.json</code>. Like the snapshot, it groups aliases by resource type, so a limited cache's paths are used over the bundled ones as its snapshot is (ADR-0008).</p>
+<ul>
+<li><strong>Only the evaluator reads it.</strong> Every build loads the alias snapshot, and the paths would add about 11 MB to it, uncompressed, that no build uses. Kept apart, a build loads nothing more than it does today, and <code>Test-BylawCompliance</code> reads the paths the first time it runs in a session. Measured on 2026-12-08: a paths file of 80,000 aliases takes 0.8 seconds to read the first time, and importing the module takes no longer.</li>
+<li><strong>The download grows by about 0.56 MB</strong>, the gzipped size measured from azure-policy-evaluator's data, since the PowerShell Gallery package is compressed.</li>
+<li><strong>The snapshot's format doesn't change.</strong> It was to gain each alias's type and attributes, read-only, required or conditional (#78), in a version 2. Checked against <code>Get-AzPolicyAlias</code> on 2026-12-08: the attributes Azure reports are only <code>None</code> and <code>Modifiable</code>, and the snapshot already keeps <code>modifiable</code> and each alias's type, when Azure gives one, in version 1. So there is nothing for a version 2 to carry, and read-only, required and conditional fields need another source, if one exists. Azure gives a default path for every alias it was checked on: 747 of 747 in <code>Microsoft.Storage</code>.</li>
+<li><strong><code>Update-BylawAliasCache</code> and the data refresh write both</strong> from the same <code>Get-AzPolicyAlias</code> call, so they always come from the same aliases. A user's own snapshot, from <code>aliasCache</code> in <code>bylaw.json</code>, gets a paths file beside it, found by name; without one, the evaluator uses the bundled paths, and an alias missing from them makes the result inconclusive.</li>
+</ul>
 <p>The same mapping is already used by <a href="https://github.com/JanneMattila/azure-policy-evaluator">azure-policy-evaluator</a> (MIT), checked 2026-11-30: its generator script takes <code>DefaultPath</code> for each alias from <code>Get-AzPolicyAlias -ListAvailable</code> and skips aliases without one, giving about 65,000 aliases, an 11 MB CSV or 0.56 MB gzipped. That gives an idea of how much the snapshot will grow. It ignores version-specific paths, as planned here. Unlike the plan here, an alias it can't find is read as a raw JSON path, which finds nothing, so the field counts as missing instead of making the result inconclusive.</p>
 <h3 id="keeping-it-honest">Keeping it honest<a class="headerlink" href="#keeping-it-honest" title="Permanent link">&para;</a></h3>
 <ul>
@@ -5361,7 +5437,7 @@
 <li>Good, because a failing test shows which condition gave which result.</li>
 <li>Good, because the evaluator works on any policy JSON, so it can also test policies not written in Bylaw, such as built-ins and the Azure Landing Zones Library.</li>
 <li>Bad, because the evaluator is a second implementation of Azure's semantics, which can drift from Azure. The sandbox conformance runs and "inconclusive" for anything unsupported limit the risk, but don't remove it.</li>
-<li>Bad, because the alias snapshot grows with the paths, and needs a schema change.</li>
+<li>Bad, because the module grows by the alias paths, about 0.56 MB to download, though builds don't load them.</li>
 </ul>
 <h3 id="confirmation">Confirmation<a class="headerlink" href="#confirmation" title="Permanent link">&para;</a></h3>
 <p>The conformance suite passes, and its expected results match a recorded sandbox run. The README's Testing policies section is updated with behaviour tests.</p>
@@ -5379,7 +5455,7 @@
 <h3 id="an-external-policy-engine">An external policy engine<a class="headerlink" href="#an-external-policy-engine" title="Permanent link">&para;</a></h3>
 <ul>
 <li>Good, because someone else maintains the semantics.</li>
-<li>Bad, because the nearest candidate, PSRule for Azure, converts policy assignments into its own rules in a preview feature, so it would need assignments rather than definitions, cover what its converter supports, and add a dependency whose results Bylaw can't explain in a trace. This should be checked again before work starts.</li>
+<li>Bad, because the nearest candidate, PSRule for Azure, converts policy assignments into its own rules in a preview feature, so it would need assignments rather than definitions, cover what its converter supports, and add a dependency whose results Bylaw can't explain in a trace. Checked again on 2026-12-08, against version 1.47.0 (December 2025) and the v1.48.0 pre-release: "policy as rules" is still marked experimental. It converts assignments, exported from Azure with <code>Connect-AzAccount</code>, not definitions. It evaluates expanded Bicep and ARM templates, not example resources. It skips data-plane modes and <code>Disabled</code> policies. Its documentation says nothing of the conditions, <code>count</code>, missing fields or ARM functions it covers, and it has no per-condition trace. Nothing there changes the decision.</li>
 <li>Bad, because the other candidate, <a href="https://github.com/JanneMattila/azure-policy-evaluator">azure-policy-evaluator</a> (<code>ape</code>), checked 2026-11-30, gives wrong answers where this ADR needs "inconclusive". A missing property makes every condition false, whatever the operator, where Azure makes <code>notEquals</code> and <code>exists: false</code> true (ADR-0004). A <code>[*]</code> field outside a <code>count</code> holds when any element matches, where Azure needs every element to (ADR-0041). Of the template functions, only <code>parameters()</code> is implemented, and only string, int and bool values are compared. It is also a .NET 9 CLI with no releases or library API, which Bylaw would have to ship per platform and whose console output it would have to parse. Its README calls it experimental, and its last commit was in January 2025. Its alias-path approach matches this ADR's (see Alias paths). Its samples could seed conformance cases, but their expected results would still need a sandbox run.</li>
 </ul>
 <h2 id="later">Later<a class="headerlink" href="#later" title="Permanent link">&para;</a></h2>

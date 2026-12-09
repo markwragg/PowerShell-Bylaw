@@ -12,7 +12,7 @@
       
       
       
-        <link rel="canonical" href="https://bylaw.cloud/0.12/reference/Diagnostics-BYL3xxx/">
+        <link rel="canonical" href="https://bylaw.cloud/1.0/reference/Diagnostics-BYL3xxx/">
       
       
       
@@ -818,6 +818,8 @@
       
         
       
+        
+      
     
     
     
@@ -955,6 +957,33 @@
     
   
   Test-Bylaw
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../Test-BylawCompliance/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Test-BylawCompliance
 
     
   </span>
@@ -3673,6 +3702,28 @@
 </li>
       
         <li class="md-nav__item">
+  <a href="#byl3175" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        BYL3175
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#byl3176" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        BYL3176
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#retired-codes" class="md-nav__link">
     <span class="md-ellipsis">
       <span class="md-typeset">
@@ -3905,6 +3956,8 @@
   
     
     
+      
+        
       
         
       
@@ -5386,7 +5439,7 @@
     
   
   
-    <span class="md-status md-status--proposed" title="Proposed">
+    <span class="md-status md-status--accepted" title="Accepted">
     </span>
   
 
@@ -6183,6 +6236,41 @@
     
   
   0061: Test-Bylaw checks files without building them, and returns every diagnostic as an object
+
+    
+  </span>
+  
+  
+    
+  
+  
+    <span class="md-status md-status--accepted" title="Accepted">
+    </span>
+  
+
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../decisions/0062-running-a-file-builds-it/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  0062: Running a .bylaw.ps1 file builds it and returns its JSON
 
     
   </span>
@@ -7559,6 +7647,28 @@
 </li>
       
         <li class="md-nav__item">
+  <a href="#byl3175" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        BYL3175
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#byl3176" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        BYL3176
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#retired-codes" class="md-nav__link">
     <span class="md-ellipsis">
       <span class="md-typeset">
@@ -8225,6 +8335,16 @@
 <td><a href="#byl3174">BYL3174</a></td>
 <td>Error</td>
 <td>-BeInRange parameter that isn't a String</td>
+</tr>
+<tr>
+<td><a href="#byl3175">BYL3175</a></td>
+<td>Warning</td>
+<td>Ordering a Boolean, Array or Object field</td>
+</tr>
+<tr>
+<td><a href="#byl3176">BYL3176</a></td>
+<td>Warning</td>
+<td>Whole Array or Object compared as one value</td>
 </tr>
 </tbody>
 </table>
@@ -8932,6 +9052,24 @@
 <span class="n">Caller</span> <span class="n">IpAddress</span> <span class="p">|</span> <span class="n">Must</span> <span class="n">-BeInRange</span> <span class="p">(</span><span class="k">Param</span> <span class="n">AllowedRange</span><span class="p">)</span>
 </code></pre></div>
 <p>See <a href="../../decisions/0044-caller-identity/">ADR-0044</a>.</p>
+<h2 id="byl3175">BYL3175<a class="headerlink" href="#byl3175" title="Permanent link">&para;</a></h2>
+<p><strong>Ordering a Boolean, Array or Object field</strong> (warning)</p>
+<p>A Must orders a field, with -BeGreaterThan, -BeGreaterOrEqual, -BeLessThan or -BeLessOrEqual, that the alias snapshot says is a Boolean, an Array or an Object. Those operators order numbers, text and dates. Azure accepts the definition, but the comparison is probably not what was meant. Text isn't reported: Azure orders it ordinally, as TLS version policies rely on. Only aliases whose type Azure gives are checked. Follows azure-policy-linter's ordering-operator-on-incompatible-field-type.</p>
+<p><strong>To fix it:</strong> Use -Be for a Boolean. For an Array, count its elements, or test each with Each. For an Object, name the property to compare.</p>
+<p>For example:</p>
+<div class="highlight"><pre><span></span><code><span class="n">Field</span> <span class="n">supportsHttpsTrafficOnly</span> <span class="p">|</span> <span class="n">Must</span> <span class="n">-Be</span> <span class="nv">$true</span>
+</code></pre></div>
+<p>See <a href="../../decisions/0053-diagnostics-from-linter-rules/">ADR-0053</a>.</p>
+<h2 id="byl3176">BYL3176<a class="headerlink" href="#byl3176" title="Permanent link">&para;</a></h2>
+<p><strong>Whole Array or Object compared as one value</strong> (warning)</p>
+<p>A Must compares a field with -Be, -BeIn, -BeLike, -Match or -MatchCase, or their -Not forms, and the alias snapshot says the field is an Array or an Object. Those operators compare one value, so the whole array or object is compared, which is rarely what was meant. Azure accepts the definition. Only aliases whose type Azure gives are checked. Follows azure-policy-linter's array-compared-as-scalar and object-compared-as-scalar.</p>
+<p><strong>To fix it:</strong> For an Array, test its elements with Each path[<em>], or count them with Count path[</em>] -Where. For an Object, name the property to compare.</p>
+<p>For example:</p>
+<div class="highlight"><pre><span></span><code><span class="n">Each</span> <span class="n">networkAcls</span><span class="p">.</span><span class="n">ipRules</span><span class="p">[*]</span> <span class="p">{</span>
+    <span class="n">Field</span> <span class="n">action</span> <span class="p">|</span> <span class="n">Must</span> <span class="n">-Be</span> <span class="s1">'Allow'</span>
+<span class="p">}</span>
+</code></pre></div>
+<p>See <a href="../../decisions/0053-diagnostics-from-linter-rules/">ADR-0053</a>.</p>
 <h2 id="retired-codes">Retired codes<a class="headerlink" href="#retired-codes" title="Permanent link">&para;</a></h2>
 <p>These codes are no longer reported. Each keeps its number, which is never given to another check.</p>
 <h3 id="byl3077">BYL3077<a class="headerlink" href="#byl3077" title="Permanent link">&para;</a></h3>

@@ -12,7 +12,7 @@
       
       
       
-        <link rel="canonical" href="https://bylaw.cloud/0.12/compatibility/">
+        <link rel="canonical" href="https://bylaw.cloud/1.0/compatibility/">
       
       
       
@@ -924,6 +924,8 @@
       
         
       
+        
+      
     
     
     
@@ -1061,6 +1063,33 @@
     
   
   Test-Bylaw
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../reference/Test-BylawCompliance/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Test-BylawCompliance
 
     
   </span>
@@ -2737,6 +2766,8 @@
       
         
       
+        
+      
     
     
     
@@ -4095,7 +4126,7 @@
     
   
   
-    <span class="md-status md-status--proposed" title="Proposed">
+    <span class="md-status md-status--accepted" title="Accepted">
     </span>
   
 
@@ -4912,6 +4943,41 @@
 
                 
               
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../decisions/0062-running-a-file-builds-it/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  0062: Running a .bylaw.ps1 file builds it and returns its JSON
+
+    
+  </span>
+  
+  
+    
+  
+  
+    <span class="md-status md-status--accepted" title="Accepted">
+    </span>
+  
+
+  
+
+      </a>
+    </li>
+  
+
+                
+              
             </ul>
           </nav>
         
@@ -5049,7 +5115,7 @@
 
 <h1 id="compatibility-what-10-promises">Compatibility: what 1.0 promises<a class="headerlink" href="#compatibility-what-10-promises" title="Permanent link">&para;</a></h1>
 <p>Bylaw follows <a href="https://semver.org/">semantic versioning</a>. From 1.0, a minor or patch release doesn't break what this page lists: a policy that builds keeps building to the same files, and a script or pipeline that uses Bylaw keeps working. Anything that would break it waits for the next major version, and the changelog says so.</p>
-<p>The betas, from 0.11.0-beta, are meant to hold to this page too, so you can depend on them. A change before 1.0 is still possible if something proves wrong, and the changelog marks it as breaking.</p>
+<p>It holds from 1.0.0. The betas, 0.11.0-beta and 0.12.0-beta, held to it too.</p>
 <h2 id="what-doesnt-change-in-a-minor-or-patch-release">What doesn't change in a minor or patch release<a class="headerlink" href="#what-doesnt-change-in-a-minor-or-patch-release" title="Permanent link">&para;</a></h2>
 <h3 id="your-policies-and-their-output">Your policies and their output<a class="headerlink" href="#your-policies-and-their-output" title="Permanent link">&para;</a></h3>
 <ul>
@@ -5061,8 +5127,8 @@
 </ul>
 <h3 id="your-scripts-and-pipelines">Your scripts and pipelines<a class="headerlink" href="#your-scripts-and-pipelines" title="Permanent link">&para;</a></h3>
 <ul>
-<li><strong>The commands.</strong> <code>Build-Bylaw</code>, <code>ConvertTo-Bylaw</code>, <code>Get-BylawAlias</code>, <code>Test-Bylaw</code>, <code>Update-BylawAliasCache</code> and <code>Update-BylawRoleCache</code>, with their parameters, names and positions. New parameters may be added, never required ones.</li>
-<li><strong>What they return.</strong> The properties of <code>Build-Bylaw -PassThru</code>'s results, <code>ConvertTo-Bylaw</code>'s results and <code>Get-BylawAlias</code>'s results, and of the diagnostics in them: <code>Code</code>, <code>Severity</code>, <code>Message</code>, <code>Location</code> and <code>HelpUri</code>. The properties of <code>Test-Bylaw</code>'s diagnostics: <code>Severity</code>, <code>Code</code>, <code>Message</code>, <code>File</code>, <code>Line</code>, <code>Column</code>, <code>Keyword</code>, <code>HelpUri</code>, <code>Suppressed</code> and <code>SuppressionReason</code>, and that <code>-Quiet</code> returns whether a build would succeed. New properties may be added.</li>
+<li><strong>The commands.</strong> <code>Build-Bylaw</code>, <code>ConvertTo-Bylaw</code>, <code>Get-BylawAlias</code>, <code>Test-Bylaw</code>, <code>Test-BylawCompliance</code>, <code>Update-BylawAliasCache</code> and <code>Update-BylawRoleCache</code>, with their parameters, and the Pester assertions <code>Should -BeCompliantWith</code>, <code>-ViolatePolicy</code> and <code>-NotApplyTo</code>, names and positions. New parameters may be added, never required ones.</li>
+<li><strong>What they return.</strong> The properties of <code>Build-Bylaw -PassThru</code>'s results, <code>ConvertTo-Bylaw</code>'s results and <code>Get-BylawAlias</code>'s results, and of the diagnostics in them: <code>Code</code>, <code>Severity</code>, <code>Message</code>, <code>Location</code> and <code>HelpUri</code>. The properties of <code>Test-Bylaw</code>'s diagnostics: <code>Severity</code>, <code>Code</code>, <code>Message</code>, <code>File</code>, <code>Line</code>, <code>Column</code>, <code>Keyword</code>, <code>HelpUri</code>, <code>Suppressed</code> and <code>SuppressionReason</code>, and that <code>-Quiet</code> returns whether a build would succeed. The properties of <code>Test-BylawCompliance</code>'s results: <code>Policy</code>, <code>Resource</code>, <code>Result</code>, <code>Applies</code>, <code>Effect</code>, <code>Reason</code> and <code>Trace</code>. New properties may be added.</li>
 <li><strong><code>bylaw.json</code>.</strong> Every key and what it means. New keys may be added. An unknown key stays an error, so a misspelling is never ignored.</li>
 <li><strong>Diagnostic codes.</strong> A code always means the same check. Codes are never reused or renumbered. A check that is removed keeps its code retired. Each code's <code>HelpUri</code> keeps leading to its page.</li>
 <li><strong>Severities.</strong> A warning or Information never becomes an error, so a build that passes keeps passing, unless you use <code>-WarningsAsErrors</code> (see below). An error may become a warning, when Azure is found to accept what it reported, which only lets more builds pass.</li>
@@ -5075,6 +5141,7 @@
 <li><strong>Fixes to wrong output.</strong> If Bylaw builds a definition that doesn't do what the source documents, or that Azure rejects, a minor or patch release may fix it, which changes that output, so EPAC redeploys it. The changelog lists every such change under "Output changes", with the source it affects. Only wrong output is changed this way: output that is right but could be written more simply, or in another order, stays as it is until a major release or a new language version.</li>
 <li><strong>Messages and console output.</strong> The wording of a diagnostic's message, the console's error blocks and summary line, and progress. Scripts should read <code>Code</code> and <code>Severity</code>, not parse <code>Message</code>.</li>
 <li><strong><code>ConvertTo-Bylaw</code>'s files.</strong> The <code>.bylaw.ps1</code> it writes for a definition may read differently in a later release, as it learns to write more of the language. Each file is still proved to build to the same rule.</li>
+<li><strong><code>Test-BylawCompliance</code>'s results.</strong> The evaluator is a second implementation of Azure's rules, tested against answers recorded from Azure (<a href="../decisions/0038-policy-behaviour-tests/">ADR-0038</a>). A release may decide what was <code>Inconclusive</code>, and may change a result found to differ from Azure's, so that it matches Azure. A behaviour test that passed can then fail, because it was checking an answer that Azure wouldn't give. The changelog lists each change to a result. The text of a <code>Reason</code> and of each step in <code>Trace</code> is a message, and may change like one.</li>
 <li><strong>The bundled alias snapshot and role map.</strong> A release may refresh them from Azure. A refresh adds types and aliases; one Azure has removed may then be reported, as Azure would reject it. Point <code>aliasCache</code> and <code>roleCache</code> in <code>bylaw.json</code> at your own copies to keep them fixed.</li>
 <li><strong>The lowest PowerShell version.</strong> Bylaw runs on PowerShell 7.2 or later, and CI runs its tests on 7.2 as well as the current version. A minor release raises that only when Bylaw needs something an older version lacks, or when it can no longer be tested there, and the changelog says so a release ahead. <code>Install-PSResource</code> then refuses to install it on an older PowerShell, rather than installing something that half works.</li>
 </ul>
