@@ -55,7 +55,7 @@ try {
     $name = if ($ModulePath) { $ModulePath } else { 'Bylaw' }
     $module = Import-Module -Name $name -PassThru -Force
     if (-not (Get-Command -Name Test-Bylaw -Module $module.Name -ErrorAction SilentlyContinue)) {
-        throw "Bylaw $($module.Version) doesn't have Test-Bylaw, which this extension needs. Update it with Update-PSResource Bylaw -Prerelease, or Update-Module Bylaw -AllowPrerelease."
+        throw "Bylaw $($module.Version) doesn't have Test-Bylaw, which this extension needs. Update it with Update-PSResource Bylaw, or Update-Module Bylaw."
     }
 }
 catch {
