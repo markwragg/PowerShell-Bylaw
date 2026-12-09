@@ -42,6 +42,32 @@ Template files live in `templates` folders. They are inputs, not golden files.
 
 Each `.bylaw.ps1` file is named after the policy or initiative it defines, so its JSON file has the same name beside it. A file that generates several is named after the prefix they share.
 
+## Laying out your own project
+
+The examples keep each policy's JSON beside its source so you can read the two together. Your own project needn't. A build writes everything under `-OutputPath`, in folders that mirror the sources, so a project usually keeps the sources and the compiled definitions apart:
+
+```text
+bylaw.json
+policies/
+  storage/
+    storage-tls.bylaw.ps1
+    storage-tls.Tests.ps1
+definitions/
+  policies/
+    storage/
+      storage-tls.json
+  initiatives/
+```
+
+```powershell
+Build-Bylaw ./policies -OutputPath ./definitions/policies -InitiativeOutputPath ./definitions/initiatives
+```
+
+- **Tests** stay beside the policy they test, and find it with `$PSScriptRoot`, as these examples' tests do.
+- **`bylaw.json`** is at the root, where a build finds it from any folder below. It can set `initiativeOutputPath`, so the build needs only `-OutputPath`.
+- **The compiled definitions** are committed, so a pull request's diff shows what a change does to each one. That folder is what you deploy from.
+
+The [Pipelines](https://bylaw.cloud/latest/guide/pipelines/) guide builds and deploys a project laid out this way.
 ## Behaviour tests
 
 Each example policy has a `*.Tests.ps1` file beside it, which tests what the policy does: example resources, in the shape Azure Resource Manager returns them, checked against the built policy with Pester (ADR-0038). They run without Azure, as part of the repository's tests, or on their own with `Invoke-Pester ./examples`. Pester 5 or later is needed. The [Testing policies](https://bylaw.cloud/latest/guide/testing/) guide explains how to write them.
