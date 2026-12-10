@@ -1,7 +1,7 @@
 {
   "name": "bylaw",
   "displayName": "Bylaw",
-  "description": "Write Azure Policy in PowerShell with Bylaw: see errors and warnings as you save, preview the compiled JSON, and use snippets and keyword highlighting.",
+  "description": "Write Azure Policy in PowerShell with Bylaw: see errors and warnings as you save, preview the compiled JSON, convert policy JSON to Bylaw, write behaviour tests, and use snippets and keyword highlighting.",
   "version": "0.2.0",
   "publisher": "Bylaw",
   "license": "MIT",
@@ -68,6 +68,18 @@
         "title": "Create Behaviour Test",
         "category": "Bylaw",
         "icon": "$(beaker)"
+      },
+      {
+        "command": "bylaw.convert",
+        "title": "Convert to Bylaw",
+        "category": "Bylaw",
+        "icon": "$(arrow-swap)"
+      }
+    ],
+    "submenus": [
+      {
+        "id": "bylaw.explorer",
+        "label": "Bylaw"
       }
     ],
     "menus": {
@@ -80,14 +92,26 @@
       ],
       "explorer/context": [
         {
+          "submenu": "bylaw.explorer",
+          "when": "resourceScheme == file && resourceFilename =~ /\\.(bylaw\\.ps1|jsonc?)$/i",
+          "group": "navigation"
+        }
+      ],
+      "bylaw.explorer": [
+        {
           "command": "bylaw.showPreview",
           "when": "resourceScheme == file && resourceFilename =~ /\\.bylaw\\.ps1$/i",
-          "group": "navigation"
+          "group": "1_bylaw@1"
         },
         {
           "command": "bylaw.createTest",
           "when": "resourceScheme == file && resourceFilename =~ /\\.(bylaw\\.ps1|json)$/i",
-          "group": "navigation"
+          "group": "1_bylaw@2"
+        },
+        {
+          "command": "bylaw.convert",
+          "when": "resourceScheme == file && resourceFilename =~ /\\.jsonc?$/i",
+          "group": "1_bylaw@3"
         }
       ],
       "commandPalette": [
@@ -98,12 +122,21 @@
         {
           "command": "bylaw.createTest",
           "when": "resourceScheme == file && resourceFilename =~ /\\.(bylaw\\.ps1|json)$/i"
+        },
+        {
+          "command": "bylaw.convert",
+          "when": "resourceScheme == file && resourceFilename =~ /\\.jsonc?$/i"
         }
       ],
       "editor/context": [
         {
           "command": "bylaw.createTest",
           "when": "resourceScheme == file && resourceFilename =~ /\\.(bylaw\\.ps1|json)$/i",
+          "group": "navigation"
+        },
+        {
+          "command": "bylaw.convert",
+          "when": "resourceScheme == file && resourceFilename =~ /\\.jsonc?$/i",
           "group": "navigation"
         }
       ]

@@ -170,6 +170,39 @@ describe('BylawSession, with this commit\'s module', function () {
         await assert.rejects(session.scaffoldTest({ path: path.join(root, 'package.json'), restricted: false }), /isn't a policy definition/);
     });
 
+    it('converts a policy definition\'s JSON file to a .bylaw.ps1 file beside it, named for the policy, and leaves it once it exists', async () => {
+        const definition = JSON.stringify({
+            name: 'deny-storage',
+            properties: {
+                displayName: 'No storage accounts',
+                mode: 'All',
+                policyRule: { if: { field: 'type', equals: 'Microsoft.Storage/storageAccounts' }, then: { effect: 'deny' } },
+            },
+        });
+        const root = project({ 'from-portal.json': definition });
+        const [first] = await session.convert({ path: path.join(root, 'from-portal.json') });
+        assert.strictEqual(first.status, 'Converted');
+        assert.strictEqual(first.outputFile, path.join(root, 'deny-storage.bylaw.ps1'));
+        assert.match(fs.readFileSync(path.join(root, 'deny-storage.bylaw.ps1'), 'utf8'), /^Policy 'deny-storage' \{/m);
+        const [again] = await session.convert({ path: path.join(root, 'from-portal.json') });
+        assert.ok(!again.outputFile);
+        assert.strictEqual(again.target, path.join(root, 'deny-storage.bylaw.ps1'));
+    });
+
+    it('returns a policy rule on its own, without writing it, and a definition it can\'t convert as Failed', async () => {
+        const root = project({
+            'rule.json': JSON.stringify({ if: { field: 'type', equals: 'Microsoft.Storage/storageAccounts' }, then: { effect: 'deny' } }),
+            'other.json': '{ "name": "x" }',
+        });
+        const [rule] = await session.convert({ path: path.join(root, 'rule.json') });
+        assert.ok(rule.partial);
+        assert.match(rule.script ?? '', /Resource 'Microsoft\.Storage\/storageAccounts'/);
+        assert.ok(!fs.existsSync(path.join(root, 'rule.bylaw.ps1')));
+        const [other] = await session.convert({ path: path.join(root, 'other.json') });
+        assert.strictEqual(other.status, 'Failed');
+        assert.ok(other.diagnostics.some((diagnostic) => diagnostic.severity === 'Error' && /^BYL6/.test(diagnostic.code)));
+    });
+
     it('refuses behaviour tests for a file with only an initiative', async () => {
         const initiative = [
             "Initiative 'set' {",
