@@ -12,7 +12,7 @@
       
       
       
-        <link rel="canonical" href="https://bylaw.cloud/1.0/guide/testing/">
+        <link rel="canonical" href="https://bylaw.cloud/1.1/guide/testing/">
       
       
       
@@ -668,6 +668,17 @@
 </li>
         
           <li class="md-nav__item">
+  <a href="#writing-a-first-file-with-new-bylawtest" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Writing a first file with New-BylawTest
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
   <a href="#the-assertions" class="md-nav__link">
     <span class="md-ellipsis">
       <span class="md-typeset">
@@ -749,6 +760,17 @@
     <span class="md-ellipsis">
       <span class="md-typeset">
         Resource groups and subscriptions
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#the-request" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        The request
       </span>
     </span>
   </a>
@@ -1016,6 +1038,8 @@
       
         
       
+        
+      
     
     
     
@@ -1126,6 +1150,33 @@
     
   
   Get-BylawAlias
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../reference/New-BylawTest/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  New-BylawTest
 
     
   </span>
@@ -2733,6 +2784,8 @@
   
     
     
+      
+        
       
         
       
@@ -5068,6 +5121,41 @@
 
                 
               
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../decisions/0063-behaviour-tests-written-from-a-policy/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  0063: New-BylawTest writes behaviour tests from a policy, each one checked with Test-BylawCompliance
+
+    
+  </span>
+  
+  
+    
+  
+  
+    <span class="md-status md-status--accepted" title="Accepted">
+    </span>
+  
+
+  
+
+      </a>
+    </li>
+  
+
+                
+              
             </ul>
           </nav>
         
@@ -5160,6 +5248,17 @@
 </li>
         
           <li class="md-nav__item">
+  <a href="#writing-a-first-file-with-new-bylawtest" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Writing a first file with New-BylawTest
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
   <a href="#the-assertions" class="md-nav__link">
     <span class="md-ellipsis">
       <span class="md-typeset">
@@ -5241,6 +5340,17 @@
     <span class="md-ellipsis">
       <span class="md-typeset">
         Resource groups and subscriptions
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#the-request" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        The request
       </span>
     </span>
   </a>
@@ -5377,6 +5487,21 @@
 </code></pre></div>
 <p>Run it with <code>Invoke-Pester</code>. You need Pester 5 or later, which PowerShell 7 doesn't include: install it with <code>Install-Module Pester -MinimumVersion 5.0 -Scope CurrentUser</code>. Bylaw itself doesn't need Pester, so installing Bylaw doesn't install it.</p>
 <p><code>Import-Module Bylaw -Force</code> goes in <code>BeforeAll</code>. There it runs after Pester has loaded, so Bylaw adds its assertions to <code>Should</code>. Without <code>-Force</code>, a Bylaw already imported in the session, such as from your profile, isn't imported again, and the assertions may be missing.</p>
+<h3 id="writing-a-first-file-with-new-bylawtest">Writing a first file with New-BylawTest<a class="headerlink" href="#writing-a-first-file-with-new-bylawtest" title="Permanent link">&para;</a></h3>
+<p><code>New-BylawTest</code> writes a first file of tests for you, beside each <code>.bylaw.ps1</code> file, named as it is with <code>.Tests.ps1</code>:</p>
+<div class="highlight"><pre><span></span><code><span class="nb">New-BylawTest</span> <span class="p">./</span><span class="n">policies</span><span class="p">/</span><span class="n">storage-require-secure-transfer</span><span class="p">.</span><span class="n">bylaw</span><span class="p">.</span><span class="n">ps1</span>   <span class="c"># one file</span>
+<span class="nb">New-BylawTest</span> <span class="p">./</span><span class="n">policies</span>                                             <span class="c"># every file without tests</span>
+<span class="nb">New-BylawTest</span> <span class="p">./</span><span class="n">definitions</span><span class="p">/</span><span class="nb">deny-public</span><span class="n">-ip</span><span class="p">.</span><span class="n">json</span>                      <span class="c"># a policy definition's JSON</span>
+</code></pre></div>
+<p>A policy definition written as JSON, such as one from the portal or the Azure Landing Zones Library, gets tests too when you give its file: <code>deny-public-ip.json</code> gets <code>deny-public-ip.Tests.ps1</code>, whose tests read the JSON file as it is, with no build. A folder gives only its <code>.bylaw.ps1</code> files, as the JSON beside them is usually what they build. A policy set definition is refused: an initiative's behaviour is its policies'.</p>
+<p>For each policy, it reads which fields the rule reads and the values its conditions suggest, and evaluates example resources with <code>Test-BylawCompliance</code> until it finds:</p>
+<ul>
+<li>a resource that complies;</li>
+<li>for each field, a change that makes the resource violate the policy, or puts it out of the policy's reach;</li>
+<li>for <code>AuditIfNotExists</code> and <code>DeployIfNotExists</code>, a related resource that satisfies the existence condition, and the changes to it that make the resource violate the policy.</li>
+</ul>
+<p>Every test it writes has been checked, so the file passes as it is. It's a start, not a finished set: rename the tests for what they mean, change the values to ones that matter to you, and add the cases it couldn't find. Where it can't find a violation, such as one that needs more items in an array, it writes a test marked TODO, which fails until you fill it in. For a policy on the caller, it writes a <code>New-RequestContext</code> function beside the resource's, and changes the request as it changes the resource. For a policy <code>Test-BylawCompliance</code> can't decide, such as one with a <code>Manual</code> effect, a comment says why instead. A test file that exists is left as it is; <code>-Force</code> replaces it, and <code>-PassThru</code> returns the text without writing anything.</p>
+<p>In VS Code, the <a href="https://marketplace.visualstudio.com/items?itemName=Bylaw.bylaw">Bylaw extension</a> does the same from <strong>Bylaw: Create Behaviour Test</strong>, on the command palette or a <code>.bylaw.ps1</code> file's right-click menu, and its <code>bylaw-test</code> snippets insert a test file or a single test.</p>
 <h3 id="the-assertions">The assertions<a class="headerlink" href="#the-assertions" title="Permanent link">&para;</a></h3>
 <table>
 <thead>
@@ -5400,11 +5525,12 @@
 </tr>
 </tbody>
 </table>
-<p>Each takes the same parameters as <a href="../../reference/Test-BylawCompliance/">Test-BylawCompliance</a>: <code>-Parameters</code>, <code>-Related</code>, <code>-ResourceGroup</code>, <code>-Subscription</code> and <code>-AliasCachePath</code>. They are explained below.</p>
+<p>Each takes the same parameters as <a href="../../reference/Test-BylawCompliance/">Test-BylawCompliance</a>: <code>-Parameters</code>, <code>-Related</code>, <code>-ResourceGroup</code>, <code>-Subscription</code>, <code>-RequestContext</code> and <code>-AliasCachePath</code>. They are explained below.</p>
 <p>What "doesn't comply" means depends on the effect:</p>
 <ul>
 <li><strong><code>Deny</code>:</strong> Azure would deny the request.</li>
 <li><strong><code>Audit</code>:</strong> Azure would report the resource.</li>
+<li><strong><code>DenyAction</code>:</strong> Azure would deny a request to delete the resource, and report it as protected.</li>
 <li><strong><code>Modify</code> and <code>Append</code>:</strong> Azure would remediate the resource. The operations aren't applied, so a test can't check the resource they would produce.</li>
 <li><strong><code>AuditIfNotExists</code> and <code>DeployIfNotExists</code>:</strong> no related resource satisfies the existence condition. See <a href="#related-resources">Related resources</a>.</li>
 </ul>
@@ -5485,6 +5611,8 @@ Trace:
 <li>values Azure would compare with an error, such as text with a number;</li>
 <li>a parameter with no value and no default;</li>
 <li><code>resourceGroup()</code> or <code>subscription()</code> without <code>-ResourceGroup</code> or <code>-Subscription</code>;</li>
+<li><code>requestContext()</code>, which <code>Caller</code> reads, without <code>-RequestContext</code>, or a claim read with <code>tryGet()</code> that the identity doesn't have (see <a href="#the-request">The request</a>);</li>
+<li>a <code>Manual</code> effect, whose compliance is set by attestation;</li>
 <li>an <code>AuditIfNotExists</code> or <code>DeployIfNotExists</code> policy without <code>-Related</code>.</li>
 </ul>
 <p>An inconclusive result fails every assertion, with or without <code>-Not</code>, so a test never passes on a guess:</p>
@@ -5523,10 +5651,20 @@ An inconclusive result fails the assertion. To expect one, check (Test-BylawComp
 <span class="nv">$resource</span> <span class="p">|</span> <span class="n">Should</span> <span class="n">-BeCompliantWith</span> <span class="nv">$policy</span> <span class="n">-ResourceGroup</span> <span class="nv">$group</span>
 </code></pre></div>
 <p>A tag the resource group doesn't have reads as an empty string, as it does in Azure.</p>
+<h3 id="the-request">The request<a class="headerlink" href="#the-request" title="Permanent link">&para;</a></h3>
+<p>A policy that tests the caller, with <code>Caller</code>, reads the request a resource is made in: the identity's claims and the client's IP address. They aren't part of the resource, so give them with <code>-RequestContext</code>, as a hashtable or JSON:</p>
+<div class="highlight"><pre><span></span><code><span class="nv">$app</span> <span class="p">=</span> <span class="p">@{</span> <span class="n">identity</span> <span class="p">=</span> <span class="p">@{</span> <span class="n">idtyp</span> <span class="p">=</span> <span class="s1">'app'</span><span class="p">;</span> <span class="n">appid</span> <span class="p">=</span> <span class="s1">'11111111-1111-1111-1111-111111111111'</span> <span class="p">}</span> <span class="p">}</span>
+<span class="nv">$group</span> <span class="p">|</span> <span class="n">Should</span> <span class="n">-BeCompliantWith</span> <span class="nv">$policy</span> <span class="n">-RequestContext</span> <span class="nv">$app</span> <span class="n">-Parameters</span> <span class="nv">$assignment</span>
+
+<span class="p">@{</span> <span class="nb">type </span><span class="p">=</span> <span class="s1">'Microsoft.Storage/storageAccounts'</span><span class="p">;</span> <span class="n">name</span> <span class="p">=</span> <span class="s1">'st1'</span> <span class="p">}</span> <span class="p">|</span>
+    <span class="n">Should</span> <span class="n">-ViolatePolicy</span> <span class="nv">$policy</span> <span class="n">-RequestContext</span> <span class="p">@{</span> <span class="n">clientIpAddress</span> <span class="p">=</span> <span class="s1">'192.0.2.1'</span> <span class="p">}</span>
+</code></pre></div>
+<p><code>identity</code> holds the claims of the caller's token, by the names Azure reads, such as <code>appid</code>, <code>idtyp</code> and <code>oid</code>. A claim the token doesn't have is left out. <code>Caller</code> tests whether a claim is there before reading it, as Azure fails the evaluation of a missing claim and denies the request, so a test can leave one out to check what happens. A policy written as JSON that reads a missing claim with <code>tryGet()</code>, without that test, is <code>Inconclusive</code>. <code>clientIpAddress</code> is the address the request came from, IPv4 or IPv6.</p>
+<p>Azure tests the caller only when a request is made, so a compliance scan never reports these policies. The tests are the way to check them without Azure.</p>
 <h3 id="what-behaviour-tests-cant-tell-you">What behaviour tests can't tell you<a class="headerlink" href="#what-behaviour-tests-cant-tell-you" title="Permanent link">&para;</a></h3>
 <ul>
 <li><strong>The evaluator is a second implementation of Azure's rules.</strong> Its answers are tested against answers recorded from Azure in a sandbox, and it says <code>Inconclusive</code> rather than guess, but it can still differ from Azure where neither has caught it.</li>
-<li><strong>It evaluates a resource, not a request.</strong> A <code>Deny</code> policy in Azure sees the request to create or update a resource, which may not have every property the resource will have, such as one Azure sets later. Write example resources as the request would have them when that matters.</li>
+<li><strong>It evaluates a resource, not a request.</strong> A <code>Deny</code> policy in Azure sees the request to create or update a resource, which may not have every property the resource will have, such as one Azure sets later. Write example resources as the request would have them when that matters. A <code>DenyAction</code> policy is evaluated against the resource, as Azure evaluates it when the delete request is made; the tests can't check <code>-CascadeBehavior</code>, which acts on the resource group.</li>
 <li><strong>It doesn't deploy anything.</strong> <code>Modify</code>, <code>Append</code> and <code>DeployIfNotExists</code> report whether they would act, not what the result would be.</li>
 </ul>
 <p>The <a href="https://github.com/markwragg/PowerShell-Bylaw/tree/main/examples">examples</a> include four behaviour test files to copy from, for <code>Deny</code> with arrays, parameters and <code>-IfPresent</code>, <code>DeployIfNotExists</code> with related resources, and a policy for every type.</p>

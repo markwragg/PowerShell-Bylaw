@@ -1,0 +1,880 @@
+# Full reference
+
+Every Bylaw keyword and command for Bylaw 1.1.0, generated from their help. Each keyword's own page has every example; the [guide](guide/writing-policies/) explains how they fit together. This page is also published as plain text, [llms-full.txt](llms-full.txt), for AI agents.
+
+A `.bylaw.ps1` file holds `Policy` and `Initiative` blocks. Inside a `Policy`, `Resource` names the resource type, `Require` blocks say what a compliant resource has, and one effect keyword says what Azure does about one that doesn't. Keywords other than `Policy` and `Initiative` exist only inside those blocks. Check a file with `Build-Bylaw -Restricted`.
+
+A whole file, `storage-require-tls12.bylaw.ps1`:
+
+```powershell
+Policy 'storage-require-tls12' {
+
+    Properties @{
+        DisplayName = 'Storage accounts should require TLS 1.2'
+        Category    = 'Storage'
+        Version     = '1.0.0'
+        Mode        = 'Indexed'
+    }
+
+    Resource 'Microsoft.Storage/storageAccounts' {
+        Require 'TLS 1.2 or later' {
+            Field minimumTlsVersion | Must -Be 'TLS1_2'
+        }
+    }
+
+    Effect Deny
+}
+```
+
+## Files and blocks
+
+### Policy
+
+Declares one Azure Policy definition. Used in: The top level of a .bylaw.ps1 file. [More](reference/Policy/)
+
+```
+Policy [-Name] <String> [-Body] <ScriptBlock>
+```
+
+| Parameter | Description |
+|---|---|
+| `-Name` | The definition name. It is the definition's identity and output file name, so renaming it creates a new definition. 1 to 64 characters, without < > * % & : \ ? . + / " \| or control characters, and not starting or ending with a space (ADR-0010). |
+| `-Body` | The policy description. |
+
+```powershell
+Policy 'storage-deny-public-network-access' {
+    Properties @{ DisplayName = 'Storage accounts should disable public network access' }
+    Resource 'Microsoft.Storage/storageAccounts' {
+        Require 'Public network access is disabled' {
+            Field publicNetworkAccess | Must -Be 'Disabled'
+        }
+    }
+    Effect Deny
+}
+```
+
+### Initiative
+
+Declares one Azure Policy initiative (policy set definition). Used in: The top level of a .bylaw.ps1 file. [More](reference/Initiative/)
+
+```
+Initiative [-Name] <String> [-Body] <ScriptBlock>
+```
+
+| Parameter | Description |
+|---|---|
+| `-Name` | The definition name. It is the initiative's identity and output file name, so renaming it creates a new initiative. The same rule as for Policy names applies (ADR-0010), and names are unique across the policies and initiatives in a build. |
+| `-Body` | The initiative description. |
+
+```powershell
+Initiative 'tagging-baseline' {
+    Properties @{ DisplayName = 'Tagging baseline'; Category = 'Tags'; Version = '1.0.0' }
+    Parameter Effect -AllowedValues Audit, Deny, Disabled -Default Audit
+    PolicyDefinition 'tags-require-mandatory-tags' -Parameters @{ effect = Param Effect }
+}
+```
+
+### Properties
+
+Policy metadata: DisplayName, Description, Category, Version, PolicyVersion, Mode, Preview, Deprecated, Metadata. Used in: Policy, Initiative. [More](reference/Properties/)
+
+```
+Properties [-Values] <IDictionary>
+```
+
+| Parameter | Description |
+|---|---|
+| `-Values` | The properties, as a hashtable. |
+
+```powershell
+Properties @{
+    DisplayName = 'Storage accounts require TLS 1.2'
+    Category    = 'Storage'
+    Version     = '1.0.0'
+    Mode        = 'Indexed'
+}
+```
+
+### Parameter
+
+Declares a policy parameter. Used in: Policy, Initiative. [More](reference/Parameter/)
+
+```
+Parameter [-Name] <Object> [[-Options] <Object>] [-Type <String>] [-AllowedValues <Object[]>] [-Default <Object>] [-DisplayName <String>] [-Description <String>] [-JsonName <String>] [-Metadata <IDictionary>] [-Schema <IDictionary>]
+```
+
+| Parameter | Description |
+|---|---|
+| `-Name` | Parameter name, or a hashtable with the keys Name, Type, AllowedValues, Default, DisplayName, Description, JsonName, Metadata and Schema. |
+| `-Options` | The options as a hashtable, after the name: the same keys as above, without Name. |
+| `-Type` | String, Array, Object, Boolean, Integer, Float or DateTime. Inferred from -Default or -AllowedValues when left out. |
+| `-AllowedValues` | The values an assignment may choose from. |
+| `-Default` | The value used when an assignment doesn't set one. |
+| `-DisplayName` | The name shown in the portal. Defaults to the parameter name, split into words. |
+| `-Description` | The description shown in the portal. |
+| `-JsonName` | The name in the emitted JSON. Defaults to the parameter name with a lower-case first letter, e.g. allowedLocations for AllowedLocations. |
+| `-Metadata` | Other parameter metadata, such as @{ strongType = 'location' }. |
+| `-Schema` | A JSON Schema that Azure validates an Object parameter's value against at assignment, emitted after the default. Use [ordered]@{ } to keep its keys in the order written: a plain @{ } has them sorted. |
+
+```powershell
+Parameter Effect -AllowedValues Audit, Deny, Disabled -Default Audit
+```
+
+### Resource
+
+Scopes the policy to one or more resource types and sets the alias resolution context.
+Resource * means no type condition. Every policy has at least one; the { } block after it
+is optional. Used in: Policy. [More](reference/Resource/)
+
+```
+Resource [-Type] <String[]> [[-Body] <ScriptBlock>]
+```
+
+| Parameter | Description |
+|---|---|
+| `-Type` | The resource type, e.g. Microsoft.Storage/storageAccounts, several types, or * for every type. Under Mode = 'Microsoft.Kubernetes.Data', one or both cluster types (ADR-0051). |
+| `-Body` | Optional: without it, every resource of the type is selected (ADR-0002). |
+
+```powershell
+Resource 'Microsoft.Storage/storageAccounts' {
+    Require 'TLS 1.2 or later' {
+        Field minimumTlsVersion | Must -Be 'TLS1_2'
+    }
+}
+```
+
+### When
+
+Applicability conditions. Emitted as written; not inverted (ADR-0002). Used in: Resource. [More](reference/When/)
+
+```
+When [-Body] <ScriptBlock>
+```
+
+| Parameter | Description |
+|---|---|
+| `-Body` | The statements a resource must meet for the policy to apply to it. |
+
+```powershell
+When {
+    Field networkAcls.defaultAction | Must -Be 'Deny'
+}
+```
+
+### Require
+
+A named compliance requirement. Describes the compliant state; the compiler inverts it. Used in: Resource, AuditIfNotExists, DeployIfNotExists. [More](reference/Require/)
+
+```
+Require [-Description] <String> [-Body] <ScriptBlock>
+```
+
+| Parameter | Description |
+|---|---|
+| `-Description` | What the requirement is, in words. It is kept in the source for readers and in error messages, and isn't emitted. |
+| `-Body` | The statements that describe a compliant resource: Must, Each, Count, AnyOf and AllOf. |
+
+```powershell
+Require 'Public network access is disabled' {
+    Field publicNetworkAccess | Must -Be 'Disabled'
+}
+```
+
+## Conditions
+
+### Field
+
+A field reference, resolved to a full alias at compile time. Pipe it to Must, or inside
+Modify to an operation. Used in: When, Require, Each, AnyOf, AllOf, Count -Where, Modify, Append. [More](reference/Field/)
+
+```
+Field [-Name] <String> [-AllowUnknownAlias] [-Resource]
+```
+
+| Parameter | Description |
+|---|---|
+| `-Name` | The field: a short alias name, a full alias, or a reserved field such as location. |
+| `-AllowUnknownAlias` | Accept an alias that is not in the alias snapshot (ADR-0008). |
+| `-Resource` | In a -Where inside Each or a field count: a field of the resource, not of the element (ADR-0032). |
+
+```powershell
+Field minimumTlsVersion | Must -Be 'TLS1_2'
+```
+
+### Tag
+
+A tag field reference: tags['name'] (ADR-0020). Pipe it to Must, or inside Modify to an
+operation. Used in: When, Require, Each, AnyOf, AllOf, Count -Where, Modify, Append. [More](reference/Tag/)
+
+```
+Tag [-Name] <Object>
+```
+
+| Parameter | Description |
+|---|---|
+| `-Name` | The tag name, or (Param Name) for a parameter that holds it. |
+
+```powershell
+Tag CostCenter | Must -Exist
+```
+
+### ResourceGroupTag
+
+The resource group's value for a tag: [resourceGroup().tags['name']] (ADR-0020). Use it as a
+value, or pipe it to Must to test it (ADR-0025). Used in: Anywhere in a Policy, as a value or piped to Must; and in PolicyDefinition -Parameters. [More](reference/ResourceGroupTag/)
+
+```
+ResourceGroupTag [-Name] <Object>
+```
+
+| Parameter | Description |
+|---|---|
+| `-Name` | The tag name, or (Param Name) for a parameter that holds it. |
+
+```powershell
+Tag CostCenter | Must -Be (ResourceGroupTag CostCenter)
+```
+
+### Caller
+
+A claim of the identity making the request, tested at request time (ADR-0044). Pipe it to
+Must in Require or When. Used in: When, Require, AnyOf, AllOf. [More](reference/Caller/)
+
+```
+Caller [-Name] <String>
+Caller -Claim <String>
+```
+
+| Parameter | Description |
+|---|---|
+| `-Name` | The claim: Type, AppId, ObjectId, Issuer, AuthContext, AuthMethods or ManagedIdentity, or IpAddress for the address the request came from. |
+| `-Claim` | Any other claim, by the exact name Azure reads, such as xms_idrel. |
+
+```powershell
+Caller AppId | Must -BeIn (Param AllowedClientAppIds)
+```
+
+### Must
+
+Asserts the compliant state of the piped field. Exactly one operator per Must. Used in: When, Require, Each, AnyOf, AllOf, Count -Where. [More](reference/Must/)
+
+```
+Must [-InputObject <Object>] [-Be <Object>] [-BeIn <Object[]>] [-BeInRange <Object[]>] [-BeLike <Object>] [-Match <Object>] [-MatchCase <Object>] [-ContainText <Object>] [-ContainKey <Object>] [-Exist] [-BeGreaterThan <Object>] [-BeGreaterOrEqual <Object>] [-BeLessThan <Object>] [-BeLessOrEqual <Object>] [-Not] [-IfPresent] [-Strict]
+```
+
+| Parameter | Description |
+|---|---|
+| `-InputObject` | What is tested: a Field, Tag, Element, Count or value, piped to Must. |
+| `-Be` | Compliant when the value equals this. Emits equals; the violation is notEquals. |
+| `-BeIn` | Compliant when the value is one of these. Emits in; the violation is notIn. |
+| `-BeInRange` | For Caller IpAddress: compliant when the address is in one of these ranges, each an address, a CIDR range or start-end, or in the range a String parameter holds. Emits ipRangeContains. |
+| `-BeLike` | Compliant when the value matches this wildcard pattern, with at most one *. Emits like. |
+| `-Match` | Compliant when the value matches this Azure match pattern (# a digit, ? a letter, . any character), ignoring case. Emits matchInsensitively. |
+| `-MatchCase` | As -Match, but case-sensitive. Emits match. |
+| `-ContainText` | Compliant when the value contains this text. Emits contains. |
+| `-ContainKey` | Compliant when the value has this key, such as a tag name. Emits containsKey. |
+| `-Exist` | Compliant when the value is present. Emits exists: true. |
+| `-BeGreaterThan` | Compliant when the value is greater than this. Emits greater. |
+| `-BeGreaterOrEqual` | Compliant when the value is greater than or equal to this. Emits greaterOrEquals. |
+| `-BeLessThan` | Compliant when the value is less than this. Emits less. |
+| `-BeLessOrEqual` | Compliant when the value is less than or equal to this. Emits lessOrEquals. |
+| `-Not` | Inverts the operator. |
+| `-IfPresent` | A missing field is compliant (top level only, ADR-0004). |
+| `-Strict` | A missing element field is a violation (inside Each only, ADR-0004). |
+
+```powershell
+Field publicNetworkAccess | Must -Be 'Disabled'
+```
+
+### AnyOf
+
+Alternatives: holds when at least one statement or group inside it holds (ADR-0026). Used in: When, Require, Each, AnyOf, AllOf, Count -Where. [More](reference/AnyOf/)
+
+```
+AnyOf [-Body] <ScriptBlock>
+```
+
+| Parameter | Description |
+|---|---|
+| `-Body` | The alternatives: Must statements, Count, nested AnyOf, and AllOf for an alternative of several statements. |
+
+```powershell
+Each securityRules[*] {
+    AnyOf {
+        Field direction | Must -Not -Be 'Inbound'
+        Field access | Must -Not -Be 'Allow'
+    }
+}
+```
+
+### AllOf
+
+Inside AnyOf, one alternative made of several statements that must all hold (ADR-0026). Used in: AnyOf. [More](reference/AllOf/)
+
+```
+AllOf [-Body] <ScriptBlock>
+```
+
+| Parameter | Description |
+|---|---|
+| `-Body` | The statements that must all hold for this alternative. |
+
+```powershell
+AnyOf {
+    Field publicNetworkAccess | Must -Be 'Disabled'
+    AllOf {
+        Field networkAcls.defaultAction | Must -Be 'Deny'
+        Field networkAcls.bypass | Must -Be 'AzureServices'
+    }
+}
+```
+
+### Each
+
+Every element of an array must satisfy the block. Compiles to count/where (ADR-0002). Used in: Require, Each, AnyOf, AllOf. [More](reference/Each/)
+
+```
+Each [-Path] <String> [-Body] <ScriptBlock> [-Where <ScriptBlock>]
+```
+
+| Parameter | Description |
+|---|---|
+| `-Path` | The array, ending in [*], e.g. networkAcls.ipRules[*]. Inside another Each, it is relative to that element. |
+| `-Body` | The requirement every element must meet. |
+| `-Where` | Selects the elements the requirement applies to, emitted as written, like Count -Where. Without it, every element must meet the requirement. |
+
+```powershell
+Each networkAcls.ipRules[*] {
+    Field value | Must -Not -Be '0.0.0.0/0'
+}
+```
+
+### Element
+
+The current element of a primitive array inside Each. Pipe it to Must. Used in: Each, AnyOf, AllOf, Count -Where. [More](reference/Element/)
+
+```
+Element
+```
+
+```powershell
+Each permissions.keys[*] {
+    Element | Must -Not -Be 'purge'
+}
+```
+
+### Count
+
+The number of array elements, or of members of a list, that match -Where. Pipe it to Must. Used in: When, Require, Each, AnyOf, AllOf, Count -Where. [More](reference/Count/)
+
+```
+Count [[-Path] <String>] [-Value <Object>] [-Name <String>] [-Where <ScriptBlock>]
+```
+
+| Parameter | Description |
+|---|---|
+| `-Path` | An array path ending in [*], for a field count. |
+| `-Value` | The list to count the members of, for a value count: an array, Param or Arm. |
+| `-Name` | The name Current uses for a value count's member. Letters and digits. |
+| `-Where` | Selects the elements or members to count. Without it, all are counted. |
+
+```powershell
+Count networkAcls.ipRules[*] | Must -BeGreaterThan 0
+```
+
+### Current
+
+The member a count is at, inside Count -Where: Current name for a named value count, or
+Current for the innermost count. Used in: Count -Where, as a value. [More](reference/Current/)
+
+```
+Current [[-Name] <String>]
+```
+
+| Parameter | Description |
+|---|---|
+| `-Name` | The -Name of the value count, or nothing for the innermost count. |
+
+```powershell
+Count -Value (Param NamePatterns) -Name pattern -Where { Field name | Must -BeLike (Current pattern) } | Must -BeGreaterThan 0
+```
+
+### Condition
+
+A raw Azure Policy condition, for what Bylaw's keywords can't express (ADR-0040). Used in: When, Require, Each, AnyOf, AllOf, Count -Where. [More](reference/Condition/)
+
+```
+Condition [-Value] <Object> [-Violation] [-Compliant]
+```
+
+| Parameter | Description |
+|---|---|
+| `-Value` | The condition: a hashtable, an [ordered] hashtable, or JSON text. |
+| `-Violation` | In Require and Each: the condition finds a non-compliant resource, and is emitted as written. |
+| `-Compliant` | In Require and Each: the condition is the compliant state, and is emitted as not(...). |
+
+```powershell
+When {
+    Condition @{ value = "[requestContext().apiVersion]"; less = '2021-01-01' }
+}
+```
+
+## Values
+
+### Param
+
+References a policy parameter by its DSL name; emits [parameters('<jsonName>')]. With
+-Length, its length: [length(parameters('<jsonName>'))]. Used in: Anywhere in a Policy or Initiative, as a value. [More](reference/Param/)
+
+```
+Param [-Name] <String> [-Length]
+```
+
+| Parameter | Description |
+|---|---|
+| `-Name` | The parameter's name, as declared with Parameter. |
+| `-Length` | The number of members of an Array parameter (or characters of a String one), as Azure's length() function returns it (ADR-0020). |
+
+```powershell
+Field location | Must -BeIn (Param AllowedLocations)
+```
+
+### Arm
+
+A raw ARM template expression, emitted verbatim, e.g. Arm "[field('location')]". Used in: Anywhere in a Policy or Initiative, as a value. [More](reference/Arm/)
+
+```
+Arm [-Text] <String>
+```
+
+| Parameter | Description |
+|---|---|
+| `-Text` | The expression, including its square brackets. |
+
+```powershell
+Field location | Must -Be (Arm '[resourceGroup().location]')
+```
+
+## Effects
+
+### Effect
+
+The policy effect: a literal such as Deny, or (Param Effect). Used in: Policy. [More](reference/Effect/)
+
+```
+Effect [-Value] <Object>
+```
+
+| Parameter | Description |
+|---|---|
+| `-Value` | Audit, Deny or Disabled, or (Param Name) for a parameter that holds the effect. |
+
+```powershell
+Effect Deny
+```
+
+### DenyAction
+
+The denyAction effect: blocks an action on matching resources. Use it instead of Effect. Used in: Policy. [More](reference/DenyAction/)
+
+```
+DenyAction [[-Action] <String>] [-CascadeBehavior <String>] [-Effect <Object>]
+```
+
+| Parameter | Description |
+|---|---|
+| `-Action` | The action to block. Delete is the only action Azure supports. |
+| `-CascadeBehavior` | Whether deleting the resource group is blocked too: Deny (Azure's default) or Allow. Needs Mode = 'Indexed'. |
+| `-Effect` | The effect as a parameter, (Param Effect). Without it, the effect is DenyAction. |
+
+```powershell
+DenyAction Delete -CascadeBehavior Deny
+```
+
+### Manual
+
+The manual effect: resource owners attest compliance. Use it instead of Effect. Used in: Policy. [More](reference/Manual/)
+
+```
+Manual [[-DefaultState] <String>] [-Effect <Object>]
+```
+
+| Parameter | Description |
+|---|---|
+| `-DefaultState` | The compliance state before anyone attests: Unknown (Azure's default), Compliant or NonCompliant. |
+| `-Effect` | The effect as a parameter, (Param Effect). Without it, the effect is Manual. |
+
+```powershell
+Manual -DefaultState Unknown
+```
+
+### Modify
+
+The modify effect: what to change on a non-compliant resource. Use it instead of Effect. Used in: Policy. [More](reference/Modify/)
+
+```
+Modify [[-Body] <ScriptBlock>] [-Role <String[]>] [-ConflictEffect <String>] [-Effect <Object>]
+```
+
+| Parameter | Description |
+|---|---|
+| `-Body` | The operations. |
+| `-Role` | Roles the assignment's managed identity needs: built-in role names, GUIDs or full role definition IDs (ADR-0022). |
+| `-ConflictEffect` | What happens when another policy modifies the same field, or the field can't be modified: Audit, Deny (Azure's default) or Disabled. |
+| `-Effect` | The effect as a parameter, (Param Effect). Without it, the effect is Modify. |
+
+```powershell
+Modify -Role 'Tag Contributor' {
+    Tag Environment | AddOrReplace 'Production'
+    Tag CostCenter | Add (ResourceGroupTag CostCenter)
+    Tag TempResource | Remove
+}
+```
+
+### AddOrReplace
+
+Sets the piped field to a value, replacing any value it has. Use inside Modify. Used in: Modify. [More](reference/AddOrReplace/)
+
+```
+AddOrReplace [-InputObject <Object>] [[-Value] <Object>] [-Condition <Object>]
+```
+
+| Parameter | Description |
+|---|---|
+| `-InputObject` | The field to change: a Field or Tag, piped to the operation. |
+| `-Value` | The value to set: a literal, Param, Arm or ResourceGroupTag. |
+| `-Condition` | Only apply the operation when this Arm expression is true. |
+
+```powershell
+Tag Environment | AddOrReplace 'Production'
+```
+
+### Add
+
+In Modify, sets the piped field to a value only when it has none, or adds an element to a
+[*] array. In Append, adds the value to the request: it sets a field, or adds an element
+to a [*] array. Used in: Modify, Append. [More](reference/Add/)
+
+```
+Add [-InputObject <Object>] [[-Value] <Object>] [-Condition <Object>]
+```
+
+| Parameter | Description |
+|---|---|
+| `-InputObject` | The field to change: a Field or Tag, piped to the operation. |
+| `-Value` | The value to set: a literal, Param, Arm or ResourceGroupTag. |
+| `-Condition` | Only apply the operation when this Arm expression is true. |
+
+```powershell
+Tag CostCenter | Add (ResourceGroupTag CostCenter)
+```
+
+### Remove
+
+Removes the piped tag. Use inside Modify. Only tags can be removed. Used in: Modify. [More](reference/Remove/)
+
+```
+Remove [-InputObject <Object>] [[-Value] <Object>] [-Condition <Object>]
+```
+
+| Parameter | Description |
+|---|---|
+| `-InputObject` | The tag to remove, piped to Remove. |
+| `-Value` | Not allowed: accepted only so that Remove 'x' gets a clear error. |
+| `-Condition` | Only apply the operation when this Arm expression is true. |
+
+```powershell
+Tag TempResource | Remove
+```
+
+### Append
+
+The append effect: fields to add to a create or update request. Use it instead of Effect. Used in: Policy. [More](reference/Append/)
+
+```
+Append [[-Body] <ScriptBlock>] [-Effect <Object>]
+```
+
+| Parameter | Description |
+|---|---|
+| `-Body` | The Add operations. |
+| `-Effect` | The effect as a parameter, (Param Effect). Without it, the effect is Append. |
+
+```powershell
+Append {
+    Field supportsHttpsTrafficOnly | Add $true
+    Field 'networkAcls.ipRules[*]' | Add @{ value = '40.40.40.40'; action = 'Allow' }
+}
+```
+
+### AuditIfNotExists
+
+The auditIfNotExists effect: audits a resource that has no related resource in the
+compliant state. Use it instead of Effect. Used in: Policy. [More](reference/AuditIfNotExists/)
+
+```
+AuditIfNotExists [[-Body] <ScriptBlock>] [[-Type] <Object>] [-Role <String[]>] [-Name <Object>] [-ResourceGroupName <Object>] [-ExistenceScope <String>] [-EvaluationDelay <Object>] [-Effect <Object>]
+```
+
+| Parameter | Description |
+|---|---|
+| `-Body` | Require blocks that describe the related resource's compliant state. |
+| `-Type` | The related resource type, e.g. 'Microsoft.Compute/virtualMachines/extensions'. An object, so a block written without a type can be told apart from the type (BYL1038). |
+| `-Role` | Roles, as DeployIfNotExists takes them. Azure doesn't use them for AuditIfNotExists, so they are a warning (BYL3096), but some built-in policies have them. |
+| `-Name` | The related resource's name: a literal, Param or Arm. |
+| `-ResourceGroupName` | The related resource's resource group: a literal, Param or Arm. |
+| `-ExistenceScope` | Where to look for related resources: ResourceGroup (Azure's default) or Subscription. |
+| `-EvaluationDelay` | When to evaluate after a change: AfterProvisioning, AfterProvisioningSuccess, AfterProvisioningFailure, or an ISO 8601 duration up to 360 minutes, e.g. PT30M. Or a String parameter, (Param EvaluationDelay), or an Arm expression. |
+| `-Effect` | The effect as a parameter, (Param Effect). Without it, the effect is AuditIfNotExists. |
+
+```powershell
+AuditIfNotExists 'Microsoft.Compute/virtualMachines/extensions' {
+    Require 'The antimalware extension is installed' {
+        Field publisher | Must -Be 'Microsoft.Azure.Security'
+        Field type | Must -Be 'IaaSAntimalware'
+    }
+}
+```
+
+### DeployIfNotExists
+
+The deployIfNotExists effect: deploys a template when a resource has no related resource
+in the compliant state. Use it instead of Effect. Used in: Policy. [More](reference/DeployIfNotExists/)
+
+```
+DeployIfNotExists [[-Body] <ScriptBlock>] [[-Type] <Object>] [-Role <String[]>] [-Name <Object>] [-ResourceGroupName <Object>] [-ExistenceScope <String>] [-EvaluationDelay <Object>] [-Effect <Object>]
+```
+
+| Parameter | Description |
+|---|---|
+| `-Body` | Require blocks that describe the related resource's compliant state, and the Deployment. |
+| `-Type` | The related resource type, e.g. 'Microsoft.Compute/virtualMachines/extensions'. An object, so a block written without a type can be told apart from the type (BYL1038). |
+| `-Role` | Roles the assignment's managed identity needs to deploy the template: built-in role names, GUIDs or full role definition IDs (ADR-0022). |
+| `-Name` | The related resource's name: a literal, Param or Arm. |
+| `-ResourceGroupName` | The related resource's resource group: a literal, Param or Arm. |
+| `-ExistenceScope` | Where to look for related resources: ResourceGroup (Azure's default) or Subscription. |
+| `-EvaluationDelay` | When to evaluate after a change: AfterProvisioning, AfterProvisioningSuccess, AfterProvisioningFailure, or an ISO 8601 duration up to 360 minutes, e.g. PT30M. Or a String parameter, (Param EvaluationDelay), or an Arm expression. |
+| `-Effect` | The effect as a parameter, (Param Effect). Without it, the effect is DeployIfNotExists. |
+
+```powershell
+DeployIfNotExists 'Microsoft.Compute/virtualMachines/extensions' -Role 'Virtual Machine Contributor' {
+    Require 'The antimalware extension is installed' {
+        Field publisher | Must -Be 'Microsoft.Azure.Security'
+    }
+    Deployment -TemplateFile ./templates/antimalware.json -Parameters @{
+        vmName = Arm "[field('name')]"
+    }
+}
+```
+
+### Deployment
+
+The template DeployIfNotExists deploys, and the values it passes to the template's
+parameters. Use inside DeployIfNotExists. Used in: DeployIfNotExists. [More](reference/Deployment/)
+
+```
+Deployment [[-Options] <Object>] [-TemplateFile <String>] [-Template <IDictionary>] [-Parameters <IDictionary>] [-Scope <String>] [-Location <Object>]
+```
+
+| Parameter | Description |
+|---|---|
+| `-Options` | The options as a hashtable, with the keys TemplateFile, Template, Parameters, Scope and Location. |
+| `-TemplateFile` | An ARM template JSON file, relative to the .bylaw.ps1 file's folder. |
+| `-Template` | The ARM template as a hashtable. Use [ordered] to keep its key order. |
+| `-Parameters` | Template parameter name -> value: a literal, Param, Arm or ResourceGroupTag. |
+| `-Scope` | Where to deploy: ResourceGroup (Azure's default) or Subscription. |
+| `-Location` | The deployment's location: a literal, Param or Arm. Required with -Scope Subscription. |
+
+```powershell
+Deployment -TemplateFile ./templates/sql-tde.json -Parameters @{
+    fullDbName = Arm "[field('fullName')]"
+}
+```
+
+### KeyVaultSecret
+
+A Key Vault secret passed to a DeployIfNotExists template parameter, e.g. a password. Used in: Deployment -Parameters, as a value. [More](reference/KeyVaultSecret/)
+
+```
+KeyVaultSecret -VaultId <Object> -SecretName <Object> [-SecretVersion <Object>]
+```
+
+| Parameter | Description |
+|---|---|
+| `-VaultId` | The vault's resource ID: a string, Param or Arm. |
+| `-SecretName` | The secret's name: a string, Param or Arm. |
+| `-SecretVersion` | The secret's version: a string, Param or Arm. Without it, the current version. |
+
+```powershell
+Deployment -TemplateFile ./templates/domain-join.json -Parameters @{
+    vmName         = (Arm "[field('name')]")
+    domainPassword = (KeyVaultSecret -VaultId (Param KeyVaultResourceId) -SecretName (Param DomainPasswordSecret))
+}
+```
+
+### Kubernetes
+
+A policy on what runs in Kubernetes clusters, for Mode = 'Microsoft.Kubernetes.Data'. Use it
+instead of Effect. Used in: Policy. [More](reference/Kubernetes/)
+
+```
+Kubernetes [[-Options] <Object>] [-Effect <Object>] [-TemplateUrl <String>] [-TemplateFile <String>] [-MutationUrl <String>] [-MutationFile <String>] [-ApiGroups <Object>] [-Kinds <Object>] [-Namespaces <Object>] [-ExcludedNamespaces <Object>] [-LabelSelector <Object>] [-Values <IDictionary>] [-Source <Object>] [-Warn <Object>]
+```
+
+| Parameter | Description |
+|---|---|
+| `-Options` | The options as a hashtable, with the keys below. |
+| `-Effect` | Audit, Deny or Disabled with a template; Mutate or Disabled with a mutation; or a parameter, (Param Effect). |
+| `-TemplateUrl` | A constraint template at a public URL. |
+| `-TemplateFile` | A constraint template file, YAML, relative to the .bylaw.ps1 file's folder. It is embedded in the definition. |
+| `-MutationUrl` | A Gatekeeper mutation at a public URL, for Mutate. |
+| `-MutationFile` | A Gatekeeper mutation file, YAML, relative to the .bylaw.ps1 file's folder, for Mutate. |
+| `-ApiGroups` | The Kubernetes API groups the constraint applies to: a list, or a parameter. |
+| `-Kinds` | The Kubernetes kinds the constraint applies to, such as Pod: a list, or a parameter. |
+| `-Namespaces` | The namespaces it applies to, or all of them without it: a list, or a parameter. |
+| `-ExcludedNamespaces` | The namespaces it doesn't apply to: a list, or a parameter. |
+| `-LabelSelector` | A label selector the objects must match: an object, or a parameter. |
+| `-Values` | The constraint's parameter values: name -> a literal, Param or Arm. |
+| `-Source` | What Gatekeeper evaluates: All, Original or Generated, or a parameter. |
+| `-Warn` | Whether Deny warns instead of denying: $true or $false, or a parameter. |
+
+```powershell
+Kubernetes -Effect (Param Effect) -TemplateFile ./templates/block-host-namespace.yaml -Kinds Pod -ExcludedNamespaces (Param ExcludedNamespaces)
+```
+
+### AddToNetworkGroup
+
+Adds the virtual networks the policy selects to an Azure Virtual Network Manager network
+group, for Mode = 'Microsoft.Network.Data'. Use it instead of Effect. Used in: Policy. [More](reference/AddToNetworkGroup/)
+
+```
+AddToNetworkGroup [[-NetworkGroupId] <Object>] [-Effect <Object>]
+```
+
+| Parameter | Description |
+|---|---|
+| `-NetworkGroupId` | The network group's full resource ID: /subscriptions/<id>/resourceGroups/<group>/providers/Microsoft.Network/networkManagers/<manager>/networkGroups/<name>. |
+| `-Effect` | The effect as a parameter, (Param Effect), which allows addToNetworkGroup and Disabled. Without it, the effect is addToNetworkGroup. |
+
+```powershell
+AddToNetworkGroup -NetworkGroupId '/subscriptions/00000000-0000-0000-0000-000000000000/resourceGroups/rg-network/providers/Microsoft.Network/networkManagers/nm-hub/networkGroups/ng-production'
+```
+
+## Initiatives
+
+### PolicyDefinition
+
+A policy the initiative includes: a policy from this build by name, or any definition by ID. Used in: Initiative. [More](reference/PolicyDefinition/)
+
+```
+PolicyDefinition [[-Name] <Object>] [[-Options] <Object>] [-Id <String>] [-ReferenceId <String>] [-Parameters <IDictionary>] [-Version <String>] [-Group <String[]>]
+```
+
+| Parameter | Description |
+|---|---|
+| `-Name` | The name of a policy in this build, or a hashtable with the keys Name, Id, ReferenceId, Parameters, Version and Group. |
+| `-Options` | The options as a hashtable, after the name: the same keys as above, without Name. |
+| `-Id` | A definition ID, for a built-in policy or one outside this build. A GUID on its own is a built-in policy: /providers/Microsoft.Authorization/policyDefinitions/<guid>. |
+| `-ReferenceId` | The member's policyDefinitionReferenceId. Defaults to the policy name; required with -Id. |
+| `-Parameters` | Values for the member's parameters: a literal, Param, Arm or ResourceGroupTag. |
+| `-Version` | The definition version to use, e.g. '1.*.*', or '1.2.*' to pin the minor version. The patch is always *: Azure always takes the newest patch, and rejects a fixed one (BYL1053). |
+| `-Group` | The definition groups the member belongs to. |
+
+```powershell
+PolicyDefinition 'general-require-tag' -Parameters @{ tagName = Param RequiredTag }
+```
+
+### DefinitionGroup
+
+A policy definition group in an initiative, such as a regulatory compliance control. Used in: Initiative. [More](reference/DefinitionGroup/)
+
+```
+DefinitionGroup [-Name] <Object> [[-Options] <Object>] [-DisplayName <String>] [-Category <String>] [-Description <String>] [-AdditionalMetadataId <String>]
+```
+
+| Parameter | Description |
+|---|---|
+| `-Name` | The group's name, which PolicyDefinition -Group refers to, or a hashtable with the keys Name, DisplayName, Category, Description and AdditionalMetadataId. |
+| `-Options` | The options as a hashtable, after the name: the same keys as above, without Name. |
+| `-DisplayName` | The group's name as shown in the portal. Not allowed in EPAC output. |
+| `-Category` | The group's category, such as a regulatory domain. Not allowed in EPAC output. |
+| `-Description` | A description of the group. Not allowed in EPAC output. |
+| `-AdditionalMetadataId` | The ID of a policyMetadata object with more about the group, such as a control's details. |
+
+```powershell
+DefinitionGroup 'AC-2' -DisplayName 'Account Management' -Category 'Access Control'
+```
+
+## Commands
+
+### Build-Bylaw
+
+Compiles *.bylaw.ps1 files to Azure Policy definition files. [More](reference/Build-Bylaw/)
+
+```
+Build-Bylaw [[-Path] <String[]>] [[-OutputPath] <String>] [-InitiativeOutputPath <String>] [-DefinitionScope <String>] [-Format <String>] [-PassThru] [-SettingsPath <String>] [-AliasCachePath <String>] [-RoleCachePath <String>] [-AllowUnknownAlias] [-ThrottleLimit <Int32>] [-WarningsAsErrors] [-Restricted] [-WhatIf] [-Confirm]
+```
+
+### ConvertTo-Bylaw
+
+Converts Azure Policy definition and initiative JSON into .bylaw.ps1 files that compile back
+to the same definition. [More](reference/ConvertTo-Bylaw/)
+
+```
+ConvertTo-Bylaw [[-Path] <String[]>] [-InputObject <Object>] [-OutputPath <String>] [-Name <String>] [-Force] [-PassThru] [-AliasCachePath <String>] [-WhatIf] [-Confirm]
+```
+
+### Get-BylawAlias
+
+Lists the Azure Policy aliases in the alias snapshot, offline. [More](reference/Get-BylawAlias/)
+
+```
+Get-BylawAlias [[-ResourceType] <String[]>] [[-Name] <String[]>] [-Modifiable] [-AliasCachePath <String>]
+```
+
+### New-BylawTest
+
+Writes behaviour tests for the policies in *.bylaw.ps1 files, or a policy definition's JSON
+file: a Pester file beside each one. [More](reference/New-BylawTest/)
+
+```
+New-BylawTest [[-Path] <String[]>] [-ModulePath <String>] [-Force] [-PassThru] [-Restricted] [-WhatIf] [-Confirm]
+```
+
+### Test-Bylaw
+
+Checks *.bylaw.ps1 files without building them, and returns every diagnostic as an object. [More](reference/Test-Bylaw/)
+
+```
+Test-Bylaw [[-Path] <String[]>] [-Quiet] [-Partial] [-Restricted] [-WarningsAsErrors] [-IncludeSuppressed] [-Format <String>] [-DefinitionScope <String>] [-SettingsPath <String>] [-AliasCachePath <String>] [-RoleCachePath <String>] [-AllowUnknownAlias] [-ThrottleLimit <Int32>]
+```
+
+### Test-BylawCompliance
+
+Evaluates a policy against an example resource: whether it applies, and whether the resource
+complies. [More](reference/Test-BylawCompliance/)
+
+```
+Test-BylawCompliance [-Policy] <Object> [-Resource] <Object[]> [-Parameters <IDictionary>] [-Related <Object[]>] [-ResourceGroup <Object>] [-Subscription <Object>] [-RequestContext <Object>] [-AliasCachePath <String>]
+```
+
+### Update-BylawAliasCache
+
+Writes your alias cache: a fresh Azure Policy alias snapshot, which Bylaw then validates
+field names against in place of the snapshot bundled with the module. [More](reference/Update-BylawAliasCache/)
+
+```
+Update-BylawAliasCache [[-OutputPath] <String>] [-ResourceType <String[]>] [-Namespace <String[]>] [-PassThru] [-WhatIf] [-Confirm]
+```
+
+### Update-BylawRoleCache
+
+Refreshes the built-in role map that Modify -Role resolves role names against. [More](reference/Update-BylawRoleCache/)
+
+```
+Update-BylawRoleCache [[-OutputPath] <String>] [-PassThru] [-WhatIf] [-Confirm]
+```
+
+## Diagnostics
+
+Every problem `Build-Bylaw` and `ConvertTo-Bylaw` report has a code, such as BYL2002, and a link to its explanation and fix. The [diagnostics](reference/Diagnostics/) list them all.
