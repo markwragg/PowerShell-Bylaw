@@ -14,6 +14,9 @@
 #
 #   request:  {"id":3,"command":"scaffoldTest","path":"C:/p/a.bylaw.ps1","restricted":false}
 #   answer:   BYLAW:{"id":3,"text":"BeforeAll {..."}   or {"id":3,"error":"..."}
+#
+#   request:  {"id":4,"command":"convert","path":"C:/p/a.json"}
+#   answer:   BYLAW:{"id":4,"conversions":[{"name":"a","status":"Converted","outputFile":"C:/p/a.bylaw.ps1",...}]}
 
 param(
     # A module to import, such as a repository's src/Bylaw.psd1. Bylaw, as installed, by default.
@@ -82,6 +85,27 @@ catch {
 $prerelease = $module.PrivateData.PSData.Prerelease
 Write-Answer @{ ready = $true; version = "$($module.Version)$(if ($prerelease) { "-$prerelease" })"; path = $module.Path }
 
+function Get-Conversion([string] $Path) {
+    # Bylaw: Convert to Bylaw for a JSON file: ConvertTo-Bylaw, writing each definition beside it as
+    # <name>.bylaw.ps1, with a DeployIfNotExists template in templates. A file that exists isn't
+    # replaced: then outputFile is empty, and target is the file there. A policy rule on its own
+    # isn't written: its script is returned. Errors are in each result's diagnostics, and the blocks
+    # ConvertTo-Bylaw writes to the host are dropped.
+    $folder = [System.IO.Path]::GetDirectoryName([System.IO.Path]::GetFullPath($Path))
+    $results = @(ConvertTo-Bylaw -Path $Path -OutputPath $folder -PassThru -ErrorAction SilentlyContinue 6>$null 3>$null)
+    foreach ($result in $results) {
+        [ordered]@{
+            name        = $result.Name
+            status      = "$($result.Status)"
+            partial     = [bool] $result.Partial
+            script      = if ($result.Partial) { $result.Script } else { $null }
+            outputFile  = $result.OutputFile
+            target      = Join-Path $folder "$($result.Name).bylaw.ps1"
+            diagnostics = @($result.Diagnostics | ForEach-Object { [ordered]@{ severity = "$($_.Severity)"; code = $_.Code; message = $_.Message } })
+        }
+    }
+}
+
 while ($null -ne ($line = [Console]::In.ReadLine())) {
     if (-not $line.Trim()) {
         continue
@@ -92,6 +116,10 @@ while ($null -ne ($line = [Console]::In.ReadLine())) {
         $id = $request['id']
         if ($request['command'] -eq 'scaffoldTest') {
             Write-Answer @{ id = $id; text = (Get-TestScaffold -Path $request['path'] -Restricted ([bool] $request['restricted'])) }
+            continue
+        }
+        if ($request['command'] -eq 'convert') {
+            Write-Answer @{ id = $id; conversions = @(Get-Conversion -Path $request['path']) }
             continue
         }
         if ($request['command'] -eq 'compile') {

@@ -42,6 +42,25 @@ export interface TestRequest {
     restricted: boolean;
 }
 
+export interface ConvertRequest {
+    /** The JSON file to convert, beside which each definition is written as <name>.bylaw.ps1. */
+    path: string;
+}
+
+/** A definition ConvertTo-Bylaw converted, or tried to. */
+export interface ConversionResult {
+    name: string;
+    /** Converted; EscapeHatch, with some conditions as JSON in Condition blocks; or Failed. */
+    status: 'Converted' | 'EscapeHatch' | 'Failed';
+    /** A policy rule on its own, which isn't written: script is its Bylaw. */
+    partial: boolean;
+    script?: string | null;
+    /** The file written, or empty when target existed and was left as it is. */
+    outputFile?: string | null;
+    target: string;
+    diagnostics: { severity: string; code: string; message: string }[];
+}
+
 /** A policy or initiative the file compiles to, as Build-Bylaw writes it. */
 export interface CompiledResult {
     kind: 'Policy' | 'Initiative';
@@ -58,6 +77,7 @@ interface Answer {
     diagnostics?: BylawDiagnostic[];
     results?: CompiledResult[];
     text?: string;
+    conversions?: ConversionResult[];
 }
 
 interface Pending {
@@ -168,6 +188,11 @@ export class BylawSession {
     /** A Pester file of behaviour tests for a .bylaw.ps1 file's policies, from New-BylawTest -PassThru, for Bylaw: Create Behaviour Test. Needs Bylaw 1.1.0 or later. */
     async scaffoldTest(request: TestRequest): Promise<string> {
         return (await this.send({ command: 'scaffoldTest', ...request })).text ?? '';
+    }
+
+    /** Converts a JSON file's definitions to .bylaw.ps1 files beside it, with ConvertTo-Bylaw. */
+    async convert(request: ConvertRequest): Promise<ConversionResult[]> {
+        return (await this.send({ command: 'convert', ...request })).conversions ?? [];
     }
 
     private async send(request: object): Promise<Answer> {

@@ -1,6 +1,6 @@
 # Bylaw for VS Code
 
-Write Azure Policy in PowerShell with [Bylaw](https://bylaw.cloud). This extension shows errors and warnings in your Bylaw files as you save them, previews the Azure Policy JSON each one compiles to, writes behaviour tests for your policies, and adds snippets and keyword highlighting.
+Write Azure Policy in PowerShell with [Bylaw](https://bylaw.cloud). This extension shows errors and warnings in your Bylaw files as you save them, previews the Azure Policy JSON each one compiles to, converts your existing policy JSON to Bylaw, writes behaviour tests for your policies, and adds snippets and keyword highlighting.
 
 Bylaw files are `.bylaw.ps1`, so the [PowerShell extension](https://marketplace.visualstudio.com/items?itemName=ms-vscode.PowerShell) still handles them, with completion, its session and the debugger. This extension adds what it doesn't have.
 
@@ -35,6 +35,21 @@ When you open or save a `.bylaw.ps1` file, the extension checks it with Bylaw's 
 **Bylaw: Show Compiled JSON**, or the preview button at the top right of a `.bylaw.ps1` file, opens the JSON the file compiles to beside it, as `Build-Bylaw` would write it, in the format your `bylaw.json` sets. It compiles in memory and writes nothing, and compiles again whenever you save a Bylaw file or `bylaw.json`. A file with several policies shows each one, named.
 
 While a file doesn't compile, the preview shows its errors, above the JSON it last compiled to. An initiative whose members are defined in other files is compiled with its project, the folder holding the nearest `bylaw.json`, or the workspace, so their IDs and parameters are filled in. In a workspace you haven't trusted, it compiles in restricted mode, as checking does.
+
+## Converting policy JSON to Bylaw
+
+**Bylaw: Convert to Bylaw**, from the command palette or by right-clicking a policy or initiative definition's JSON file, writes it as a `.bylaw.ps1` file beside it, named for the definition, and opens it. It uses Bylaw's `ConvertTo-Bylaw`, which compiles the file it writes and checks that it gives the same definition, so a file that wouldn't isn't written. A DeployIfNotExists policy's template is written to `templates`, beside it.
+
+- **Conditions Bylaw has no keyword for** are kept as JSON, in `Condition` blocks, and a note says so.
+- **A file that exists** is left as it is, and opened.
+- **A policy rule on its own**, `{ "if": ..., "then": ... }`, is shown in Bylaw, unsaved: it needs a `Policy` block around it to build.
+- **Require blocks** are named from their condition, as the JSON has no descriptions: rename them to say what they require.
+
+## Several files at once
+
+In the explorer, the **Bylaw** menu holds the commands for the file you right-click. Select several files first to run **Create Behaviour Test** or **Convert to Bylaw** on each in turn. A notification shows the progress, and you can cancel it. When it ends, it says what it wrote, what it left because it exists, and what failed, with each failure in the **Bylaw** output channel. Files the command doesn't take, such as a `.ps1` file in a selection for **Convert to Bylaw**, are skipped.
+
+A JSON file that isn't a policy definition, such as `package.json`, is refused at once, without waiting for PowerShell.
 
 ## Behaviour tests
 
