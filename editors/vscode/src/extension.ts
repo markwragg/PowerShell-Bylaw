@@ -5,7 +5,7 @@
 import * as fs from 'fs';
 import * as path from 'path';
 import * as vscode from 'vscode';
-import { testableFile, testFileFor } from './behaviourTest';
+import { jsonWithoutPolicy, testableFile, testFileFor } from './behaviourTest';
 import { BylawDiagnostic, groupByFile, PlacedDiagnostic, placeDiagnostic } from './diagnostics';
 import { PreviewState, previewText, projectFolder } from './preview';
 import { BylawSession } from './session';
@@ -171,6 +171,14 @@ async function createTest(context: vscode.ExtensionContext, uri?: vscode.Uri): P
     const open = vscode.workspace.textDocuments.find((document) => fileKey(document.fileName) === fileKey(file));
     if (open?.isDirty) {
         await open.save();
+    }
+    // A JSON file that isn't a policy definition is refused before PowerShell starts.
+    if (/\.json$/i.test(file)) {
+        const refused = jsonWithoutPolicy(path.basename(file), fs.readFileSync(file, 'utf8'));
+        if (refused) {
+            void vscode.window.showErrorMessage(`Bylaw can't create behaviour tests for ${path.basename(file)}: ${refused}`);
+            return;
+        }
     }
     let text: string;
     try {
