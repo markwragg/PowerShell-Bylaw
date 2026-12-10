@@ -2,7 +2,7 @@
 
 The Bylaw extension for VS Code. A `vscode-v<version>` tag publishes it to the Marketplace (ADR-0060); the version is the one in `package.json`, which the release checks matches the tag.
 
-## Unreleased: 0.2.0
+## 0.2.0 - 2026-12-10
 
 * **Bylaw: Create Behaviour Test** writes a Pester file of behaviour tests for a `.bylaw.ps1` file's policies beside it, as `<name>.Tests.ps1`, and opens it, with Bylaw's `New-BylawTest`. For each policy, it evaluates example resources with `Test-BylawCompliance` to find one that complies, the changes that make it violate the policy or put it out of reach, and, for AuditIfNotExists and DeployIfNotExists, a related resource that satisfies the existence condition. Each test it writes gives the result it expects, and where it can't find a case, it leaves a TODO. Needs Bylaw 1.1.0 or later.
 * **Bylaw: Convert to Bylaw** writes a policy or initiative definition's JSON file as a `.bylaw.ps1` file beside it, named for the definition, and opens it, with Bylaw's `ConvertTo-Bylaw`, which checks that the file compiles back to the same definition before writing it. Conditions Bylaw has no keyword for are kept in `Condition` blocks, with a note; a file that exists is opened as it is; a policy rule on its own is shown, unsaved.
