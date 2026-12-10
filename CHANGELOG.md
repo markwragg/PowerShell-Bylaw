@@ -2,7 +2,7 @@
 
 A `## !Deploy` heading publishes the changes under it to the PowerShell Gallery when they reach `main`, and the build replaces it with the version and date. `## !Deploy 0.2.0` or `## !Deploy 0.2.0-beta` sets the version; without one, the build takes the next patch after the newest published version. See [ADR-0036](docs/adr/0036-release-process.md).
 
-## !Deploy 1.1.0
+## [1.1.0] - 2026-12-10
 
 * `New-BylawTest` writes behaviour tests for the policies in `.bylaw.ps1` files (ADR-0063): a Pester file beside each one, named as it is with `.Tests.ps1`. For each policy, it reads the fields the compiled rule reads and the values its conditions suggest, and evaluates example resources with `Test-BylawCompliance` to find one that complies, the changes that make it violate the policy or put it out of the policy's reach, and, for `AuditIfNotExists` and `DeployIfNotExists`, a related resource that satisfies the existence condition and the changes that make it stop. Every test it writes gives the result it expects. Where it can't find a violation, it writes a TODO test that fails until it's filled in, and for a policy `Test-BylawCompliance` can't decide, a comment says why. A parameter with no default is given a value to change, and a policy that reads `resourceGroup()` is tested with a resource group.
   * Give it files or folders, as `Build-Bylaw`. A test file that exists is left as it is, with a warning; `-Force` replaces it, and `-WhatIf` says what it would write. `-PassThru` writes nothing and returns each file's text. `-ModulePath` has the tests import a module by its path, such as a clone's `src/Bylaw.psd1`, rather than Bylaw by name. `-Restricted` builds the files in restricted mode.
