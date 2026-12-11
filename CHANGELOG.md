@@ -2,7 +2,7 @@
 
 A `## !Deploy` heading publishes the changes under it to the PowerShell Gallery when they reach `main`, and the build replaces it with the version and date. `## !Deploy 0.2.0` or `## !Deploy 0.2.0-beta` sets the version; without one, the build takes the next patch after the newest published version. See [ADR-0036](docs/adr/0036-release-process.md).
 
-## !Deploy
+## [1.1.1] - 2026-12-11
 
 * `New-BylawTest` finds the related resource of more `AuditIfNotExists` and `DeployIfNotExists` policies, so it writes fewer TODO tests. Run over the Azure Landing Zones Library's 151 policies, the tests it writes pass, without a TODO, for 133, where 1.1.0's did for 80.
   * The related resource has the name the policy's `details.name` gives through a parameter, such as a diagnostic setting's `profileName`. Before, only a name written as text was used.
