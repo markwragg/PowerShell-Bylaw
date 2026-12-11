@@ -44,7 +44,7 @@ Also check these cases, which policies most often get wrong:
 
 `Inconclusive` isn't a failure of the policy. It means something is missing or not covered:
 
-- **A missing value:** a parameter with no default and no `-Parameters`, `resourceGroup()` without `-ResourceGroup`, or `subscription()` without `-Subscription`. Give it.
+- **A missing value:** a parameter with no default and no `-Parameters`, `resourceGroup()` without `-ResourceGroup`, `subscription()` without `-Subscription`, or a `Caller` condition without `-RequestContext`. Give it.
 - **An IfNotExists policy without `-Related`:** give the related resources, or `-Related @()` for none.
 - **An ARM function or alias the evaluator doesn't cover:** say so to the user. Don't change the policy to make the evaluator decide.
 
@@ -53,10 +53,42 @@ Also check these cases, which policies most often get wrong:
 - `-Parameters @{ Name = value }`: an assignment's values. A parameter not given takes its default.
 - `-Related <resources>`: for `AuditIfNotExists` and `DeployIfNotExists`, the resources that exist beside it, such as diagnostic settings. Give them `id`s: a child or extension resource's id is under its parent's, as `<vault id>/providers/Microsoft.Insights/diagnosticSettings/<name>`.
 - `-ResourceGroup @{ name; location; tags }` and `-Subscription @{ subscriptionId; displayName }`: for `resourceGroup()` and `subscription()`.
+- `-RequestContext`: the request, for a policy with `Caller`, which reads who makes a request and from where rather than the resource. `identity` holds the token's claims by the names Azure reads, such as `appid`, `idtyp` and `oid`; `clientIpAddress` is the address it came from:
+
+  ```powershell
+  $app = @{ identity = @{ idtyp = 'app'; appid = '11111111-1111-1111-1111-111111111111' } }
+  $good | Test-BylawCompliance -Policy $policy -RequestContext $app
+  $bad | Test-BylawCompliance -Policy $policy -RequestContext @{ clientIpAddress = '192.0.2.1' }
+  ```
+
+  Leave a claim out to check a request whose token doesn't have it. Check both a caller the policy allows and one it doesn't. The Pester assertions take `-RequestContext` too. It's in Bylaw 1.1.0 and later.
 
 ## Tests the project keeps
 
-If the project has `*.Tests.ps1` files beside its policies, or the user asks for tests, write them in the same way. Follow the project's existing tests. Otherwise put one beside the policy, named after it:
+If the project has `*.Tests.ps1` files beside its policies, or the user asks for tests, write them in the same way. Follow the project's existing tests.
+
+### A first file with New-BylawTest
+
+For a policy with no test file, start from `New-BylawTest`, in Bylaw 1.1.0 and later (`Get-Command New-BylawTest -Module Bylaw`):
+
+```powershell
+pwsh -NoProfile -Command "New-BylawTest ./policies/storage-require-tls.bylaw.ps1"
+```
+
+It writes `storage-require-tls.Tests.ps1` beside the file: for each policy, a resource that complies, and for each field the rule reads, a change that violates the policy or puts the resource out of its reach, each checked with `Test-BylawCompliance` before it's written. It also takes a policy definition's JSON file, such as a built-in or one from the Azure Landing Zones library, and writes tests that read the JSON. It leaves a test file that exists as it is, unless `-Force`; `-PassThru` returns the text without writing it.
+
+It's a start, not the finished tests:
+
+- Rename the tests for what they mean, such as "is denied with TLS 1.0", and change example values to ones that matter.
+- Add the cases the request names, and the edge cases above, that it didn't write.
+- A test marked `TODO` is a case it couldn't find, such as a violation that needs more items in an array. It fails until it's filled in: fill it in, or remove it and tell the user why.
+- Run the file. If a test fails, the policy changed after the tests were written, or the policy is wrong: decide which, as for a quick check.
+
+If it isn't there, write the file by hand.
+
+### Writing tests by hand
+
+Put the file beside the policy, named after it:
 
 ```powershell
 # storage-require-tls.Tests.ps1
