@@ -35,6 +35,8 @@
     if (filter.preset && !filter.preset.effects.some(function (e) { return entry.e.indexOf(e) >= 0; })) { return false; }
     if (filter.effect && entry.e.indexOf(filter.effect) < 0) { return false; }
     if (filter.status && entry.r !== filter.status) { return false; }
+    // Only the sources whose policies have behaviour tests record them (x), and not for initiatives.
+    if (filter.tests && entry.x !== filter.tests) { return false; }
     if (filter.hideDeprecated && entry.f.indexOf('deprecated') >= 0) { return false; }
     if (filter.words.length) {
       var text = (entry.t + ' ' + entry.d + ' ' + entry.c).toLowerCase();
@@ -55,6 +57,7 @@
       preset: preset,
       effect: $('effect').value,
       status: $('status').value,
+      tests: $('tests').value,
       hideDeprecated: $('hide-deprecated').checked
     };
   }
@@ -89,6 +92,14 @@
       status.textContent = statusText[entry.r] || entry.r;
       item.appendChild(document.createTextNode(' '));
       item.appendChild(status);
+      if (entry.x === 'Passed') {
+        var tested = document.createElement('span');
+        tested.className = 'badge status-converted';
+        tested.textContent = '\u2713 Tested';
+        tested.title = 'Its behaviour tests pass';
+        item.appendChild(document.createTextNode(' '));
+        item.appendChild(tested);
+      }
       var about = document.createElement('span');
       about.className = 'muted';
       about.textContent = ' ' + [entry.k, entry.e.join(', '), entry.c, sourceTitle(entry.s)].filter(Boolean).join(' · ');
@@ -159,7 +170,8 @@
       $('presets').appendChild(button);
     });
     $('presets').hidden = presets.length === 0;
-    ['q', 'source', 'kind', 'category', 'effect', 'status', 'hide-deprecated'].forEach(function (id) {
+    $('tests').hidden = !data.entries.some(function (e) { return e.x; });
+    ['q', 'source', 'kind', 'category', 'effect', 'status', 'tests', 'hide-deprecated'].forEach(function (id) {
       $(id).addEventListener(id === 'q' ? 'input' : 'change', reset);
     });
     // Choosing a goal by hand leaves the preset, whose effects would otherwise still apply.
@@ -172,6 +184,14 @@
     $('filters').addEventListener('submit', function (event) { event.preventDefault(); });
     $('more').addEventListener('click', function () { shown += pageSize; render(); });
     var params = new URLSearchParams(window.location.search);
+    // The coverage page links the policies whose behaviour tests pass, for a source.
+    ['source', 'tests'].forEach(function (id) {
+      var value = params.get(id);
+      var options = $(id).options;
+      for (var i = 0; i < options.length; i++) {
+        if (value && options[i].value === value) { $(id).value = value; }
+      }
+    });
     var linked = find(presets, params.get('preset'));
     if (linked) {
       preset = linked;

@@ -2,6 +2,13 @@
 
 A `## !Deploy` heading publishes the changes under it to the PowerShell Gallery when they reach `main`, and the build replaces it with the version and date. `## !Deploy 0.2.0` or `## !Deploy 0.2.0-beta` sets the version; without one, the build takes the next patch after the newest published version. See [ADR-0036](docs/adr/0036-release-process.md).
 
+## Unreleased
+
+* `New-BylawTest` finds the related resource of more `AuditIfNotExists` and `DeployIfNotExists` policies, so it writes fewer TODO tests. Run over the Azure Landing Zones Library's 151 policies, the tests it writes pass, without a TODO, for 133, where 1.1.0's did for 80.
+  * The related resource has the name the policy's `details.name` gives through a parameter, such as a diagnostic setting's `profileName`. Before, only a name written as text was used.
+  * An existence condition's value that reads the resource, such as `[concat(resourceGroup().id, '/providers/Microsoft.Compute/virtualMachines/', field('name'))]`, is worked out for the resource found, and given to the related resource.
+  * The example resource group has an `id`, under which the example resources' ids already were, so a policy that reads `resourceGroup().id` can be decided.
+
 ## [1.1.0] - 2026-12-10
 
 * `New-BylawTest` writes behaviour tests for the policies in `.bylaw.ps1` files (ADR-0063): a Pester file beside each one, named as it is with `.Tests.ps1`. For each policy, it reads the fields the compiled rule reads and the values its conditions suggest, and evaluates example resources with `Test-BylawCompliance` to find one that complies, the changes that make it violate the policy or put it out of the policy's reach, and, for `AuditIfNotExists` and `DeployIfNotExists`, a related resource that satisfies the existence condition and the changes that make it stop. Every test it writes gives the result it expects. Where it can't find a violation, it writes a TODO test that fails until it's filled in, and for a policy `Test-BylawCompliance` can't decide, a comment says why. A parameter with no default is given a value to change, and a policy that reads `resourceGroup()` is tested with a resource group.
