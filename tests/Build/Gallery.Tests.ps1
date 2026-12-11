@@ -1,6 +1,7 @@
 # The conversion gallery's generator (ADR-0050), on a small source of its own: a definition that
 # converts, one that doesn't, an initiative, a placeholder, a policy in a mode for built-in
-# definitions only, a left-out folder, and text that would be markup if it weren't encoded.
+# definitions only, a left-out folder, and text that would be markup if it weren't encoded. Its
+# policies' behaviour tests are written and run, as the ALZ library's are.
 
 BeforeAll {
     Set-StrictMode -Version Latest
@@ -31,7 +32,7 @@ BeforeAll {
 
     $sources = Join-Path $TestDrive 'sources.psd1'
     Set-Content -LiteralPath $sources -Encoding utf8NoBOM -Value @"
-@{ Sources = @( @{ Name = 'fixture'; Title = 'Fixture source'; Repository = 'example/fixture'; Commit = '0123456789abcdef0123456789abcdef01234567'; Path = '$($SourceRoot.Replace("'", "''"))'; Folders = @('defs'); Layout = 'Files'; Exclude = @('/excluded/'); Url = 'https://example.test/{path}' } ) }
+@{ Sources = @( @{ Name = 'fixture'; Title = 'Fixture source'; Repository = 'example/fixture'; Commit = '0123456789abcdef0123456789abcdef01234567'; Path = '$($SourceRoot.Replace("'", "''"))'; Folders = @('defs'); Layout = 'Files'; Exclude = @('/excluded/'); Url = 'https://example.test/{path}'; Tests = `$true } ) }
 "@
     $script:Out = Join-Path $TestDrive 'gallery'
     $script:Summary = @(New-GallerySite -RepositoryRoot $RepoRoot -OutputPath $Out -CachePath (Join-Path $TestDrive 'cache') -SourcesPath $sources -InformationAction Ignore)
@@ -150,6 +151,36 @@ Describe 'New-GallerySite' {
         }
     }
 
+    It 'shows a policy''s behaviour tests: each one, how it ran, and the Pester file' {
+        $page = Get-Entry 'Fixture TLS'
+        $page | Should -Match '<span class="badge status-converted">&#10003; \d+ behaviour tests pass</span>'
+        $page | Should -Match '<h2>What it does</h2>'
+        $page | Should -Match '<tr><td>complies</td><td>Compliant</td><td><span class="pass">&#10003; Passes</span></td></tr>'
+        $page | Should -Match '<tr><td>is denied when minimumTlsVersion is [^<]+</td><td>Non-compliant</td><td><span class="pass">'
+        $page | Should -Match 'The Pester file <code>New-BylawTest</code> wrote &middot; tls\.Tests\.ps1'
+        $page | Should -Match '<span class="k">Import-Module</span> Bylaw' -Because 'the file shown imports Bylaw by name, as a user''s would'
+        $page | Should -Match 'New-BylawTest \./tls\.json; Invoke-Pester'
+        @($Index.entries | Where-Object t -EQ 'Fixture TLS')[0].x | Should -Be 'Passed'
+    }
+
+    It 'shows no behaviour tests for an initiative' {
+        Get-Entry 'Fixture set' | Should -Not -Match 'What it does|behaviour test'
+        @($Index.entries | Where-Object t -EQ 'Fixture set')[0].x | Should -BeNullOrEmpty
+    }
+
+    It 'encodes the behaviour tests'' text from definitions' {
+        $page = Get-Entry '<script>alert(1)</script> & co'
+        $page | Should -Match '<h2>What it does</h2>'
+        $page | Should -Not -Match '<script>alert'
+    }
+
+    It 'counts the policies whose behaviour tests pass on the coverage page, and links them' {
+        $coverage = [System.IO.File]::ReadAllText((Join-Path $Out 'coverage/index.html'))
+        $coverage | Should -Match '<h2>Behaviour tests</h2>'
+        $coverage | Should -Match 'writes behaviour tests for <strong>\d+ of 5</strong> policies from Fixture source, and they pass'
+        $coverage | Should -Match 'href="\.\./\?source=fixture&amp;tests=Passed"'
+    }
+
     It 'has a coverage page, category pages, notices and the index''s files' {
         $coverage = [System.IO.File]::ReadAllText((Join-Path $Out 'coverage/index.html'))
         $coverage | Should -Match '<td>Fixture source</td><td>5</td><td>1</td>'
@@ -188,5 +219,77 @@ Describe 'Test-GalleryPlaceholder' {
         @{ Case = 'an ordinary rule'; Rule = @{ field = 'type'; equals = 'x' }; Expected = $false }
     ) {
         Test-GalleryPlaceholder -Node $Rule | Should -Be $Expected
+    }
+}
+
+Describe 'Get-GalleryTestCase' {
+    It 'reads each test, the result it expects, and whether it is one to fill in' {
+        $text = @'
+Describe 'x' {
+    BeforeAll {
+        function script:New-VirtualMachine {
+            # A virtual machine the policy applies to.
+            @{ type = 'Microsoft.Compute/virtualMachines' }
+        }
+
+        function script:New-Schedule {
+            # TODO: a schedule that satisfies the existence condition. Bylaw couldn't find one.
+            @{ type = 'Microsoft.DevTestLab/schedules' }
+        }
+    }
+
+    It 'complies with a schedule' {
+        New-VirtualMachine | Should -BeCompliantWith $Policy -Related (New-Schedule)
+    }
+
+    It 'needs a deployment without a schedule' {
+        New-VirtualMachine | Should -ViolatePolicy $Policy -Related @()
+    }
+
+    It 'doesn''t apply to a virtual network' {
+        @{ type = 'Microsoft.Network/virtualNetworks' } | Should -NotApplyTo $Policy
+    }
+
+    It 'is denied when TODO' {
+        # TODO: change what makes the virtual machine break the policy.
+        New-VirtualMachine | Should -ViolatePolicy $Policy
+    }
+}
+'@
+        $cases = @(Get-GalleryTestCase -Text $text)
+        $cases.Name | Should -Be @('complies with a schedule', 'needs a deployment without a schedule', 'doesn''t apply to a virtual network', 'is denied when TODO')
+        $cases.Expects | Should -Be @('Compliant', 'NonCompliant', 'NotApplicable', 'NonCompliant')
+        $cases.Todo | Should -Be @($true, $false, $false, $true) -Because 'a test that uses a resource New-BylawTest couldn''t find is one to fill in too'
+    }
+}
+
+Describe 'Get-GalleryTestSection' {
+    It 'shows a test that fails, with its message, and says so' {
+        $cases = @(
+            [pscustomobject]@{ Name = 'complies'; Expects = 'Compliant'; Todo = $false; Result = 'Passed'; Message = '' }
+            [pscustomobject]@{ Name = 'is <b>denied</b>'; Expects = 'NonCompliant'; Todo = $false; Result = 'Failed'; Message = 'Expected "it" & more' }
+        )
+        $tests = [pscustomobject]@{ Status = 'Failed'; Reason = ''; Text = "It 'x' {}"; FileName = 'x.Tests.ps1'; Passed = 1; Todo = 0; Failed = 1; Cases = $cases }
+        $html = Get-GalleryTestSection -Tests $tests -SourceName 'x.json'
+        $html | Should -Match 'some of them fail when they run, which is a bug in Bylaw'
+        $html | Should -Match '<td>is &lt;b&gt;denied&lt;/b&gt;</td>'
+        $html | Should -Match '<span class="fail" title="Expected &quot;it&quot; &amp; more">&#10007; Failed</span>'
+        Get-GalleryTestBadge -Tests $tests | Should -Match '1 of 2 behaviour tests fail'
+    }
+
+    It 'shows a test to fill in as one, not as a failure' {
+        $cases = @([pscustomobject]@{ Name = 'complies'; Expects = 'Compliant'; Todo = $true; Result = 'Failed'; Message = 'no example' })
+        $tests = [pscustomobject]@{ Status = 'Passed'; Reason = ''; Text = "It 'x' {}"; FileName = 'x.Tests.ps1'; Passed = 1; Todo = 1; Failed = 0; Cases = $cases }
+        $html = Get-GalleryTestSection -Tests $tests -SourceName 'x.json'
+        $html | Should -Match '<span class="todo">To fill in: no example found</span>'
+        $html | Should -Match 'It fails until someone writes one'
+    }
+
+    It 'says why a policy has no tests' {
+        $tests = [pscustomobject]@{ Status = 'None'; Reason = "Test-BylawCompliance can't say whether a vault complies."; Text = ''; FileName = ''; Cases = @(); Passed = 0; Todo = 0; Failed = 0 }
+        $html = Get-GalleryTestSection -Tests $tests -SourceName 'x.json'
+        $html | Should -Match 'wrote no behaviour tests for this policy\. Test-BylawCompliance can&#39;t say'
+        $html | Should -Not -Match '<details>'
+        Get-GalleryTestBadge -Tests $tests | Should -Be '<span class="badge">No behaviour tests</span>'
     }
 }

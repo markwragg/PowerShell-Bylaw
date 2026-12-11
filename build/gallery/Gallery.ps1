@@ -264,6 +264,226 @@ function Invoke-GalleryConversion {
     $results
 }
 
+function Get-GalleryTestCase {
+    # The tests in a file New-BylawTest wrote, in order: each one's name, the result it expects
+    # (Compliant, NonCompliant or NotApplicable, from its Should assertion), and whether it is a
+    # TODO, a case New-BylawTest couldn't find.
+    param([Parameter(Mandatory)] [AllowEmptyString()] [string] $Text)
+
+    $expects = @{ BeCompliantWith = 'Compliant'; ViolatePolicy = 'NonCompliant'; NotApplyTo = 'NotApplicable' }
+    $lines = @($Text -split "`r?`n")
+    # The functions that make a resource New-BylawTest couldn't find, which say TODO in their
+    # comment: a test that uses one is a case to fill in too.
+    $todoFunctions = [System.Collections.Generic.List[string]]::new()
+    for ($i = 0; $i -lt $lines.Count - 1; $i++) {
+        if ($lines[$i] -match '^\s*function script:([\w-]+) \{') {
+            $name = $Matches[1]
+            if ($lines[$i + 1] -match '^\s*#\s*TODO\b') { $todoFunctions.Add($name) }
+        }
+    }
+    $current = $null
+    foreach ($line in $lines) {
+        if ($line -match "^\s*It '((?:[^']|'')*)' \{") {
+            if ($current) { [pscustomobject]$current }
+            $current = [ordered]@{ Name = $Matches[1].Replace("''", "'"); Expects = ''; Todo = $false }
+            $current.Todo = $current.Name -match '\bTODO\b'
+        }
+        elseif ($current) {
+            if ($line -match '\bTODO\b') { $current.Todo = $true }
+            foreach ($name in $todoFunctions) {
+                if ($line -match "(^|[\s(])$([regex]::Escape($name))\b") { $current.Todo = $true }
+            }
+            if (-not $current.Expects -and $line -match 'Should -(BeCompliantWith|ViolatePolicy|NotApplyTo)\b') {
+                $current.Expects = $expects[$Matches[1]]
+            }
+        }
+    }
+    if ($current) { [pscustomobject]$current }
+}
+
+function Invoke-GalleryPester {
+    # Runs the Pester files under a folder in another PowerShell process, as a user would, and
+    # returns each test's File, Name, Result and Message. A file that fails before its tests run has
+    # one result named '(file)'.
+    param([Parameter(Mandatory)] [string] $Path)
+
+    $pester = Get-Module -Name Pester -ListAvailable | Where-Object { $_.Version.Major -ge 5 } | Sort-Object -Property Version -Descending | Select-Object -First 1
+    if (-not $pester) {
+        throw "The gallery runs each definition's behaviour tests with Pester 5 or later, which isn't installed. Run ./build/build.ps1 -Task Bootstrap first."
+    }
+    # Beside the folder, not in it, so Pester doesn't run it as a test file.
+    $runner = Join-Path (Split-Path -Parent $Path) "$(Split-Path -Leaf $Path)-run-pester.ps1"
+    [System.IO.File]::WriteAllText($runner, @'
+param([string] $Path, [string] $PesterVersion)
+$ProgressPreference = 'SilentlyContinue'
+Import-Module -Name Pester -RequiredVersion $PesterVersion -Force
+$run = Invoke-Pester -Path $Path -PassThru -Output None
+$tests = foreach ($test in $run.Tests) {
+    $message = if ($test.ErrorRecord) { "$($test.ErrorRecord[0].Exception.Message)" } else { '' }
+    [ordered]@{ File = $test.ScriptBlock.File; Name = $test.ExpandedName; Result = "$($test.Result)"; Message = $message }
+}
+$containers = foreach ($container in $run.Containers) {
+    if ($container.Result -eq 'Failed' -and $container.ErrorRecord) {
+        [ordered]@{ File = "$($container.Item)"; Name = '(file)'; Result = 'Failed'; Message = "$($container.ErrorRecord[0].Exception.Message)" }
+    }
+}
+'BYLAW-TESTS:' + (ConvertTo-Json -InputObject @(@($tests) + @($containers)) -Depth 4 -Compress)
+'@, [System.Text.UTF8Encoding]::new($false))
+    $output = & (Get-Process -Id $PID).Path -NoProfile -NonInteractive -File $runner -Path $Path -PesterVersion $pester.Version 2>&1
+    Remove-Item -LiteralPath $runner -Force
+    $line = @($output | ForEach-Object { "$_" } | Where-Object { $_.StartsWith('BYLAW-TESTS:') }) | Select-Object -Last 1
+    if (-not $line) {
+        throw "The gallery's behaviour tests in $Path wrote no results:`n$($output -join "`n")"
+    }
+    @($line.Substring('BYLAW-TESTS:'.Length) | ConvertFrom-Json -AsHashtable | ForEach-Object { $_ })
+}
+
+function Invoke-GalleryTest {
+    # Writes behaviour tests for each policy with New-BylawTest, from its JSON, runs them with
+    # Pester, and returns what each policy's page shows, keyed by its file's full path: Status
+    # (Passed, Failed or None), Text (the file New-BylawTest wrote), FileName, Cases (each test's
+    # Name, Expects, Todo and Result), Passed, Todo, Failed and Reason (why there are none).
+    param(
+        [Parameter(Mandatory)] [AllowEmptyCollection()] [object[]] $Definition,
+        [Parameter(Mandatory)] [string] $WorkPath,
+        # The Bylaw the tests import when they run here. The text shown imports Bylaw by name.
+        [Parameter(Mandatory)] [string] $ModulePath
+    )
+
+    $tests = @{}
+    $policies = @($Definition | Where-Object Kind -EQ 'Policy')
+    if ($policies.Count -eq 0) {
+        return $tests
+    }
+    if (Test-Path -LiteralPath $WorkPath) {
+        Remove-Item -LiteralPath $WorkPath -Recurse -Force
+    }
+    $null = New-Item -ItemType Directory -Path $WorkPath -Force
+    $import = "Import-Module '$($ModulePath.Replace("'", "''"))'"
+    $written = @{}
+    $n = 0
+    foreach ($policy in $policies) {
+        $key = [System.IO.Path]::GetFullPath($policy.Path)
+        $folder = Join-Path $WorkPath ($n++)
+        $null = New-Item -ItemType Directory -Path $folder -Force
+        $copy = Join-Path $folder (Split-Path -Leaf $policy.Path)
+        Copy-Item -LiteralPath $policy.Path -Destination $copy
+        try {
+            $result = New-BylawTest -Path $copy -PassThru -WarningAction SilentlyContinue -InformationAction Ignore -ErrorAction Stop | Select-Object -First 1
+        }
+        catch {
+            $tests[$key] = [pscustomobject]@{ Status = 'None'; Reason = "New-BylawTest can't write tests for it: $($_.Exception.Message)"; Text = ''; FileName = ''; Cases = @(); Passed = 0; Todo = 0; Failed = 0 }
+            continue
+        }
+        $text = ($result.Text -replace "`r`n", "`n").TrimEnd()
+        $cases = @(Get-GalleryTestCase -Text $text)
+        $fileName = Split-Path -Leaf $result.Path
+        if ($cases.Count -eq 0) {
+            # The comment New-BylawTest writes in place of tests, such as for a Manual effect.
+            $reason = (@($text -split "`n" | Where-Object { $_ -match "^\s*# Test-BylawCompliance can't" } | ForEach-Object { $_.Trim().TrimStart('#').Trim() }) | Select-Object -First 1)
+            $tests[$key] = [pscustomobject]@{ Status = 'None'; Reason = $(if ($reason) { $reason } else { "New-BylawTest found no tests to write." }); Text = $text; FileName = $fileName; Cases = @(); Passed = 0; Todo = 0; Failed = 0 }
+            continue
+        }
+        # Pester runs the file with this Bylaw, imported once: the assertions it adds stay for the run.
+        $run = $text -replace '(?m)^(\s*)Import-Module Bylaw -Force\s*$', "`$1$import"
+        $target = Join-Path $folder $fileName
+        [System.IO.File]::WriteAllText($target, $run, [System.Text.UTF8Encoding]::new($false))
+        $written[[System.IO.Path]::GetFullPath($target)] = [pscustomobject]@{ Key = $key; Text = $text; FileName = $fileName; Cases = $cases }
+    }
+    if ($written.Count -eq 0) {
+        return $tests
+    }
+
+    $results = @(Invoke-GalleryPester -Path $WorkPath)
+    foreach ($file in $written.Keys) {
+        $entry = $written[$file]
+        $mine = @($results | Where-Object { [System.IO.Path]::GetFullPath("$($_.File)") -eq $file })
+        $broken = @($mine | Where-Object Name -EQ '(file)') | Select-Object -First 1
+        $cases = foreach ($case in $entry.Cases) {
+            $ran = @($mine | Where-Object Name -EQ $case.Name) | Select-Object -First 1
+            $outcome = if ($broken) { 'Failed' } elseif ($ran) { "$($ran.Result)" } else { 'NotRun' }
+            $message = if ($broken) { $broken.Message } elseif ($ran) { $ran.Message } else { '' }
+            [pscustomobject]@{ Name = $case.Name; Expects = $case.Expects; Todo = $case.Todo; Result = $outcome; Message = $message }
+        }
+        $cases = @($cases)
+        # A TODO test fails until someone fills it in; it's counted on its own, not as a failure.
+        $passed = @($cases | Where-Object { -not $_.Todo -and $_.Result -eq 'Passed' }).Count
+        $todo = @($cases | Where-Object Todo).Count
+        $failed = @($cases | Where-Object { -not $_.Todo -and $_.Result -ne 'Passed' }).Count
+        $tests[$entry.Key] = [pscustomobject]@{
+            Status   = if ($failed -gt 0) { 'Failed' } elseif ($passed -gt 0) { 'Passed' } else { 'None' }
+            Reason   = if ($failed -eq 0 -and $passed -eq 0) { 'New-BylawTest found only cases it couldn''t fill in.' } else { '' }
+            Text     = $entry.Text
+            FileName = $entry.FileName
+            Cases    = $cases
+            Passed   = $passed
+            Todo     = $todo
+            Failed   = $failed
+        }
+    }
+    $tests
+}
+
+function Get-GalleryTestBadge {
+    # The badge for a policy's behaviour tests, on its page and in the index.
+    param([Parameter(Mandatory)] [object] $Tests)
+
+    switch ($Tests.Status) {
+        'Passed' {
+            $text = if ($Tests.Passed -eq 1) { '1 behaviour test passes' } else { "$($Tests.Passed) behaviour tests pass" }
+            "<span class=`"badge status-converted`">&#10003; $text</span>"
+        }
+        'Failed' { "<span class=`"badge status-failed`">$($Tests.Failed) of $($Tests.Passed + $Tests.Failed) behaviour tests fail</span>" }
+        default { '<span class="badge">No behaviour tests</span>' }
+    }
+}
+
+function Get-GalleryTestSection {
+    # What a policy's behaviour tests show on its page: each test with the result it expects and how
+    # it ran, then the file New-BylawTest wrote.
+    param(
+        [Parameter(Mandatory)] [object] $Tests,
+        [Parameter(Mandatory)] [string] $SourceName
+    )
+
+    $expectsText = @{ Compliant = 'Compliant'; NonCompliant = 'Non-compliant'; NotApplicable = 'Not applicable' }
+    $html = [System.Text.StringBuilder]::new()
+    $null = $html.AppendLine('<section class="tests">')
+    $null = $html.AppendLine('<h2>What it does</h2>')
+    if ($Tests.Status -eq 'None' -and $Tests.Cases.Count -eq 0) {
+        $null = $html.AppendLine("<p><code>New-BylawTest</code> wrote no behaviour tests for this policy. $(ConvertTo-GalleryHtml $Tests.Reason)</p>")
+    }
+    else {
+        $intro = switch ($Tests.Status) {
+            'Passed' { '<code>New-BylawTest</code> wrote these behaviour tests from the JSON, and they pass: each evaluates an example resource with <code>Test-BylawCompliance</code>, offline, and checks the result.' }
+            'Failed' { '<code>New-BylawTest</code> wrote these behaviour tests from the JSON, but some of them fail when they run, which is a bug in Bylaw.' }
+            default { '<code>New-BylawTest</code> wrote these behaviour tests from the JSON, but couldn''t find an example for any of them.' }
+        }
+        $null = $html.AppendLine("<p>$intro</p>")
+        $null = $html.AppendLine('<table class="cases"><thead><tr><th>Test</th><th>Expects</th><th>Result</th></tr></thead><tbody>')
+        foreach ($case in $Tests.Cases) {
+            $expects = if ($case.Expects) { $expectsText[$case.Expects] } else { '' }
+            $result = if ($case.Todo) { '<span class="todo">To fill in: no example found</span>' }
+            elseif ($case.Result -eq 'Passed') { '<span class="pass">&#10003; Passes</span>' }
+            else { "<span class=`"fail`" title=`"$(ConvertTo-GalleryHtml $case.Message)`">&#10007; $(ConvertTo-GalleryHtml $case.Result)</span>" }
+            $null = $html.AppendLine("<tr><td>$(ConvertTo-GalleryHtml $case.Name)</td><td>$expects</td><td>$result</td></tr>")
+        }
+        $null = $html.AppendLine('</tbody></table>')
+        if ($Tests.Todo -gt 0) {
+            $null = $html.AppendLine("<p class=`"muted`">A test to fill in is a case <code>New-BylawTest</code> couldn't find an example for. It fails until someone writes one.</p>")
+        }
+    }
+    if ($Tests.Text) {
+        $lines = ($Tests.Text -split "`n").Count
+        $null = $html.AppendLine("<details><summary>The Pester file <code>New-BylawTest</code> wrote &middot; $(ConvertTo-GalleryHtml $Tests.FileName) &middot; $lines lines</summary>")
+        $null = $html.AppendLine("<div class=`"panel`"><pre><code>$(ConvertTo-HighlightedPowerShell -Text $Tests.Text)</code></pre></div>")
+        $null = $html.AppendLine("<p class=`"muted`">To write and run them yourself, beside the JSON: <code>New-BylawTest ./$(ConvertTo-GalleryHtml $SourceName); Invoke-Pester</code>. They need Bylaw 1.1.0 or later and Pester 5 or later.</p>")
+        $null = $html.AppendLine('</details>')
+    }
+    $null = $html.AppendLine('</section>')
+    $html.ToString()
+}
+
 function Get-GalleryFailureReason {
     # What a failed conversion's first error says, without the parts that differ between
     # definitions, so failures group by reason on the coverage page.
@@ -355,6 +575,8 @@ function Get-GalleryEntryBody {
     if ($Entry.Version) { $badges.Add("<span class=`"badge`">Version $(ConvertTo-GalleryHtml $Entry.Version)</span>") }
     if ($Entry.Preview) { $badges.Add('<span class="badge flag">Preview</span>') }
     if ($Entry.Deprecated) { $badges.Add('<span class="badge flag">Deprecated</span>') }
+    $tests = if ($Entry.PSObject.Properties['Tests']) { $Entry.Tests } else { $null }
+    if ($tests) { $badges.Add((Get-GalleryTestBadge -Tests $tests)) }
     $null = $html.AppendLine("<p class=`"badges`">$($badges -join ' ')</p>")
     # Its protection goals, each linking to the index filtered by it.
     $goals = @($Entry.Goals | Where-Object { $GoalLabel.ContainsKey($_) } | ForEach-Object { "<a class=`"badge goal`" href=`"../../?goal=$_`">$(ConvertTo-GalleryHtml $GoalLabel[$_])</a>" })
@@ -402,6 +624,10 @@ function Get-GalleryEntryBody {
         $null = $html.AppendLine("<div class=`"panel`"><div class=`"label`"><strong>Bylaw</strong><span>$(ConvertTo-GalleryHtml $result.Name).bylaw.ps1 &middot; $bylawLines lines</span></div><pre><code>$(ConvertTo-HighlightedPowerShell -Text $bylaw)</code></pre></div>")
     }
     $null = $html.AppendLine('</div>')
+
+    if ($tests) {
+        $null = $html.Append((Get-GalleryTestSection -Tests $tests -SourceName $sourceName))
+    }
 
     if ($status -ne 'Failed' -and $result.Templates -and $result.Templates.Count -gt 0) {
         $names = @($result.Templates.Keys | Sort-Object | ForEach-Object { "<li><code>$(ConvertTo-GalleryHtml $_)</code></li>" })
@@ -478,6 +704,12 @@ function New-GallerySite {
         $shown = @($definitions | Where-Object { -not $_.Excluded })
         Write-Information "Gallery: converting $($shown.Count) definitions from $($source.Title)." -InformationAction Continue
         $results = Invoke-GalleryConversion -Definition $shown
+        # Behaviour tests, for a source that asks for them: written from each policy's JSON and run.
+        $testResults = @{}
+        if ($source['Tests']) {
+            Write-Information "Gallery: writing and running behaviour tests for the policies from $($source.Title)." -InformationAction Continue
+            $testResults = Invoke-GalleryTest -Definition $shown -WorkPath (Join-Path $CachePath "tests-$($source.Name)") -ModulePath (Join-Path $RepositoryRoot 'src/Bylaw.psd1')
+        }
         $used = @{}
         foreach ($definition in $shown) {
             $result = $results[[System.IO.Path]::GetFullPath($definition.Path)]
@@ -491,6 +723,10 @@ function New-GallerySite {
             $used[$slug] = $true
             $definition | Add-Member -NotePropertyName Result -NotePropertyValue $result
             $definition | Add-Member -NotePropertyName Slug -NotePropertyValue $slug
+            $test = $testResults[[System.IO.Path]::GetFullPath($definition.Path)]
+            if ($test) {
+                $definition | Add-Member -NotePropertyName Tests -NotePropertyValue $test
+            }
             $definition | Add-Member -NotePropertyName Goals -NotePropertyValue @(Get-GalleryGoal -Goal $goalList.Goals -DisplayName $definition.DisplayName -Description $definition.Description)
             $entries.Add($definition)
         }
@@ -539,6 +775,7 @@ function New-GallerySite {
             r = $entry.Result.Status
             f = @($(if ($entry.Preview) { 'preview' }) + $(if ($entry.Deprecated) { 'deprecated' }) | Where-Object { $_ })
             g = @($entry.Goals)
+            x = if ($entry.PSObject.Properties['Tests']) { $entry.Tests.Status } else { '' }
         }
     }
     $index = [ordered]@{
@@ -613,6 +850,25 @@ function New-GallerySite {
         "<tr><td><a href=`"../?goal=$($goal.Id)`">$(ConvertTo-GalleryHtml $goal.Label)</a></td><td>$count</td></tr>"
     }
     $noGoal = @($entries | Where-Object { $_.Goals.Count -eq 0 }).Count
+    # Behaviour tests: for each source that has them, how many policies' tests pass, and why the
+    # others have none.
+    $testItems = foreach ($source in $sources | Where-Object { $_['Tests'] }) {
+        $tested = @($entries | Where-Object { $_.Source -eq $source.Name -and $_.PSObject.Properties['Tests'] })
+        $passed = @($tested | Where-Object { $_.Tests.Status -eq 'Passed' })
+        $withTodo = @($passed | Where-Object { $_.Tests.Todo -gt 0 }).Count
+        $failing = @($tested | Where-Object { $_.Tests.Status -eq 'Failed' })
+        $none = @($tested | Where-Object { $_.Tests.Status -eq 'None' })
+        $title = ConvertTo-GalleryHtml $source.Title
+        "<p><code>New-BylawTest</code> writes behaviour tests for <strong>$($passed.Count) of $($tested.Count)</strong> policies from $title, and they pass. <a href=`"../?source=$($source.Name)&amp;tests=Passed`">See them</a>.$(if ($withTodo) { " $withTodo of them also have a test to fill in, a case it couldn't find an example for." })</p>"
+        if ($failing.Count -gt 0) {
+            $links = @($failing | ForEach-Object { "<a href=`"../$($_.Source)/$($_.Slug)/`">$(ConvertTo-GalleryHtml $_.DisplayName)</a>" })
+            "<p>$($failing.Count) have tests that fail when they run, which is a bug in Bylaw: $($links -join ', ').</p>"
+        }
+        if ($none.Count -gt 0) {
+            $links = @($none | ForEach-Object { "<li><a href=`"../$($_.Source)/$($_.Slug)/`">$(ConvertTo-GalleryHtml $_.DisplayName)</a>: <span class=`"muted`">$(ConvertTo-GalleryHtml $_.Tests.Reason)</span></li>" })
+            "<p>$($none.Count) have none:</p><ul class=`"reasons`">$($links -join "`n")</ul>"
+        }
+    }
     $body = @"
 <p class="crumbs"><a href="../">Gallery</a></p>
 <h1>Coverage</h1>
@@ -627,6 +883,7 @@ function New-GallerySite {
 $($rows -join "`n")
 </tbody></table>
 $(if ($leftOut) { "<h2>Left out</h2><ul>$($leftOut -join "`n")</ul>" })
+$(if ($testItems) { "<h2>Behaviour tests</h2>`n<p>For these sources, each policy's page also shows the behaviour tests <code>New-BylawTest</code> writes from its JSON, and how they ran: an example resource that complies, and the changes that make it violate the policy or put it out of its reach, each evaluated with <code>Test-BylawCompliance</code>, offline (<a href=`"https://bylaw.cloud/latest/guide/testing/`">Testing policies</a>).</p>`n$($testItems -join "`n")" })
 <h2>What doesn't convert yet</h2>
 <p>Grouped by the first reason <code>ConvertTo-Bylaw</code> gives. Each code links to what it means.</p>
 <ul class="reasons">$($reasonItems -join "`n")</ul>

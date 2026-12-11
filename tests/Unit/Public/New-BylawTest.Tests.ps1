@@ -216,6 +216,36 @@ Describe 'New-BylawTest' {
         @($run | Where-Object Result -NE 'Passed') | Should -BeNullOrEmpty
     }
 
+    It 'finds a related resource whose name is a parameter, and whose fields are worked out from the resource''s, and the tests pass' {
+        # As ALZ's Deploy-Vm-autoShutdown and Deploy-Diagnostics-*: the related resource is named by a
+        # parameter, and its existence condition compares a field with the resource group's id and
+        # the resource's name.
+        $policy = @'
+{ "properties": { "displayName": "Deploy a shutdown schedule", "mode": "Indexed",
+  "parameters": { "scheduleName": { "type": "String", "defaultValue": "shutdown-schedule" } },
+  "policyRule": { "if": { "field": "type", "equals": "Microsoft.Compute/virtualMachines" },
+    "then": { "effect": "deployIfNotExists", "details": {
+      "type": "Microsoft.DevTestLab/schedules", "name": "[parameters('scheduleName')]",
+      "roleDefinitionIds": [ "/providers/Microsoft.Authorization/roleDefinitions/9980e02c-c2be-4d73-94e8-173b1dc7cf3c" ],
+      "existenceCondition": { "allOf": [
+        { "field": "Microsoft.DevTestLab/schedules/taskType", "equals": "ComputeVmShutdownTask" },
+        { "field": "Microsoft.DevTestLab/schedules/targetResourceId", "equals": "[concat(resourceGroup().id, '/providers/Microsoft.Compute/virtualMachines/', field('name'))]" } ] },
+      "deployment": { "properties": { "mode": "incremental", "template": { "$schema": "https://schema.management.azure.com/schemas/2019-04-01/deploymentTemplate.json#", "contentVersion": "1.0.0.0", "resources": [] } } } } } } } }
+'@
+        $root = New-Project @{ 'shutdown.json' = $policy }
+        New-BylawTest -Path (Join-Path $root 'shutdown.json') -ModulePath (Join-Path $PSScriptRoot '../../../src/Bylaw.psd1') 6>$null
+        $written = Join-Path $root 'shutdown.Tests.ps1'
+        $text = Get-Content -LiteralPath $written -Raw
+        $text | Should -Not -Match 'TODO'
+        $text | Should -Match "id\s+= '/subscriptions/00000000-0000-0000-0000-000000000000/resourceGroups/rg-example'" -Because 'resourceGroup().id needs the resource group''s id'
+        $text | Should -Match "name\s+= 'shutdown-schedule'" -Because 'the related resource has the name the parameter gives'
+        $text | Should -Match "targetResourceId = '/subscriptions/00000000-0000-0000-0000-000000000000/resourceGroups/rg-example/providers/Microsoft\.Compute/virtualMachines/example'"
+        $text | Should -Match "It 'needs a deployment when its schedule''s targetResourceId is other-value'"
+        $run = @(Invoke-BylawTestPester -Path $written)
+        $run.Count | Should -BeGreaterThan 2
+        @($run | Where-Object Result -NE 'Passed') | Should -BeNullOrEmpty
+    }
+
     It 'takes a policy definition without its properties object, named by its file' {
         $root = New-Project @{ 'bare.json' = '{ "mode": "All", "policyRule": { "if": { "field": "type", "equals": "Microsoft.Storage/storageAccounts" }, "then": { "effect": "deny" } } }' }
         $result = New-BylawTest -Path (Join-Path $root 'bare.json') -PassThru

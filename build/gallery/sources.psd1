@@ -14,6 +14,8 @@
 #                (Community Policy's azurepolicy.json and azurepolicyset.json, a folder each).
 #   Exclude      Paths, relative to the root, left out of the gallery, as regular expressions.
 #   Url          The address of a definition's source, with {path} for its path from the root.
+#   Tests        $true to write behaviour tests for each policy with New-BylawTest, run them, and
+#                show them on its page. About a second a policy, so only for the smaller sources.
 @{
     Sources = @(
         @{
@@ -48,6 +50,7 @@
             Layout     = 'Files'
             Exclude    = @()
             Url        = 'https://github.com/Azure/Azure-Landing-Zones-Library/blob/3ac1ed6753a709b90b9c29b40262d60ae11d6bf3/platform/alz/{path}'
+            Tests      = $true
         }
         @{
             Name       = 'azpolicyfactory'

@@ -235,8 +235,9 @@ function Get-BylawScaffoldDescribe {
     $context = @{
         Policy       = $Policy
         Parameters   = $values
-        # The resource group's tags, for resourceGroup().tags: each tag the policy reads.
-        Group        = if ($usesGroup) { [ordered]@{ name = 'rg-example'; location = 'uksouth'; tags = $groupTags } } else { $null }
+        # The resource group's id, the one the example resources' ids are under, for
+        # resourceGroup().id, and its tags, for resourceGroup().tags: each tag the policy reads.
+        Group        = if ($usesGroup) { [ordered]@{ id = '/subscriptions/00000000-0000-0000-0000-000000000000/resourceGroups/rg-example'; name = 'rg-example'; location = 'uksouth'; tags = $groupTags } } else { $null }
         Subscription = if ($usesSubscription) { $script:BylawScaffoldSubscription } else { $null }
     }
     $tail = ''
@@ -260,13 +261,30 @@ function Get-BylawScaffoldDescribe {
         if ($details['existenceCondition']) {
             Get-BylawScaffoldLeaf -Condition $details['existenceCondition'] -Leaves $relatedLeaves -Parameters $values
         }
-        $named = if ($details['name'] -is [string] -and -not $details['name'].StartsWith('[')) { $details['name'] } else { $null }
+        # The name the related resource must have: as written, or a parameter's value, such as a
+        # diagnostic setting's profileName.
+        $named = $null
+        if ($details['name'] -is [string]) {
+            $resolvedName = Resolve-BylawScaffoldValue -Value $details['name'] -Parameters $values
+            if ($resolvedName -is [string] -and $resolvedName) { $named = $resolvedName }
+        }
         $related = New-BylawScaffoldSubject -Type $relatedType -Leaves $relatedLeaves -Parameters $values -AliasPaths $AliasPaths -RelatedTo $main.Base -Name $named
 
         # The resource the policy applies to: one that is NonCompliant with no related resources.
         $applies = Find-BylawScaffoldResource -Subject $main -Context $context -Expected 'NonCompliant' -Related @()
         # The related resource that satisfies the existence condition, for the resource found.
         $mainResource = if ($applies) { $applies.Resource } else { New-BylawScaffoldResource -Subject $main -Choice $main.First }
+        # An existence condition often compares a related field with the resource's own, such as
+        # targetResourceId with [concat(resourceGroup().id, '/providers/...', field('name'))]: with
+        # the resource found, those values can be worked out.
+        if ($applies) {
+            $worked = @(Resolve-BylawScaffoldRelatedLeaf -Leaves $relatedLeaves -Resource $mainResource -Context $context -AliasPaths $AliasPaths)
+            if (@($worked | Where-Object { $_.ContainsKey('Worked') }).Count) {
+                $relatedLeaves = [System.Collections.Generic.List[hashtable]]::new()
+                foreach ($leaf in $worked) { $relatedLeaves.Add($leaf) }
+                $related = New-BylawScaffoldSubject -Type $relatedType -Leaves $relatedLeaves -Parameters $values -AliasPaths $AliasPaths -RelatedTo $main.Base -Name $named
+            }
+        }
         $satisfies = if ($applies) { Find-BylawScaffoldResource -Subject $related -Context $context -Expected 'Compliant' -Resource $mainResource } else { $null }
         $relatedResource = if ($satisfies) { $satisfies.Resource } else { New-BylawScaffoldResource -Subject $related -Choice $related.First }
 
@@ -416,6 +434,43 @@ function Resolve-BylawScaffoldValue {
         }
     }
     $script:BylawScaffoldAbsent
+}
+
+function Resolve-BylawScaffoldRelatedLeaf {
+    # An existence condition's field conditions, with each value that is an expression
+    # Resolve-BylawScaffoldValue can't work out, such as one that reads field() or resourceGroup(),
+    # evaluated for the resource the policy applies to: in an existence condition, field() reads it
+    # (ADR-0038). Each one worked out is a copy, marked Worked; the others are as they were.
+    param(
+        [Parameter(Mandatory)] [AllowEmptyCollection()] [System.Collections.Generic.List[hashtable]] $Leaves,
+        [Parameter(Mandatory)] [System.Collections.IDictionary] $Resource,
+        [Parameter(Mandatory)] [hashtable] $Context,
+        [AllowNull()] [object] $AliasPaths
+    )
+
+    $parts = Split-BylawScaffoldRequest -Resource $Resource
+    $evaluation = New-BylawEvaluatorContext -Resource $parts.Resource -Parameters $Context.Parameters -AliasPaths $AliasPaths -ResourceGroup $Context.Group -Subscription $Context.Subscription -RequestContext $parts.Request
+    foreach ($leaf in $Leaves) {
+        $alone = Resolve-BylawScaffoldValue -Value $leaf.Value -Parameters $Context.Parameters
+        $open = (Test-BylawEvaluatorExpression -Value $leaf.Value) -and $leaf.Currents.Count -eq 0 -and [object]::ReferenceEquals($alone, $script:BylawScaffoldAbsent)
+        if ($open) {
+            try {
+                $value = Resolve-BylawEvaluatorOperand -Value $leaf.Value -Context $evaluation
+                # A value that reads as an expression again would be evaluated twice.
+                if ($null -ne $value -and -not ($value -is [string] -and $value.StartsWith('['))) {
+                    $copy = $leaf.Clone()
+                    $copy.Value = $value
+                    $copy.Worked = $true
+                    $copy
+                    continue
+                }
+            }
+            catch [System.NotSupportedException] {
+                Write-Verbose $_.Exception.Message
+            }
+        }
+        $leaf
+    }
 }
 
 function Write-BylawScaffoldValue {
