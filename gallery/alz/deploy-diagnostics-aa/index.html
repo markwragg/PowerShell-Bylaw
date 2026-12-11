@@ -23,7 +23,7 @@
 <main class="wrap">
 <p class="crumbs"><a href="../../">Gallery</a> &rsaquo; <a href="../../categories/monitoring/">Monitoring</a> &rsaquo; Azure Landing Zones Library</p>
 <h1>[Deprecated]: Deploy Diagnostic Settings for Automation to Log Analytics workspace</h1>
-<p class="badges"><span class="badge status-converted">Converted</span> <span class="badge">Policy</span> <span class="badge">DeployIfNotExists</span> <span class="badge">Disabled</span> <span class="badge">Mode Indexed</span> <span class="badge">Version 1.1.0-deprecated</span> <span class="badge flag">Deprecated</span></p>
+<p class="badges"><span class="badge status-converted">Converted</span> <span class="badge">Policy</span> <span class="badge">DeployIfNotExists</span> <span class="badge">Disabled</span> <span class="badge">Mode Indexed</span> <span class="badge">Version 1.1.0-deprecated</span> <span class="badge flag">Deprecated</span> <span class="badge status-converted">&#10003; 5 behaviour tests pass</span></p>
 <p class="badges goals"><span class="muted">Protects:</span> <a class="badge goal" href="../../?goal=logging">Logging and diagnostics</a></p>
 <div class="description"><p>Deploys the diagnostic settings for Automation to stream to a Log Analytics workspace when any Automation which is missing this diagnostic settings is created or updated. This policy is superseded by built-in initiative https://www.azadvertizer.net/azpolicyinitiativesadvertizer/0884adba-2312-4468-abeb-5422caed1038.html.</p></div>
 <section class="outcome">
@@ -292,13 +292,94 @@
     }
 }</code></pre></div>
 </div>
+<section class="tests">
+<h2>What it does</h2>
+<p><code>New-BylawTest</code> wrote these behaviour tests from the JSON, and they pass: each evaluates an example resource with <code>Test-BylawCompliance</code>, offline, and checks the result.</p>
+<table class="cases"><thead><tr><th>Test</th><th>Expects</th><th>Result</th></tr></thead><tbody>
+<tr><td>complies with a diagnostic setting</td><td>Compliant</td><td><span class="pass">&#10003; Passes</span></td></tr>
+<tr><td>needs a deployment without a diagnostic setting</td><td>Non-compliant</td><td><span class="pass">&#10003; Passes</span></td></tr>
+<tr><td>needs a deployment when its diagnostic setting&#39;s logs.enabled is False</td><td>Non-compliant</td><td><span class="pass">&#10003; Passes</span></td></tr>
+<tr><td>needs a deployment when its diagnostic setting&#39;s metrics.enabled is False</td><td>Non-compliant</td><td><span class="pass">&#10003; Passes</span></td></tr>
+<tr><td>needs a deployment when its diagnostic setting&#39;s workspaceId is other-value</td><td>Non-compliant</td><td><span class="pass">&#10003; Passes</span></td></tr>
+</tbody></table>
+<details><summary>The Pester file <code>New-BylawTest</code> wrote &middot; Deploy-Diagnostics-AA.alz_policy_definition.Tests.ps1 &middot; 67 lines</summary>
+<div class="panel"><pre><code># Behaviour tests for Deploy-Diagnostics-AA.alz_policy_definition.json, written by New-BylawTest.
+# Each resource is one Test-BylawCompliance gave the result its test expects. Rename the
+# tests for what they mean, change the values to ones that matter to you, and add the
+# cases that are missing. Run them with Invoke-Pester.
+
+<span class="k">BeforeAll</span> {
+    <span class="k">Import-Module</span> Bylaw <span class="p">-Force</span>
+
+    $script:Policy = <span class="k">Join-Path</span> $PSScriptRoot <span class="s">&#39;Deploy-Diagnostics-AA.alz_policy_definition.json&#39;</span>
+}
+
+<span class="k">Describe</span> <span class="s">&#39;[Deprecated]: Deploy Diagnostic Settings for Automation to Log Analytics workspace&#39;</span> {
+    <span class="k">BeforeAll</span> {
+        # Values for the parameters with no default, or a Disabled one: change them to ones you assign.
+        $script:Parameters = @{ logAnalytics = <span class="s">&#39;example&#39;</span> }
+
+        function script:New-AutomationAccount {
+            # An automation account the policy applies to.
+            @{
+                type     = <span class="s">&#39;Microsoft.Automation/automationAccounts&#39;</span>
+                name     = <span class="s">&#39;example&#39;</span>
+                id       = <span class="s">&#39;/subscriptions/00000000-0000-0000-0000-000000000000/resourceGroups/rg-example/providers/Microsoft.Automation/automationAccounts/example&#39;</span>
+                location = <span class="s">&#39;uksouth&#39;</span>
+            }
+        }
+
+        function script:New-DiagnosticSetting {
+            # A diagnostic setting that satisfies the existence condition.
+            @{
+                type       = <span class="s">&#39;Microsoft.Insights/diagnosticSettings&#39;</span>
+                name       = <span class="s">&#39;setbypolicy&#39;</span>
+                id         = <span class="s">&#39;/subscriptions/00000000-0000-0000-0000-000000000000/resourceGroups/rg-example/providers/Microsoft.Automation/automationAccounts/example/providers/Microsoft.Insights/diagnosticSettings/setbypolicy&#39;</span>
+                properties = @{
+                    logs        = @(@{ enabled = <span class="s">&#39;true&#39;</span> })
+                    metrics     = @(@{ enabled = <span class="s">&#39;true&#39;</span> })
+                    workspaceId = <span class="s">&#39;example&#39;</span>
+                }
+            }
+        }
+    }
+
+    <span class="k">It</span> <span class="s">&#39;complies with a diagnostic setting&#39;</span> {
+        <span class="k">New-AutomationAccount</span> | <span class="k">Should</span> <span class="p">-BeCompliantWith</span> $Policy <span class="p">-Related</span> (<span class="k">New-DiagnosticSetting</span>) <span class="p">-Parameters</span> $Parameters
+    }
+
+    <span class="k">It</span> <span class="s">&#39;needs a deployment without a diagnostic setting&#39;</span> {
+        <span class="k">New-AutomationAccount</span> | <span class="k">Should</span> <span class="p">-ViolatePolicy</span> $Policy <span class="p">-Related</span> @() <span class="p">-Parameters</span> $Parameters
+    }
+
+    <span class="k">It</span> <span class="s">&#39;needs a deployment when its diagnostic setting&#39;&#39;s logs.enabled is False&#39;</span> {
+        $related = <span class="k">New-DiagnosticSetting</span>
+        $related.properties.logs[<span class="l">0</span>].enabled = <span class="s">&#39;False&#39;</span>
+        <span class="k">New-AutomationAccount</span> | <span class="k">Should</span> <span class="p">-ViolatePolicy</span> $Policy <span class="p">-Related</span> $related <span class="p">-Parameters</span> $Parameters
+    }
+
+    <span class="k">It</span> <span class="s">&#39;needs a deployment when its diagnostic setting&#39;&#39;s metrics.enabled is False&#39;</span> {
+        $related = <span class="k">New-DiagnosticSetting</span>
+        $related.properties.metrics[<span class="l">0</span>].enabled = <span class="s">&#39;False&#39;</span>
+        <span class="k">New-AutomationAccount</span> | <span class="k">Should</span> <span class="p">-ViolatePolicy</span> $Policy <span class="p">-Related</span> $related <span class="p">-Parameters</span> $Parameters
+    }
+
+    <span class="k">It</span> <span class="s">&#39;needs a deployment when its diagnostic setting&#39;&#39;s workspaceId is other-value&#39;</span> {
+        $related = <span class="k">New-DiagnosticSetting</span>
+        $related.properties.workspaceId = <span class="s">&#39;other-value&#39;</span>
+        <span class="k">New-AutomationAccount</span> | <span class="k">Should</span> <span class="p">-ViolatePolicy</span> $Policy <span class="p">-Related</span> $related <span class="p">-Parameters</span> $Parameters
+    }
+}</code></pre></div>
+<p class="muted">To write and run them yourself, beside the JSON: <code>New-BylawTest ./Deploy-Diagnostics-AA.alz_policy_definition.json; Invoke-Pester</code>. They need Bylaw 1.1.0 or later and Pester 5 or later.</p>
+</details>
+</section>
 <p>Its deployment templates are written beside it:</p><ul><li><code>templates/Deploy-Diagnostics-AA.json</code></li></ul>
 <p class="source">Source: <a href="https://github.com/Azure/Azure-Landing-Zones-Library/blob/3ac1ed6753a709b90b9c29b40262d60ae11d6bf3/platform/alz/policy_definitions/Deploy-Diagnostics-AA.alz_policy_definition.json">policy_definitions/Deploy-Diagnostics-AA.alz_policy_definition.json</a> in Azure/Azure-Landing-Zones-Library, under the <a href="../../notices/">MIT licence</a>.</p>
 
 </main>
 <footer>
   <div class="wrap">
-    <span>Converted by Bylaw 1.1.0 from Azure Landing Zones Library at <a href="https://github.com/Azure/Azure-Landing-Zones-Library/tree/3ac1ed6753a709b90b9c29b40262d60ae11d6bf3">3ac1ed6</a>.</span>
+    <span>Converted by Bylaw 1.1.1 from Azure Landing Zones Library at <a href="https://github.com/Azure/Azure-Landing-Zones-Library/tree/3ac1ed6753a709b90b9c29b40262d60ae11d6bf3">3ac1ed6</a>.</span>
     <span><a href="../../notices/">Notices</a> · Bylaw is free and open source under the MIT licence.</span>
   </div>
 </footer>

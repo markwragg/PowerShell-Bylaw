@@ -23,7 +23,7 @@
 <main class="wrap">
 <p class="crumbs"><a href="../../">Gallery</a> &rsaquo; <a href="../../categories/storage/">Storage</a> &rsaquo; Azure Landing Zones Library</p>
 <h1>Azure Storage deploy a specific min TLS version requirement and enforce SSL/HTTPS </h1>
-<p class="badges"><span class="badge status-converted">Converted</span> <span class="badge">Policy</span> <span class="badge">DeployIfNotExists</span> <span class="badge">Disabled</span> <span class="badge">Mode Indexed</span> <span class="badge">Version 1.3.0</span></p>
+<p class="badges"><span class="badge status-converted">Converted</span> <span class="badge">Policy</span> <span class="badge">DeployIfNotExists</span> <span class="badge">Disabled</span> <span class="badge">Mode Indexed</span> <span class="badge">Version 1.3.0</span> <span class="badge status-converted">&#10003; 5 behaviour tests pass</span></p>
 <p class="badges goals"><span class="muted">Protects:</span> <a class="badge goal" href="../../?goal=tls">TLS and HTTPS</a></p>
 <div class="description"><p>Deploy a specific min TLS version requirement and enforce SSL on Azure Storage. Enables secure server to client by enforce minimal Tls Version to secure the connection between your database server and your client applications helps protect against &#39;man in the middle&#39; attacks by encrypting the data stream between the server and your application. This configuration enforces that SSL is always enabled for accessing your Azure Storage.</p></div>
 <section class="outcome">
@@ -214,13 +214,89 @@
     }
 }</code></pre></div>
 </div>
+<section class="tests">
+<h2>What it does</h2>
+<p><code>New-BylawTest</code> wrote these behaviour tests from the JSON, and they pass: each evaluates an example resource with <code>Test-BylawCompliance</code>, offline, and checks the result.</p>
+<table class="cases"><thead><tr><th>Test</th><th>Expects</th><th>Result</th></tr></thead><tbody>
+<tr><td>complies with a storage account</td><td>Compliant</td><td><span class="pass">&#10003; Passes</span></td></tr>
+<tr><td>needs a deployment without a storage account</td><td>Non-compliant</td><td><span class="pass">&#10003; Passes</span></td></tr>
+<tr><td>needs a deployment when its storage account&#39;s supportsHttpsTrafficOnly is False</td><td>Non-compliant</td><td><span class="pass">&#10003; Passes</span></td></tr>
+<tr><td>needs a deployment when its storage account&#39;s minimumTlsVersion is other-value</td><td>Non-compliant</td><td><span class="pass">&#10003; Passes</span></td></tr>
+<tr><td>isn&#39;t checked when minimumTlsVersion is missing</td><td>Not applicable</td><td><span class="pass">&#10003; Passes</span></td></tr>
+</tbody></table>
+<details><summary>The Pester file <code>New-BylawTest</code> wrote &middot; Deploy-Storage-sslEnforcement.alz_policy_definition.Tests.ps1 &middot; 62 lines</summary>
+<div class="panel"><pre><code># Behaviour tests for Deploy-Storage-sslEnforcement.alz_policy_definition.json, written by New-BylawTest.
+# Each resource is one Test-BylawCompliance gave the result its test expects. Rename the
+# tests for what they mean, change the values to ones that matter to you, and add the
+# cases that are missing. Run them with Invoke-Pester.
+
+<span class="k">BeforeAll</span> {
+    <span class="k">Import-Module</span> Bylaw <span class="p">-Force</span>
+
+    $script:Policy = <span class="k">Join-Path</span> $PSScriptRoot <span class="s">&#39;Deploy-Storage-sslEnforcement.alz_policy_definition.json&#39;</span>
+}
+
+<span class="k">Describe</span> <span class="s">&#39;Azure Storage deploy a specific min TLS version requirement and enforce SSL/HTTPS &#39;</span> {
+    <span class="k">BeforeAll</span> {
+        function script:New-StorageAccount {
+            # A storage account the policy applies to.
+            @{
+                type       = <span class="s">&#39;Microsoft.Storage/storageAccounts&#39;</span>
+                name       = <span class="s">&#39;example&#39;</span>
+                id         = <span class="s">&#39;/subscriptions/00000000-0000-0000-0000-000000000000/resourceGroups/rg-example/providers/Microsoft.Storage/storageAccounts/example&#39;</span>
+                location   = <span class="s">&#39;uksouth&#39;</span>
+                properties = @{ supportsHttpsTrafficOnly = <span class="s">&#39;true&#39;</span>; minimumTlsVersion = <span class="s">&#39;example&#39;</span> }
+            }
+        }
+
+        function script:New-RelatedStorageAccount {
+            # A storage account that satisfies the existence condition.
+            @{
+                type       = <span class="s">&#39;Microsoft.Storage/storageAccounts&#39;</span>
+                name       = <span class="s">&#39;current&#39;</span>
+                id         = <span class="s">&#39;/subscriptions/00000000-0000-0000-0000-000000000000/resourceGroups/rg-example/providers/Microsoft.Storage/storageAccounts/current&#39;</span>
+                location   = <span class="s">&#39;uksouth&#39;</span>
+                properties = @{ supportsHttpsTrafficOnly = <span class="s">&#39;true&#39;</span>; minimumTlsVersion = <span class="s">&#39;TLS1_2&#39;</span> }
+            }
+        }
+    }
+
+    <span class="k">It</span> <span class="s">&#39;complies with a storage account&#39;</span> {
+        <span class="k">New-StorageAccount</span> | <span class="k">Should</span> <span class="p">-BeCompliantWith</span> $Policy <span class="p">-Related</span> (<span class="k">New-RelatedStorageAccount</span>)
+    }
+
+    <span class="k">It</span> <span class="s">&#39;needs a deployment without a storage account&#39;</span> {
+        <span class="k">New-StorageAccount</span> | <span class="k">Should</span> <span class="p">-ViolatePolicy</span> $Policy <span class="p">-Related</span> @()
+    }
+
+    <span class="k">It</span> <span class="s">&#39;needs a deployment when its storage account&#39;&#39;s supportsHttpsTrafficOnly is False&#39;</span> {
+        $related = <span class="k">New-RelatedStorageAccount</span>
+        $related.properties.supportsHttpsTrafficOnly = <span class="s">&#39;False&#39;</span>
+        <span class="k">New-StorageAccount</span> | <span class="k">Should</span> <span class="p">-ViolatePolicy</span> $Policy <span class="p">-Related</span> $related
+    }
+
+    <span class="k">It</span> <span class="s">&#39;needs a deployment when its storage account&#39;&#39;s minimumTlsVersion is other-value&#39;</span> {
+        $related = <span class="k">New-RelatedStorageAccount</span>
+        $related.properties.minimumTlsVersion = <span class="s">&#39;other-value&#39;</span>
+        <span class="k">New-StorageAccount</span> | <span class="k">Should</span> <span class="p">-ViolatePolicy</span> $Policy <span class="p">-Related</span> $related
+    }
+
+    <span class="k">It</span> <span class="s">&#39;isn&#39;&#39;t checked when minimumTlsVersion is missing&#39;</span> {
+        $resource = <span class="k">New-StorageAccount</span>
+        $resource.properties.Remove(<span class="s">&#39;minimumTlsVersion&#39;</span>)
+        $resource | <span class="k">Should</span> <span class="p">-NotApplyTo</span> $Policy <span class="p">-Related</span> @()
+    }
+}</code></pre></div>
+<p class="muted">To write and run them yourself, beside the JSON: <code>New-BylawTest ./Deploy-Storage-sslEnforcement.alz_policy_definition.json; Invoke-Pester</code>. They need Bylaw 1.1.0 or later and Pester 5 or later.</p>
+</details>
+</section>
 <p>Its deployment templates are written beside it:</p><ul><li><code>templates/Deploy-Storage-sslEnforcement.json</code></li></ul>
 <p class="source">Source: <a href="https://github.com/Azure/Azure-Landing-Zones-Library/blob/3ac1ed6753a709b90b9c29b40262d60ae11d6bf3/platform/alz/policy_definitions/Deploy-Storage-sslEnforcement.alz_policy_definition.json">policy_definitions/Deploy-Storage-sslEnforcement.alz_policy_definition.json</a> in Azure/Azure-Landing-Zones-Library, under the <a href="../../notices/">MIT licence</a>.</p>
 
 </main>
 <footer>
   <div class="wrap">
-    <span>Converted by Bylaw 1.1.0 from Azure Landing Zones Library at <a href="https://github.com/Azure/Azure-Landing-Zones-Library/tree/3ac1ed6753a709b90b9c29b40262d60ae11d6bf3">3ac1ed6</a>.</span>
+    <span>Converted by Bylaw 1.1.1 from Azure Landing Zones Library at <a href="https://github.com/Azure/Azure-Landing-Zones-Library/tree/3ac1ed6753a709b90b9c29b40262d60ae11d6bf3">3ac1ed6</a>.</span>
     <span><a href="../../notices/">Notices</a> · Bylaw is free and open source under the MIT licence.</span>
   </div>
 </footer>

@@ -23,7 +23,7 @@
 <main class="wrap">
 <p class="crumbs"><a href="../../">Gallery</a> &rsaquo; <a href="../../categories/budget/">Budget</a> &rsaquo; Azure Landing Zones Library</p>
 <h1>Deploy a default budget on all subscriptions under the assigned scope</h1>
-<p class="badges"><span class="badge status-converted">Converted</span> <span class="badge">Policy</span> <span class="badge">AuditIfNotExists</span> <span class="badge">DeployIfNotExists</span> <span class="badge">Disabled</span> <span class="badge">Mode All</span> <span class="badge">Version 1.1.0</span></p>
+<p class="badges"><span class="badge status-converted">Converted</span> <span class="badge">Policy</span> <span class="badge">AuditIfNotExists</span> <span class="badge">DeployIfNotExists</span> <span class="badge">Disabled</span> <span class="badge">Mode All</span> <span class="badge">Version 1.1.0</span> <span class="badge status-converted">&#10003; 5 behaviour tests pass</span></p>
 <div class="description"><p>Deploy a default budget on all subscriptions under the assigned scope</p></div>
 <section class="outcome">
 <p><code>ConvertTo-Bylaw</code> converted this policy, and proved that the file compiles back to the same definition.</p>
@@ -345,13 +345,88 @@
     }
 }</code></pre></div>
 </div>
+<section class="tests">
+<h2>What it does</h2>
+<p><code>New-BylawTest</code> wrote these behaviour tests from the JSON, and they pass: each evaluates an example resource with <code>Test-BylawCompliance</code>, offline, and checks the result.</p>
+<table class="cases"><thead><tr><th>Test</th><th>Expects</th><th>Result</th></tr></thead><tbody>
+<tr><td>complies with a budget</td><td>Compliant</td><td><span class="pass">&#10003; Passes</span></td></tr>
+<tr><td>needs a deployment without a budget</td><td>Non-compliant</td><td><span class="pass">&#10003; Passes</span></td></tr>
+<tr><td>needs a deployment when its budget&#39;s amount is other-value</td><td>Non-compliant</td><td><span class="pass">&#10003; Passes</span></td></tr>
+<tr><td>needs a deployment when its budget&#39;s timeGrain is other-value</td><td>Non-compliant</td><td><span class="pass">&#10003; Passes</span></td></tr>
+<tr><td>needs a deployment when its budget&#39;s category is other-value</td><td>Non-compliant</td><td><span class="pass">&#10003; Passes</span></td></tr>
+</tbody></table>
+<details><summary>The Pester file <code>New-BylawTest</code> wrote &middot; Deploy-Budget.alz_policy_definition.Tests.ps1 &middot; 61 lines</summary>
+<div class="panel"><pre><code># Behaviour tests for Deploy-Budget.alz_policy_definition.json, written by New-BylawTest.
+# Each resource is one Test-BylawCompliance gave the result its test expects. Rename the
+# tests for what they mean, change the values to ones that matter to you, and add the
+# cases that are missing. Run them with Invoke-Pester.
+
+<span class="k">BeforeAll</span> {
+    <span class="k">Import-Module</span> Bylaw <span class="p">-Force</span>
+
+    $script:Policy = <span class="k">Join-Path</span> $PSScriptRoot <span class="s">&#39;Deploy-Budget.alz_policy_definition.json&#39;</span>
+}
+
+<span class="k">Describe</span> <span class="s">&#39;Deploy a default budget on all subscriptions under the assigned scope&#39;</span> {
+    <span class="k">BeforeAll</span> {
+        function script:New-Subscription {
+            # A subscription the policy applies to.
+            @{
+                type     = <span class="s">&#39;Microsoft.Resources/subscriptions&#39;</span>
+                name     = <span class="s">&#39;example&#39;</span>
+                id       = <span class="s">&#39;/subscriptions/00000000-0000-0000-0000-000000000000/resourceGroups/rg-example/providers/Microsoft.Resources/subscriptions/example&#39;</span>
+                location = <span class="s">&#39;uksouth&#39;</span>
+            }
+        }
+
+        function script:New-Budget {
+            # A budget that satisfies the existence condition.
+            @{
+                type       = <span class="s">&#39;Microsoft.Consumption/budgets&#39;</span>
+                name       = <span class="s">&#39;example&#39;</span>
+                id         = <span class="s">&#39;/subscriptions/00000000-0000-0000-0000-000000000000/resourceGroups/rg-example/providers/Microsoft.Consumption/budgets/example&#39;</span>
+                location   = <span class="s">&#39;uksouth&#39;</span>
+                properties = @{ amount = <span class="s">&#39;1000&#39;</span>; timeGrain = <span class="s">&#39;Monthly&#39;</span>; category = <span class="s">&#39;Cost&#39;</span> }
+            }
+        }
+    }
+
+    <span class="k">It</span> <span class="s">&#39;complies with a budget&#39;</span> {
+        <span class="k">New-Subscription</span> | <span class="k">Should</span> <span class="p">-BeCompliantWith</span> $Policy <span class="p">-Related</span> (<span class="k">New-Budget</span>)
+    }
+
+    <span class="k">It</span> <span class="s">&#39;needs a deployment without a budget&#39;</span> {
+        <span class="k">New-Subscription</span> | <span class="k">Should</span> <span class="p">-ViolatePolicy</span> $Policy <span class="p">-Related</span> @()
+    }
+
+    <span class="k">It</span> <span class="s">&#39;needs a deployment when its budget&#39;&#39;s amount is other-value&#39;</span> {
+        $related = <span class="k">New-Budget</span>
+        $related.properties.amount = <span class="s">&#39;other-value&#39;</span>
+        <span class="k">New-Subscription</span> | <span class="k">Should</span> <span class="p">-ViolatePolicy</span> $Policy <span class="p">-Related</span> $related
+    }
+
+    <span class="k">It</span> <span class="s">&#39;needs a deployment when its budget&#39;&#39;s timeGrain is other-value&#39;</span> {
+        $related = <span class="k">New-Budget</span>
+        $related.properties.timeGrain = <span class="s">&#39;other-value&#39;</span>
+        <span class="k">New-Subscription</span> | <span class="k">Should</span> <span class="p">-ViolatePolicy</span> $Policy <span class="p">-Related</span> $related
+    }
+
+    <span class="k">It</span> <span class="s">&#39;needs a deployment when its budget&#39;&#39;s category is other-value&#39;</span> {
+        $related = <span class="k">New-Budget</span>
+        $related.properties.category = <span class="s">&#39;other-value&#39;</span>
+        <span class="k">New-Subscription</span> | <span class="k">Should</span> <span class="p">-ViolatePolicy</span> $Policy <span class="p">-Related</span> $related
+    }
+}</code></pre></div>
+<p class="muted">To write and run them yourself, beside the JSON: <code>New-BylawTest ./Deploy-Budget.alz_policy_definition.json; Invoke-Pester</code>. They need Bylaw 1.1.0 or later and Pester 5 or later.</p>
+</details>
+</section>
 <p>Its deployment templates are written beside it:</p><ul><li><code>templates/Deploy-Budget.json</code></li></ul>
 <p class="source">Source: <a href="https://github.com/Azure/Azure-Landing-Zones-Library/blob/3ac1ed6753a709b90b9c29b40262d60ae11d6bf3/platform/alz/policy_definitions/Deploy-Budget.alz_policy_definition.json">policy_definitions/Deploy-Budget.alz_policy_definition.json</a> in Azure/Azure-Landing-Zones-Library, under the <a href="../../notices/">MIT licence</a>.</p>
 
 </main>
 <footer>
   <div class="wrap">
-    <span>Converted by Bylaw 1.1.0 from Azure Landing Zones Library at <a href="https://github.com/Azure/Azure-Landing-Zones-Library/tree/3ac1ed6753a709b90b9c29b40262d60ae11d6bf3">3ac1ed6</a>.</span>
+    <span>Converted by Bylaw 1.1.1 from Azure Landing Zones Library at <a href="https://github.com/Azure/Azure-Landing-Zones-Library/tree/3ac1ed6753a709b90b9c29b40262d60ae11d6bf3">3ac1ed6</a>.</span>
     <span><a href="../../notices/">Notices</a> · Bylaw is free and open source under the MIT licence.</span>
   </div>
 </footer>
