@@ -2,6 +2,11 @@
 
 Bylaw's Agent Skill. It has no version: Claude Code takes it from this repository's `main` branch, so each change is released when it merges, and is listed here under the date it did. The documentation site's `bylaw-skill.zip` is the skill as it was at that site version's module release.
 
+## 2026-12-11
+
+* For a policy with no test file in a project that keeps tests, the skill has an agent start from `New-BylawTest`, in Bylaw 1.1.0, and then rename the tests, add the cases the request names and fill in or remove each `TODO`. `references/testing.md` says what it writes and what's left to do, and the keyword cheat sheet lists it. With an earlier Bylaw, the agent writes the tests by hand, as before.
+* `references/testing.md` covers `-RequestContext`, in Bylaw 1.1.0, for a policy with `Caller`: the request's claims and IP address, with an example, and a `Caller` condition without it as a cause of `Inconclusive`.
+
 ## 2026-12-09
 
 * Bylaw 1.0.0 is a stable release, so the skill installs it with `Install-PSResource -Name Bylaw`, without `-Prerelease`. `Test-BylawCompliance`, which the skill uses to check a policy's behaviour, is in 1.0.0.
