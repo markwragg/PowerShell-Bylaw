@@ -50,10 +50,10 @@ function Get-BylawScaffoldText {
     $lines.Add('BeforeAll {')
     $lines.Add("    $ImportLine")
     $lines.Add('')
-    $build = "Build-Bylaw (Join-Path `$PSScriptRoot '$($file.Replace("'", "''"))') -PassThru"
+    $build = "Build-Bylaw (Join-Path `$PSScriptRoot '$(ConvertTo-BylawQuotedContent $file)') -PassThru"
     if ($Json) {
         # Test-BylawCompliance and the assertions read a policy definition's JSON file by its path.
-        $lines.Add("    `$script:Policy = Join-Path `$PSScriptRoot '$($file.Replace("'", "''"))'")
+        $lines.Add("    `$script:Policy = Join-Path `$PSScriptRoot '$(ConvertTo-BylawQuotedContent $file)'")
     }
     elseif ($single) {
         $lines.Add("    `$script:Policy = $build")
@@ -160,9 +160,9 @@ function Get-BylawScaffoldImportLine {
     $full = [System.IO.Path]::GetFullPath($Cmdlet.GetUnresolvedProviderPathFromPSPath($ModulePath))
     $relative = [System.IO.Path]::GetRelativePath($TestFolder, $full)
     if ([System.IO.Path]::IsPathRooted($relative)) {
-        return "Import-Module '$($full.Replace("'", "''"))' -Force"
+        return "Import-Module '$(ConvertTo-BylawQuotedContent $full)' -Force"
     }
-    "Import-Module (Join-Path `$PSScriptRoot '$($relative.Replace([string][char]92, '/').Replace("'", "''"))') -Force"
+    "Import-Module (Join-Path `$PSScriptRoot '$(ConvertTo-BylawQuotedContent $relative.Replace([string][char]92, '/'))') -Force"
 }
 
 function Get-BylawScaffoldDescribe {
@@ -373,7 +373,7 @@ function Get-BylawScaffoldDescribe {
         }
         if ($violations -eq 0 -and -not $undecided) {
             $tests.Add('')
-            $tests.Add("    It '$($verb.Replace("'", "''")) when TODO' {")
+            $tests.Add("    It '$(ConvertTo-BylawQuotedContent $verb) when TODO' {")
             $tests.Add("        # TODO: change what makes the $noun break the policy. Bylaw couldn't find a change that does.")
             $tests.Add("        `$resource = $mainName")
             $tests.Add("        `$resource | Should -ViolatePolicy `$Policy$tail")
@@ -390,10 +390,10 @@ function Get-BylawScaffoldDescribe {
     }
 
     $out = [System.Collections.Generic.List[string]]::new()
-    $out.Add("Describe '$($title.Replace("'", "''"))' {")
+    $out.Add("Describe '$(ConvertTo-BylawQuotedContent $title)' {")
     $out.Add('    BeforeAll {')
     if (-not $Single) {
-        $out.Add("        `$script:Policy = `$Results | Where-Object Name -EQ '$($Policy.Name.Replace("'", "''"))'")
+        $out.Add("        `$script:Policy = `$Results | Where-Object Name -EQ '$(ConvertTo-BylawQuotedContent $Policy.Name)'")
     }
     if ($chosen.Count) {
         $out.Add('        # Values for the parameters with no default, or a Disabled one: change them to ones you assign.')
@@ -645,7 +645,7 @@ function Split-BylawScaffoldRequest {
 
     if (-not $Resource.Contains($script:BylawScaffoldRequestKey)) { return @{ Resource = $Resource; Request = $null } }
     $copy = [ordered]@{}
-    foreach ($key in @($Resource.Keys)) { if ($key -ne $script:BylawScaffoldRequestKey) { $copy[$key] = $Resource[$key] } }
+    foreach ($key in @($Resource.PSBase.Keys)) { if ($key -ne $script:BylawScaffoldRequestKey) { $copy[$key] = $Resource[$key] } }
     @{ Resource = $copy; Request = $Resource[$script:BylawScaffoldRequestKey] }
 }
 
@@ -1037,14 +1037,14 @@ function Get-BylawScaffoldAssignment {
     }
     $last = $path[-1]
     if ([object]::ReferenceEquals($Change.Value, $script:BylawScaffoldAbsent)) {
-        return "$target.Remove('$($last.Name.Replace("'", "''"))')"
+        return "$target.Remove('$(ConvertTo-BylawQuotedContent $last.Name)')"
     }
     $value = if ($last.Array) { ConvertTo-BylawScaffoldLiteral -Value ([object[]] @($Change.Value)) -Indent 8 } else { ConvertTo-BylawScaffoldLiteral -Value $Change.Value -Indent 8 }
     "$target$(Format-BylawScaffoldMember $last.Name) = $value"
 }
 
 function Format-BylawScaffoldMember([string] $Name) {
-    if ($Name -match '^[A-Za-z_][A-Za-z0-9_]*$') { ".$Name" } else { "['$($Name.Replace("'", "''"))']" }
+    if ($Name -match '^[A-Za-z_][A-Za-z0-9_]*$') { ".$Name" } else { "['$(ConvertTo-BylawQuotedContent $Name)']" }
 }
 
 function ConvertTo-BylawScaffoldLiteral {
@@ -1053,12 +1053,12 @@ function ConvertTo-BylawScaffoldLiteral {
 
     if ($null -eq $Value) { return '$null' }
     if ($Value -is [bool]) { return $(if ($Value) { '$true' } else { '$false' }) }
-    if ($Value -is [string]) { return "'$($Value.Replace("'", "''"))'" }
+    if ($Value -is [string]) { return "'$(ConvertTo-BylawQuotedContent $Value)'" }
     if ($Value -is [ValueType]) { return [string]::Format([System.Globalization.CultureInfo]::InvariantCulture, '{0}', $Value) }
     if ($Value -is [System.Collections.IDictionary]) {
         if ($Value.Count -eq 0) { return '@{}' }
         $entries = @(foreach ($key in @($Value.PSBase.Keys)) {
-                $name = if ($key -match '^[A-Za-z_][A-Za-z0-9_]*$') { $key } else { "'$($key.Replace("'", "''"))'" }
+                $name = if ($key -match '^[A-Za-z_][A-Za-z0-9_]*$') { $key } else { "'$(ConvertTo-BylawQuotedContent $key)'" }
                 @{ Name = $name; Value = (ConvertTo-BylawScaffoldLiteral -Value $Value[$key] -Indent ($Indent + 4)) }
             })
         $inline = '@{ ' + (($entries | ForEach-Object { "$($_.Name) = $($_.Value)" }) -join '; ') + ' }'
@@ -1091,7 +1091,7 @@ function Add-BylawScaffoldIt {
     param([System.Collections.Generic.List[string]] $Lines, [string] $Name, [string[]] $Body)
 
     $Lines.Add('')
-    $Lines.Add("    It '$($Name.Replace("'", "''"))' {")
+    $Lines.Add("    It '$(ConvertTo-BylawQuotedContent $Name)' {")
     foreach ($line in $Body) {
         foreach ($part in ($line -split "`n")) { $Lines.Add("        $part") }
     }

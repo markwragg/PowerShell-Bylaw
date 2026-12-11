@@ -2,6 +2,14 @@
 
 A `## !Deploy` heading publishes the changes under it to the PowerShell Gallery when they reach `main`, and the build replaces it with the version and date. `## !Deploy 0.2.0` or `## !Deploy 0.2.0-beta` sets the version; without one, the build takes the next patch after the newest published version. See [ADR-0036](docs/adr/0036-release-process.md).
 
+## Unreleased
+
+* `ConvertTo-Bylaw` converts text with a curly apostrophe or quote, such as a display name with "shouldn’t" typed in Word. PowerShell reads ‘ ’ ‚ and ‛ as single quotes, and the converted file ended its string there, so the conversion failed with BYL6003. `New-BylawTest` writes such text, and a path with one, so its tests parse, and argument completion quotes them too.
+* `Update-BylawAliasCache` and `Update-BylawRoleCache` write a relative `-OutputPath`, such as `./aliases.json`, under the current location. Before, they wrote it under the folder PowerShell started in, which `Set-Location` doesn't change.
+* A relative `-SettingsPath` for `Build-Bylaw`, `Test-Bylaw` and `New-BylawTest` is found under the current location, for the same reason. Before, it could fail with BYL5003.
+* `Get-BylawAlias -Name` reads `[*]` as an array's elements, as `Field` writes it: `Get-BylawAlias Microsoft.Network/networkSecurityGroups 'securityRules[*].access'` finds that field, and `'securityRules[*].*'` each field of a security rule. Before, `[*]` was read as a wildcard set, and found nothing.
+* `Test-BylawCompliance` is `Inconclusive` for an expression with a `-` that isn't part of a number, such as `[concat('a', -)]`, where it stopped with a .NET error. `string()` of an object with a key named `keys`, such as a Key Vault access policy's permissions, writes the object, where it was `Inconclusive`.
+
 ## [1.1.1] - 2026-12-11
 
 * `New-BylawTest` finds the related resource of more `AuditIfNotExists` and `DeployIfNotExists` policies, so it writes fewer TODO tests. Run over the Azure Landing Zones Library's 151 policies, the tests it writes pass, without a TODO, for 133, where 1.1.0's did for 80.

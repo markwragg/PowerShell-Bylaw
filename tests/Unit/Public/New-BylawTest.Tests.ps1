@@ -148,6 +148,21 @@ Describe 'New-BylawTest' {
         $text | Should -Match "It 'is denied when publicNetworkAccess is Enabled'"
     }
 
+    It 'writes tests that parse for text and paths with curly quotes, which PowerShell also reads as single quotes' {
+        $quote = [char] 0x2019
+        # In the source, each curly quote is doubled, as ' is.
+        $policy = $Clean.Replace("DisplayName = 'Clean'", "DisplayName = 'Doesn$quote$($quote)t allow it'").Replace("Must -Be 'Disabled'", "Must -Be 'Off$quote$quote'")
+        $root = New-Project @{}
+        $folder = Join-Path $root "Mark$($quote)s policies"
+        $null = New-Item -ItemType Directory -Path $folder
+        Set-Content -LiteralPath (Join-Path $folder 'clean.bylaw.ps1') -Value $policy -Encoding utf8NoBOM
+        $text = New-BylawTest -Path (Join-Path $folder 'clean.bylaw.ps1') -PassThru 6>$null | ForEach-Object Text
+        $errors = $null
+        $null = [System.Management.Automation.Language.Parser]::ParseInput($text, [ref] $null, [ref] $errors)
+        @($errors).Count | Should -Be 0 -Because (@($errors) -join '; ')
+        $text | Should -Match "Off$quote$quote"
+    }
+
     It 'writes a file for each .bylaw.ps1 file in a folder' {
         $root = New-Project @{ 'a.bylaw.ps1' = $Clean; 'b.bylaw.ps1' = $Clean.Replace("'clean'", "'other'") }
         New-BylawTest -Path $root 6>$null

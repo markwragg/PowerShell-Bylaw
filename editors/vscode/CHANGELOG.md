@@ -2,6 +2,10 @@
 
 The Bylaw extension for VS Code. A `vscode-v<version>` tag publishes it to the Marketplace (ADR-0060); the version is the one in `package.json`, which the release checks matches the tag.
 
+## Unreleased
+
+* On Windows, a file whose path has a character outside ASCII, such as an accented letter in a user's folder name, is checked, previewed and converted. PowerShell read the extension's requests in the console's code page, so the path was garbled and the file reported as not found (BYL5040), and messages with such characters were garbled.
+
 ## 0.2.0 - 2026-12-10
 
 * **Bylaw: Create Behaviour Test** writes a Pester file of behaviour tests for a `.bylaw.ps1` file's policies beside it, as `<name>.Tests.ps1`, and opens it, with Bylaw's `New-BylawTest`. For each policy, it evaluates example resources with `Test-BylawCompliance` to find one that complies, the changes that make it violate the policy or put it out of reach, and, for AuditIfNotExists and DeployIfNotExists, a related resource that satisfies the existence condition. Each test it writes gives the result it expects, and where it can't find a case, it leaves a TODO. Needs Bylaw 1.1.0 or later.
