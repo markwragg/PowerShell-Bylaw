@@ -5608,6 +5608,14 @@
 </ul>
 </li>
 <li>It is one page and a compact <code>index.json</code>. Without JavaScript, it lists the categories, each a static page of links, so every entry is reachable and indexable.</li>
+<li><strong>Behaviour tests</strong>, added on 2026-12-11, for the ALZ library's policies (<code>Tests = $true</code> in <code>build/gallery/sources.psd1</code>). A converted policy shows how Bylaw reads it, not whether Bylaw understands what it does, which is what <code>New-BylawTest</code> and <code>Test-BylawCompliance</code> (ADR-0063) are for. So, under the JSON and the bylaw, a policy's page has a section, "What it does":</li>
+<li>Each test <code>New-BylawTest</code> writes from the policy's JSON, with the result it expects (Compliant, Non-compliant or Not applicable) and how it ran. The generator runs the tests with Pester as it builds the page, so the page shows a run, not a claim. A third code panel beside the two would be too narrow to read, and a tab would hide the tests, so the section is full width, under them.</li>
+<li>A test <code>New-BylawTest</code> couldn't find an example for, a TODO, shows as one to fill in, not as a failure. A test that uses a resource it marked TODO counts as one too. A policy with none says why, and a test that fails, which would be a bug in Bylaw, says so.</li>
+<li>The Pester file, folded, as <code>New-BylawTest</code> wrote it, importing Bylaw by name, with the command to write and run it.</li>
+<li>A badge with the number of tests that pass, a filter on the index, and on the coverage page, the number of policies whose tests pass, linked to the index filtered by them, and why the others have none.</li>
+<li>Initiatives have no tests: an initiative's behaviour is its policies'.</li>
+<li>Only the ALZ library, for now. Writing and running the tests takes about a second a policy, about three minutes for ALZ's 151, which pull requests can afford. The built-ins' 2,600 would add about 45 minutes to a release's gallery job.</li>
+<li>Measured on 2026-12-11, the first build found that 65 of ALZ's DeployIfNotExists policies had a TODO for their related resource, as the scaffold didn't use a related resource's name given by a parameter, couldn't work out an existence condition value that reads the resource, and gave the example resource group no <code>id</code>. With those fixed in the same change, the tests pass for 146 of the 151 policies, 133 without a TODO. 5 have only cases to fill in.</li>
 <li><strong>A coverage page</strong>: totals by source, status and category, and what doesn't convert grouped by reason. It doubles as a public list of the language's gaps. Since 2026-12-07 it also counts each protection goal's entries and those with none, so a change to the goals' patterns can be checked against the whole gallery.</li>
 <li><strong>Provenance:</strong> every page says which release of Bylaw wrote it, and which commit of its source it read.</li>
 <li><strong>Licence:</strong> a notice page has the copyright and MIT licence of each source: the built-ins, Community Policy, and <code>tests/Alz</code>'s notice for ALZ. Every entry links to it, and a Community Policy entry also links to the repository its author contributed to.</li>
@@ -5621,7 +5629,7 @@
 <li><strong>Publishing:</strong> the release job publishes the gallery at <code>gallery/</code> in the root of <code>gh-pages</code>, beside the landing page, when a version becomes <code>latest</code>. The manual "Documentation site" workflow can do it too.</li>
 <li>It runs in its own job, after the release has published, so a slow or failed gallery never holds up a release.</li>
 <li>It replaces the folder as a whole, so a removed definition doesn't linger.</li>
-<li><strong>Pull requests</strong> generate the gallery from the ALZ copy only, about 30 seconds, to check the generator. The full run, with the built-ins and Community Policy, is left to releases.</li>
+<li><strong>Pull requests</strong> generate the gallery from the ALZ copy only, about 30 seconds, to check the generator. Since 2026-12-11, writing and running the ALZ policies' behaviour tests adds about three minutes. The full run, with the built-ins and Community Policy, is left to releases.</li>
 <li><strong>Git history:</strong> the output is deterministic (ADR-0009), so a release only adds the pages that changed to <code>gh-pages</code>' history; unchanged files are the same objects.</li>
 </ul>
 <h3 id="room-for-contributed-bylaw-files-later">Room for contributed Bylaw files, later<a class="headerlink" href="#room-for-contributed-bylaw-files-later" title="Permanent link">&para;</a></h3>
