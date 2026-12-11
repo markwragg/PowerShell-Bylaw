@@ -239,6 +239,31 @@ Describe 'ConvertTo-Bylaw' {
             @($parsed.properties.policyDefinitions | Where-Object { $_.ContainsKey('policyDefinitionReferenceId') }).Count | Should -Be 1
         }
 
+        It 'converts text with curly quotes, which PowerShell also reads as single quotes' {
+            # U+2018 to U+201B, as Word types them: each ended the string it was written in.
+            $quotes = -join ([char[]] (0x2018..0x201B))
+            $text = "Storage accounts shouldn$([char] 0x2019)t allow $quotes public access"
+            $definition = @{
+                name       = 'curly-quotes'
+                properties = @{
+                    displayName = $text
+                    description = $text
+                    mode        = 'Indexed'
+                    parameters  = @{ tier = @{ type = 'String'; allowedValues = @($text, 'Hot'); defaultValue = 'Hot'; metadata = @{ displayName = $text } } }
+                    policyRule  = @{
+                        if   = @{ allOf = @(
+                                @{ field = 'type'; equals = 'Microsoft.Storage/storageAccounts' }
+                                @{ field = 'Microsoft.Storage/storageAccounts/accessTier'; notEquals = "[parameters('tier')]" }
+                            )
+                        }
+                        then = @{ effect = 'Audit' }
+                    }
+                }
+            } | ConvertTo-Json -Depth 20
+            $result = $definition | ConvertTo-Bylaw -WarningAction SilentlyContinue
+            $result.Status | Should -Be 'Converted' -Because (($result.Diagnostics | ForEach-Object { "$_" }) -join '; ')
+        }
+
         It 'names an EPAC member without a policyDefinitionReferenceId by its policy name alone' {
             $schema = '"$schema": "https://raw.githubusercontent.com/Azure/enterprise-azure-policy-as-code/main/Schemas/policy-set-definition-schema.json", '
             $result = "{ $schema""name"": ""epac-no-reference-ids"", ""properties"": { ""displayName"": ""I"", ""metadata"": { ""version"": ""1.0.0"", ""category"": ""Tags"" }, ""policyDefinitions"": [ { ""policyDefinitionName"": ""require-tag"" } ] } }" | ConvertTo-Bylaw -WarningAction SilentlyContinue

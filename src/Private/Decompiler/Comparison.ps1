@@ -89,7 +89,7 @@ function Compare-BylawDefinition {
                 }
             }
         }
-        if ($rest.Contains('parameters') -and $rest['parameters'] -is [System.Collections.IDictionary] -and @($rest['parameters'].Keys).Count -eq 0) {
+        if ($rest.Contains('parameters') -and $rest['parameters'] -is [System.Collections.IDictionary] -and $rest['parameters'].PSBase.Count -eq 0) {
             $rest.Remove('parameters')
         }
     }
@@ -380,7 +380,7 @@ function ConvertTo-BylawComparableMember {
     $value.Remove('latestdefinitionversion')
     # No groups and no parameters are the same as empty ones, which ALZ writes.
     foreach ($key in 'groupnames', 'parameters') {
-        if ($value.Contains($key) -and @(if ($value[$key] -is [System.Collections.IDictionary]) { $value[$key].Keys } else { $value[$key] }).Count -eq 0) {
+        if ($value.Contains($key) -and @(if ($value[$key] -is [System.Collections.IDictionary]) { $value[$key].PSBase.Keys } else { $value[$key] }).Count -eq 0) {
             $value.Remove($key)
         }
     }

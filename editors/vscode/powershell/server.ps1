@@ -25,6 +25,10 @@ param(
 
 $ErrorActionPreference = 'Stop'
 $ProgressPreference = 'SilentlyContinue'
+# The extension writes and reads UTF-8. On Windows the console's code page, such as 850, is the
+# default for both, which garbled a path or message with a character outside ASCII, such as an
+# accented letter in a user's folder name, so the file wasn't found.
+[Console]::InputEncoding = [Console]::OutputEncoding = [System.Text.UTF8Encoding]::new($false)
 $InformationPreference = 'Ignore'
 $WarningPreference = 'SilentlyContinue'
 

@@ -610,10 +610,11 @@ function ConvertTo-BylawCompletionResult {
             $quoteWith = "'"
         }
         $text = if ($quoteWith -eq "'") {
-            "'" + $candidate.Replace("'", "''") + "'"
+            ConvertTo-BylawSourceString -Text $candidate
         }
         elseif ($quoteWith) {
-            '"' + ($candidate -replace '([`"$])', '`$1') + '"'
+            # PowerShell reads the curly double quotes U+201C to U+201E as " too.
+            '"' + ($candidate -replace '([`"$\u201C\u201D\u201E])', '`$1') + '"'
         }
         else {
             $candidate

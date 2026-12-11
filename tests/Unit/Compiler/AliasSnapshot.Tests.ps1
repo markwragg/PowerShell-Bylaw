@@ -238,6 +238,26 @@ Describe 'Update-BylawAliasCache' {
         Get-Command Update-BylawAliasCache -Module Bylaw | Should -Not -BeNullOrEmpty
     }
 
+    It 'writes a relative -OutputPath, and its paths file, under the current location' {
+        $folder = Join-Path $TestDrive 'relative-aliases'
+        $null = New-Item -ItemType Directory -Path $folder
+        Push-Location -LiteralPath $folder
+        try {
+            InModuleScope Bylaw -Parameters @{ Providers = $fakeProviders } {
+                param($Providers)
+                Mock Assert-BylawAzContext {}
+                Mock Get-BylawAzPolicyAlias { $Providers }
+                $summary = Update-BylawAliasCache -ResourceType 'Microsoft.Storage/storageAccounts' -OutputPath './aliases.json' -PassThru
+                $summary.Path | Should -Be (Join-Path (Get-Location).ProviderPath 'aliases.json')
+                [System.IO.Path]::GetDirectoryName($summary.PathsFile) | Should -Be (Get-Location).ProviderPath
+            }
+        }
+        finally {
+            Pop-Location
+        }
+        Join-Path $folder 'aliases.json' | Should -Exist
+    }
+
     It 'writes a canonical snapshot for the requested types only' {
         $path = Join-Path $TestDrive 'refreshed.json'
         InModuleScope Bylaw -Parameters @{ Path = $path; Providers = $fakeProviders } {

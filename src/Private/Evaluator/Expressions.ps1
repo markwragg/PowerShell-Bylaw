@@ -100,7 +100,13 @@ function Read-BylawEvaluatorExpressionNode {
         while ($Parser.Position -lt $text.Length -and [char]::IsDigit($text[$Parser.Position])) {
             $Parser.Position++
         }
-        $node = @{ Kind = 'Literal'; Value = [decimal]::Parse($text.Substring($start, $Parser.Position - $start), [cultureinfo]::InvariantCulture) }
+        # A '-' with no digits after it, or a digit .NET reads only in some scripts, isn't a number.
+        $number = [decimal] 0
+        $digits = $text.Substring($start, $Parser.Position - $start)
+        if (-not [decimal]::TryParse($digits, [System.Globalization.NumberStyles]::AllowLeadingSign, [cultureinfo]::InvariantCulture, [ref] $number)) {
+            throw [System.NotSupportedException]::new("The expression has '$digits' where a number should be.")
+        }
+        $node = @{ Kind = 'Literal'; Value = $number }
     }
     elseif ([char]::IsLetter($character)) {
         $start = $Parser.Position
@@ -518,7 +524,7 @@ function ConvertTo-BylawEvaluatorString {
         return [decimal]::Truncate($Value).ToString([System.Globalization.CultureInfo]::InvariantCulture)
     }
     if ($Value -is [System.Collections.IDictionary]) {
-        $entries = @(foreach ($key in @($Value.Keys)) { (ConvertTo-Json -InputObject ([string] $key) -Compress) + ':' + (ConvertTo-BylawEvaluatorString -Value $Value[$key] -Expression $Expression -Nested) })
+        $entries = @(foreach ($key in @($Value.PSBase.Keys)) { (ConvertTo-Json -InputObject ([string] $key) -Compress) + ':' + (ConvertTo-BylawEvaluatorString -Value $Value[$key] -Expression $Expression -Nested) })
         return '{' + ($entries -join ',') + '}'
     }
     if ($Value -is [array]) {

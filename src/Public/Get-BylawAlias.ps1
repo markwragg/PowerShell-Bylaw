@@ -67,7 +67,9 @@ function Get-BylawAlias {
         $snapshot = Get-BylawAliasSnapshot -Path (Resolve-BylawAliasSnapshotPath -AliasCachePath $AliasCachePath)
         $typeNames = $snapshot.GetTypeNames()
         $options = [System.Management.Automation.WildcardOptions]::IgnoreCase
-        $namePatterns = @($Name | ForEach-Object { [System.Management.Automation.WildcardPattern]::new($_, $options) })
+        # [*] in a name is an array's elements, as Field writes it, not a wildcard set: escaped, so
+        # 'securityRules[*].access' finds that field and 'securityRules[*].*' each of its siblings.
+        $namePatterns = @($Name | ForEach-Object { [System.Management.Automation.WildcardPattern]::new($_.Replace('[*]', '`[`*`]'), $options) })
         # A type matched by more than one -ResourceType, or piped twice, is listed once.
         $listed = [System.Collections.Generic.HashSet[string]]::new([System.StringComparer]::OrdinalIgnoreCase)
     }
