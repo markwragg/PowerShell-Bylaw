@@ -2,7 +2,7 @@
 
 A `## !Deploy` heading publishes the changes under it to the PowerShell Gallery when they reach `main`, and the build replaces it with the version and date. `## !Deploy 0.2.0` or `## !Deploy 0.2.0-beta` sets the version; without one, the build takes the next patch after the newest published version. See [ADR-0036](docs/adr/0036-release-process.md).
 
-## !Deploy
+## [1.1.2] - 2026-12-12
 
 * `ConvertTo-Bylaw` converts text with a curly apostrophe or quote, such as a display name with "shouldn’t" typed in Word. PowerShell reads ‘ ’ ‚ and ‛ as single quotes, and the converted file ended its string there, so the conversion failed with BYL6003. `New-BylawTest` writes such text, and a path with one, so its tests parse, and argument completion quotes them too.
 * `Update-BylawAliasCache` and `Update-BylawRoleCache` write a relative `-OutputPath`, such as `./aliases.json`, under the current location. Before, they wrote it under the folder PowerShell started in, which `Set-Location` doesn't change.

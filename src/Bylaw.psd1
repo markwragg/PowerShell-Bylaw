@@ -1,6 +1,6 @@
 @{
     RootModule           = 'Bylaw.psm1'
-    ModuleVersion        = '1.1.1'
+    ModuleVersion        = '1.1.2'
     GUID                 = '48713c6a-b8d3-4f37-b1c0-2f988b83a3bc'
     Author               = 'Mark Wragg'
     Copyright            = '(c) 2026 Mark Wragg. MIT licence.'
