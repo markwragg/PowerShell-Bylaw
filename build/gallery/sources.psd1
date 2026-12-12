@@ -15,7 +15,7 @@
 #   Exclude      Paths, relative to the root, left out of the gallery, as regular expressions.
 #   Url          The address of a definition's source, with {path} for its path from the root.
 #   Tests        $true to write behaviour tests for each policy with New-BylawTest, run them, and
-#                show them on its page. About a second a policy, so only for the smaller sources.
+#                show them on its page. About a second a policy, on each processor.
 @{
     Sources = @(
         @{
@@ -28,6 +28,7 @@
             # Copies for Azure Government; the gallery shows the public cloud.
             Exclude    = @('/Azure Government/')
             Url        = 'https://github.com/Azure/azure-policy/blob/f00a11fea9d0ed9db48f9eed7d1fa04ff7a9810e/{path}'
+            Tests      = $true
         }
         @{
             Name       = 'community'
@@ -38,6 +39,7 @@
             Layout     = 'Folders'
             Exclude    = @()
             Url        = 'https://github.com/Azure/Community-Policy/blob/ca750913f24f33a50e285a2a294e682ca4e1c679/{path}'
+            Tests      = $true
         }
         @{
             Name       = 'alz'
@@ -64,6 +66,7 @@
             Layout     = 'Files'
             Exclude    = @()
             Url        = 'https://github.com/Azure/AzPolicyFactory/blob/12ca5a90a26cf667fa34ce9bb26252c1755e037b/{path}'
+            Tests      = $true
         }
     )
 }

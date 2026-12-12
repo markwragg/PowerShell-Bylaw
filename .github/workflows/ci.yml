@@ -232,8 +232,8 @@ jobs:
         run: ./build/build.ps1 -Task Bootstrap, Site
 
       # The conversion gallery from the ALZ copy only, to check its generator: about 30 seconds to
-      # convert, and three minutes to write and run its policies' behaviour tests. Releases build it
-      # from every source (ADR-0050).
+      # convert, and a minute or two to write and run its policies' behaviour tests, a process a
+      # processor. Releases build it from every source (ADR-0050).
       - name: Build the gallery from the ALZ copy
         shell: pwsh
         run: ./build/build.ps1 -Task Gallery -GallerySource alz
@@ -290,15 +290,16 @@ jobs:
           ./build/build.ps1 -Task Bootstrap, DeploySite -SiteVersion $minor -SiteAlias latest -SiteTitle $minor
 
   # The conversion gallery (ADR-0050), when the release job publishes: built from every source with
-  # the release, then published at gallery/ in the root of gh-pages. Building it takes about half
-  # an hour, so it runs after the release, never holding it up, and outside the gh-pages queue;
-  # only the publish, a minute, waits its turn there.
+  # the release, with every policy's behaviour tests, then published at gallery/ in the root of
+  # gh-pages. Converting takes about half an hour, and the tests about as long again, so it runs
+  # after the release, never holding it up, and outside the gh-pages queue; only the publish, a
+  # minute, waits its turn there. The timeout leaves room for a slow runner.
   gallery-build:
     name: Conversion gallery for the release
     needs: [release]
     if: needs.release.outputs.published == 'true'
     runs-on: ubuntu-latest
-    timeout-minutes: 120
+    timeout-minutes: 180
     steps:
       - uses: actions/checkout@v7
         with:

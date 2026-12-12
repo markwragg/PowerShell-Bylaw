@@ -5,6 +5,9 @@
 # context's trace: where it is in the rule, what it checks, the value it read, its state, and why
 # it is Unknown when it is.
 
+# Whether the evaluator is in quick mode, for New-BylawTest's searches (New-BylawEvaluatorContext).
+$script:BylawEvaluatorQuick = $false
+
 function New-BylawEvaluatorContext {
     # What a policy rule is evaluated against. Resource is the resource's JSON, as Azure returns it,
     # a hashtable or PSCustomObject. AliasPaths is Read-BylawAliasPathData's dictionary of type to
@@ -44,6 +47,10 @@ function New-BylawEvaluatorContext {
         # @{ Kind = 'Value'; Name; Value }.
         Scopes         = [System.Collections.Generic.List[hashtable]]::new()
         Trace          = [System.Collections.Generic.List[hashtable]]::new()
+        # Quick, for New-BylawTest's searches, which read only each result: an allOf or anyOf stops
+        # at the first condition that decides it, as Join-BylawEvaluatorState does, and only Unknown
+        # conditions are traced, for the reason an Inconclusive result gives. The result is the same.
+        Quick          = [bool] $script:BylawEvaluatorQuick
     }
 }
 
@@ -345,8 +352,11 @@ function Invoke-BylawEvaluatorCondition {
                 Add-BylawEvaluatorTrace -Context $Context -Path "$Path.$logical" -Condition $logical -State 'Unknown' -Reason "$logical needs a list of conditions."
                 return 'Unknown'
             }
+            $decisive = if ($logical -eq 'allOf') { 'False' } else { 'True' }
             $states = for ($index = 0; $index -lt $items.Count; $index++) {
-                Invoke-BylawEvaluatorCondition -Condition $items[$index] -Context $Context -Path "$Path.$logical[$index]"
+                $state = Invoke-BylawEvaluatorCondition -Condition $items[$index] -Context $Context -Path "$Path.$logical[$index]"
+                $state
+                if ($Context.Quick -and $state -eq $decisive) { break }
             }
             return (Join-BylawEvaluatorState -States @($states) -All:($logical -eq 'allOf'))
         }
@@ -360,12 +370,15 @@ function Invoke-BylawEvaluatorCondition {
 
     $operator = Get-BylawEvaluatorConditionOperator -Condition $Condition
     $isField = $Condition.ContainsKey('field')
-    $subject = if ($isField) { "field $(Format-BylawEvaluatorValue $Condition['field'])" } elseif ($Condition.ContainsKey('value')) { "value $(Format-BylawEvaluatorValue $Condition['value'])" } else { $null }
-    if (-not $subject -or -not $operator) {
+    if (-not ($isField -or $Condition.ContainsKey('value')) -or -not $operator) {
         Add-BylawEvaluatorTrace -Context $Context -Path $Path -Condition (Format-BylawEvaluatorValue $Condition) -State 'Unknown' -Reason 'The condition needs a field or value and one operator.'
         return 'Unknown'
     }
-    $text = "$subject $operator $(Format-BylawEvaluatorValue $Condition[$operator])"
+    # The condition as the trace shows it, written only when it is traced.
+    $describe = {
+        $subject = if ($isField) { "field $(Format-BylawEvaluatorValue $Condition['field'])" } else { "value $(Format-BylawEvaluatorValue $Condition['value'])" }
+        "$subject $operator $(Format-BylawEvaluatorValue $Condition[$operator])"
+    }
     try {
         $operand = Resolve-BylawEvaluatorOperand -Value $Condition[$operator] -Context $Context
         if ($isField) {
@@ -381,11 +394,13 @@ function Invoke-BylawEvaluatorCondition {
         }
     }
     catch [System.NotSupportedException] {
-        Add-BylawEvaluatorTrace -Context $Context -Path $Path -Condition $text -State 'Unknown' -Reason $_.Exception.Message
+        Add-BylawEvaluatorTrace -Context $Context -Path $Path -Condition (& $describe) -State 'Unknown' -Reason $_.Exception.Message
         return 'Unknown'
     }
     $result = Test-BylawEvaluatorCondition -Operator $operator -Read $read -Operand $operand
-    Add-BylawEvaluatorTrace -Context $Context -Path $Path -Condition $text -Value (Format-BylawEvaluatorRead -Read $read) -State $result.State -Reason $result.Reason
+    if (-not $Context.Quick -or $result.State -eq 'Unknown') {
+        Add-BylawEvaluatorTrace -Context $Context -Path $Path -Condition (& $describe) -Value (Format-BylawEvaluatorRead -Read $read) -State $result.State -Reason $result.Reason
+    }
     $result.State
 }
 

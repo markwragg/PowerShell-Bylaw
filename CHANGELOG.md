@@ -2,6 +2,17 @@
 
 A `## !Deploy` heading publishes the changes under it to the PowerShell Gallery when they reach `main`, and the build replaces it with the version and date. `## !Deploy 0.2.0` or `## !Deploy 0.2.0-beta` sets the version; without one, the build takes the next patch after the newest published version. See [ADR-0036](docs/adr/0036-release-process.md).
 
+## Unreleased
+
+* `New-BylawTest` is faster on policies with large rules, and `Test-BylawCompliance` is faster for every policy. Writing tests for a Guest Configuration policy took 29 seconds, and now takes 7; the slowest built-in policy took 6 minutes, and now takes under a second. The tests it writes are the same: of 149 built-in policies compared, every file is unchanged.
+  * A result and its trace entries get their text form from their type, rather than from an `Add-Member` on each one, which took about as long as evaluating a simple policy.
+  * Its searches evaluate in a quick mode, which stops an `allOf` or `anyOf` at the condition that decides it and traces only what is `Unknown`. The result is the same.
+  * A field is tried with at most 16 values. Some rules list hundreds of images: Community Policy's "Deny SSH Auth on New VMs" has 441 `imagePublisher` conditions, and took over 20 minutes; it now takes 2.
+* `New-BylawTest` works out a related resource's type given by an expression, such as one that picks a virtual machine's or an Arc machine's extension type from `field('type')`. Before, it used the expression as the type, and wrote a file that wasn't valid PowerShell, with a function named `New-Extensions')]`.
+* `New-BylawTest` writes a test file that Pester can run for a policy whose display name has a `<`, such as an API Management policy that tells you to use `<base />`. Pester read the name as a template, and the file failed. The `<` is now escaped.
+* `New-BylawTest` no longer stops with "Unable to index into an object of type System.String" on a policy that tests a field of a list's items, such as `logs[*].enabled`, where an earlier condition had made the list's item a value.
+* The [policy gallery](https://bylaw.cloud/gallery/) shows behaviour tests for every source's policies: the built-ins and Community Policy, as well as the Azure Landing Zones Library and AzPolicyFactory.
+
 ## [1.1.1] - 2026-12-11
 
 * `New-BylawTest` finds the related resource of more `AuditIfNotExists` and `DeployIfNotExists` policies, so it writes fewer TODO tests. Run over the Azure Landing Zones Library's 151 policies, the tests it writes pass, without a TODO, for 133, where 1.1.0's did for 80.

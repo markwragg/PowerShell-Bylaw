@@ -246,6 +246,70 @@ Describe 'New-BylawTest' {
         @($run | Where-Object Result -NE 'Passed') | Should -BeNullOrEmpty
     }
 
+    It 'works out a related type given by an expression, for the resource' {
+        # As Community Policy's DSC extension policies: a virtual machine's or an Arc machine's
+        # extension, by the resource's type.
+        $policy = @'
+{ "properties": { "displayName": "Deploy an extension", "mode": "Indexed",
+  "policyRule": { "if": { "field": "type", "in": [ "Microsoft.Compute/virtualMachines", "Microsoft.HybridCompute/machines" ] },
+    "then": { "effect": "auditIfNotExists", "details": {
+      "type": "[if(equals(tolower(field('type')), 'microsoft.compute/virtualmachines'), 'Microsoft.Compute/virtualMachines/extensions', 'Microsoft.HybridCompute/machines/extensions')]",
+      "name": "DSC",
+      "existenceCondition": { "field": "Microsoft.Compute/virtualMachines/extensions/publisher", "equals": "Microsoft.Powershell" } } } } } }
+'@
+        $root = New-Project @{ 'dsc.json' = $policy }
+        New-BylawTest -Path (Join-Path $root 'dsc.json') -ModulePath (Join-Path $PSScriptRoot '../../../src/Bylaw.psd1') 6>$null
+        $written = Join-Path $root 'dsc.Tests.ps1'
+        $text = Get-Content -LiteralPath $written -Raw
+        $text | Should -Match 'function script:New-Extension \{'
+        $text | Should -Match "type\s+= 'Microsoft\.Compute/virtualMachines/extensions'"
+        $text | Should -Not -Match 'TODO'
+        $run = @(Invoke-BylawTestPester -Path $written)
+        $run.Count | Should -BeGreaterThan 1
+        @($run | Where-Object Result -NE 'Passed') | Should -BeNullOrEmpty
+    }
+
+    It 'tries a field with many values with its first ones, and one none of them match' {
+        $values = 1..40 | ForEach-Object { "publisher$_" }
+        $subject = InModuleScope Bylaw -Parameters @{ Values = $values } {
+            param($Values)
+            $leaves = [System.Collections.Generic.List[hashtable]]::new()
+            foreach ($value in $Values) { $leaves.Add(@{ Field = 'Microsoft.Compute/imagePublisher'; Operator = 'equals'; Value = $value; Currents = @{} }) }
+            New-BylawScaffoldSubject -Type 'Microsoft.Compute/virtualMachines' -Leaves $leaves -Parameters @{} -AliasPaths @{ 'Microsoft.Compute/virtualMachines' = @{ 'Microsoft.Compute/imagePublisher' = 'properties.storageProfile.imageReference.publisher' } }
+        }
+        $tried = @($subject.Fields[0].Values)
+        $tried.Count | Should -Be 17 -Because 'a field is tried with 16 values and left out'
+        $tried[0] | Should -Be 'publisher1'
+        $tried | Should -Contain 'other-value'
+    }
+
+    It 'sets a field of a list''s items where the list''s item was a value' {
+        $resource = InModuleScope Bylaw {
+            $resource = [ordered]@{ properties = [ordered]@{ logs = [object[]] @('false') } }
+            $path = @(@{ Name = 'properties'; Array = $false }, @{ Name = 'logs'; Array = $true }, @{ Name = 'enabled'; Array = $false })
+            Set-BylawScaffoldField -Resource $resource -Path $path -Value $true
+            $resource
+        }
+        $resource.properties.logs.Count | Should -Be 1
+        $resource.properties.logs[0].enabled | Should -BeTrue
+    }
+
+    It 'writes tests Pester can run for a policy whose display name has an angle bracket' {
+        $policy = @'
+{ "properties": { "displayName": "API Management policies should use <base /> first", "mode": "All",
+  "policyRule": { "if": { "allOf": [ { "field": "type", "equals": "Microsoft.Storage/storageAccounts" }, { "field": "Microsoft.Storage/storageAccounts/allowBlobPublicAccess", "equals": true } ] },
+    "then": { "effect": "deny" } } } }
+'@
+        $root = New-Project @{ 'base.json' = $policy }
+        New-BylawTest -Path (Join-Path $root 'base.json') -ModulePath (Join-Path $PSScriptRoot '../../../src/Bylaw.psd1') 6>$null
+        $written = Join-Path $root 'base.Tests.ps1'
+        Get-Content -LiteralPath $written -Raw | Should -Match "Describe 'API Management policies should use ``<base />"
+        $run = @(Invoke-BylawTestPester -Path $written)
+        $run.Count | Should -BeGreaterThan 1
+        @($run | Where-Object Result -NE 'Passed') | Should -BeNullOrEmpty
+        $run[0].Name | Should -BeLike 'API Management policies should use <base /> first.*'
+    }
+
     It 'takes a policy definition without its properties object, named by its file' {
         $root = New-Project @{ 'bare.json' = '{ "mode": "All", "policyRule": { "if": { "field": "type", "equals": "Microsoft.Storage/storageAccounts" }, "then": { "effect": "deny" } } }' }
         $result = New-BylawTest -Path (Join-Path $root 'bare.json') -PassThru
@@ -285,6 +349,8 @@ Describe 'New-BylawTest''s helpers' {
         @{ Type = 'Microsoft.Authorization/policies'; Expected = 'New-Policy' }
         @{ Type = 'Microsoft.Network/publicIPAddresses'; Expected = 'New-PublicIPAddress' }
         @{ Type = 'Microsoft.Network/networkSecurityGroups/securityRules'; Expected = 'New-SecurityRule' }
+        @{ Type = "Microsoft.Compute/[if(x,'a','b/extensions')]"; Expected = 'New-Extension' }
+        @{ Type = "[')]"; Expected = 'New-Resource' }
     ) {
         InModuleScope Bylaw -Parameters @{ Type = $Type } { param($Type) Get-BylawScaffoldFunctionName -Type $Type } | Should -BeExactly $Expected
     }

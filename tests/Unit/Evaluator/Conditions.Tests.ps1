@@ -48,6 +48,24 @@ BeforeAll {
         }
     }
 
+    function script:Invoke-QuickCondition {
+        # A condition in quick mode, as New-BylawTest's searches evaluate it: @{ State; Trace }.
+        param([string] $Json, [object] $Resource = $Resource)
+        InModuleScope Bylaw -Parameters @{ Json = $Json; Resource = $Resource; Paths = $Paths } {
+            param($Json, $Resource, $Paths)
+            $script:BylawEvaluatorQuick = $true
+            try {
+                $context = New-BylawEvaluatorContext -Resource $Resource -Parameters @{} -AliasPaths $Paths
+            }
+            finally {
+                $script:BylawEvaluatorQuick = $false
+            }
+            $condition = ConvertTo-BylawEvaluatorValue -InputObject ($Json | ConvertFrom-Json)
+            $state = Invoke-BylawEvaluatorCondition -Condition $condition -Context $context
+            @{ State = $state; Trace = $context.Trace.ToArray() }
+        }
+    }
+
     function script:Invoke-TestCondition {
         # A condition, as JSON, against a resource: @{ State; Trace }.
         param([string] $Json, [object] $Resource = $Resource, [hashtable] $Parameters = @{}, [object] $ResourceGroup, [object] $RequestContext)
@@ -383,5 +401,37 @@ Describe 'A request context (ADR-0044)' {
         $result = Invoke-TestCondition -Json '{ "value": "[requestContext().clientIpAddress]", "equals": "x" }'
         $result.State | Should -Be 'Unknown'
         $result.Trace[-1].Reason | Should -BeLike '*-RequestContext*'
+    }
+}
+
+Describe 'Quick mode, for New-BylawTest''s searches' {
+    It 'gives the same state as a full evaluation: <Json>' -ForEach @(
+        @{ Json = '{ "anyOf": [ { "field": "location", "equals": "westeurope" }, { "field": "Microsoft.Storage/storageAccounts/minimumTlsVersion", "equals": "TLS1_0" } ] }' }
+        @{ Json = '{ "allOf": [ { "field": "location", "equals": "uksouth" }, { "field": "Microsoft.Storage/storageAccounts/minimumTlsVersion", "equals": "TLS1_2" } ] }' }
+        @{ Json = '{ "anyOf": [ { "value": "[unknownFunction()]", "equals": "x" }, { "field": "location", "equals": "westeurope" } ] }' }
+        @{ Json = '{ "allOf": [ { "value": "[unknownFunction()]", "equals": "x" }, { "field": "location", "equals": "westeurope" } ] }' }
+        @{ Json = '{ "not": { "anyOf": [ { "field": "kind", "equals": "BlobStorage" }, { "field": "tags[''cost center'']", "exists": true } ] } }' }
+    ) {
+        (Invoke-QuickCondition -Json $Json).State | Should -Be (Invoke-TestCondition -Json $Json).State
+    }
+
+    It 'stops an anyOf at its first true condition, and traces only what is Unknown' {
+        $json = '{ "anyOf": [ { "field": "location", "equals": "westeurope" }, { "field": "Microsoft.Storage/storageAccounts/minimumTlsVersion", "equals": "TLS1_0" } ] }'
+        $quick = Invoke-QuickCondition -Json $json
+        $quick.State | Should -Be 'True'
+        $quick.Trace | Should -BeNullOrEmpty
+        (Invoke-TestCondition -Json $json).Trace.Count | Should -Be 2 -Because 'a full evaluation traces every condition'
+    }
+
+    It 'still traces an Unknown condition, for the reason an Inconclusive result gives' {
+        $quick = Invoke-QuickCondition -Json '{ "allOf": [ { "value": "[unknownFunction()]", "equals": "x" }, { "field": "location", "equals": "westeurope" } ] }'
+        $quick.State | Should -Be 'Unknown'
+        @($quick.Trace).Count | Should -Be 1
+        $quick.Trace[0].State | Should -Be 'Unknown'
+        $quick.Trace[0].Condition | Should -BeLike "value '``[unknownFunction()``]' equals 'x'"
+    }
+
+    It 'is off unless New-BylawTest turns it on' {
+        InModuleScope Bylaw { (New-BylawEvaluatorContext -Resource @{ type = 'x' } -Parameters @{} -AliasPaths @{}).Quick } | Should -BeFalse
     }
 }
