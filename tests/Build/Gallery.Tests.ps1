@@ -23,7 +23,7 @@ BeforeAll {
     # A mode Azure allows only in built-in definitions, so it is left out (ADR-0051).
     Write-Definition 'keyvault-data.json' '{ "name": "fixture-keyvault-data", "properties": { "displayName": "Fixture Key Vault data", "description": "A resource provider mode for built-in definitions only.", "mode": "Microsoft.KeyVault.Data", "metadata": { "category": "Key Vault", "version": "1.0.0" }, "policyRule": { "if": { "field": "type", "equals": "Microsoft.KeyVault.Data/vaults/certificates" }, "then": { "effect": "Audit" } } } }'
     # A parameter type Azure doesn't have, as in Community Policy's App Configuration soft delete policy.
-    Write-Definition 'minvalue.json' '{ "name": "fixture-minvalue", "properties": { "displayName": "Fixture minValue", "description": "An ARM template parameter key.", "mode": "Indexed", "metadata": { "category": "Storage", "version": "1.0.0" }, "parameters": { "days": { "type": "String", "minValue": 1, "maxValue": 365 } }, "policyRule": { "if": { "allOf": [ { "field": "type", "equals": "Microsoft.Storage/storageAccounts" }, { "field": "Microsoft.Storage/storageAccounts/minimumTlsVersion", "notEquals": "[parameters(''days'')]" } ] }, "then": { "effect": "Deny" } } } }'
+    Write-Definition 'minvalue.json' '{ "name": "fixture-minvalue", "properties": { "displayName": "Fixture minValue", "description": "An ARM template parameter key.", "mode": "Indexed", "metadata": { "category": "Storage", "version": "1.0.0", "deprecated": true }, "parameters": { "days": { "type": "String", "minValue": 1, "maxValue": 365 } }, "policyRule": { "if": { "allOf": [ { "field": "type", "equals": "Microsoft.Storage/storageAccounts" }, { "field": "Microsoft.Storage/storageAccounts/minimumTlsVersion", "notEquals": "[parameters(''days'')]" } ] }, "then": { "effect": "Deny" } } } }'
     Write-Definition 'int.json' '{ "name": "fixture-int", "properties": { "displayName": "Fixture int", "description": "An ARM template type.", "mode": "Indexed", "metadata": { "category": "Storage", "version": "1.0.0" }, "parameters": { "days": { "type": "int" } }, "policyRule": { "if": { "allOf": [ { "field": "type", "equals": "Microsoft.Storage/storageAccounts" }, { "field": "Microsoft.Storage/storageAccounts/minimumTlsVersion", "notEquals": "[parameters(''days'')]" } ] }, "then": { "effect": "Deny" } } } }'
     Write-Definition 'placeholder.json' '{ "name": "fixture-placeholder", "properties": { "displayName": "Fixture placeholder", "description": "Never matches.", "metadata": { "category": "Regulatory Compliance", "version": "1.0.0" }, "policyRule": { "if": { "allOf": [ { "field": "type", "in": [ "Microsoft.Resources/subscriptions" ] }, { "value": "false", "equals": "true" } ] }, "then": { "effect": "audit" } } } }'
     Write-Definition 'excluded/copy.json' "{ `"name`": `"fixture-copy`", `"properties`": { `"displayName`": `"Fixture copy`", `"description`": `"Left out.`", `"mode`": `"Indexed`", `"metadata`": { `"category`": `"Storage`", `"version`": `"1.0.0`" }, $rule } }"
@@ -174,11 +174,11 @@ Describe 'New-GallerySite' {
         $page | Should -Not -Match '<script>alert'
     }
 
-    It 'counts the policies whose behaviour tests pass on the coverage page, and links them' {
+    It 'counts the policies whose behaviour tests pass on the coverage page, and links them with the deprecated ones' {
         $coverage = [System.IO.File]::ReadAllText((Join-Path $Out 'coverage/index.html'))
         $coverage | Should -Match '<h2>Behaviour tests</h2>'
-        $coverage | Should -Match 'writes behaviour tests for <strong>\d+ of 5</strong> policies from Fixture source, and they pass'
-        $coverage | Should -Match 'href="\.\./\?source=fixture&amp;tests=Passed"'
+        $coverage | Should -Match 'writes behaviour tests for <strong>\d+ of 5</strong> policies from Fixture source, and they pass \(\d+ of the 4 that aren''t deprecated\)\.'
+        $coverage | Should -Match 'href="\.\./\?source=fixture&amp;tests=Passed&amp;deprecated=show"'
     }
 
     It 'has a coverage page, category pages, notices and the index''s files' {
