@@ -291,15 +291,15 @@ jobs:
 
   # The conversion gallery (ADR-0050), when the release job publishes: built from every source with
   # the release, with every policy's behaviour tests, then published at gallery/ in the root of
-  # gh-pages. Converting takes about half an hour, and the tests about as long again, so it runs
-  # after the release, never holding it up, and outside the gh-pages queue; only the publish, a
-  # minute, waits its turn there. The timeout leaves room for a slow runner.
+  # gh-pages. It took 52 minutes for 1.1.2, so it runs after the release, never holding it up, and
+  # outside the gh-pages queue; only the publish, a minute, waits its turn there. The timeout leaves
+  # room for a slow runner and a growing gallery, but stops a hung build within the hour after.
   gallery-build:
     name: Conversion gallery for the release
     needs: [release]
     if: needs.release.outputs.published == 'true'
     runs-on: ubuntu-latest
-    timeout-minutes: 180
+    timeout-minutes: 90
     steps:
       - uses: actions/checkout@v7
         with:
