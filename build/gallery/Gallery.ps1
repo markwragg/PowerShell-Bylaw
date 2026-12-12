@@ -921,7 +921,11 @@ function New-GallerySite {
         $failing = @($tested | Where-Object { $_.Tests.Status -eq 'Failed' })
         $none = @($tested | Where-Object { $_.Tests.Status -eq 'None' })
         $title = ConvertTo-GalleryHtml $source.Title
-        "<p><code>New-BylawTest</code> writes behaviour tests for <strong>$($passed.Count) of $($tested.Count)</strong> policies from $title, and they pass. <a href=`"../?source=$($source.Name)&amp;tests=Passed`">See them</a>.$(if ($withTodo) { " $withTodo of them also have a test to fill in, a case it couldn't find an example for." })</p>"
+        # The index hides deprecated policies by default, so the link shows them, and the count
+        # says how many of those it would show without them.
+        $current = @($tested | Where-Object { -not $_.Deprecated })
+        $currentText = if ($current.Count -lt $tested.Count) { " ($(@($passed | Where-Object { -not $_.Deprecated }).Count) of the $($current.Count) that aren't deprecated)" } else { '' }
+        "<p><code>New-BylawTest</code> writes behaviour tests for <strong>$($passed.Count) of $($tested.Count)</strong> policies from $title, and they pass$currentText. <a href=`"../?source=$($source.Name)&amp;tests=Passed&amp;deprecated=show`">See them</a>.$(if ($withTodo) { " $withTodo of them also have a test to fill in, a case it couldn't find an example for." })</p>"
         if ($failing.Count -gt 0) {
             $links = @($failing | ForEach-Object { "<a href=`"../$($_.Source)/$($_.Slug)/`">$(ConvertTo-GalleryHtml $_.DisplayName)</a>" })
             "<p>$($failing.Count) have tests that fail when they run, which is a bug in Bylaw: $($links -join ', ').</p>"

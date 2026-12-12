@@ -184,7 +184,8 @@
     $('filters').addEventListener('submit', function (event) { event.preventDefault(); });
     $('more').addEventListener('click', function () { shown += pageSize; render(); });
     var params = new URLSearchParams(window.location.search);
-    // The coverage page links the policies whose behaviour tests pass, for a source.
+    // The coverage page links the policies whose behaviour tests pass, for a source, with the
+    // deprecated ones shown, as it counts them.
     ['source', 'tests'].forEach(function (id) {
       var value = params.get(id);
       var options = $(id).options;
@@ -192,6 +193,7 @@
         if (value && options[i].value === value) { $(id).value = value; }
       }
     });
+    if (params.get('deprecated') === 'show') { $('hide-deprecated').checked = false; }
     var linked = find(presets, params.get('preset'));
     if (linked) {
       preset = linked;

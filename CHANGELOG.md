@@ -16,7 +16,7 @@ A `## !Deploy` heading publishes the changes under it to the PowerShell Gallery 
 * `New-BylawTest` works out a related resource's type given by an expression, such as one that picks a virtual machine's or an Arc machine's extension type from `field('type')`. Before, it used the expression as the type, and wrote a file that wasn't valid PowerShell, with a function named `New-Extensions')]`.
 * `New-BylawTest` writes a test file that Pester can run for a policy whose display name has a `<`, such as an API Management policy that tells you to use `<base />`. Pester read the name as a template, and the file failed. The `<` is now escaped.
 * `New-BylawTest` no longer stops with "Unable to index into an object of type System.String" on a policy that tests a field of a list's items, such as `logs[*].enabled`, where an earlier condition had made the list's item a value.
-* The [policy gallery](https://bylaw.cloud/gallery/) shows behaviour tests for every source's policies: the built-ins and Community Policy, as well as the Azure Landing Zones Library and AzPolicyFactory.
+* The [policy gallery](https://bylaw.cloud/gallery/) shows behaviour tests for every source's policies: the built-ins and Community Policy, as well as the Azure Landing Zones Library and AzPolicyFactory. On the coverage page, each source's count of policies whose tests pass also says how many of them aren't deprecated, and its link shows the deprecated ones too, which the index hides by default, so the list it opens matches the count. The index's filter reads Any behaviour tests, Tests pass and No tests.
 
 ## [1.1.1] - 2026-12-11
 
