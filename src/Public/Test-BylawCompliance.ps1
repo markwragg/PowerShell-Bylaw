@@ -195,7 +195,7 @@ function Test-BylawCompliance {
 
             $evaluation = Invoke-BylawEvaluatorPolicy -Definition $definition -Resource $converted -Parameters $values -AliasPaths $aliasPaths -ResourceGroup $ResourceGroup -Subscription $Subscription -RequestContext $RequestContext -Related $relatedResources
             $trace = foreach ($entry in $evaluation.Trace) {
-                [pscustomobject]@{
+                $traceEntry = [pscustomobject]@{
                     PSTypeName = 'Bylaw.ComplianceTrace'
                     Path       = $entry.Path
                     Condition  = $entry.Condition
@@ -203,9 +203,11 @@ function Test-BylawCompliance {
                     State      = $entry.State
                     Reason     = $entry.Reason
                 }
+                $traceEntry.PSObject.Methods.Add([System.Management.Automation.PSScriptMethod]::new('ToString', $script:BylawTraceToString))
+                $traceEntry
             }
             $name = if ($converted.ContainsKey('name') -and $converted['name'] -is [string]) { $converted['name'] } elseif ($converted.ContainsKey('id')) { [string] $converted['id'] } else { '' }
-            [pscustomobject]@{
+            $result = [pscustomobject]@{
                 PSTypeName = 'Bylaw.ComplianceResult'
                 Policy     = $definition.Name
                 Resource   = $name
@@ -215,25 +217,23 @@ function Test-BylawCompliance {
                 Reason     = $evaluation.Reason
                 Trace      = [object[]] @($trace)
             }
+            $result.PSObject.Methods.Add([System.Management.Automation.PSScriptMethod]::new('ToString', $script:BylawResultToString))
+            $result
         }
     }
 }
 
-# How a result and its trace read as text, once for their types: an Add-Member on each of them
-# took about as long as evaluating a simple policy. Only when they aren't there yet: the type data
-# is the process's, and changing it again in each runspace that imports Bylaw, as Build-Bylaw's
-# parallel runspaces do, made a parallel build many times slower.
-if (-not (Get-TypeData -TypeName 'Bylaw.ComplianceTrace')) {
-    Update-TypeData -TypeName 'Bylaw.ComplianceTrace' -MemberType ScriptMethod -MemberName ToString -Value {
-        $read = if ($this.Value) { ", read $($this.Value)" } else { '' }
-        $why = if ($this.Reason) { ". $($this.Reason)" } else { '' }
-        '{0,-7} {1}: {2}{3}{4}' -f $this.State, $this.Path, $this.Condition, $read, $why
-    }
+# How a result and its trace read as text. Each object gets a script method of its own, added
+# directly: Add-Member on each of them took about as long as evaluating a simple policy, and type
+# data (Update-TypeData) keeps every runspace that imports Bylaw alive, as Build-Bylaw's parallel
+# runspaces do, which ran a CI runner out of memory.
+$script:BylawTraceToString = {
+    $read = if ($this.Value) { ", read $($this.Value)" } else { '' }
+    $why = if ($this.Reason) { ". $($this.Reason)" } else { '' }
+    '{0,-7} {1}: {2}{3}{4}' -f $this.State, $this.Path, $this.Condition, $read, $why
 }
-if (-not (Get-TypeData -TypeName 'Bylaw.ComplianceResult')) {
-    Update-TypeData -TypeName 'Bylaw.ComplianceResult' -MemberType ScriptMethod -MemberName ToString -Value {
-        "$($this.Result): '$($this.Policy)' on '$($this.Resource)'. $($this.Reason)"
-    }
+$script:BylawResultToString = {
+    "$($this.Result): '$($this.Policy)' on '$($this.Resource)'. $($this.Reason)"
 }
 
 # The Pester assertions, when Pester is loaded (ADR-0038).
