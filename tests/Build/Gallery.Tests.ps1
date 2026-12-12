@@ -261,6 +261,13 @@ Describe 'x' {
         $cases.Expects | Should -Be @('Compliant', 'NonCompliant', 'NotApplicable', 'NonCompliant')
         $cases.Todo | Should -Be @($true, $false, $false, $true) -Because 'a test that uses a resource New-BylawTest couldn''t find is one to fill in too'
     }
+
+    It 'reads a name as Pester shows it, with its quotes undoubled and its angle brackets unescaped' {
+        $curly = [char] 0x2019
+        $text = "Describe 'x' {`n    It 'is denied when it isn$curly$curly" + 't ''''public'''' and uses `<base />' + "' {`n        `$r | Should -ViolatePolicy `$Policy`n    }`n}"
+        $cases = @(Get-GalleryTestCase -Text $text)
+        $cases.Name | Should -Be ("is denied when it isn$curly" + 't ''public'' and uses <base />')
+    }
 }
 
 Describe 'Get-GalleryTestSection' {

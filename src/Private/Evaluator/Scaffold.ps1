@@ -12,6 +12,10 @@ $script:BylawScaffoldAbsent = [pscustomobject]@{ Absent = $true }
 $script:BylawScaffoldExampleTypes = 'Microsoft.Storage/storageAccounts', 'Microsoft.Network/virtualNetworks'
 $script:BylawScaffoldOpposites = @{ Enabled = 'Disabled'; Disabled = 'Enabled'; Allow = 'Deny'; Deny = 'Allow'; On = 'Off'; Off = 'On'; True = 'False'; False = 'True' }
 $script:BylawScaffoldMaxCandidates = 128
+# The most values a field is tried with. Some built-in rules list hundreds of images, such as 441
+# imagePublisher conditions in one Community Policy rule, and trying each of them in each search took
+# minutes for a test the first few values already find.
+$script:BylawScaffoldMaxValues = 16
 # The subscription the tests give a policy that reads subscription().
 $script:BylawScaffoldSubscription = [ordered]@{
     id             = '/subscriptions/00000000-0000-0000-0000-000000000000'
@@ -255,6 +259,12 @@ function Get-BylawScaffoldDescribe {
 
     if ($ifNotExists) {
         $relatedType = [string] $details['type']
+        # A type given by an expression, such as one that picks a virtual machine's or an Arc
+        # machine's extension type from field('type'), worked out for the resource.
+        if (Test-BylawEvaluatorExpression -Value $relatedType) {
+            $worked = Resolve-BylawScaffoldExpression -Value $relatedType -Resource $main.Base -Context $context -AliasPaths $AliasPaths
+            if ($worked -is [string] -and $worked) { $relatedType = $worked }
+        }
         $relatedName = Get-BylawScaffoldFunctionName -Type $relatedType
         if ($relatedName -eq $mainName) { $relatedName = $relatedName -replace '^New-', 'New-Related' }
         $relatedLeaves = [System.Collections.Generic.List[hashtable]]::new()
@@ -373,7 +383,7 @@ function Get-BylawScaffoldDescribe {
         }
         if ($violations -eq 0 -and -not $undecided) {
             $tests.Add('')
-            $tests.Add("    It '$(ConvertTo-BylawQuotedContent $verb) when TODO' {")
+            $tests.Add("    It '$(ConvertTo-BylawScaffoldTestName "$verb when TODO")' {")
             $tests.Add("        # TODO: change what makes the $noun break the policy. Bylaw couldn't find a change that does.")
             $tests.Add("        `$resource = $mainName")
             $tests.Add("        `$resource | Should -ViolatePolicy `$Policy$tail")
@@ -390,7 +400,7 @@ function Get-BylawScaffoldDescribe {
     }
 
     $out = [System.Collections.Generic.List[string]]::new()
-    $out.Add("Describe '$(ConvertTo-BylawQuotedContent $title)' {")
+    $out.Add("Describe '$(ConvertTo-BylawScaffoldTestName $title)' {")
     $out.Add('    BeforeAll {')
     if (-not $Single) {
         $out.Add("        `$script:Policy = `$Results | Where-Object Name -EQ '$(ConvertTo-BylawQuotedContent $Policy.Name)'")
@@ -448,29 +458,44 @@ function Resolve-BylawScaffoldRelatedLeaf {
         [AllowNull()] [object] $AliasPaths
     )
 
-    $parts = Split-BylawScaffoldRequest -Resource $Resource
-    $evaluation = New-BylawEvaluatorContext -Resource $parts.Resource -Parameters $Context.Parameters -AliasPaths $AliasPaths -ResourceGroup $Context.Group -Subscription $Context.Subscription -RequestContext $parts.Request
     foreach ($leaf in $Leaves) {
         $alone = Resolve-BylawScaffoldValue -Value $leaf.Value -Parameters $Context.Parameters
         $open = (Test-BylawEvaluatorExpression -Value $leaf.Value) -and $leaf.Currents.Count -eq 0 -and [object]::ReferenceEquals($alone, $script:BylawScaffoldAbsent)
         if ($open) {
-            try {
-                $value = Resolve-BylawEvaluatorOperand -Value $leaf.Value -Context $evaluation
-                # A value that reads as an expression again would be evaluated twice.
-                if ($null -ne $value -and -not ($value -is [string] -and $value.StartsWith('['))) {
-                    $copy = $leaf.Clone()
-                    $copy.Value = $value
-                    $copy.Worked = $true
-                    $copy
-                    continue
-                }
-            }
-            catch [System.NotSupportedException] {
-                Write-Verbose $_.Exception.Message
+            $value = Resolve-BylawScaffoldExpression -Value $leaf.Value -Resource $Resource -Context $Context -AliasPaths $AliasPaths
+            if (-not [object]::ReferenceEquals($value, $script:BylawScaffoldAbsent)) {
+                $copy = $leaf.Clone()
+                $copy.Value = $value
+                $copy.Worked = $true
+                $copy
+                continue
             }
         }
         $leaf
     }
+}
+
+function Resolve-BylawScaffoldExpression {
+    # An expression evaluated for a resource, as an existence condition's are, where field() reads
+    # the resource the policy applies to (ADR-0038). $script:BylawScaffoldAbsent when the evaluator
+    # can't, or when its value is null or reads as an expression again.
+    param(
+        [Parameter(Mandatory)] [string] $Value,
+        [Parameter(Mandatory)] [System.Collections.IDictionary] $Resource,
+        [Parameter(Mandatory)] [hashtable] $Context,
+        [AllowNull()] [object] $AliasPaths
+    )
+
+    $parts = Split-BylawScaffoldRequest -Resource $Resource
+    $evaluation = New-BylawEvaluatorContext -Resource $parts.Resource -Parameters $Context.Parameters -AliasPaths $AliasPaths -ResourceGroup $Context.Group -Subscription $Context.Subscription -RequestContext $parts.Request
+    try {
+        $worked = Resolve-BylawEvaluatorOperand -Value $Value -Context $evaluation
+        if ($null -ne $worked -and -not ($worked -is [string] -and $worked.StartsWith('['))) { return , $worked }
+    }
+    catch [System.NotSupportedException] {
+        Write-Verbose $_.Exception.Message
+    }
+    $script:BylawScaffoldAbsent
 }
 
 function Write-BylawScaffoldValue {
@@ -816,6 +841,14 @@ function New-BylawScaffoldSubject {
     }
     foreach ($entry in $fields) {
         if ($entry.Values.Count -eq 0) { $entry.Values.Add('example') }
+        if ($entry.Values.Count -gt $script:BylawScaffoldMaxValues) {
+            # The first values, which the first conditions suggest, and a value none of them match.
+            $kept = [System.Collections.Generic.List[object]]::new()
+            foreach ($value in $entry.Values.GetRange(0, $script:BylawScaffoldMaxValues - 1)) { $kept.Add($value) }
+            $other = if ($entry.Values.Contains('other-value')) { 'other-value' } else { $entry.Values[$script:BylawScaffoldMaxValues - 1] }
+            if (-not $kept.Contains($other)) { $kept.Add($other) } else { $kept.Add($entry.Values[$script:BylawScaffoldMaxValues - 1]) }
+            $entry.Values = $kept
+        }
         $entry.Values.Add($script:BylawScaffoldAbsent)
     }
     @{ Base = $base; Fields = $fields; First = [int[]] @(foreach ($entry in $fields) { 0 }) }
@@ -876,7 +909,10 @@ function Set-BylawScaffoldField {
             return
         }
         if ($segment.Array) {
-            if ($node[$segment.Name] -isnot [System.Collections.IList] -or $node[$segment.Name].Count -eq 0) { $node[$segment.Name] = [object[]] @([ordered]@{}) }
+            # An element that isn't an object, such as the 'false' a condition on logs[*] as a whole
+            # gives, is replaced by one, for the field under it.
+            $list = $node[$segment.Name]
+            if ($list -isnot [System.Collections.IList] -or $list.Count -eq 0 -or $list[0] -isnot [System.Collections.IDictionary]) { $node[$segment.Name] = [object[]] @([ordered]@{}) }
             $node = $node[$segment.Name][0]
         }
         else {
@@ -891,6 +927,21 @@ function Invoke-BylawScaffoldEvaluation {
     # Test-BylawCompliance call. -Resource evaluates each against that resource, as its related one.
     param([hashtable] $Context, [object[]] $Resources, [object[]] $Related, [System.Collections.IDictionary] $Resource)
 
+    # The searches read only each result, so the evaluator stops at what decides it (Quick).
+    $script:BylawEvaluatorQuick = $true
+    try {
+        Invoke-BylawScaffoldEvaluationOnce -Context $Context -Resources $Resources -Related $Related -Resource $Resource -HasRelated:$PSBoundParameters.ContainsKey('Related')
+    }
+    finally {
+        $script:BylawEvaluatorQuick = $false
+    }
+}
+
+function Invoke-BylawScaffoldEvaluationOnce {
+    # Invoke-BylawScaffoldEvaluation's work. -HasRelated says whether -Related was given, as an
+    # empty list is a value too.
+    param([hashtable] $Context, [object[]] $Resources, [object[]] $Related, [System.Collections.IDictionary] $Resource, [switch] $HasRelated)
+
     $arguments = @{ Policy = $Context.Policy; Parameters = $Context.Parameters; ErrorAction = 'Stop'; WarningAction = 'SilentlyContinue' }
     if ($Context.Group) { $arguments.ResourceGroup = $Context.Group }
     if ($Context.Subscription) { $arguments.Subscription = $Context.Subscription }
@@ -899,7 +950,7 @@ function Invoke-BylawScaffoldEvaluation {
         if ($null -ne $parts.Request) { $arguments.RequestContext = $parts.Request }
         return @(foreach ($candidate in $Resources) { (Test-BylawCompliance @arguments -Resource $parts.Resource -Related @(, $candidate)).Result })
     }
-    if ($PSBoundParameters.ContainsKey('Related')) { $arguments.Related = [object[]] $Related }
+    if ($HasRelated) { $arguments.Related = [object[]] $Related }
     # The request is one for each call, so the resources are evaluated together for each request.
     $results = [object[]]::new($Resources.Count)
     $groups = [ordered]@{}
@@ -1087,11 +1138,19 @@ function Add-BylawScaffoldFunction {
     $Lines.Add('}')
 }
 
+function ConvertTo-BylawScaffoldTestName {
+    # A name for a Describe or It, in single quotes: every kind of single quote doubled, and < escaped, as Pester reads <name>
+    # as a template, such as <base /> in an API Management policy's display name.
+    param([Parameter(Mandatory)] [AllowEmptyString()] [string] $Name)
+
+    (ConvertTo-BylawQuotedContent $Name).Replace('<', '`<')
+}
+
 function Add-BylawScaffoldIt {
     param([System.Collections.Generic.List[string]] $Lines, [string] $Name, [string[]] $Body)
 
     $Lines.Add('')
-    $Lines.Add("    It '$(ConvertTo-BylawQuotedContent $Name)' {")
+    $Lines.Add("    It '$(ConvertTo-BylawScaffoldTestName $Name)' {")
     foreach ($line in $Body) {
         foreach ($part in ($line -split "`n")) { $Lines.Add("        $part") }
     }
@@ -1102,7 +1161,9 @@ function Get-BylawScaffoldFunctionName {
     # New-StorageAccount for Microsoft.Storage/storageAccounts.
     param([string] $Type)
 
-    $last = $Type.Split('/')[-1]
+    # Letters and digits only, so the name is a command's, whatever the type is.
+    $last = $Type.Split('/')[-1] -replace '[^A-Za-z0-9]', ''
+    if (-not $last) { $last = 'Resource' }
     $singular = if ($last -match 'ies$') { $last -replace 'ies$', 'y' } elseif ($last -match '(ss|sh|ch|x)es$') { $last -replace 'es$', '' } elseif ($last -match '[^s]s$') { $last -replace 's$', '' } else { $last }
     'New-' + $singular.Substring(0, 1).ToUpperInvariant() + $singular.Substring(1)
 }

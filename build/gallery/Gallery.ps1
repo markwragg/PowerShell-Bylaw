@@ -283,9 +283,11 @@ function Get-GalleryTestCase {
     }
     $current = $null
     foreach ($line in $lines) {
-        if ($line -match "^\s*It '((?:[^']|'')*)' \{") {
+        if ($line -match "^\s*It '((?:[^'`u{2018}`u{2019}`u{201A}`u{201B}]|['`u{2018}`u{2019}`u{201A}`u{201B}]{2})*)' \{") {
             if ($current) { [pscustomobject]$current }
-            $current = [ordered]@{ Name = $Matches[1].Replace("''", "'"); Expects = ''; Todo = $false }
+            # As Pester shows the name: every kind of single quote undoubled, and < and > without the
+            # backtick that escapes them.
+            $current = [ordered]@{ Name = ($Matches[1] -replace "(['`u{2018}`u{2019}`u{201A}`u{201B}])\1", '$1').Replace('`<', '<').Replace('`>', '>'); Expects = ''; Todo = $false }
             $current.Todo = $current.Name -match '\bTODO\b'
         }
         elseif ($current) {
@@ -302,22 +304,26 @@ function Get-GalleryTestCase {
 }
 
 function Invoke-GalleryPester {
-    # Runs the Pester files under a folder in another PowerShell process, as a user would, and
+    # Runs the Pester files under the folders in another PowerShell process, as a user would, and
     # returns each test's File, Name, Result and Message. A file that fails before its tests run has
     # one result named '(file)'.
-    param([Parameter(Mandatory)] [string] $Path)
+    param([Parameter(Mandatory)] [string[]] $Path)
 
     $pester = Get-Module -Name Pester -ListAvailable | Where-Object { $_.Version.Major -ge 5 } | Sort-Object -Property Version -Descending | Select-Object -First 1
     if (-not $pester) {
         throw "The gallery runs each definition's behaviour tests with Pester 5 or later, which isn't installed. Run ./build/build.ps1 -Task Bootstrap first."
     }
-    # Beside the folder, not in it, so Pester doesn't run it as a test file.
-    $runner = Join-Path (Split-Path -Parent $Path) "$(Split-Path -Leaf $Path)-run-pester.ps1"
+    # Beside the first folder, not in it, so Pester doesn't run it as a test file, with the folders
+    # in a file of their own, one a line.
+    $first = $Path[0]
+    $runner = Join-Path (Split-Path -Parent $first) "$(Split-Path -Leaf $first)-run-pester.ps1"
+    $list = "$runner.paths"
+    [System.IO.File]::WriteAllLines($list, [string[]] $Path, [System.Text.UTF8Encoding]::new($false))
     [System.IO.File]::WriteAllText($runner, @'
-param([string] $Path, [string] $PesterVersion)
+param([string] $List, [string] $PesterVersion)
 $ProgressPreference = 'SilentlyContinue'
 Import-Module -Name Pester -RequiredVersion $PesterVersion -Force
-$run = Invoke-Pester -Path $Path -PassThru -Output None
+$run = Invoke-Pester -Path ([System.IO.File]::ReadAllLines($List)) -PassThru -Output None
 $tests = foreach ($test in $run.Tests) {
     $message = if ($test.ErrorRecord) { "$($test.ErrorRecord[0].Exception.Message)" } else { '' }
     [ordered]@{ File = $test.ScriptBlock.File; Name = $test.ExpandedName; Result = "$($test.Result)"; Message = $message }
@@ -329,11 +335,11 @@ $containers = foreach ($container in $run.Containers) {
 }
 'BYLAW-TESTS:' + (ConvertTo-Json -InputObject @(@($tests) + @($containers)) -Depth 4 -Compress)
 '@, [System.Text.UTF8Encoding]::new($false))
-    $output = & (Get-Process -Id $PID).Path -NoProfile -NonInteractive -File $runner -Path $Path -PesterVersion $pester.Version 2>&1
-    Remove-Item -LiteralPath $runner -Force
+    $output = & (Get-Process -Id $PID).Path -NoProfile -NonInteractive -File $runner -List $list -PesterVersion $pester.Version 2>&1
+    Remove-Item -LiteralPath $runner, $list -Force
     $line = @($output | ForEach-Object { "$_" } | Where-Object { $_.StartsWith('BYLAW-TESTS:') }) | Select-Object -Last 1
     if (-not $line) {
-        throw "The gallery's behaviour tests in $Path wrote no results:`n$($output -join "`n")"
+        throw "The gallery's behaviour tests in $first and the folders after it wrote no results:`n$($output -join "`n")"
     }
     @($line.Substring('BYLAW-TESTS:'.Length) | ConvertFrom-Json -AsHashtable | ForEach-Object { $_ })
 }
@@ -347,7 +353,9 @@ function Invoke-GalleryTest {
         [Parameter(Mandatory)] [AllowEmptyCollection()] [object[]] $Definition,
         [Parameter(Mandatory)] [string] $WorkPath,
         # The Bylaw the tests import when they run here. The text shown imports Bylaw by name.
-        [Parameter(Mandatory)] [string] $ModulePath
+        [Parameter(Mandatory)] [string] $ModulePath,
+        # How many policies are written, and Pester processes run, at once.
+        [ValidateRange(1, 64)] [int] $ThrottleLimit = [System.Environment]::ProcessorCount
     )
 
     $tests = @{}
@@ -361,23 +369,62 @@ function Invoke-GalleryTest {
     $null = New-Item -ItemType Directory -Path $WorkPath -Force
     $import = "Import-Module '$($ModulePath.Replace("'", "''"))'"
     $written = @{}
-    $n = 0
-    foreach ($policy in $policies) {
+    # Each policy in a folder of its own, by its place in the list, as New-BylawTest names its tests
+    # after its file. Written in groups, a PowerShell process each: threads of one process slow each
+    # other down, and processes don't. More groups than processes, so a slow policy holds up few.
+    $jobs = @(for ($n = 0; $n -lt $policies.Count; $n++) {
+            [ordered]@{ Index = $n; Path = $policies[$n].Path; Folder = Join-Path $WorkPath $n }
+        })
+    $groups = [System.Math]::Min($ThrottleLimit * 4, $policies.Count)
+    $chunks = @(for ($g = 0; $g -lt $groups; $g++) { , @(for ($i = $g; $i -lt $jobs.Count; $i += $groups) { $jobs[$i] }) })
+    $writer = Join-Path (Split-Path -Parent $WorkPath) "$(Split-Path -Leaf $WorkPath)-write-tests.ps1"
+    [System.IO.File]::WriteAllText($writer, @'
+param([string] $List, [string] $ModulePath)
+$ProgressPreference = 'SilentlyContinue'
+Import-Module -Name $ModulePath -ErrorAction Stop
+$results = foreach ($job in ([System.IO.File]::ReadAllText($List) | ConvertFrom-Json)) {
+    $null = New-Item -ItemType Directory -Path $job.Folder -Force
+    $copy = Join-Path $job.Folder (Split-Path -Leaf $job.Path)
+    Copy-Item -LiteralPath $job.Path -Destination $copy
+    try {
+        $result = New-BylawTest -Path $copy -PassThru -WarningAction SilentlyContinue -InformationAction Ignore -ErrorAction Stop | Select-Object -First 1
+        [ordered]@{ Index = $job.Index; Text = $result.Text; FileName = Split-Path -Leaf $result.Path; Error = '' }
+    }
+    catch {
+        [ordered]@{ Index = $job.Index; Text = ''; FileName = ''; Error = $_.Exception.Message }
+    }
+}
+[System.IO.File]::WriteAllText("$List.out", (ConvertTo-Json -InputObject @($results) -Depth 3 -Compress), [System.Text.UTF8Encoding]::new($false))
+'@, [System.Text.UTF8Encoding]::new($false))
+    $pwsh = (Get-Process -Id $PID).Path
+    $lists = for ($g = 0; $g -lt $chunks.Count; $g++) {
+        $list = "$writer.$g.json"
+        [System.IO.File]::WriteAllText($list, (ConvertTo-Json -InputObject @($chunks[$g]) -Depth 3 -Compress), [System.Text.UTF8Encoding]::new($false))
+        $list
+    }
+    $failures = @($lists | ForEach-Object -ThrottleLimit $ThrottleLimit -Parallel {
+            $output = & $using:pwsh -NoProfile -NonInteractive -File $using:writer -List $_ -ModulePath $using:ModulePath 2>&1
+            if (-not (Test-Path -LiteralPath "$_.out")) { "$_`n$($output -join "`n")" }
+        })
+    if ($failures.Count -gt 0) {
+        throw "The gallery's behaviour tests weren't written for every group of policies:`n$($failures -join "`n")"
+    }
+    $results = @(foreach ($list in $lists) {
+            [System.IO.File]::ReadAllText("$list.out") | ConvertFrom-Json | ForEach-Object { $_ }
+            Remove-Item -LiteralPath $list, "$list.out" -Force
+        })
+    Remove-Item -LiteralPath $writer -Force
+    foreach ($result in $results | Sort-Object Index) {
+        $policy = $policies[$result.Index]
         $key = [System.IO.Path]::GetFullPath($policy.Path)
-        $folder = Join-Path $WorkPath ($n++)
-        $null = New-Item -ItemType Directory -Path $folder -Force
-        $copy = Join-Path $folder (Split-Path -Leaf $policy.Path)
-        Copy-Item -LiteralPath $policy.Path -Destination $copy
-        try {
-            $result = New-BylawTest -Path $copy -PassThru -WarningAction SilentlyContinue -InformationAction Ignore -ErrorAction Stop | Select-Object -First 1
-        }
-        catch {
-            $tests[$key] = [pscustomobject]@{ Status = 'None'; Reason = "New-BylawTest can't write tests for it: $($_.Exception.Message)"; Text = ''; FileName = ''; Cases = @(); Passed = 0; Todo = 0; Failed = 0 }
+        $folder = Join-Path $WorkPath $result.Index
+        if ($result.Error) {
+            $tests[$key] = [pscustomobject]@{ Status = 'None'; Reason = "New-BylawTest can't write tests for it: $($result.Error)"; Text = ''; FileName = ''; Cases = @(); Passed = 0; Todo = 0; Failed = 0 }
             continue
         }
         $text = ($result.Text -replace "`r`n", "`n").TrimEnd()
         $cases = @(Get-GalleryTestCase -Text $text)
-        $fileName = Split-Path -Leaf $result.Path
+        $fileName = $result.FileName
         if ($cases.Count -eq 0) {
             # The comment New-BylawTest writes in place of tests, such as for a Manual effect.
             $reason = (@($text -split "`n" | Where-Object { $_ -match "^\s*# Test-BylawCompliance can't" } | ForEach-Object { $_.Trim().TrimStart('#').Trim() }) | Select-Object -First 1)
@@ -385,7 +432,7 @@ function Invoke-GalleryTest {
             continue
         }
         # Pester runs the file with this Bylaw, imported once: the assertions it adds stay for the run.
-        $run = $text -replace '(?m)^(\s*)Import-Module Bylaw -Force\s*$', "`$1$import"
+        $run = $text -replace '(?m)^([ \t]*)Import-Module Bylaw -Force[ \t]*$', "`$1$import"
         $target = Join-Path $folder $fileName
         [System.IO.File]::WriteAllText($target, $run, [System.Text.UTF8Encoding]::new($false))
         $written[[System.IO.Path]::GetFullPath($target)] = [pscustomobject]@{ Key = $key; Text = $text; FileName = $fileName; Cases = $cases }
@@ -394,10 +441,25 @@ function Invoke-GalleryTest {
         return $tests
     }
 
-    $results = @(Invoke-GalleryPester -Path $WorkPath)
+    # The folders with tests, run in groups, a Pester process each.
+    $folders = @($written.Keys | ForEach-Object { Split-Path -Parent $_ } | Sort-Object { [int] (Split-Path -Leaf $_) })
+    $groups = [System.Math]::Min($ThrottleLimit, $folders.Count)
+    $chunks = @(for ($g = 0; $g -lt $groups; $g++) { , @(for ($i = $g; $i -lt $folders.Count; $i += $groups) { $folders[$i] }) })
+    $pesterFunction = ${function:Invoke-GalleryPester}.ToString()
+    $results = @($chunks | ForEach-Object -ThrottleLimit $ThrottleLimit -Parallel {
+            ${function:Invoke-GalleryPester} = $using:pesterFunction
+            Invoke-GalleryPester -Path $_
+        })
+    # Each file's results, by its full path.
+    $byFile = @{}
+    foreach ($result in $results) {
+        $path = [System.IO.Path]::GetFullPath("$($result.File)")
+        if (-not $byFile.ContainsKey($path)) { $byFile[$path] = [System.Collections.Generic.List[object]]::new() }
+        $byFile[$path].Add($result)
+    }
     foreach ($file in $written.Keys) {
         $entry = $written[$file]
-        $mine = @($results | Where-Object { [System.IO.Path]::GetFullPath("$($_.File)") -eq $file })
+        $mine = @(if ($byFile.ContainsKey($file)) { $byFile[$file] })
         $broken = @($mine | Where-Object Name -EQ '(file)') | Select-Object -First 1
         $cases = foreach ($case in $entry.Cases) {
             $ran = @($mine | Where-Object Name -EQ $case.Name) | Select-Object -First 1

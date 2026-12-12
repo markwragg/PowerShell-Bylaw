@@ -9,6 +9,14 @@ A `## !Deploy` heading publishes the changes under it to the PowerShell Gallery 
 * A relative `-SettingsPath` for `Build-Bylaw`, `Test-Bylaw` and `New-BylawTest` is found under the current location, for the same reason. Before, it could fail with BYL5003.
 * `Get-BylawAlias -Name` reads `[*]` as an array's elements, as `Field` writes it: `Get-BylawAlias Microsoft.Network/networkSecurityGroups 'securityRules[*].access'` finds that field, and `'securityRules[*].*'` each field of a security rule. Before, `[*]` was read as a wildcard set, and found nothing.
 * `Test-BylawCompliance` is `Inconclusive` for an expression with a `-` that isn't part of a number, such as `[concat('a', -)]`, where it stopped with a .NET error. `string()` of an object with a key named `keys`, such as a Key Vault access policy's permissions, writes the object, where it was `Inconclusive`.
+* `New-BylawTest` is faster on policies with large rules, and `Test-BylawCompliance` is faster for every policy. Writing tests for a Guest Configuration policy took 29 seconds, and now takes 7; the slowest built-in policy took 6 minutes, and now takes under a second. The tests it writes are the same: of 149 built-in policies compared, every file is unchanged.
+  * A result and its trace entries get their text form from a script method added to each directly, rather than through `Add-Member`, which took about as long as evaluating a simple policy.
+  * Its searches evaluate in a quick mode, which stops an `allOf` or `anyOf` at the condition that decides it and traces only what is `Unknown`. The result is the same.
+  * A field is tried with at most 16 values. Some rules list hundreds of images: Community Policy's "Deny SSH Auth on New VMs" has 441 `imagePublisher` conditions, and took over 20 minutes; it now takes 2.
+* `New-BylawTest` works out a related resource's type given by an expression, such as one that picks a virtual machine's or an Arc machine's extension type from `field('type')`. Before, it used the expression as the type, and wrote a file that wasn't valid PowerShell, with a function named `New-Extensions')]`.
+* `New-BylawTest` writes a test file that Pester can run for a policy whose display name has a `<`, such as an API Management policy that tells you to use `<base />`. Pester read the name as a template, and the file failed. The `<` is now escaped.
+* `New-BylawTest` no longer stops with "Unable to index into an object of type System.String" on a policy that tests a field of a list's items, such as `logs[*].enabled`, where an earlier condition had made the list's item a value.
+* The [policy gallery](https://bylaw.cloud/gallery/) shows behaviour tests for every source's policies: the built-ins and Community Policy, as well as the Azure Landing Zones Library and AzPolicyFactory.
 
 ## [1.1.1] - 2026-12-11
 
