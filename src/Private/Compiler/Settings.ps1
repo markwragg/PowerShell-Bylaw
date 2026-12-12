@@ -61,7 +61,9 @@ function Read-BylawSettingsFile {
         return $result
     }
 
-    $fullPath = [System.IO.Path]::GetFullPath($Path)
+    # A relative -SettingsPath is relative to the current location, as PowerShell resolves paths:
+    # .NET resolves it against the process's folder, which Set-Location doesn't change.
+    $fullPath = [System.IO.Path]::GetFullPath($ExecutionContext.SessionState.Path.GetUnresolvedProviderPathFromPSPath($Path))
     $location = [BylawSourceLocation]::new($fullPath, 0, 0, $null)
     $add = {
         param([string] $Code, [string] $Message)

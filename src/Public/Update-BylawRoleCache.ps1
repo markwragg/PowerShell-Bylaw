@@ -37,6 +37,10 @@ function Update-BylawRoleCache {
 
     Assert-BylawAzContext -Command 'Update-BylawRoleCache'
 
+    # Relative to the current location, as PowerShell resolves paths: .NET resolves a relative path
+    # against the process's folder, which Set-Location doesn't change.
+    $OutputPath = [System.IO.Path]::GetFullPath($PSCmdlet.GetUnresolvedProviderPathFromPSPath($OutputPath))
+
     $byName = @{}
     foreach ($role in Get-BylawAzBuiltInRole) {
         $name = [string] $role.Name

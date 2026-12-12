@@ -283,10 +283,11 @@ function Get-GalleryTestCase {
     }
     $current = $null
     foreach ($line in $lines) {
-        if ($line -match "^\s*It '((?:[^']|'')*)' \{") {
+        if ($line -match "^\s*It '((?:[^'`u{2018}`u{2019}`u{201A}`u{201B}]|['`u{2018}`u{2019}`u{201A}`u{201B}]{2})*)' \{") {
             if ($current) { [pscustomobject]$current }
-            # As Pester shows the name: ' undoubled, and < and > without the backtick that escapes them.
-            $current = [ordered]@{ Name = $Matches[1].Replace("''", "'").Replace('`<', '<').Replace('`>', '>'); Expects = ''; Todo = $false }
+            # As Pester shows the name: every kind of single quote undoubled, and < and > without the
+            # backtick that escapes them.
+            $current = [ordered]@{ Name = ($Matches[1] -replace "(['`u{2018}`u{2019}`u{201A}`u{201B}])\1", '$1').Replace('`<', '<').Replace('`>', '>'); Expects = ''; Todo = $false }
             $current.Todo = $current.Name -match '\bTODO\b'
         }
         elseif ($current) {
@@ -371,9 +372,9 @@ function Invoke-GalleryTest {
     # Each policy in a folder of its own, by its place in the list, as New-BylawTest names its tests
     # after its file. Written in groups, a PowerShell process each: threads of one process slow each
     # other down, and processes don't. More groups than processes, so a slow policy holds up few.
-    $jobs = for ($n = 0; $n -lt $policies.Count; $n++) {
-        [ordered]@{ Index = $n; Path = $policies[$n].Path; Folder = Join-Path $WorkPath $n }
-    }
+    $jobs = @(for ($n = 0; $n -lt $policies.Count; $n++) {
+            [ordered]@{ Index = $n; Path = $policies[$n].Path; Folder = Join-Path $WorkPath $n }
+        })
     $groups = [System.Math]::Min($ThrottleLimit * 4, $policies.Count)
     $chunks = @(for ($g = 0; $g -lt $groups; $g++) { , @(for ($i = $g; $i -lt $jobs.Count; $i += $groups) { $jobs[$i] }) })
     $writer = Join-Path (Split-Path -Parent $WorkPath) "$(Split-Path -Leaf $WorkPath)-write-tests.ps1"

@@ -350,6 +350,7 @@ Describe 'An ARM expression' {
         @{ Expression = "[indexOf('abc', 'z')]"; Expected = -1 }
         @{ Expression = "[string(parameters('nested'))]"; Expected = '{"a":{"b":"c"}}' }
         @{ Expression = "[string(parameters('list'))]"; Expected = '["a","b","c"]' }
+        @{ Expression = "[string(parameters('keyed'))]"; Expected = '{"keys":"x"}' }
         @{ Expression = "[string(length(parameters('list')))]"; Expected = '3' }
         @{ Expression = "[string('it''s')]"; Expected = "it's" }
         @{ Expression = "[concat('a', 'b')]"; Expected = 'ab' }
@@ -361,7 +362,7 @@ Describe 'An ARM expression' {
     ) {
         $result = InModuleScope Bylaw -Parameters @{ Expression = $Expression } {
             param($Expression)
-            $parameters = @{ list = @('a', 'b', 'c'); object = @{ key = 'value' }; nested = @{ a = @{ b = 'c' } }; delimiters = @(',', ';') }
+            $parameters = @{ list = @('a', 'b', 'c'); object = @{ key = 'value' }; nested = @{ a = @{ b = 'c' } }; delimiters = @(',', ';'); keyed = @{ keys = 'x' } }
             $context = New-BylawEvaluatorContext -Resource @{} -Parameters $parameters
             Invoke-BylawEvaluatorExpression -Expression $Expression -Context $context
         }
@@ -377,6 +378,7 @@ Describe 'An ARM expression' {
         @{ Expression = "[string(true())]"; Because = 'how Azure writes a boolean isn''t measured' }
         @{ Expression = "[indexOf(parameters('list'), 'a')]"; Because = 'it covers indexOf() of text only' }
         @{ Expression = "[indexOf('abc', '')]"; Because = 'it doesn''t decide a search for empty text' }
+        @{ Expression = "[concat('a', -)]"; Because = 'a minus sign with no digits isn''t a number' }
     ) {
         $request = if ($Expression -like '*tryGet*') { @{ identity = @{ idtyp = 'app' } } }
         {

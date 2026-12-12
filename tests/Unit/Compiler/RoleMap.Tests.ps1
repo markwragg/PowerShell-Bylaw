@@ -194,6 +194,25 @@ Describe 'Update-BylawRoleCache' {
         }
     }
 
+    It 'writes a relative -OutputPath under the current location, not the process''s folder' {
+        $folder = Join-Path $TestDrive 'relative-roles'
+        $null = New-Item -ItemType Directory -Path $folder
+        Push-Location -LiteralPath $folder
+        try {
+            InModuleScope Bylaw -Parameters @{ Roles = $fakeRoles } {
+                param($Roles)
+                Mock Assert-BylawAzContext {}
+                Mock Get-BylawAzBuiltInRole { $Roles }
+                $summary = Update-BylawRoleCache -OutputPath './roles.json' -PassThru
+                $summary.Path | Should -Be (Join-Path (Get-Location).ProviderPath 'roles.json')
+            }
+        }
+        finally {
+            Pop-Location
+        }
+        Join-Path $folder 'roles.json' | Should -Exist
+    }
+
     It 'keeps the first of two roles with the same name, with a warning' {
         $path = Join-Path $TestDrive 'duplicate-roles.json'
         InModuleScope Bylaw -Parameters @{ Path = $path } {

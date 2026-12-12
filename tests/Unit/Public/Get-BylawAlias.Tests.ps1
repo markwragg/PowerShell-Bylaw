@@ -68,6 +68,18 @@ Describe 'Get-BylawAlias' {
         Get-BylawAlias Microsoft.Storage/storageAccounts nothing | Should -BeNullOrEmpty
     }
 
+    It 'reads [*] in -Name as an array''s elements, as Field writes it, not as a wildcard set' {
+        $arrays = Join-Path $TestDrive 'arrays.json'
+        $nsg = 'Microsoft.Network/networkSecurityGroups'
+        Set-Content -Path $arrays -Encoding utf8NoBOM -Value (@{
+                schemaVersion = 1
+                types         = @{ $nsg = @{ aliases = @{ "$nsg/securityRules[*]" = @{}; "$nsg/securityRules[*].access" = @{}; "$nsg/securityRules[*].direction" = @{} } } }
+            } | ConvertTo-Json -Depth 5)
+        (Get-BylawAlias $nsg 'securityRules[*].access' -AliasCachePath $arrays).Field | Should -BeExactly 'securityRules[*].access'
+        (Get-BylawAlias $nsg "$nsg/securityRules[*].access" -AliasCachePath $arrays).Field | Should -BeExactly 'securityRules[*].access'
+        (Get-BylawAlias $nsg 'securityRules[*].*' -AliasCachePath $arrays).Field | Should -Be @('securityRules[*].access', 'securityRules[*].direction')
+    }
+
     It 'takes wildcards in -ResourceType' {
         $result = @(Get-BylawAlias 'Microsoft.KeyVault/*' -Name publicNetworkAccess)
         $result.ResourceType | Should -Be @('Microsoft.KeyVault/managedHSMs', 'Microsoft.KeyVault/vaults')

@@ -4,6 +4,11 @@ A `## !Deploy` heading publishes the changes under it to the PowerShell Gallery 
 
 ## Unreleased
 
+* `ConvertTo-Bylaw` converts text with a curly apostrophe or quote, such as a display name with "shouldn’t" typed in Word. PowerShell reads ‘ ’ ‚ and ‛ as single quotes, and the converted file ended its string there, so the conversion failed with BYL6003. `New-BylawTest` writes such text, and a path with one, so its tests parse, and argument completion quotes them too.
+* `Update-BylawAliasCache` and `Update-BylawRoleCache` write a relative `-OutputPath`, such as `./aliases.json`, under the current location. Before, they wrote it under the folder PowerShell started in, which `Set-Location` doesn't change.
+* A relative `-SettingsPath` for `Build-Bylaw`, `Test-Bylaw` and `New-BylawTest` is found under the current location, for the same reason. Before, it could fail with BYL5003.
+* `Get-BylawAlias -Name` reads `[*]` as an array's elements, as `Field` writes it: `Get-BylawAlias Microsoft.Network/networkSecurityGroups 'securityRules[*].access'` finds that field, and `'securityRules[*].*'` each field of a security rule. Before, `[*]` was read as a wildcard set, and found nothing.
+* `Test-BylawCompliance` is `Inconclusive` for an expression with a `-` that isn't part of a number, such as `[concat('a', -)]`, where it stopped with a .NET error. `string()` of an object with a key named `keys`, such as a Key Vault access policy's permissions, writes the object, where it was `Inconclusive`.
 * `New-BylawTest` is faster on policies with large rules, and `Test-BylawCompliance` is faster for every policy. Writing tests for a Guest Configuration policy took 29 seconds, and now takes 7; the slowest built-in policy took 6 minutes, and now takes under a second. The tests it writes are the same: of 149 built-in policies compared, every file is unchanged.
   * A result and its trace entries get their text form from their type, rather than from an `Add-Member` on each one, which took about as long as evaluating a simple policy.
   * Its searches evaluate in a quick mode, which stops an `allOf` or `anyOf` at the condition that decides it and traces only what is `Unknown`. The result is the same.

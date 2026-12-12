@@ -55,6 +55,10 @@ function Update-BylawAliasCache {
 
     Assert-BylawAzContext
 
+    # Relative to the current location, as PowerShell resolves paths: .NET resolves a relative path
+    # against the process's folder, which Set-Location doesn't change.
+    $OutputPath = [System.IO.Path]::GetFullPath($PSCmdlet.GetUnresolvedProviderPathFromPSPath($OutputPath))
+
     # With no filter, every type is included. Otherwise a type is included when its namespace is in
     # -Namespace or its full name is in -ResourceType.
     $comparer = [System.StringComparer]::OrdinalIgnoreCase

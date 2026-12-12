@@ -175,10 +175,21 @@ function ConvertTo-BylawSourceBlockLiteral {
 }
 
 function ConvertTo-BylawSourceString {
-    # A single-quoted PowerShell string.
+    # A single-quoted PowerShell string. PowerShell reads the curly quotes U+2018 to U+201B as single
+    # quotes too, so each is doubled like ': a display name with a curly apostrophe, as in
+    # "shouldn't" typed in Word, otherwise ended the string.
     param([Parameter(Mandatory)] [AllowEmptyString()] [string] $Text)
 
-    "'" + $Text.Replace("'", "''") + "'"
+    "'" + (ConvertTo-BylawQuotedContent -Text $Text) + "'"
+}
+
+function ConvertTo-BylawQuotedContent {
+    # Text to put between single quotes in PowerShell source: every kind of single quote doubled,
+    # the curly ones included, as ConvertTo-BylawSourceString does.
+    [OutputType([string])]
+    param([Parameter(Mandatory)] [AllowEmptyString()] [string] $Text)
+
+    [System.Management.Automation.Language.CodeGeneration]::EscapeSingleQuotedStringContent($Text)
 }
 
 function ConvertTo-BylawSourceWord {

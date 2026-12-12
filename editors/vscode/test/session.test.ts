@@ -70,6 +70,20 @@ describe('BylawSession, with this commit\'s module', function () {
         assert.match(field.helpUri, /#byl2001$/);
     });
 
+    it('reads and answers paths with characters outside ASCII', async () => {
+        // On Windows PowerShell's console code page, such as 850, garbled the path, so the file
+        // wasn't found.
+        const parent = project({});
+        const root = path.join(parent, 'José-✓');
+        fs.mkdirSync(root);
+        const file = path.join(root, 'a.bylaw.ps1');
+        fs.writeFileSync(file, clean.replace('publicNetworkAccess', 'publicNetworkAccez'));
+        const found = await session.check({ paths: [file], partial: true, restricted: false });
+        assert.strictEqual(found.length, 1, JSON.stringify(found));
+        assert.strictEqual(found[0].code, 'BYL2001');
+        assert.strictEqual(path.resolve(found[0].file).toLowerCase(), path.resolve(file).toLowerCase());
+    });
+
     it('gives a syntax error its line and column', async () => {
         const root = project({ 'b.bylaw.ps1': clean.replace("'Disabled' }", "'Disabled }") });
         const found = await session.check({ paths: [path.join(root, 'b.bylaw.ps1')], partial: true, restricted: false });

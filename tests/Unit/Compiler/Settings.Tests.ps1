@@ -55,6 +55,21 @@ Describe 'Read-BylawSettingsFile' {
         $result.Settings.AliasCache | Should -BeNullOrEmpty
     }
 
+    It 'reads a relative path from the current location, not the process''s folder' {
+        $folder = Join-Path $TestDrive 'relative'
+        $null = New-Item -ItemType Directory -Force -Path $folder
+        Set-Content -LiteralPath (Join-Path $folder 'bylaw.json') -Value '{ "languageVersion": "1.0" }'
+        Push-Location -LiteralPath $folder
+        try {
+            $result = InModuleScope Bylaw { Read-BylawSettingsFile -Path './bylaw.json' }
+        }
+        finally {
+            Pop-Location
+        }
+        $result.Diagnostics.Count | Should -Be 0 -Because (@($result.Diagnostics) -join '; ')
+        $result.Settings.Path | Should -Be (Join-Path $folder 'bylaw.json')
+    }
+
     It 'reads languageVersion' {
         $result = Read-TestSettingsFile '{ "languageVersion": "1.0" }'
         $result.Diagnostics | Should -BeNullOrEmpty

@@ -10,6 +10,9 @@ Bylaw needs PowerShell 7.2 or later, on Windows, Linux or macOS. Compiling needs
 Install-PSResource -Name Bylaw
 ```
 
+!!! tip "Using VS Code? Install the Bylaw extension"
+    The [Bylaw extension](https://marketplace.visualstudio.com/items?itemName=Bylaw.bylaw) shows errors and warnings in your `.bylaw.ps1` files as you save them, previews the JSON each one compiles to, converts existing policy JSON to Bylaw, and adds snippets and keyword highlighting. It uses the Bylaw module you just installed. Install it from the Visual Studio Marketplace, or run `code --install-extension Bylaw.bylaw`.
+
 ## Write a policy
 
 A policy is a `.bylaw.ps1` file. Save this as `policies/storage-require-tls12.bylaw.ps1`:
