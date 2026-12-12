@@ -23,7 +23,7 @@
 <main class="wrap">
 <p class="crumbs"><a href="../../">Gallery</a> &rsaquo; <a href="../../categories/tags/">Tags</a> &rsaquo; AzPolicyFactory</p>
 <h1>Inherit the tag from the Resource Group to Resources if missing</h1>
-<p class="badges"><span class="badge status-converted">Converted</span> <span class="badge">Policy</span> <span class="badge">Disabled</span> <span class="badge">Modify</span> <span class="badge">Mode Indexed</span> <span class="badge">Version 1.0.0</span></p>
+<p class="badges"><span class="badge status-converted">Converted</span> <span class="badge">Policy</span> <span class="badge">Disabled</span> <span class="badge">Modify</span> <span class="badge">Mode Indexed</span> <span class="badge">Version 1.0.0</span> <span class="badge status-converted">&#10003; 2 behaviour tests pass</span></p>
 <p class="badges goals"><span class="muted">Protects:</span> <a class="badge goal" href="../../?goal=tags">Tags</a></p>
 <div class="description"><p>Adds the specified tag with its value from the containing resource group when a resource missing this tag is created or updated. Existing resources can be remediated by triggering a remediation task. If the tag exists with a different value it will not be changed.</p></div>
 <section class="outcome">
@@ -136,12 +136,66 @@
     }
 }</code></pre></div>
 </div>
+<section class="tests">
+<h2>What it does</h2>
+<p><code>New-BylawTest</code> wrote these behaviour tests from the JSON, and they pass: each evaluates an example resource with <code>Test-BylawCompliance</code>, offline, and checks the result.</p>
+<table class="cases"><thead><tr><th>Test</th><th>Expects</th><th>Result</th></tr></thead><tbody>
+<tr><td>complies</td><td>Compliant</td><td><span class="pass">&#10003; Passes</span></td></tr>
+<tr><td>is modified when the example tag is missing</td><td>Non-compliant</td><td><span class="pass">&#10003; Passes</span></td></tr>
+</tbody></table>
+<details><summary>The Pester file <code>New-BylawTest</code> wrote &middot; pol-all-inherit-tag-from-rg.Tests.ps1 &middot; 43 lines</summary>
+<div class="panel"><pre><code># Behaviour tests for pol-all-inherit-tag-from-rg.json, written by New-BylawTest.
+# Each resource is one Test-BylawCompliance gave the result its test expects. Rename the
+# tests for what they mean, change the values to ones that matter to you, and add the
+# cases that are missing. Run them with Invoke-Pester.
+
+<span class="k">BeforeAll</span> {
+    <span class="k">Import-Module</span> Bylaw <span class="p">-Force</span>
+
+    $script:Policy = <span class="k">Join-Path</span> $PSScriptRoot <span class="s">&#39;pol-all-inherit-tag-from-rg.json&#39;</span>
+}
+
+<span class="k">Describe</span> <span class="s">&#39;Inherit the tag from the Resource Group to Resources if missing&#39;</span> {
+    <span class="k">BeforeAll</span> {
+        # Values for the parameters with no default, or a Disabled one: change them to ones you assign.
+        $script:Parameters = @{ tagName = <span class="s">&#39;example&#39;</span> }
+        $script:ResourceGroup = @{
+            id       = <span class="s">&#39;/subscriptions/00000000-0000-0000-0000-000000000000/resourceGroups/rg-example&#39;</span>
+            name     = <span class="s">&#39;rg-example&#39;</span>
+            location = <span class="s">&#39;uksouth&#39;</span>
+            tags     = @{ example = <span class="s">&#39;example&#39;</span> }
+        }
+
+        function script:New-StorageAccount {
+            # A storage account that complies.
+            @{
+                type     = <span class="s">&#39;Microsoft.Storage/storageAccounts&#39;</span>
+                name     = <span class="s">&#39;example&#39;</span>
+                location = <span class="s">&#39;uksouth&#39;</span>
+                tags     = @{ example = <span class="s">&#39;example&#39;</span> }
+            }
+        }
+    }
+
+    <span class="k">It</span> <span class="s">&#39;complies&#39;</span> {
+        <span class="k">New-StorageAccount</span> | <span class="k">Should</span> <span class="p">-BeCompliantWith</span> $Policy <span class="p">-Parameters</span> $Parameters <span class="p">-ResourceGroup</span> $ResourceGroup
+    }
+
+    <span class="k">It</span> <span class="s">&#39;is modified when the example tag is missing&#39;</span> {
+        $resource = <span class="k">New-StorageAccount</span>
+        $resource.tags.Remove(<span class="s">&#39;example&#39;</span>)
+        $resource | <span class="k">Should</span> <span class="p">-ViolatePolicy</span> $Policy <span class="p">-Parameters</span> $Parameters <span class="p">-ResourceGroup</span> $ResourceGroup
+    }
+}</code></pre></div>
+<p class="muted">To write and run them yourself, beside the JSON: <code>New-BylawTest ./pol-all-inherit-tag-from-rg.json; Invoke-Pester</code>. They need Bylaw 1.1.0 or later and Pester 5 or later.</p>
+</details>
+</section>
 <p class="source">Source: <a href="https://github.com/Azure/AzPolicyFactory/blob/12ca5a90a26cf667fa34ce9bb26252c1755e037b/policyDefinitions/tags/pol-all-inherit-tag-from-rg.json">policyDefinitions/tags/pol-all-inherit-tag-from-rg.json</a> in Azure/AzPolicyFactory, under the <a href="../../notices/">MIT licence</a>.</p>
 
 </main>
 <footer>
   <div class="wrap">
-    <span>Converted by Bylaw 1.1.1 from AzPolicyFactory at <a href="https://github.com/Azure/AzPolicyFactory/tree/12ca5a90a26cf667fa34ce9bb26252c1755e037b">12ca5a9</a>.</span>
+    <span>Converted by Bylaw 1.1.2 from AzPolicyFactory at <a href="https://github.com/Azure/AzPolicyFactory/tree/12ca5a90a26cf667fa34ce9bb26252c1755e037b">12ca5a9</a>.</span>
     <span><a href="../../notices/">Notices</a> · Bylaw is free and open source under the MIT licence.</span>
   </div>
 </footer>

@@ -23,7 +23,7 @@
 <main class="wrap">
 <p class="crumbs"><a href="../../">Gallery</a> &rsaquo; <a href="../../categories/sovereignty/">Sovereignty</a> &rsaquo; Azure built-in policies</p>
 <h1>[Preview]: Azure Application Gateway should use private link</h1>
-<p class="badges"><span class="badge status-converted">Converted</span> <span class="badge">Policy</span> <span class="badge">AuditIfNotExists</span> <span class="badge">Disabled</span> <span class="badge">Mode Indexed</span> <span class="badge">Version 1.0.0-preview</span> <span class="badge flag">Preview</span></p>
+<p class="badges"><span class="badge status-converted">Converted</span> <span class="badge">Policy</span> <span class="badge">AuditIfNotExists</span> <span class="badge">Disabled</span> <span class="badge">Mode Indexed</span> <span class="badge">Version 1.0.0-preview</span> <span class="badge flag">Preview</span> <span class="badge status-converted">&#10003; 3 behaviour tests pass</span></p>
 <p class="badges goals"><span class="muted">Protects:</span> <a class="badge goal" href="../../?goal=private-link">Private Link</a></p>
 <div class="description"><p>Azure Application Gateway instances should have at least one approved private endpoint connection. Clients in a virtual network can securely access resources that have private endpoint connections through private links.</p></div>
 <section class="outcome">
@@ -108,12 +108,73 @@
     }
 }</code></pre></div>
 </div>
+<section class="tests">
+<h2>What it does</h2>
+<p><code>New-BylawTest</code> wrote these behaviour tests from the JSON, and they pass: each evaluates an example resource with <code>Test-BylawCompliance</code>, offline, and checks the result.</p>
+<table class="cases"><thead><tr><th>Test</th><th>Expects</th><th>Result</th></tr></thead><tbody>
+<tr><td>complies with a private endpoint connection</td><td>Compliant</td><td><span class="pass">&#10003; Passes</span></td></tr>
+<tr><td>is audited without a private endpoint connection</td><td>Non-compliant</td><td><span class="pass">&#10003; Passes</span></td></tr>
+<tr><td>is audited when its private endpoint connection&#39;s privateLinkServiceConnectionState.status is other-value</td><td>Non-compliant</td><td><span class="pass">&#10003; Passes</span></td></tr>
+</tbody></table>
+<details><summary>The Pester file <code>New-BylawTest</code> wrote &middot; ApplicationGateway_PrivateEndpoint_AINE.Tests.ps1 &middot; 49 lines</summary>
+<div class="panel"><pre><code># Behaviour tests for ApplicationGateway_PrivateEndpoint_AINE.json, written by New-BylawTest.
+# Each resource is one Test-BylawCompliance gave the result its test expects. Rename the
+# tests for what they mean, change the values to ones that matter to you, and add the
+# cases that are missing. Run them with Invoke-Pester.
+
+<span class="k">BeforeAll</span> {
+    <span class="k">Import-Module</span> Bylaw <span class="p">-Force</span>
+
+    $script:Policy = <span class="k">Join-Path</span> $PSScriptRoot <span class="s">&#39;ApplicationGateway_PrivateEndpoint_AINE.json&#39;</span>
+}
+
+<span class="k">Describe</span> <span class="s">&#39;[Preview]: Azure Application Gateway should use private link&#39;</span> {
+    <span class="k">BeforeAll</span> {
+        function script:New-ApplicationGateway {
+            # An application gateway the policy applies to.
+            @{
+                type     = <span class="s">&#39;Microsoft.Network/applicationGateways&#39;</span>
+                name     = <span class="s">&#39;example&#39;</span>
+                id       = <span class="s">&#39;/subscriptions/00000000-0000-0000-0000-000000000000/resourceGroups/rg-example/providers/Microsoft.Network/applicationGateways/example&#39;</span>
+                location = <span class="s">&#39;uksouth&#39;</span>
+            }
+        }
+
+        function script:New-PrivateEndpointConnection {
+            # A private endpoint connection that satisfies the existence condition.
+            @{
+                type       = <span class="s">&#39;Microsoft.Network/applicationGateways/privateEndpointConnections&#39;</span>
+                name       = <span class="s">&#39;example/example&#39;</span>
+                id         = <span class="s">&#39;/subscriptions/00000000-0000-0000-0000-000000000000/resourceGroups/rg-example/providers/Microsoft.Network/applicationGateways/example/privateEndpointConnections/example&#39;</span>
+                location   = <span class="s">&#39;uksouth&#39;</span>
+                properties = @{ privateLinkServiceConnectionState = @{ status = <span class="s">&#39;Approved&#39;</span> } }
+            }
+        }
+    }
+
+    <span class="k">It</span> <span class="s">&#39;complies with a private endpoint connection&#39;</span> {
+        <span class="k">New-ApplicationGateway</span> | <span class="k">Should</span> <span class="p">-BeCompliantWith</span> $Policy <span class="p">-Related</span> (<span class="k">New-PrivateEndpointConnection</span>)
+    }
+
+    <span class="k">It</span> <span class="s">&#39;is audited without a private endpoint connection&#39;</span> {
+        <span class="k">New-ApplicationGateway</span> | <span class="k">Should</span> <span class="p">-ViolatePolicy</span> $Policy <span class="p">-Related</span> @()
+    }
+
+    <span class="k">It</span> <span class="s">&#39;is audited when its private endpoint connection&#39;&#39;s privateLinkServiceConnectionState.status is other-value&#39;</span> {
+        $related = <span class="k">New-PrivateEndpointConnection</span>
+        $related.properties.privateLinkServiceConnectionState.status = <span class="s">&#39;other-value&#39;</span>
+        <span class="k">New-ApplicationGateway</span> | <span class="k">Should</span> <span class="p">-ViolatePolicy</span> $Policy <span class="p">-Related</span> $related
+    }
+}</code></pre></div>
+<p class="muted">To write and run them yourself, beside the JSON: <code>New-BylawTest ./ApplicationGateway_PrivateEndpoint_AINE.json; Invoke-Pester</code>. They need Bylaw 1.1.0 or later and Pester 5 or later.</p>
+</details>
+</section>
 <p class="source">Source: <a href="https://github.com/Azure/azure-policy/blob/f00a11fea9d0ed9db48f9eed7d1fa04ff7a9810e/built-in-policies/policyDefinitions/Sovereignty/ApplicationGateway_PrivateEndpoint_AINE.json">built-in-policies/policyDefinitions/Sovereignty/ApplicationGateway_PrivateEndpoint_AINE.json</a> in Azure/azure-policy, under the <a href="../../notices/">MIT licence</a>.</p>
 
 </main>
 <footer>
   <div class="wrap">
-    <span>Converted by Bylaw 1.1.1 from Azure built-in policies at <a href="https://github.com/Azure/azure-policy/tree/f00a11fea9d0ed9db48f9eed7d1fa04ff7a9810e">f00a11f</a>.</span>
+    <span>Converted by Bylaw 1.1.2 from Azure built-in policies at <a href="https://github.com/Azure/azure-policy/tree/f00a11fea9d0ed9db48f9eed7d1fa04ff7a9810e">f00a11f</a>.</span>
     <span><a href="../../notices/">Notices</a> · Bylaw is free and open source under the MIT licence.</span>
   </div>
 </footer>

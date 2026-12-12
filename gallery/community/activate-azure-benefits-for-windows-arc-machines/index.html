@@ -23,7 +23,7 @@
 <main class="wrap">
 <p class="crumbs"><a href="../../">Gallery</a> &rsaquo; <a href="../../categories/compute/">Compute</a> &rsaquo; Azure Community Policy</p>
 <h1>Activate Azure Benefits for Windows Arc Machines</h1>
-<p class="badges"><span class="badge status-converted">Converted</span> <span class="badge">Policy</span> <span class="badge">AuditIfNotExists</span> <span class="badge">DeployIfNotExists</span> <span class="badge">Disabled</span> <span class="badge">Mode Indexed</span> <span class="badge">Version 1.0.0</span></p>
+<p class="badges"><span class="badge status-converted">Converted</span> <span class="badge">Policy</span> <span class="badge">AuditIfNotExists</span> <span class="badge">DeployIfNotExists</span> <span class="badge">Disabled</span> <span class="badge">Mode Indexed</span> <span class="badge">Version 1.0.0</span> <span class="badge status-converted">&#10003; 4 behaviour tests pass</span></p>
 <div class="description"><p>Activate Azure benefits for Windows ARC Machines</p>
 <p>For 2025 server, if license type is Pay-as-you-go, then this will check Pay-as-you-go box in license menu.  If 2025 and not Pay-as-you-go license or not 2025 server then check Software Assurance box.  This policy only checks Windows Server resources and will NOT check unlicensed servers</p></div>
 <section class="outcome">
@@ -294,13 +294,92 @@ For 2025 server, if license type is Pay-as-you-go, then this will check Pay-as-y
     }
 }</code></pre></div>
 </div>
+<section class="tests">
+<h2>What it does</h2>
+<p><code>New-BylawTest</code> wrote these behaviour tests from the JSON, and they pass: each evaluates an example resource with <code>Test-BylawCompliance</code>, offline, and checks the result.</p>
+<table class="cases"><thead><tr><th>Test</th><th>Expects</th><th>Result</th></tr></thead><tbody>
+<tr><td>complies with a machine</td><td>Compliant</td><td><span class="pass">&#10003; Passes</span></td></tr>
+<tr><td>needs a deployment without a machine</td><td>Non-compliant</td><td><span class="pass">&#10003; Passes</span></td></tr>
+<tr><td>isn&#39;t checked when osType is other-value</td><td>Not applicable</td><td><span class="pass">&#10003; Passes</span></td></tr>
+<tr><td>isn&#39;t checked when licenseProfile.licenseStatus is other-value</td><td>Not applicable</td><td><span class="pass">&#10003; Passes</span></td></tr>
+</tbody></table>
+<details><summary>The Pester file <code>New-BylawTest</code> wrote &middot; azurepolicy.Tests.ps1 &middot; 66 lines</summary>
+<div class="panel"><pre><code># Behaviour tests for azurepolicy.json, written by New-BylawTest.
+# Each resource is one Test-BylawCompliance gave the result its test expects. Rename the
+# tests for what they mean, change the values to ones that matter to you, and add the
+# cases that are missing. Run them with Invoke-Pester.
+
+<span class="k">BeforeAll</span> {
+    <span class="k">Import-Module</span> Bylaw <span class="p">-Force</span>
+
+    $script:Policy = <span class="k">Join-Path</span> $PSScriptRoot <span class="s">&#39;azurepolicy.json&#39;</span>
+}
+
+<span class="k">Describe</span> <span class="s">&#39;Activate Azure Benefits for Windows Arc Machines&#39;</span> {
+    <span class="k">BeforeAll</span> {
+        function script:New-Machine {
+            # A machine the policy applies to.
+            @{
+                type       = <span class="s">&#39;Microsoft.HybridCompute/machines&#39;</span>
+                name       = <span class="s">&#39;example&#39;</span>
+                id         = <span class="s">&#39;/subscriptions/00000000-0000-0000-0000-000000000000/resourceGroups/rg-example/providers/Microsoft.HybridCompute/machines/example&#39;</span>
+                location   = <span class="s">&#39;uksouth&#39;</span>
+                properties = @{ osType = <span class="s">&#39;windows&#39;</span>; licenseProfile = @{ licenseStatus = <span class="s">&#39;Licensed&#39;</span> } }
+            }
+        }
+
+        function script:New-RelatedMachine {
+            # A machine that satisfies the existence condition.
+            @{
+                type       = <span class="s">&#39;Microsoft.HybridCompute/machines&#39;</span>
+                name       = <span class="s">&#39;example&#39;</span>
+                id         = <span class="s">&#39;/subscriptions/00000000-0000-0000-0000-000000000000/resourceGroups/rg-example/providers/Microsoft.HybridCompute/machines/example&#39;</span>
+                location   = <span class="s">&#39;uksouth&#39;</span>
+                properties = @{
+                    osSku          = <span class="s">&#39;example-2025&#39;</span>
+                    licenseProfile = @{
+                        licenseChannel    = <span class="s">&#39;example-PGS&#39;</span>
+                        productProfile    = @{
+                            subscriptionStatus = <span class="s">&#39;Enabled&#39;</span>
+                            productFeatures    = @(@{ subscriptionStatus = <span class="s">&#39;Enabled&#39;</span> })
+                        }
+                        softwareAssurance = @{ softwareAssuranceCustomer = $true }
+                    }
+                }
+            }
+        }
+    }
+
+    <span class="k">It</span> <span class="s">&#39;complies with a machine&#39;</span> {
+        <span class="k">New-Machine</span> | <span class="k">Should</span> <span class="p">-BeCompliantWith</span> $Policy <span class="p">-Related</span> (<span class="k">New-RelatedMachine</span>)
+    }
+
+    <span class="k">It</span> <span class="s">&#39;needs a deployment without a machine&#39;</span> {
+        <span class="k">New-Machine</span> | <span class="k">Should</span> <span class="p">-ViolatePolicy</span> $Policy <span class="p">-Related</span> @()
+    }
+
+    <span class="k">It</span> <span class="s">&#39;isn&#39;&#39;t checked when osType is other-value&#39;</span> {
+        $resource = <span class="k">New-Machine</span>
+        $resource.properties.osType = <span class="s">&#39;other-value&#39;</span>
+        $resource | <span class="k">Should</span> <span class="p">-NotApplyTo</span> $Policy <span class="p">-Related</span> @()
+    }
+
+    <span class="k">It</span> <span class="s">&#39;isn&#39;&#39;t checked when licenseProfile.licenseStatus is other-value&#39;</span> {
+        $resource = <span class="k">New-Machine</span>
+        $resource.properties.licenseProfile.licenseStatus = <span class="s">&#39;other-value&#39;</span>
+        $resource | <span class="k">Should</span> <span class="p">-NotApplyTo</span> $Policy <span class="p">-Related</span> @()
+    }
+}</code></pre></div>
+<p class="muted">To write and run them yourself, beside the JSON: <code>New-BylawTest ./azurepolicy.json; Invoke-Pester</code>. They need Bylaw 1.1.0 or later and Pester 5 or later.</p>
+</details>
+</section>
 <p>Its deployment templates are written beside it:</p><ul><li><code>templates/8afa5ca1-7115-489a-8b1f-209602402816.json</code></li></ul>
 <p class="source">Source: <a href="https://github.com/Azure/Community-Policy/blob/ca750913f24f33a50e285a2a294e682ca4e1c679/policyDefinitions/Compute/activate-azure-benefits-for-windows-arc-machines/azurepolicy.json">policyDefinitions/Compute/activate-azure-benefits-for-windows-arc-machines/azurepolicy.json</a> in Azure/Community-Policy, under the <a href="../../notices/">MIT licence</a>.</p>
 
 </main>
 <footer>
   <div class="wrap">
-    <span>Converted by Bylaw 1.1.1 from Azure Community Policy at <a href="https://github.com/Azure/Community-Policy/tree/ca750913f24f33a50e285a2a294e682ca4e1c679">ca75091</a>.</span>
+    <span>Converted by Bylaw 1.1.2 from Azure Community Policy at <a href="https://github.com/Azure/Community-Policy/tree/ca750913f24f33a50e285a2a294e682ca4e1c679">ca75091</a>.</span>
     <span><a href="../../notices/">Notices</a> · Bylaw is free and open source under the MIT licence.</span>
   </div>
 </footer>

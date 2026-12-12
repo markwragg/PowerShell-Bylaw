@@ -23,7 +23,7 @@
 <main class="wrap">
 <p class="crumbs"><a href="../../">Gallery</a> &rsaquo; <a href="../../categories/backup/">Backup</a> &rsaquo; Azure built-in policies</p>
 <h1>[Preview]: Azure Backup Extension should be installed in AKS clusters</h1>
-<p class="badges"><span class="badge status-converted">Converted</span> <span class="badge">Policy</span> <span class="badge">AuditIfNotExists</span> <span class="badge">Disabled</span> <span class="badge">Mode Indexed</span> <span class="badge">Version 1.0.0-preview</span> <span class="badge flag">Preview</span></p>
+<p class="badges"><span class="badge status-converted">Converted</span> <span class="badge">Policy</span> <span class="badge">AuditIfNotExists</span> <span class="badge">Disabled</span> <span class="badge">Mode Indexed</span> <span class="badge">Version 1.0.0-preview</span> <span class="badge flag">Preview</span> <span class="badge status-converted">&#10003; 4 behaviour tests pass</span></p>
 <p class="badges goals"><span class="muted">Protects:</span> <a class="badge goal" href="../../?goal=resilience">Backup and resilience</a></p>
 <div class="description"><p>Ensure protection installation of backup extension in your AKS Clusters to leverage Azure Backup. Azure Backup for AKS is a secure and cloud native data protection solution for AKS clusters</p></div>
 <section class="outcome">
@@ -117,12 +117,80 @@
     }
 }</code></pre></div>
 </div>
+<section class="tests">
+<h2>What it does</h2>
+<p><code>New-BylawTest</code> wrote these behaviour tests from the JSON, and they pass: each evaluates an example resource with <code>Test-BylawCompliance</code>, offline, and checks the result.</p>
+<table class="cases"><thead><tr><th>Test</th><th>Expects</th><th>Result</th></tr></thead><tbody>
+<tr><td>complies with an extension</td><td>Compliant</td><td><span class="pass">&#10003; Passes</span></td></tr>
+<tr><td>is audited without an extension</td><td>Non-compliant</td><td><span class="pass">&#10003; Passes</span></td></tr>
+<tr><td>is audited when its extension&#39;s extensionType is other-value</td><td>Non-compliant</td><td><span class="pass">&#10003; Passes</span></td></tr>
+<tr><td>is audited when its extension&#39;s provisioningState is other-value</td><td>Non-compliant</td><td><span class="pass">&#10003; Passes</span></td></tr>
+</tbody></table>
+<details><summary>The Pester file <code>New-BylawTest</code> wrote &middot; Kubernetes_InstallAzureBackupExtension_Audit.Tests.ps1 &middot; 55 lines</summary>
+<div class="panel"><pre><code># Behaviour tests for Kubernetes_InstallAzureBackupExtension_Audit.json, written by New-BylawTest.
+# Each resource is one Test-BylawCompliance gave the result its test expects. Rename the
+# tests for what they mean, change the values to ones that matter to you, and add the
+# cases that are missing. Run them with Invoke-Pester.
+
+<span class="k">BeforeAll</span> {
+    <span class="k">Import-Module</span> Bylaw <span class="p">-Force</span>
+
+    $script:Policy = <span class="k">Join-Path</span> $PSScriptRoot <span class="s">&#39;Kubernetes_InstallAzureBackupExtension_Audit.json&#39;</span>
+}
+
+<span class="k">Describe</span> <span class="s">&#39;[Preview]: Azure Backup Extension should be installed in AKS clusters&#39;</span> {
+    <span class="k">BeforeAll</span> {
+        function script:New-ManagedCluster {
+            # A managed cluster the policy applies to.
+            @{
+                type     = <span class="s">&#39;Microsoft.ContainerService/managedClusters&#39;</span>
+                name     = <span class="s">&#39;example&#39;</span>
+                id       = <span class="s">&#39;/subscriptions/00000000-0000-0000-0000-000000000000/resourceGroups/rg-example/providers/Microsoft.ContainerService/managedClusters/example&#39;</span>
+                location = <span class="s">&#39;uksouth&#39;</span>
+            }
+        }
+
+        function script:New-Extension {
+            # An extension that satisfies the existence condition.
+            @{
+                type       = <span class="s">&#39;Microsoft.KubernetesConfiguration/extensions&#39;</span>
+                name       = <span class="s">&#39;example&#39;</span>
+                id         = <span class="s">&#39;/subscriptions/00000000-0000-0000-0000-000000000000/resourceGroups/rg-example/providers/Microsoft.KubernetesConfiguration/extensions/example&#39;</span>
+                location   = <span class="s">&#39;uksouth&#39;</span>
+                properties = @{ extensionType = <span class="s">&#39;microsoft.dataprotection.kubernetes&#39;</span>; provisioningState = <span class="s">&#39;Succeeded&#39;</span> }
+            }
+        }
+    }
+
+    <span class="k">It</span> <span class="s">&#39;complies with an extension&#39;</span> {
+        <span class="k">New-ManagedCluster</span> | <span class="k">Should</span> <span class="p">-BeCompliantWith</span> $Policy <span class="p">-Related</span> (<span class="k">New-Extension</span>)
+    }
+
+    <span class="k">It</span> <span class="s">&#39;is audited without an extension&#39;</span> {
+        <span class="k">New-ManagedCluster</span> | <span class="k">Should</span> <span class="p">-ViolatePolicy</span> $Policy <span class="p">-Related</span> @()
+    }
+
+    <span class="k">It</span> <span class="s">&#39;is audited when its extension&#39;&#39;s extensionType is other-value&#39;</span> {
+        $related = <span class="k">New-Extension</span>
+        $related.properties.extensionType = <span class="s">&#39;other-value&#39;</span>
+        <span class="k">New-ManagedCluster</span> | <span class="k">Should</span> <span class="p">-ViolatePolicy</span> $Policy <span class="p">-Related</span> $related
+    }
+
+    <span class="k">It</span> <span class="s">&#39;is audited when its extension&#39;&#39;s provisioningState is other-value&#39;</span> {
+        $related = <span class="k">New-Extension</span>
+        $related.properties.provisioningState = <span class="s">&#39;other-value&#39;</span>
+        <span class="k">New-ManagedCluster</span> | <span class="k">Should</span> <span class="p">-ViolatePolicy</span> $Policy <span class="p">-Related</span> $related
+    }
+}</code></pre></div>
+<p class="muted">To write and run them yourself, beside the JSON: <code>New-BylawTest ./Kubernetes_InstallAzureBackupExtension_Audit.json; Invoke-Pester</code>. They need Bylaw 1.1.0 or later and Pester 5 or later.</p>
+</details>
+</section>
 <p class="source">Source: <a href="https://github.com/Azure/azure-policy/blob/f00a11fea9d0ed9db48f9eed7d1fa04ff7a9810e/built-in-policies/policyDefinitions/Backup/Kubernetes_InstallAzureBackupExtension_Audit.json">built-in-policies/policyDefinitions/Backup/Kubernetes_InstallAzureBackupExtension_Audit.json</a> in Azure/azure-policy, under the <a href="../../notices/">MIT licence</a>.</p>
 
 </main>
 <footer>
   <div class="wrap">
-    <span>Converted by Bylaw 1.1.1 from Azure built-in policies at <a href="https://github.com/Azure/azure-policy/tree/f00a11fea9d0ed9db48f9eed7d1fa04ff7a9810e">f00a11f</a>.</span>
+    <span>Converted by Bylaw 1.1.2 from Azure built-in policies at <a href="https://github.com/Azure/azure-policy/tree/f00a11fea9d0ed9db48f9eed7d1fa04ff7a9810e">f00a11f</a>.</span>
     <span><a href="../../notices/">Notices</a> · Bylaw is free and open source under the MIT licence.</span>
   </div>
 </footer>

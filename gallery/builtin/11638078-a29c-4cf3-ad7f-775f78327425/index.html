@@ -23,7 +23,7 @@
 <main class="wrap">
 <p class="crumbs"><a href="../../">Gallery</a> &rsaquo; <a href="../../categories/monitoring/">Monitoring</a> &rsaquo; Azure built-in policies</p>
 <h1>Enable logging by category group for Application gateways (microsoft.network/applicationgateways) to Event Hub</h1>
-<p class="badges"><span class="badge status-converted">Converted</span> <span class="badge">Policy</span> <span class="badge">AuditIfNotExists</span> <span class="badge">DeployIfNotExists</span> <span class="badge">Disabled</span> <span class="badge">Mode Indexed</span> <span class="badge">Version 1.0.0</span></p>
+<p class="badges"><span class="badge status-converted">Converted</span> <span class="badge">Policy</span> <span class="badge">AuditIfNotExists</span> <span class="badge">DeployIfNotExists</span> <span class="badge">Disabled</span> <span class="badge">Mode Indexed</span> <span class="badge">Version 1.0.0</span> <span class="badge status-converted">&#10003; 7 behaviour tests pass</span></p>
 <p class="badges goals"><span class="muted">Protects:</span> <a class="badge goal" href="../../?goal=logging">Logging and diagnostics</a></p>
 <div class="description"><p>Resource logs should be enabled to track activities and events that take place on your resources and give you visibility and insights into any changes that occur. This policy deploys a diagnostic setting using a category group to route logs to an Event Hub for Application gateways (microsoft.network/applicationgateways).</p></div>
 <section class="outcome">
@@ -313,13 +313,108 @@
     }
 }</code></pre></div>
 </div>
+<section class="tests">
+<h2>What it does</h2>
+<p><code>New-BylawTest</code> wrote these behaviour tests from the JSON, and they pass: each evaluates an example resource with <code>Test-BylawCompliance</code>, offline, and checks the result.</p>
+<table class="cases"><thead><tr><th>Test</th><th>Expects</th><th>Result</th></tr></thead><tbody>
+<tr><td>complies with a diagnostic setting</td><td>Compliant</td><td><span class="pass">&#10003; Passes</span></td></tr>
+<tr><td>needs a deployment without a diagnostic setting</td><td>Non-compliant</td><td><span class="pass">&#10003; Passes</span></td></tr>
+<tr><td>needs a deployment when its diagnostic setting&#39;s logs[*].enabled is true</td><td>Non-compliant</td><td><span class="pass">&#10003; Passes</span></td></tr>
+<tr><td>needs a deployment when its diagnostic setting&#39;s logs[*].categoryGroup is other-value</td><td>Non-compliant</td><td><span class="pass">&#10003; Passes</span></td></tr>
+<tr><td>needs a deployment when its diagnostic setting&#39;s eventHubAuthorizationRuleId is other-value</td><td>Non-compliant</td><td><span class="pass">&#10003; Passes</span></td></tr>
+<tr><td>needs a deployment when its diagnostic setting&#39;s eventHubName is other-value</td><td>Non-compliant</td><td><span class="pass">&#10003; Passes</span></td></tr>
+<tr><td>isn&#39;t checked when location is other-value</td><td>Not applicable</td><td><span class="pass">&#10003; Passes</span></td></tr>
+</tbody></table>
+<details><summary>The Pester file <code>New-BylawTest</code> wrote &middot; DS_EH_network-applicationgateways_DINE.Tests.ps1 &middot; 79 lines</summary>
+<div class="panel"><pre><code># Behaviour tests for DS_EH_network-applicationgateways_DINE.json, written by New-BylawTest.
+# Each resource is one Test-BylawCompliance gave the result its test expects. Rename the
+# tests for what they mean, change the values to ones that matter to you, and add the
+# cases that are missing. Run them with Invoke-Pester.
+
+<span class="k">BeforeAll</span> {
+    <span class="k">Import-Module</span> Bylaw <span class="p">-Force</span>
+
+    $script:Policy = <span class="k">Join-Path</span> $PSScriptRoot <span class="s">&#39;DS_EH_network-applicationgateways_DINE.json&#39;</span>
+}
+
+<span class="k">Describe</span> <span class="s">&#39;Enable logging by category group for Application gateways (microsoft.network/applicationgateways) to Event Hub&#39;</span> {
+    <span class="k">BeforeAll</span> {
+        # Values for the parameters with no default, or a Disabled one: change them to ones you assign.
+        $script:Parameters = @{ resourceLocation = <span class="s">&#39;uksouth&#39;</span>; eventHubAuthorizationRuleId = <span class="s">&#39;example&#39;</span> }
+
+        function script:New-Applicationgateway {
+            # An applicationgateway the policy applies to.
+            @{
+                type     = <span class="s">&#39;microsoft.network/applicationgateways&#39;</span>
+                name     = <span class="s">&#39;example&#39;</span>
+                id       = <span class="s">&#39;/subscriptions/00000000-0000-0000-0000-000000000000/resourceGroups/rg-example/providers/microsoft.network/applicationgateways/example&#39;</span>
+                location = <span class="s">&#39;uksouth&#39;</span>
+            }
+        }
+
+        function script:New-DiagnosticSetting {
+            # A diagnostic setting that satisfies the existence condition.
+            @{
+                type       = <span class="s">&#39;Microsoft.Insights/diagnosticSettings&#39;</span>
+                name       = <span class="s">&#39;example&#39;</span>
+                id         = <span class="s">&#39;/subscriptions/00000000-0000-0000-0000-000000000000/resourceGroups/rg-example/providers/microsoft.network/applicationgateways/example/providers/Microsoft.Insights/diagnosticSettings/example&#39;</span>
+                properties = @{
+                    logs                        = @(@{ enabled = $false; categoryGroup = <span class="s">&#39;allLogs&#39;</span> })
+                    eventHubAuthorizationRuleId = <span class="s">&#39;example&#39;</span>
+                    eventHubName                = <span class="s">&#39;Monitoring&#39;</span>
+                }
+            }
+        }
+    }
+
+    <span class="k">It</span> <span class="s">&#39;complies with a diagnostic setting&#39;</span> {
+        <span class="k">New-Applicationgateway</span> | <span class="k">Should</span> <span class="p">-BeCompliantWith</span> $Policy <span class="p">-Related</span> (<span class="k">New-DiagnosticSetting</span>) <span class="p">-Parameters</span> $Parameters
+    }
+
+    <span class="k">It</span> <span class="s">&#39;needs a deployment without a diagnostic setting&#39;</span> {
+        <span class="k">New-Applicationgateway</span> | <span class="k">Should</span> <span class="p">-ViolatePolicy</span> $Policy <span class="p">-Related</span> @() <span class="p">-Parameters</span> $Parameters
+    }
+
+    <span class="k">It</span> <span class="s">&#39;needs a deployment when its diagnostic setting&#39;&#39;s logs[*].enabled is true&#39;</span> {
+        $related = <span class="k">New-DiagnosticSetting</span>
+        $related.properties.logs[<span class="l">0</span>].enabled = $true
+        <span class="k">New-Applicationgateway</span> | <span class="k">Should</span> <span class="p">-ViolatePolicy</span> $Policy <span class="p">-Related</span> $related <span class="p">-Parameters</span> $Parameters
+    }
+
+    <span class="k">It</span> <span class="s">&#39;needs a deployment when its diagnostic setting&#39;&#39;s logs[*].categoryGroup is other-value&#39;</span> {
+        $related = <span class="k">New-DiagnosticSetting</span>
+        $related.properties.logs[<span class="l">0</span>].categoryGroup = <span class="s">&#39;other-value&#39;</span>
+        <span class="k">New-Applicationgateway</span> | <span class="k">Should</span> <span class="p">-ViolatePolicy</span> $Policy <span class="p">-Related</span> $related <span class="p">-Parameters</span> $Parameters
+    }
+
+    <span class="k">It</span> <span class="s">&#39;needs a deployment when its diagnostic setting&#39;&#39;s eventHubAuthorizationRuleId is other-value&#39;</span> {
+        $related = <span class="k">New-DiagnosticSetting</span>
+        $related.properties.eventHubAuthorizationRuleId = <span class="s">&#39;other-value&#39;</span>
+        <span class="k">New-Applicationgateway</span> | <span class="k">Should</span> <span class="p">-ViolatePolicy</span> $Policy <span class="p">-Related</span> $related <span class="p">-Parameters</span> $Parameters
+    }
+
+    <span class="k">It</span> <span class="s">&#39;needs a deployment when its diagnostic setting&#39;&#39;s eventHubName is other-value&#39;</span> {
+        $related = <span class="k">New-DiagnosticSetting</span>
+        $related.properties.eventHubName = <span class="s">&#39;other-value&#39;</span>
+        <span class="k">New-Applicationgateway</span> | <span class="k">Should</span> <span class="p">-ViolatePolicy</span> $Policy <span class="p">-Related</span> $related <span class="p">-Parameters</span> $Parameters
+    }
+
+    <span class="k">It</span> <span class="s">&#39;isn&#39;&#39;t checked when location is other-value&#39;</span> {
+        $resource = <span class="k">New-Applicationgateway</span>
+        $resource.location = <span class="s">&#39;other-value&#39;</span>
+        $resource | <span class="k">Should</span> <span class="p">-NotApplyTo</span> $Policy <span class="p">-Related</span> @() <span class="p">-Parameters</span> $Parameters
+    }
+}</code></pre></div>
+<p class="muted">To write and run them yourself, beside the JSON: <code>New-BylawTest ./DS_EH_network-applicationgateways_DINE.json; Invoke-Pester</code>. They need Bylaw 1.1.0 or later and Pester 5 or later.</p>
+</details>
+</section>
 <p>Its deployment templates are written beside it:</p><ul><li><code>templates/11638078-a29c-4cf3-ad7f-775f78327425.json</code></li></ul>
 <p class="source">Source: <a href="https://github.com/Azure/azure-policy/blob/f00a11fea9d0ed9db48f9eed7d1fa04ff7a9810e/built-in-policies/policyDefinitions/Monitoring/DS_EH_network-applicationgateways_DINE.json">built-in-policies/policyDefinitions/Monitoring/DS_EH_network-applicationgateways_DINE.json</a> in Azure/azure-policy, under the <a href="../../notices/">MIT licence</a>.</p>
 
 </main>
 <footer>
   <div class="wrap">
-    <span>Converted by Bylaw 1.1.1 from Azure built-in policies at <a href="https://github.com/Azure/azure-policy/tree/f00a11fea9d0ed9db48f9eed7d1fa04ff7a9810e">f00a11f</a>.</span>
+    <span>Converted by Bylaw 1.1.2 from Azure built-in policies at <a href="https://github.com/Azure/azure-policy/tree/f00a11fea9d0ed9db48f9eed7d1fa04ff7a9810e">f00a11f</a>.</span>
     <span><a href="../../notices/">Notices</a> · Bylaw is free and open source under the MIT licence.</span>
   </div>
 </footer>

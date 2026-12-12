@@ -23,7 +23,7 @@
 <main class="wrap">
 <p class="crumbs"><a href="../../">Gallery</a> &rsaquo; <a href="../../categories/changetrackingandinventory/">ChangeTrackingAndInventory</a> &rsaquo; Azure built-in policies</p>
 <h1>Configure Linux VMs to install AMA for ChangeTracking and Inventory with user-assigned managed identity</h1>
-<p class="badges"><span class="badge status-converted">Converted</span> <span class="badge">Policy</span> <span class="badge">DeployIfNotExists</span> <span class="badge">Disabled</span> <span class="badge">Mode Indexed</span> <span class="badge">Version 1.8.0</span></p>
+<p class="badges"><span class="badge status-converted">Converted</span> <span class="badge">Policy</span> <span class="badge">DeployIfNotExists</span> <span class="badge">Disabled</span> <span class="badge">Mode Indexed</span> <span class="badge">Version 1.8.0</span> <span class="badge status-converted">&#10003; 5 behaviour tests pass</span></p>
 <p class="badges goals"><span class="muted">Protects:</span> <a class="badge goal" href="../../?goal=identity">Entra ID and managed identity</a></p>
 <div class="description"><p>Automate the deployment of Azure Monitor Agent extension on your Linux virtual machines for enabling ChangeTracking and Inventory. This policy will install the extension and configure it to use the specified user-assigned managed identity if the OS and region are supported, and skip install otherwise. Learn more: https://aka.ms/AMAOverview.</p></div>
 <section class="outcome">
@@ -834,13 +834,112 @@
     }
 }</code></pre></div>
 </div>
+<section class="tests">
+<h2>What it does</h2>
+<p><code>New-BylawTest</code> wrote these behaviour tests from the JSON, and they pass: each evaluates an example resource with <code>Test-BylawCompliance</code>, offline, and checks the result.</p>
+<table class="cases"><thead><tr><th>Test</th><th>Expects</th><th>Result</th></tr></thead><tbody>
+<tr><td>complies with an extension</td><td>Compliant</td><td><span class="pass">&#10003; Passes</span></td></tr>
+<tr><td>needs a deployment without an extension</td><td>Non-compliant</td><td><span class="pass">&#10003; Passes</span></td></tr>
+<tr><td>needs a deployment when its extension&#39;s type is other-value</td><td>Non-compliant</td><td><span class="pass">&#10003; Passes</span></td></tr>
+<tr><td>needs a deployment when its extension&#39;s publisher is other-value</td><td>Non-compliant</td><td><span class="pass">&#10003; Passes</span></td></tr>
+<tr><td>needs a deployment when its extension&#39;s provisioningState is other-value</td><td>Non-compliant</td><td><span class="pass">&#10003; Passes</span></td></tr>
+</tbody></table>
+<details><summary>The Pester file <code>New-BylawTest</code> wrote &middot; AMA_UAI_Linux_VM_DINE.Tests.ps1 &middot; 85 lines</summary>
+<div class="panel"><pre><code># Behaviour tests for AMA_UAI_Linux_VM_DINE.json, written by New-BylawTest.
+# Each resource is one Test-BylawCompliance gave the result its test expects. Rename the
+# tests for what they mean, change the values to ones that matter to you, and add the
+# cases that are missing. Run them with Invoke-Pester.
+
+<span class="k">BeforeAll</span> {
+    <span class="k">Import-Module</span> Bylaw <span class="p">-Force</span>
+
+    $script:Policy = <span class="k">Join-Path</span> $PSScriptRoot <span class="s">&#39;AMA_UAI_Linux_VM_DINE.json&#39;</span>
+}
+
+<span class="k">Describe</span> <span class="s">&#39;Configure Linux VMs to install AMA for ChangeTracking and Inventory with user-assigned managed identity&#39;</span> {
+    <span class="k">BeforeAll</span> {
+        # Values for the parameters with no default, or a Disabled one: change them to ones you assign.
+        $script:Parameters = @{ bringYourOwnUserAssignedManagedIdentity = $false }
+        $script:Subscription = @{
+            id             = <span class="s">&#39;/subscriptions/00000000-0000-0000-0000-000000000000&#39;</span>
+            subscriptionId = <span class="s">&#39;00000000-0000-0000-0000-000000000000&#39;</span>
+            tenantId       = <span class="s">&#39;00000000-0000-0000-0000-000000000001&#39;</span>
+            displayName    = <span class="s">&#39;example&#39;</span>
+        }
+
+        function script:New-VirtualMachine {
+            # A virtual machine the policy applies to.
+            @{
+                type       = <span class="s">&#39;Microsoft.Compute/virtualMachines&#39;</span>
+                name       = <span class="s">&#39;example&#39;</span>
+                id         = <span class="s">&#39;/subscriptions/00000000-0000-0000-0000-000000000000/resourceGroups/rg-example/providers/Microsoft.Compute/virtualMachines/example&#39;</span>
+                location   = <span class="s">&#39;other-value&#39;</span>
+                properties = @{
+                    storageProfile = @{
+                        osDisk         = @{ osType = <span class="s">&#39;Linuxexample&#39;</span>; createOption = <span class="s">&#39;Attach&#39;</span> }
+                        imageReference = @{
+                            id        = <span class="s">&#39;example-Microsoft.Compute/galleries&#39;</span>
+                            publisher = <span class="s">&#39;RedHat&#39;</span>
+                            offer     = <span class="s">&#39;RHEL&#39;</span>
+                            sku       = <span class="s">&#39;7example&#39;</span>
+                        }
+                    }
+                }
+            }
+        }
+
+        function script:New-Extension {
+            # An extension that satisfies the existence condition.
+            @{
+                type       = <span class="s">&#39;Microsoft.Compute/virtualMachines/extensions&#39;</span>
+                name       = <span class="s">&#39;example/example&#39;</span>
+                id         = <span class="s">&#39;/subscriptions/00000000-0000-0000-0000-000000000000/resourceGroups/rg-example/providers/Microsoft.Compute/virtualMachines/example/extensions/example&#39;</span>
+                location   = <span class="s">&#39;uksouth&#39;</span>
+                properties = @{
+                    type              = <span class="s">&#39;AzureMonitorLinuxAgent&#39;</span>
+                    publisher         = <span class="s">&#39;Microsoft.Azure.Monitor&#39;</span>
+                    provisioningState = <span class="s">&#39;Succeeded&#39;</span>
+                }
+            }
+        }
+    }
+
+    <span class="k">It</span> <span class="s">&#39;complies with an extension&#39;</span> {
+        <span class="k">New-VirtualMachine</span> | <span class="k">Should</span> <span class="p">-BeCompliantWith</span> $Policy <span class="p">-Related</span> (<span class="k">New-Extension</span>) <span class="p">-Parameters</span> $Parameters <span class="p">-Subscription</span> $Subscription
+    }
+
+    <span class="k">It</span> <span class="s">&#39;needs a deployment without an extension&#39;</span> {
+        <span class="k">New-VirtualMachine</span> | <span class="k">Should</span> <span class="p">-ViolatePolicy</span> $Policy <span class="p">-Related</span> @() <span class="p">-Parameters</span> $Parameters <span class="p">-Subscription</span> $Subscription
+    }
+
+    <span class="k">It</span> <span class="s">&#39;needs a deployment when its extension&#39;&#39;s type is other-value&#39;</span> {
+        $related = <span class="k">New-Extension</span>
+        $related.properties.type = <span class="s">&#39;other-value&#39;</span>
+        <span class="k">New-VirtualMachine</span> | <span class="k">Should</span> <span class="p">-ViolatePolicy</span> $Policy <span class="p">-Related</span> $related <span class="p">-Parameters</span> $Parameters <span class="p">-Subscription</span> $Subscription
+    }
+
+    <span class="k">It</span> <span class="s">&#39;needs a deployment when its extension&#39;&#39;s publisher is other-value&#39;</span> {
+        $related = <span class="k">New-Extension</span>
+        $related.properties.publisher = <span class="s">&#39;other-value&#39;</span>
+        <span class="k">New-VirtualMachine</span> | <span class="k">Should</span> <span class="p">-ViolatePolicy</span> $Policy <span class="p">-Related</span> $related <span class="p">-Parameters</span> $Parameters <span class="p">-Subscription</span> $Subscription
+    }
+
+    <span class="k">It</span> <span class="s">&#39;needs a deployment when its extension&#39;&#39;s provisioningState is other-value&#39;</span> {
+        $related = <span class="k">New-Extension</span>
+        $related.properties.provisioningState = <span class="s">&#39;other-value&#39;</span>
+        <span class="k">New-VirtualMachine</span> | <span class="k">Should</span> <span class="p">-ViolatePolicy</span> $Policy <span class="p">-Related</span> $related <span class="p">-Parameters</span> $Parameters <span class="p">-Subscription</span> $Subscription
+    }
+}</code></pre></div>
+<p class="muted">To write and run them yourself, beside the JSON: <code>New-BylawTest ./AMA_UAI_Linux_VM_DINE.json; Invoke-Pester</code>. They need Bylaw 1.1.0 or later and Pester 5 or later.</p>
+</details>
+</section>
 <p>Its deployment templates are written beside it:</p><ul><li><code>templates/56d0ed2b-60fc-44bf-af81-a78c851b5fe1.json</code></li></ul>
 <p class="source">Source: <a href="https://github.com/Azure/azure-policy/blob/f00a11fea9d0ed9db48f9eed7d1fa04ff7a9810e/built-in-policies/policyDefinitions/ChangeTrackingAndInventory/AMA_UAI_Linux_VM_DINE.json">built-in-policies/policyDefinitions/ChangeTrackingAndInventory/AMA_UAI_Linux_VM_DINE.json</a> in Azure/azure-policy, under the <a href="../../notices/">MIT licence</a>.</p>
 
 </main>
 <footer>
   <div class="wrap">
-    <span>Converted by Bylaw 1.1.1 from Azure built-in policies at <a href="https://github.com/Azure/azure-policy/tree/f00a11fea9d0ed9db48f9eed7d1fa04ff7a9810e">f00a11f</a>.</span>
+    <span>Converted by Bylaw 1.1.2 from Azure built-in policies at <a href="https://github.com/Azure/azure-policy/tree/f00a11fea9d0ed9db48f9eed7d1fa04ff7a9810e">f00a11f</a>.</span>
     <span><a href="../../notices/">Notices</a> · Bylaw is free and open source under the MIT licence.</span>
   </div>
 </footer>

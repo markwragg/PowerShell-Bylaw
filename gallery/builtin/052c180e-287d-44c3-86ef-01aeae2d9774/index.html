@@ -23,7 +23,7 @@
 <main class="wrap">
 <p class="crumbs"><a href="../../">Gallery</a> &rsaquo; <a href="../../categories/network/">Network</a> &rsaquo; Azure built-in policies</p>
 <h1>Configure virtual networks to enforce workspace, storage account and retention interval for Flow logs and Traffic Analytics</h1>
-<p class="badges"><span class="badge status-converted">Converted</span> <span class="badge">Policy</span> <span class="badge">DeployIfNotExists</span> <span class="badge">Disabled</span> <span class="badge">Mode Indexed</span> <span class="badge">Version 1.1.2</span></p>
+<p class="badges"><span class="badge status-converted">Converted</span> <span class="badge">Policy</span> <span class="badge">DeployIfNotExists</span> <span class="badge">Disabled</span> <span class="badge">Mode Indexed</span> <span class="badge">Version 1.1.2</span> <span class="badge status-converted">&#10003; 1 behaviour test passes</span></p>
 <p class="badges goals"><span class="muted">Protects:</span> <a class="badge goal" href="../../?goal=logging">Logging and diagnostics</a></p>
 <div class="description"><p>If a virtual network already has traffic analytics enabled, then, this policy will overwrite its existing settings with the ones provided during policy creation. Traffic analytics is a cloud-based solution that provides visibility into user and application activity in cloud networks.</p></div>
 <section class="outcome">
@@ -489,13 +489,82 @@
     }
 }</code></pre></div>
 </div>
+<section class="tests">
+<h2>What it does</h2>
+<p><code>New-BylawTest</code> wrote these behaviour tests from the JSON, and they pass: each evaluates an example resource with <code>Test-BylawCompliance</code>, offline, and checks the result.</p>
+<table class="cases"><thead><tr><th>Test</th><th>Expects</th><th>Result</th></tr></thead><tbody>
+<tr><td>complies with a flowlog</td><td>Compliant</td><td><span class="todo">To fill in: no example found</span></td></tr>
+<tr><td>needs a deployment without a flowlog</td><td>Non-compliant</td><td><span class="pass">&#10003; Passes</span></td></tr>
+</tbody></table>
+<p class="muted">A test to fill in is a case <code>New-BylawTest</code> couldn't find an example for. It fails until someone writes one.</p>
+<details><summary>The Pester file <code>New-BylawTest</code> wrote &middot; VirtualNetwork_FlowLog_TrafficAnalytics_Update.Tests.ps1 &middot; 57 lines</summary>
+<div class="panel"><pre><code># Behaviour tests for VirtualNetwork_FlowLog_TrafficAnalytics_Update.json, written by New-BylawTest.
+# Each resource is one Test-BylawCompliance gave the result its test expects. Rename the
+# tests for what they mean, change the values to ones that matter to you, and add the
+# cases that are missing. Run them with Invoke-Pester.
+
+<span class="k">BeforeAll</span> {
+    <span class="k">Import-Module</span> Bylaw <span class="p">-Force</span>
+
+    $script:Policy = <span class="k">Join-Path</span> $PSScriptRoot <span class="s">&#39;VirtualNetwork_FlowLog_TrafficAnalytics_Update.json&#39;</span>
+}
+
+<span class="k">Describe</span> <span class="s">&#39;Configure virtual networks to enforce workspace, storage account and retention interval for Flow logs and Traffic Analytics&#39;</span> {
+    <span class="k">BeforeAll</span> {
+        # Values for the parameters with no default, or a Disabled one: change them to ones you assign.
+        $script:Parameters = @{
+            vnetRegion          = <span class="s">&#39;uksouth&#39;</span>
+            storageId           = <span class="s">&#39;example&#39;</span>
+            workspaceResourceId = <span class="s">&#39;example&#39;</span>
+            workspaceRegion     = <span class="s">&#39;uksouth&#39;</span>
+            networkWatcherName  = <span class="s">&#39;example&#39;</span>
+        }
+        $script:ResourceGroup = @{
+            id       = <span class="s">&#39;/subscriptions/00000000-0000-0000-0000-000000000000/resourceGroups/rg-example&#39;</span>
+            name     = <span class="s">&#39;rg-example&#39;</span>
+            location = <span class="s">&#39;uksouth&#39;</span>
+            tags     = @{}
+        }
+
+        function script:New-VirtualNetwork {
+            # A virtual network the policy applies to.
+            @{
+                type     = <span class="s">&#39;Microsoft.Network/virtualNetworks&#39;</span>
+                name     = <span class="s">&#39;example&#39;</span>
+                id       = <span class="s">&#39;/subscriptions/00000000-0000-0000-0000-000000000000/resourceGroups/rg-example/providers/Microsoft.Network/virtualNetworks/example&#39;</span>
+                location = <span class="s">&#39;uksouth&#39;</span>
+            }
+        }
+
+        function script:New-Flowlog {
+            # TODO: a flowlog that satisfies the existence condition. Bylaw couldn&#39;t find one.
+            @{
+                type     = <span class="s">&#39;Microsoft.Network/networkWatchers/flowlogs&#39;</span>
+                name     = <span class="s">&#39;example&#39;</span>
+                id       = <span class="s">&#39;/subscriptions/00000000-0000-0000-0000-000000000000/resourceGroups/rg-example/providers/Microsoft.Network/networkWatchers/flowlogs/example&#39;</span>
+                location = <span class="s">&#39;uksouth&#39;</span>
+            }
+        }
+    }
+
+    <span class="k">It</span> <span class="s">&#39;complies with a flowlog&#39;</span> {
+        <span class="k">New-VirtualNetwork</span> | <span class="k">Should</span> <span class="p">-BeCompliantWith</span> $Policy <span class="p">-Related</span> (<span class="k">New-Flowlog</span>) <span class="p">-Parameters</span> $Parameters <span class="p">-ResourceGroup</span> $ResourceGroup
+    }
+
+    <span class="k">It</span> <span class="s">&#39;needs a deployment without a flowlog&#39;</span> {
+        <span class="k">New-VirtualNetwork</span> | <span class="k">Should</span> <span class="p">-ViolatePolicy</span> $Policy <span class="p">-Related</span> @() <span class="p">-Parameters</span> $Parameters <span class="p">-ResourceGroup</span> $ResourceGroup
+    }
+}</code></pre></div>
+<p class="muted">To write and run them yourself, beside the JSON: <code>New-BylawTest ./VirtualNetwork_FlowLog_TrafficAnalytics_Update.json; Invoke-Pester</code>. They need Bylaw 1.1.0 or later and Pester 5 or later.</p>
+</details>
+</section>
 <p>Its deployment templates are written beside it:</p><ul><li><code>templates/052c180e-287d-44c3-86ef-01aeae2d9774.json</code></li></ul>
 <p class="source">Source: <a href="https://github.com/Azure/azure-policy/blob/f00a11fea9d0ed9db48f9eed7d1fa04ff7a9810e/built-in-policies/policyDefinitions/Network/VirtualNetwork_FlowLog_TrafficAnalytics_Update.json">built-in-policies/policyDefinitions/Network/VirtualNetwork_FlowLog_TrafficAnalytics_Update.json</a> in Azure/azure-policy, under the <a href="../../notices/">MIT licence</a>.</p>
 
 </main>
 <footer>
   <div class="wrap">
-    <span>Converted by Bylaw 1.1.1 from Azure built-in policies at <a href="https://github.com/Azure/azure-policy/tree/f00a11fea9d0ed9db48f9eed7d1fa04ff7a9810e">f00a11f</a>.</span>
+    <span>Converted by Bylaw 1.1.2 from Azure built-in policies at <a href="https://github.com/Azure/azure-policy/tree/f00a11fea9d0ed9db48f9eed7d1fa04ff7a9810e">f00a11f</a>.</span>
     <span><a href="../../notices/">Notices</a> · Bylaw is free and open source under the MIT licence.</span>
   </div>
 </footer>

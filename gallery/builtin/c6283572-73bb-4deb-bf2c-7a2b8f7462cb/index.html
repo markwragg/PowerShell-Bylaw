@@ -23,7 +23,7 @@
 <main class="wrap">
 <p class="crumbs"><a href="../../">Gallery</a> &rsaquo; <a href="../../categories/security-center/">Security Center</a> &rsaquo; Azure built-in policies</p>
 <h1>SQL server-targeted autoprovisioning should be enabled for SQL servers on machines plan</h1>
-<p class="badges"><span class="badge status-converted">Converted</span> <span class="badge">Policy</span> <span class="badge">AuditIfNotExists</span> <span class="badge">Disabled</span> <span class="badge">Mode All</span> <span class="badge">Version 1.0.0</span></p>
+<p class="badges"><span class="badge status-converted">Converted</span> <span class="badge">Policy</span> <span class="badge">AuditIfNotExists</span> <span class="badge">Disabled</span> <span class="badge">Mode All</span> <span class="badge">Version 1.0.0</span> <span class="badge status-converted">&#10003; 5 behaviour tests pass</span></p>
 <div class="description"><p>To ensure your SQL VMs and Arc-enabled SQL Servers are protected, ensure the SQL-targeted Azure Monitoring Agent is configured to automatically deploy. This is also necessary if you&#39;ve previously configured autoprovisioning of the Microsoft Monitoring Agent, as that component is being deprecated. Learn more: https://aka.ms/SQLAMAMigration</p></div>
 <section class="outcome">
 <p><code>ConvertTo-Bylaw</code> converted this policy, and proved that the file compiles back to the same definition.</p>
@@ -134,12 +134,88 @@
     }
 }</code></pre></div>
 </div>
+<section class="tests">
+<h2>What it does</h2>
+<p><code>New-BylawTest</code> wrote these behaviour tests from the JSON, and they pass: each evaluates an example resource with <code>Test-BylawCompliance</code>, offline, and checks the result.</p>
+<table class="cases"><thead><tr><th>Test</th><th>Expects</th><th>Result</th></tr></thead><tbody>
+<tr><td>complies with a policy assignment</td><td>Compliant</td><td><span class="pass">&#10003; Passes</span></td></tr>
+<tr><td>is audited without a policy assignment</td><td>Non-compliant</td><td><span class="pass">&#10003; Passes</span></td></tr>
+<tr><td>is audited when its policy assignment&#39;s policyDefinitionId is other-value</td><td>Non-compliant</td><td><span class="pass">&#10003; Passes</span></td></tr>
+<tr><td>isn&#39;t checked when name is other-value</td><td>Not applicable</td><td><span class="pass">&#10003; Passes</span></td></tr>
+<tr><td>isn&#39;t checked when pricingTier is other-value</td><td>Not applicable</td><td><span class="pass">&#10003; Passes</span></td></tr>
+</tbody></table>
+<details><summary>The Pester file <code>New-BylawTest</code> wrote &middot; MDC_DFSQL_AMA_Migration_Audit.Tests.ps1 &middot; 62 lines</summary>
+<div class="panel"><pre><code># Behaviour tests for MDC_DFSQL_AMA_Migration_Audit.json, written by New-BylawTest.
+# Each resource is one Test-BylawCompliance gave the result its test expects. Rename the
+# tests for what they mean, change the values to ones that matter to you, and add the
+# cases that are missing. Run them with Invoke-Pester.
+
+<span class="k">BeforeAll</span> {
+    <span class="k">Import-Module</span> Bylaw <span class="p">-Force</span>
+
+    $script:Policy = <span class="k">Join-Path</span> $PSScriptRoot <span class="s">&#39;MDC_DFSQL_AMA_Migration_Audit.json&#39;</span>
+}
+
+<span class="k">Describe</span> <span class="s">&#39;SQL server-targeted autoprovisioning should be enabled for SQL servers on machines plan&#39;</span> {
+    <span class="k">BeforeAll</span> {
+        function script:New-Pricing {
+            # A pricing the policy applies to.
+            @{
+                type       = <span class="s">&#39;Microsoft.Security/pricings&#39;</span>
+                name       = <span class="s">&#39;sqlservervirtualmachines&#39;</span>
+                id         = <span class="s">&#39;/subscriptions/00000000-0000-0000-0000-000000000000/resourceGroups/rg-example/providers/Microsoft.Security/pricings/example&#39;</span>
+                properties = @{ pricingTier = <span class="s">&#39;standard&#39;</span> }
+            }
+        }
+
+        function script:New-PolicyAssignment {
+            # A policy assignment that satisfies the existence condition.
+            @{
+                type       = <span class="s">&#39;Microsoft.Authorization/policyAssignments&#39;</span>
+                name       = <span class="s">&#39;example&#39;</span>
+                id         = <span class="s">&#39;/subscriptions/00000000-0000-0000-0000-000000000000/resourceGroups/rg-example/providers/Microsoft.Security/pricings/example/providers/Microsoft.Authorization/policyAssignments/example&#39;</span>
+                properties = @{
+                    policyDefinitionId = <span class="s">&#39;/providers/Microsoft.Authorization/policySetDefinitions/de01d381-bae9-4670-8870-786f89f49e26&#39;</span>
+                }
+            }
+        }
+    }
+
+    <span class="k">It</span> <span class="s">&#39;complies with a policy assignment&#39;</span> {
+        <span class="k">New-Pricing</span> | <span class="k">Should</span> <span class="p">-BeCompliantWith</span> $Policy <span class="p">-Related</span> (<span class="k">New-PolicyAssignment</span>)
+    }
+
+    <span class="k">It</span> <span class="s">&#39;is audited without a policy assignment&#39;</span> {
+        <span class="k">New-Pricing</span> | <span class="k">Should</span> <span class="p">-ViolatePolicy</span> $Policy <span class="p">-Related</span> @()
+    }
+
+    <span class="k">It</span> <span class="s">&#39;is audited when its policy assignment&#39;&#39;s policyDefinitionId is other-value&#39;</span> {
+        $related = <span class="k">New-PolicyAssignment</span>
+        $related.properties.policyDefinitionId = <span class="s">&#39;other-value&#39;</span>
+        <span class="k">New-Pricing</span> | <span class="k">Should</span> <span class="p">-ViolatePolicy</span> $Policy <span class="p">-Related</span> $related
+    }
+
+    <span class="k">It</span> <span class="s">&#39;isn&#39;&#39;t checked when name is other-value&#39;</span> {
+        $resource = <span class="k">New-Pricing</span>
+        $resource.name = <span class="s">&#39;other-value&#39;</span>
+        $resource | <span class="k">Should</span> <span class="p">-NotApplyTo</span> $Policy <span class="p">-Related</span> @()
+    }
+
+    <span class="k">It</span> <span class="s">&#39;isn&#39;&#39;t checked when pricingTier is other-value&#39;</span> {
+        $resource = <span class="k">New-Pricing</span>
+        $resource.properties.pricingTier = <span class="s">&#39;other-value&#39;</span>
+        $resource | <span class="k">Should</span> <span class="p">-NotApplyTo</span> $Policy <span class="p">-Related</span> @()
+    }
+}</code></pre></div>
+<p class="muted">To write and run them yourself, beside the JSON: <code>New-BylawTest ./MDC_DFSQL_AMA_Migration_Audit.json; Invoke-Pester</code>. They need Bylaw 1.1.0 or later and Pester 5 or later.</p>
+</details>
+</section>
 <p class="source">Source: <a href="https://github.com/Azure/azure-policy/blob/f00a11fea9d0ed9db48f9eed7d1fa04ff7a9810e/built-in-policies/policyDefinitions/Security%20Center/MDC_DFSQL_AMA_Migration_Audit.json">built-in-policies/policyDefinitions/Security Center/MDC_DFSQL_AMA_Migration_Audit.json</a> in Azure/azure-policy, under the <a href="../../notices/">MIT licence</a>.</p>
 
 </main>
 <footer>
   <div class="wrap">
-    <span>Converted by Bylaw 1.1.1 from Azure built-in policies at <a href="https://github.com/Azure/azure-policy/tree/f00a11fea9d0ed9db48f9eed7d1fa04ff7a9810e">f00a11f</a>.</span>
+    <span>Converted by Bylaw 1.1.2 from Azure built-in policies at <a href="https://github.com/Azure/azure-policy/tree/f00a11fea9d0ed9db48f9eed7d1fa04ff7a9810e">f00a11f</a>.</span>
     <span><a href="../../notices/">Notices</a> · Bylaw is free and open source under the MIT licence.</span>
   </div>
 </footer>

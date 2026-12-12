@@ -23,7 +23,7 @@
 <main class="wrap">
 <p class="crumbs"><a href="../../">Gallery</a> &rsaquo; <a href="../../categories/azure-sql/">Azure SQL</a> &rsaquo; AzPolicyFactory</p>
 <h1>Vulnerability assessment should be enabled on your SQL servers</h1>
-<p class="badges"><span class="badge status-converted">Converted</span> <span class="badge">Policy</span> <span class="badge">AuditIfNotExists</span> <span class="badge">Disabled</span> <span class="badge">Mode Indexed</span> <span class="badge">Version 2.0.0</span></p>
+<p class="badges"><span class="badge status-converted">Converted</span> <span class="badge">Policy</span> <span class="badge">AuditIfNotExists</span> <span class="badge">Disabled</span> <span class="badge">Mode Indexed</span> <span class="badge">Version 2.0.0</span> <span class="badge status-converted">&#10003; 4 behaviour tests pass</span></p>
 <p class="badges goals"><span class="muted">Protects:</span> <a class="badge goal" href="../../?goal=defender">Microsoft Defender</a></p>
 <div class="description"><p>Audit Azure SQL servers which do not have recurring vulnerability assessment scans enabled. Vulnerability assessment can discover, track, and help you remediate potential database vulnerabilities.</p></div>
 <section class="outcome">
@@ -135,12 +135,81 @@
     }
 }</code></pre></div>
 </div>
+<section class="tests">
+<h2>What it does</h2>
+<p><code>New-BylawTest</code> wrote these behaviour tests from the JSON, and they pass: each evaluates an example resource with <code>Test-BylawCompliance</code>, offline, and checks the result.</p>
+<table class="cases"><thead><tr><th>Test</th><th>Expects</th><th>Result</th></tr></thead><tbody>
+<tr><td>complies with a vulnerability assessment</td><td>Compliant</td><td><span class="pass">&#10003; Passes</span></td></tr>
+<tr><td>is audited without a vulnerability assessment</td><td>Non-compliant</td><td><span class="pass">&#10003; Passes</span></td></tr>
+<tr><td>is audited when its vulnerability assessment&#39;s recurringScans.isEnabled is False</td><td>Non-compliant</td><td><span class="pass">&#10003; Passes</span></td></tr>
+<tr><td>isn&#39;t checked when kind is example-analytics</td><td>Not applicable</td><td><span class="pass">&#10003; Passes</span></td></tr>
+</tbody></table>
+<details><summary>The Pester file <code>New-BylawTest</code> wrote &middot; pol-audit-sql-vuln-assessment.Tests.ps1 &middot; 56 lines</summary>
+<div class="panel"><pre><code># Behaviour tests for pol-audit-sql-vuln-assessment.json, written by New-BylawTest.
+# Each resource is one Test-BylawCompliance gave the result its test expects. Rename the
+# tests for what they mean, change the values to ones that matter to you, and add the
+# cases that are missing. Run them with Invoke-Pester.
+
+<span class="k">BeforeAll</span> {
+    <span class="k">Import-Module</span> Bylaw <span class="p">-Force</span>
+
+    $script:Policy = <span class="k">Join-Path</span> $PSScriptRoot <span class="s">&#39;pol-audit-sql-vuln-assessment.json&#39;</span>
+}
+
+<span class="k">Describe</span> <span class="s">&#39;Vulnerability assessment should be enabled on your SQL servers&#39;</span> {
+    <span class="k">BeforeAll</span> {
+        function script:New-Server {
+            # A server the policy applies to.
+            @{
+                type     = <span class="s">&#39;Microsoft.Sql/servers&#39;</span>
+                name     = <span class="s">&#39;example&#39;</span>
+                id       = <span class="s">&#39;/subscriptions/00000000-0000-0000-0000-000000000000/resourceGroups/rg-example/providers/Microsoft.Sql/servers/example&#39;</span>
+                location = <span class="s">&#39;uksouth&#39;</span>
+                kind     = <span class="s">&#39;other-value&#39;</span>
+            }
+        }
+
+        function script:New-VulnerabilityAssessment {
+            # A vulnerability assessment that satisfies the existence condition.
+            @{
+                type       = <span class="s">&#39;Microsoft.Sql/servers/vulnerabilityAssessments&#39;</span>
+                name       = <span class="s">&#39;example/default&#39;</span>
+                id         = <span class="s">&#39;/subscriptions/00000000-0000-0000-0000-000000000000/resourceGroups/rg-example/providers/Microsoft.Sql/servers/example/vulnerabilityAssessments/default&#39;</span>
+                location   = <span class="s">&#39;uksouth&#39;</span>
+                properties = @{ recurringScans = @{ isEnabled = <span class="s">&#39;True&#39;</span> } }
+            }
+        }
+    }
+
+    <span class="k">It</span> <span class="s">&#39;complies with a vulnerability assessment&#39;</span> {
+        <span class="k">New-Server</span> | <span class="k">Should</span> <span class="p">-BeCompliantWith</span> $Policy <span class="p">-Related</span> (<span class="k">New-VulnerabilityAssessment</span>)
+    }
+
+    <span class="k">It</span> <span class="s">&#39;is audited without a vulnerability assessment&#39;</span> {
+        <span class="k">New-Server</span> | <span class="k">Should</span> <span class="p">-ViolatePolicy</span> $Policy <span class="p">-Related</span> @()
+    }
+
+    <span class="k">It</span> <span class="s">&#39;is audited when its vulnerability assessment&#39;&#39;s recurringScans.isEnabled is False&#39;</span> {
+        $related = <span class="k">New-VulnerabilityAssessment</span>
+        $related.properties.recurringScans.isEnabled = <span class="s">&#39;False&#39;</span>
+        <span class="k">New-Server</span> | <span class="k">Should</span> <span class="p">-ViolatePolicy</span> $Policy <span class="p">-Related</span> $related
+    }
+
+    <span class="k">It</span> <span class="s">&#39;isn&#39;&#39;t checked when kind is example-analytics&#39;</span> {
+        $resource = <span class="k">New-Server</span>
+        $resource.kind = <span class="s">&#39;example-analytics&#39;</span>
+        $resource | <span class="k">Should</span> <span class="p">-NotApplyTo</span> $Policy <span class="p">-Related</span> @()
+    }
+}</code></pre></div>
+<p class="muted">To write and run them yourself, beside the JSON: <code>New-BylawTest ./pol-audit-sql-vuln-assessment.json; Invoke-Pester</code>. They need Bylaw 1.1.0 or later and Pester 5 or later.</p>
+</details>
+</section>
 <p class="source">Source: <a href="https://github.com/Azure/AzPolicyFactory/blob/12ca5a90a26cf667fa34ce9bb26252c1755e037b/policyDefinitions/azure-sql/pol-audit-sql-vuln-assessment.json">policyDefinitions/azure-sql/pol-audit-sql-vuln-assessment.json</a> in Azure/AzPolicyFactory, under the <a href="../../notices/">MIT licence</a>.</p>
 
 </main>
 <footer>
   <div class="wrap">
-    <span>Converted by Bylaw 1.1.1 from AzPolicyFactory at <a href="https://github.com/Azure/AzPolicyFactory/tree/12ca5a90a26cf667fa34ce9bb26252c1755e037b">12ca5a9</a>.</span>
+    <span>Converted by Bylaw 1.1.2 from AzPolicyFactory at <a href="https://github.com/Azure/AzPolicyFactory/tree/12ca5a90a26cf667fa34ce9bb26252c1755e037b">12ca5a9</a>.</span>
     <span><a href="../../notices/">Notices</a> · Bylaw is free and open source under the MIT licence.</span>
   </div>
 </footer>

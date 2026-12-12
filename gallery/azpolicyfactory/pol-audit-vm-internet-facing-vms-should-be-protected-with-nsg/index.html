@@ -23,7 +23,7 @@
 <main class="wrap">
 <p class="crumbs"><a href="../../">Gallery</a> &rsaquo; <a href="../../categories/compute/">Compute</a> &rsaquo; AzPolicyFactory</p>
 <h1>Internet-facing virtual machines should be protected with network security groups</h1>
-<p class="badges"><span class="badge status-converted">Converted</span> <span class="badge">Policy</span> <span class="badge">AuditIfNotExists</span> <span class="badge">Disabled</span> <span class="badge">Mode All</span> <span class="badge">Version 3.0.0</span></p>
+<p class="badges"><span class="badge status-converted">Converted</span> <span class="badge">Policy</span> <span class="badge">AuditIfNotExists</span> <span class="badge">Disabled</span> <span class="badge">Mode All</span> <span class="badge">Version 3.0.0</span> <span class="badge status-converted">&#10003; 3 behaviour tests pass</span></p>
 <p class="badges goals"><span class="muted">Protects:</span> <a class="badge goal" href="../../?goal=public-access">Public access</a></p>
 <div class="description"><p>This policy protects your internet-facing virtual machines from potential threats by restricting access with network security groups (NSG).</p></div>
 <section class="outcome">
@@ -130,12 +130,72 @@
     }
 }</code></pre></div>
 </div>
+<section class="tests">
+<h2>What it does</h2>
+<p><code>New-BylawTest</code> wrote these behaviour tests from the JSON, and they pass: each evaluates an example resource with <code>Test-BylawCompliance</code>, offline, and checks the result.</p>
+<table class="cases"><thead><tr><th>Test</th><th>Expects</th><th>Result</th></tr></thead><tbody>
+<tr><td>complies with an assessment</td><td>Compliant</td><td><span class="pass">&#10003; Passes</span></td></tr>
+<tr><td>is audited without an assessment</td><td>Non-compliant</td><td><span class="pass">&#10003; Passes</span></td></tr>
+<tr><td>is audited when its assessment&#39;s status.code is other-value</td><td>Non-compliant</td><td><span class="pass">&#10003; Passes</span></td></tr>
+</tbody></table>
+<details><summary>The Pester file <code>New-BylawTest</code> wrote &middot; pol-audit-vm-internet-facing-vms-should-be-protected-with-nsg.Tests.ps1 &middot; 48 lines</summary>
+<div class="panel"><pre><code># Behaviour tests for pol-audit-vm-internet-facing-vms-should-be-protected-with-nsg.json, written by New-BylawTest.
+# Each resource is one Test-BylawCompliance gave the result its test expects. Rename the
+# tests for what they mean, change the values to ones that matter to you, and add the
+# cases that are missing. Run them with Invoke-Pester.
+
+<span class="k">BeforeAll</span> {
+    <span class="k">Import-Module</span> Bylaw <span class="p">-Force</span>
+
+    $script:Policy = <span class="k">Join-Path</span> $PSScriptRoot <span class="s">&#39;pol-audit-vm-internet-facing-vms-should-be-protected-with-nsg.json&#39;</span>
+}
+
+<span class="k">Describe</span> <span class="s">&#39;Internet-facing virtual machines should be protected with network security groups&#39;</span> {
+    <span class="k">BeforeAll</span> {
+        function script:New-VirtualMachine {
+            # A virtual machine the policy applies to.
+            @{
+                type     = <span class="s">&#39;Microsoft.Compute/virtualMachines&#39;</span>
+                name     = <span class="s">&#39;example&#39;</span>
+                id       = <span class="s">&#39;/subscriptions/00000000-0000-0000-0000-000000000000/resourceGroups/rg-example/providers/Microsoft.Compute/virtualMachines/example&#39;</span>
+                location = <span class="s">&#39;uksouth&#39;</span>
+            }
+        }
+
+        function script:New-Assessment {
+            # An assessment that satisfies the existence condition.
+            @{
+                type       = <span class="s">&#39;Microsoft.Security/assessments&#39;</span>
+                name       = <span class="s">&#39;483f12ed-ae23-447e-a2de-a67a10db4353&#39;</span>
+                id         = <span class="s">&#39;/subscriptions/00000000-0000-0000-0000-000000000000/resourceGroups/rg-example/providers/Microsoft.Compute/virtualMachines/example/providers/Microsoft.Security/assessments/483f12ed-ae23-447e-a2de-a67a10db4353&#39;</span>
+                properties = @{ status = @{ code = <span class="s">&#39;NotApplicable&#39;</span> } }
+            }
+        }
+    }
+
+    <span class="k">It</span> <span class="s">&#39;complies with an assessment&#39;</span> {
+        <span class="k">New-VirtualMachine</span> | <span class="k">Should</span> <span class="p">-BeCompliantWith</span> $Policy <span class="p">-Related</span> (<span class="k">New-Assessment</span>)
+    }
+
+    <span class="k">It</span> <span class="s">&#39;is audited without an assessment&#39;</span> {
+        <span class="k">New-VirtualMachine</span> | <span class="k">Should</span> <span class="p">-ViolatePolicy</span> $Policy <span class="p">-Related</span> @()
+    }
+
+    <span class="k">It</span> <span class="s">&#39;is audited when its assessment&#39;&#39;s status.code is other-value&#39;</span> {
+        $related = <span class="k">New-Assessment</span>
+        $related.properties.status.code = <span class="s">&#39;other-value&#39;</span>
+        <span class="k">New-VirtualMachine</span> | <span class="k">Should</span> <span class="p">-ViolatePolicy</span> $Policy <span class="p">-Related</span> $related
+    }
+}</code></pre></div>
+<p class="muted">To write and run them yourself, beside the JSON: <code>New-BylawTest ./pol-audit-vm-internet-facing-vms-should-be-protected-with-nsg.json; Invoke-Pester</code>. They need Bylaw 1.1.0 or later and Pester 5 or later.</p>
+</details>
+</section>
 <p class="source">Source: <a href="https://github.com/Azure/AzPolicyFactory/blob/12ca5a90a26cf667fa34ce9bb26252c1755e037b/policyDefinitions/virtual-machine/pol-audit-vm-internet-facing-vms-should-be-protected-with-nsg.json">policyDefinitions/virtual-machine/pol-audit-vm-internet-facing-vms-should-be-protected-with-nsg.json</a> in Azure/AzPolicyFactory, under the <a href="../../notices/">MIT licence</a>.</p>
 
 </main>
 <footer>
   <div class="wrap">
-    <span>Converted by Bylaw 1.1.1 from AzPolicyFactory at <a href="https://github.com/Azure/AzPolicyFactory/tree/12ca5a90a26cf667fa34ce9bb26252c1755e037b">12ca5a9</a>.</span>
+    <span>Converted by Bylaw 1.1.2 from AzPolicyFactory at <a href="https://github.com/Azure/AzPolicyFactory/tree/12ca5a90a26cf667fa34ce9bb26252c1755e037b">12ca5a9</a>.</span>
     <span><a href="../../notices/">Notices</a> · Bylaw is free and open source under the MIT licence.</span>
   </div>
 </footer>

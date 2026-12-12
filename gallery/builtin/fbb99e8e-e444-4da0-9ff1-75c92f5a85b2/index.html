@@ -23,7 +23,7 @@
 <main class="wrap">
 <p class="crumbs"><a href="../../">Gallery</a> &rsaquo; <a href="../../categories/monitoring/">Monitoring</a> &rsaquo; Azure built-in policies</p>
 <h1>Storage account containing the container with activity logs must be encrypted with BYOK</h1>
-<p class="badges"><span class="badge status-converted">Converted</span> <span class="badge">Policy</span> <span class="badge">AuditIfNotExists</span> <span class="badge">Disabled</span> <span class="badge">Mode All</span> <span class="badge">Version 1.0.0</span></p>
+<p class="badges"><span class="badge status-converted">Converted</span> <span class="badge">Policy</span> <span class="badge">AuditIfNotExists</span> <span class="badge">Disabled</span> <span class="badge">Mode All</span> <span class="badge">Version 1.0.0</span> <span class="badge status-converted">&#10003; 1 behaviour test passes</span></p>
 <p class="badges goals"><span class="muted">Protects:</span> <a class="badge goal" href="../../?goal=encryption">Customer-managed keys</a> <a class="badge goal" href="../../?goal=logging">Logging and diagnostics</a></p>
 <div class="description"><p>This policy audits if the Storage account containing the container with activity logs is encrypted with BYOK. The policy works only if the storage account lies on the same subscription as activity logs by design. More information on Azure Storage encryption at rest can be found here https://aka.ms/azurestoragebyok.</p></div>
 <section class="outcome">
@@ -135,12 +135,74 @@
     }
 }</code></pre></div>
 </div>
+<section class="tests">
+<h2>What it does</h2>
+<p><code>New-BylawTest</code> wrote these behaviour tests from the JSON, and they pass: each evaluates an example resource with <code>Test-BylawCompliance</code>, offline, and checks the result.</p>
+<table class="cases"><thead><tr><th>Test</th><th>Expects</th><th>Result</th></tr></thead><tbody>
+<tr><td>complies with a storage account</td><td>Compliant</td><td><span class="todo">To fill in: no example found</span></td></tr>
+<tr><td>is audited without a storage account</td><td>Non-compliant</td><td><span class="pass">&#10003; Passes</span></td></tr>
+</tbody></table>
+<p class="muted">A test to fill in is a case <code>New-BylawTest</code> couldn't find an example for. It fails until someone writes one.</p>
+<details><summary>The Pester file <code>New-BylawTest</code> wrote &middot; ActivityLog_StorageAccountBYOK_Audit.Tests.ps1 &middot; 50 lines</summary>
+<div class="panel"><pre><code># Behaviour tests for ActivityLog_StorageAccountBYOK_Audit.json, written by New-BylawTest.
+# Each resource is one Test-BylawCompliance gave the result its test expects. Rename the
+# tests for what they mean, change the values to ones that matter to you, and add the
+# cases that are missing. Run them with Invoke-Pester.
+
+<span class="k">BeforeAll</span> {
+    <span class="k">Import-Module</span> Bylaw <span class="p">-Force</span>
+
+    $script:Policy = <span class="k">Join-Path</span> $PSScriptRoot <span class="s">&#39;ActivityLog_StorageAccountBYOK_Audit.json&#39;</span>
+}
+
+<span class="k">Describe</span> <span class="s">&#39;Storage account containing the container with activity logs must be encrypted with BYOK&#39;</span> {
+    <span class="k">BeforeAll</span> {
+        $script:Subscription = @{
+            id             = <span class="s">&#39;/subscriptions/00000000-0000-0000-0000-000000000000&#39;</span>
+            subscriptionId = <span class="s">&#39;00000000-0000-0000-0000-000000000000&#39;</span>
+            tenantId       = <span class="s">&#39;00000000-0000-0000-0000-000000000001&#39;</span>
+            displayName    = <span class="s">&#39;example&#39;</span>
+        }
+
+        function script:New-LogProfile {
+            # A log profile the policy applies to.
+            @{
+                type       = <span class="s">&#39;Microsoft.Insights/logProfiles&#39;</span>
+                name       = <span class="s">&#39;example&#39;</span>
+                id         = <span class="s">&#39;/subscriptions/00000000-0000-0000-0000-000000000000/resourceGroups/rg-example/providers/Microsoft.Insights/logProfiles/example&#39;</span>
+                properties = @{ storageAccountId = <span class="s">&#39;example&#39;</span> }
+            }
+        }
+
+        function script:New-StorageAccount {
+            # TODO: a storage account that satisfies the existence condition. Bylaw couldn&#39;t find one.
+            @{
+                type       = <span class="s">&#39;Microsoft.Storage/storageAccounts&#39;</span>
+                name       = <span class="s">&#39;example&#39;</span>
+                id         = <span class="s">&#39;/subscriptions/00000000-0000-0000-0000-000000000000/resourceGroups/rg-example/providers/Microsoft.Storage/storageAccounts/example&#39;</span>
+                location   = <span class="s">&#39;uksouth&#39;</span>
+                properties = @{ encryption = @{ keySource = <span class="s">&#39;Microsoft.Keyvault&#39;</span> } }
+            }
+        }
+    }
+
+    <span class="k">It</span> <span class="s">&#39;complies with a storage account&#39;</span> {
+        <span class="k">New-LogProfile</span> | <span class="k">Should</span> <span class="p">-BeCompliantWith</span> $Policy <span class="p">-Related</span> (<span class="k">New-StorageAccount</span>) <span class="p">-Subscription</span> $Subscription
+    }
+
+    <span class="k">It</span> <span class="s">&#39;is audited without a storage account&#39;</span> {
+        <span class="k">New-LogProfile</span> | <span class="k">Should</span> <span class="p">-ViolatePolicy</span> $Policy <span class="p">-Related</span> @() <span class="p">-Subscription</span> $Subscription
+    }
+}</code></pre></div>
+<p class="muted">To write and run them yourself, beside the JSON: <code>New-BylawTest ./ActivityLog_StorageAccountBYOK_Audit.json; Invoke-Pester</code>. They need Bylaw 1.1.0 or later and Pester 5 or later.</p>
+</details>
+</section>
 <p class="source">Source: <a href="https://github.com/Azure/azure-policy/blob/f00a11fea9d0ed9db48f9eed7d1fa04ff7a9810e/built-in-policies/policyDefinitions/Monitoring/ActivityLog_StorageAccountBYOK_Audit.json">built-in-policies/policyDefinitions/Monitoring/ActivityLog_StorageAccountBYOK_Audit.json</a> in Azure/azure-policy, under the <a href="../../notices/">MIT licence</a>.</p>
 
 </main>
 <footer>
   <div class="wrap">
-    <span>Converted by Bylaw 1.1.1 from Azure built-in policies at <a href="https://github.com/Azure/azure-policy/tree/f00a11fea9d0ed9db48f9eed7d1fa04ff7a9810e">f00a11f</a>.</span>
+    <span>Converted by Bylaw 1.1.2 from Azure built-in policies at <a href="https://github.com/Azure/azure-policy/tree/f00a11fea9d0ed9db48f9eed7d1fa04ff7a9810e">f00a11f</a>.</span>
     <span><a href="../../notices/">Notices</a> · Bylaw is free and open source under the MIT licence.</span>
   </div>
 </footer>

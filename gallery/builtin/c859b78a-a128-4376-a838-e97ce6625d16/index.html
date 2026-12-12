@@ -23,7 +23,7 @@
 <main class="wrap">
 <p class="crumbs"><a href="../../">Gallery</a> &rsaquo; <a href="../../categories/security-center/">Security Center</a> &rsaquo; Azure built-in policies</p>
 <h1>Configure SQL Virtual Machines to automatically install Microsoft Defender for SQL and DCR with a Log Analytics workspace</h1>
-<p class="badges"><span class="badge status-converted">Converted</span> <span class="badge">Policy</span> <span class="badge">DeployIfNotExists</span> <span class="badge">Disabled</span> <span class="badge">Mode Indexed</span> <span class="badge">Version 1.9.0</span></p>
+<p class="badges"><span class="badge status-converted">Converted</span> <span class="badge">Policy</span> <span class="badge">DeployIfNotExists</span> <span class="badge">Disabled</span> <span class="badge">Mode Indexed</span> <span class="badge">Version 1.9.0</span> <span class="badge">No behaviour tests</span></p>
 <p class="badges goals"><span class="muted">Protects:</span> <a class="badge goal" href="../../?goal=logging">Logging and diagnostics</a> <a class="badge goal" href="../../?goal=defender">Microsoft Defender</a></p>
 <div class="description"><p>Microsoft Defender for SQL collects events from the agent and uses them to provide security alerts and tailored hardening tasks (recommendations). Create a resource group, a Data Collection Rule and Log Analytics workspace in the same region as the machine.</p></div>
 <section class="outcome">
@@ -516,13 +516,85 @@
     }
 }</code></pre></div>
 </div>
+<section class="tests">
+<h2>What it does</h2>
+<p><code>New-BylawTest</code> wrote these behaviour tests from the JSON, but couldn't find an example for any of them.</p>
+<table class="cases"><thead><tr><th>Test</th><th>Expects</th><th>Result</th></tr></thead><tbody>
+<tr><td>complies with an extension</td><td>Compliant</td><td><span class="todo">To fill in: no example found</span></td></tr>
+<tr><td>needs a deployment without an extension</td><td>Non-compliant</td><td><span class="todo">To fill in: no example found</span></td></tr>
+</tbody></table>
+<p class="muted">A test to fill in is a case <code>New-BylawTest</code> couldn't find an example for. It fails until someone writes one.</p>
+<details><summary>The Pester file <code>New-BylawTest</code> wrote &middot; MDC_DfSQL_AMA_DefaultPipeline_VM.Tests.ps1 &middot; 60 lines</summary>
+<div class="panel"><pre><code># Behaviour tests for MDC_DfSQL_AMA_DefaultPipeline_VM.json, written by New-BylawTest.
+# Each resource is one Test-BylawCompliance gave the result its test expects. Rename the
+# tests for what they mean, change the values to ones that matter to you, and add the
+# cases that are missing. Run them with Invoke-Pester.
+
+<span class="k">BeforeAll</span> {
+    <span class="k">Import-Module</span> Bylaw <span class="p">-Force</span>
+
+    $script:Policy = <span class="k">Join-Path</span> $PSScriptRoot <span class="s">&#39;MDC_DfSQL_AMA_DefaultPipeline_VM.json&#39;</span>
+}
+
+<span class="k">Describe</span> <span class="s">&#39;Configure SQL Virtual Machines to automatically install Microsoft Defender for SQL and DCR with a Log Analytics workspace&#39;</span> {
+    <span class="k">BeforeAll</span> {
+        $script:ResourceGroup = @{
+            id       = <span class="s">&#39;/subscriptions/00000000-0000-0000-0000-000000000000/resourceGroups/rg-example&#39;</span>
+            name     = <span class="s">&#39;rg-example&#39;</span>
+            location = <span class="s">&#39;uksouth&#39;</span>
+            tags     = @{}
+        }
+        $script:Subscription = @{
+            id             = <span class="s">&#39;/subscriptions/00000000-0000-0000-0000-000000000000&#39;</span>
+            subscriptionId = <span class="s">&#39;00000000-0000-0000-0000-000000000000&#39;</span>
+            tenantId       = <span class="s">&#39;00000000-0000-0000-0000-000000000001&#39;</span>
+            displayName    = <span class="s">&#39;example&#39;</span>
+        }
+
+        function script:New-SqlVirtualMachine {
+            # TODO: a sql virtual machine the policy applies to. Bylaw couldn&#39;t find one.
+            @{
+                type     = <span class="s">&#39;Microsoft.SqlVirtualMachine/SqlVirtualMachines&#39;</span>
+                name     = <span class="s">&#39;example&#39;</span>
+                id       = <span class="s">&#39;/subscriptions/00000000-0000-0000-0000-000000000000/resourceGroups/rg-example/providers/Microsoft.SqlVirtualMachine/SqlVirtualMachines/example&#39;</span>
+                location = <span class="s">&#39;uksouth&#39;</span>
+            }
+        }
+
+        function script:New-Extension {
+            # TODO: an extension that satisfies the existence condition. Bylaw couldn&#39;t find one.
+            @{
+                type       = <span class="s">&#39;Microsoft.Compute/virtualMachines/extensions&#39;</span>
+                name       = <span class="s">&#39;example&#39;</span>
+                id         = <span class="s">&#39;/subscriptions/00000000-0000-0000-0000-000000000000/resourceGroups/rg-example/providers/Microsoft.Compute/virtualMachines/extensions/example&#39;</span>
+                location   = <span class="s">&#39;uksouth&#39;</span>
+                properties = @{
+                    type              = <span class="s">&#39;SqlIaaSAgentLinux&#39;</span>
+                    publisher         = <span class="s">&#39;Microsoft.SqlServer.Management&#39;</span>
+                    provisioningState = <span class="s">&#39;Succeeded&#39;</span>
+                }
+            }
+        }
+    }
+
+    <span class="k">It</span> <span class="s">&#39;complies with an extension&#39;</span> {
+        <span class="k">New-SqlVirtualMachine</span> | <span class="k">Should</span> <span class="p">-BeCompliantWith</span> $Policy <span class="p">-Related</span> (<span class="k">New-Extension</span>) <span class="p">-ResourceGroup</span> $ResourceGroup <span class="p">-Subscription</span> $Subscription
+    }
+
+    <span class="k">It</span> <span class="s">&#39;needs a deployment without an extension&#39;</span> {
+        <span class="k">New-SqlVirtualMachine</span> | <span class="k">Should</span> <span class="p">-ViolatePolicy</span> $Policy <span class="p">-Related</span> @() <span class="p">-ResourceGroup</span> $ResourceGroup <span class="p">-Subscription</span> $Subscription
+    }
+}</code></pre></div>
+<p class="muted">To write and run them yourself, beside the JSON: <code>New-BylawTest ./MDC_DfSQL_AMA_DefaultPipeline_VM.json; Invoke-Pester</code>. They need Bylaw 1.1.0 or later and Pester 5 or later.</p>
+</details>
+</section>
 <p>Its deployment templates are written beside it:</p><ul><li><code>templates/c859b78a-a128-4376-a838-e97ce6625d16.json</code></li></ul>
 <p class="source">Source: <a href="https://github.com/Azure/azure-policy/blob/f00a11fea9d0ed9db48f9eed7d1fa04ff7a9810e/built-in-policies/policyDefinitions/Security%20Center/MDC_DfSQL_AMA_DefaultPipeline_VM.json">built-in-policies/policyDefinitions/Security Center/MDC_DfSQL_AMA_DefaultPipeline_VM.json</a> in Azure/azure-policy, under the <a href="../../notices/">MIT licence</a>.</p>
 
 </main>
 <footer>
   <div class="wrap">
-    <span>Converted by Bylaw 1.1.1 from Azure built-in policies at <a href="https://github.com/Azure/azure-policy/tree/f00a11fea9d0ed9db48f9eed7d1fa04ff7a9810e">f00a11f</a>.</span>
+    <span>Converted by Bylaw 1.1.2 from Azure built-in policies at <a href="https://github.com/Azure/azure-policy/tree/f00a11fea9d0ed9db48f9eed7d1fa04ff7a9810e">f00a11f</a>.</span>
     <span><a href="../../notices/">Notices</a> · Bylaw is free and open source under the MIT licence.</span>
   </div>
 </footer>

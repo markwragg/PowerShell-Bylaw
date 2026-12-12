@@ -23,7 +23,7 @@
 <main class="wrap">
 <p class="crumbs"><a href="../../">Gallery</a> &rsaquo; <a href="../../categories/security-center/">Security Center</a> &rsaquo; Azure built-in policies</p>
 <h1>Configure Microsoft Defender for Endpoint integration settings with Microsoft Defender for Cloud (WDATP)</h1>
-<p class="badges"><span class="badge status-converted">Converted</span> <span class="badge">Policy</span> <span class="badge">DeployIfNotExists</span> <span class="badge">Disabled</span> <span class="badge">Mode All</span> <span class="badge">Version 1.0.0</span></p>
+<p class="badges"><span class="badge status-converted">Converted</span> <span class="badge">Policy</span> <span class="badge">DeployIfNotExists</span> <span class="badge">Disabled</span> <span class="badge">Mode All</span> <span class="badge">Version 1.0.0</span> <span class="badge status-converted">&#10003; 3 behaviour tests pass</span></p>
 <p class="badges goals"><span class="muted">Protects:</span> <a class="badge goal" href="../../?goal=defender">Microsoft Defender</a></p>
 <div class="description"><p>Configures the Microsoft Defender for Endpoint integration settings, within Microsoft Defender for Cloud (also known as WDATP), for Windows downlevel machines onboarded to MDE via MMA, and auto provisioning of MDE on Windows Server 2019 , Windows Virtual Desktop and above. Must be turned on in order for the other settings (WDATP_UNIFIED, etc.) to work. See: https://learn.microsoft.com/azure/defender-for-cloud/integration-defender-for-endpoint for more information.</p></div>
 <section class="outcome">
@@ -146,13 +146,73 @@
     }
 }</code></pre></div>
 </div>
+<section class="tests">
+<h2>What it does</h2>
+<p><code>New-BylawTest</code> wrote these behaviour tests from the JSON, and they pass: each evaluates an example resource with <code>Test-BylawCompliance</code>, offline, and checks the result.</p>
+<table class="cases"><thead><tr><th>Test</th><th>Expects</th><th>Result</th></tr></thead><tbody>
+<tr><td>complies with a setting</td><td>Compliant</td><td><span class="pass">&#10003; Passes</span></td></tr>
+<tr><td>needs a deployment without a setting</td><td>Non-compliant</td><td><span class="pass">&#10003; Passes</span></td></tr>
+<tr><td>needs a deployment when its setting&#39;s DataExportSetting.enabled is False</td><td>Non-compliant</td><td><span class="pass">&#10003; Passes</span></td></tr>
+</tbody></table>
+<details><summary>The Pester file <code>New-BylawTest</code> wrote &middot; MDC_MDE_WDATP_DINE.Tests.ps1 &middot; 48 lines</summary>
+<div class="panel"><pre><code># Behaviour tests for MDC_MDE_WDATP_DINE.json, written by New-BylawTest.
+# Each resource is one Test-BylawCompliance gave the result its test expects. Rename the
+# tests for what they mean, change the values to ones that matter to you, and add the
+# cases that are missing. Run them with Invoke-Pester.
+
+<span class="k">BeforeAll</span> {
+    <span class="k">Import-Module</span> Bylaw <span class="p">-Force</span>
+
+    $script:Policy = <span class="k">Join-Path</span> $PSScriptRoot <span class="s">&#39;MDC_MDE_WDATP_DINE.json&#39;</span>
+}
+
+<span class="k">Describe</span> <span class="s">&#39;Configure Microsoft Defender for Endpoint integration settings with Microsoft Defender for Cloud (WDATP)&#39;</span> {
+    <span class="k">BeforeAll</span> {
+        function script:New-Subscription {
+            # A subscription the policy applies to.
+            @{
+                type     = <span class="s">&#39;Microsoft.Resources/subscriptions&#39;</span>
+                name     = <span class="s">&#39;example&#39;</span>
+                id       = <span class="s">&#39;/subscriptions/00000000-0000-0000-0000-000000000000/resourceGroups/rg-example/providers/Microsoft.Resources/subscriptions/example&#39;</span>
+                location = <span class="s">&#39;uksouth&#39;</span>
+            }
+        }
+
+        function script:New-Setting {
+            # A setting that satisfies the existence condition.
+            @{
+                type       = <span class="s">&#39;Microsoft.Security/settings&#39;</span>
+                name       = <span class="s">&#39;WDATP&#39;</span>
+                id         = <span class="s">&#39;/subscriptions/00000000-0000-0000-0000-000000000000/resourceGroups/rg-example/providers/Microsoft.Resources/subscriptions/example/providers/Microsoft.Security/settings/WDATP&#39;</span>
+                properties = @{ enabled = <span class="s">&#39;true&#39;</span> }
+            }
+        }
+    }
+
+    <span class="k">It</span> <span class="s">&#39;complies with a setting&#39;</span> {
+        <span class="k">New-Subscription</span> | <span class="k">Should</span> <span class="p">-BeCompliantWith</span> $Policy <span class="p">-Related</span> (<span class="k">New-Setting</span>)
+    }
+
+    <span class="k">It</span> <span class="s">&#39;needs a deployment without a setting&#39;</span> {
+        <span class="k">New-Subscription</span> | <span class="k">Should</span> <span class="p">-ViolatePolicy</span> $Policy <span class="p">-Related</span> @()
+    }
+
+    <span class="k">It</span> <span class="s">&#39;needs a deployment when its setting&#39;&#39;s DataExportSetting.enabled is False&#39;</span> {
+        $related = <span class="k">New-Setting</span>
+        $related.properties.enabled = <span class="s">&#39;False&#39;</span>
+        <span class="k">New-Subscription</span> | <span class="k">Should</span> <span class="p">-ViolatePolicy</span> $Policy <span class="p">-Related</span> $related
+    }
+}</code></pre></div>
+<p class="muted">To write and run them yourself, beside the JSON: <code>New-BylawTest ./MDC_MDE_WDATP_DINE.json; Invoke-Pester</code>. They need Bylaw 1.1.0 or later and Pester 5 or later.</p>
+</details>
+</section>
 <p>Its deployment templates are written beside it:</p><ul><li><code>templates/da56d295-2889-41ce-a4cd-6f50fb93aa68.json</code></li></ul>
 <p class="source">Source: <a href="https://github.com/Azure/azure-policy/blob/f00a11fea9d0ed9db48f9eed7d1fa04ff7a9810e/built-in-policies/policyDefinitions/Security%20Center/MDC_MDE_WDATP_DINE.json">built-in-policies/policyDefinitions/Security Center/MDC_MDE_WDATP_DINE.json</a> in Azure/azure-policy, under the <a href="../../notices/">MIT licence</a>.</p>
 
 </main>
 <footer>
   <div class="wrap">
-    <span>Converted by Bylaw 1.1.1 from Azure built-in policies at <a href="https://github.com/Azure/azure-policy/tree/f00a11fea9d0ed9db48f9eed7d1fa04ff7a9810e">f00a11f</a>.</span>
+    <span>Converted by Bylaw 1.1.2 from Azure built-in policies at <a href="https://github.com/Azure/azure-policy/tree/f00a11fea9d0ed9db48f9eed7d1fa04ff7a9810e">f00a11f</a>.</span>
     <span><a href="../../notices/">Notices</a> · Bylaw is free and open source under the MIT licence.</span>
   </div>
 </footer>

@@ -23,7 +23,7 @@
 <main class="wrap">
 <p class="crumbs"><a href="../../">Gallery</a> &rsaquo; <a href="../../categories/virtual-network/">Virtual Network</a> &rsaquo; AzPolicyFactory</p>
 <h1>Subnets should be associated with a Network Security Group</h1>
-<p class="badges"><span class="badge status-converted">Converted</span> <span class="badge">Policy</span> <span class="badge">AuditIfNotExists</span> <span class="badge">Disabled</span> <span class="badge">Mode Indexed</span> <span class="badge">Version 3.0.0</span></p>
+<p class="badges"><span class="badge status-converted">Converted</span> <span class="badge">Policy</span> <span class="badge">AuditIfNotExists</span> <span class="badge">Disabled</span> <span class="badge">Mode Indexed</span> <span class="badge">Version 3.0.0</span> <span class="badge status-converted">&#10003; 3 behaviour tests pass</span></p>
 <div class="description"><p>Protect your subnet from potential threats by restricting access to it with a Network Security Group (NSG). NSGs contain a list of Access Control List (ACL) rules that allow or deny network traffic to your subnet.</p></div>
 <section class="outcome">
 <p><code>ConvertTo-Bylaw</code> converted this policy, and proved that the file compiles back to the same definition.</p>
@@ -122,12 +122,72 @@
     }
 }</code></pre></div>
 </div>
+<section class="tests">
+<h2>What it does</h2>
+<p><code>New-BylawTest</code> wrote these behaviour tests from the JSON, and they pass: each evaluates an example resource with <code>Test-BylawCompliance</code>, offline, and checks the result.</p>
+<table class="cases"><thead><tr><th>Test</th><th>Expects</th><th>Result</th></tr></thead><tbody>
+<tr><td>complies with an assessment</td><td>Compliant</td><td><span class="pass">&#10003; Passes</span></td></tr>
+<tr><td>is audited without an assessment</td><td>Non-compliant</td><td><span class="pass">&#10003; Passes</span></td></tr>
+<tr><td>is audited when its assessment&#39;s status.code is other-value</td><td>Non-compliant</td><td><span class="pass">&#10003; Passes</span></td></tr>
+</tbody></table>
+<details><summary>The Pester file <code>New-BylawTest</code> wrote &middot; pol-audit-nsg-on-subnet.Tests.ps1 &middot; 48 lines</summary>
+<div class="panel"><pre><code># Behaviour tests for pol-audit-nsg-on-subnet.json, written by New-BylawTest.
+# Each resource is one Test-BylawCompliance gave the result its test expects. Rename the
+# tests for what they mean, change the values to ones that matter to you, and add the
+# cases that are missing. Run them with Invoke-Pester.
+
+<span class="k">BeforeAll</span> {
+    <span class="k">Import-Module</span> Bylaw <span class="p">-Force</span>
+
+    $script:Policy = <span class="k">Join-Path</span> $PSScriptRoot <span class="s">&#39;pol-audit-nsg-on-subnet.json&#39;</span>
+}
+
+<span class="k">Describe</span> <span class="s">&#39;Subnets should be associated with a Network Security Group&#39;</span> {
+    <span class="k">BeforeAll</span> {
+        function script:New-Subnet {
+            # A subnet the policy applies to.
+            @{
+                type     = <span class="s">&#39;Microsoft.Network/virtualNetworks/subnets&#39;</span>
+                name     = <span class="s">&#39;example&#39;</span>
+                id       = <span class="s">&#39;/subscriptions/00000000-0000-0000-0000-000000000000/resourceGroups/rg-example/providers/Microsoft.Network/virtualNetworks/subnets/example&#39;</span>
+                location = <span class="s">&#39;uksouth&#39;</span>
+            }
+        }
+
+        function script:New-Assessment {
+            # An assessment that satisfies the existence condition.
+            @{
+                type       = <span class="s">&#39;Microsoft.Security/assessments&#39;</span>
+                name       = <span class="s">&#39;eade5b56-eefd-444f-95c8-23f29e5d93cb&#39;</span>
+                id         = <span class="s">&#39;/subscriptions/00000000-0000-0000-0000-000000000000/resourceGroups/rg-example/providers/Microsoft.Network/virtualNetworks/subnets/example/providers/Microsoft.Security/assessments/eade5b56-eefd-444f-95c8-23f29e5d93cb&#39;</span>
+                properties = @{ status = @{ code = <span class="s">&#39;NotApplicable&#39;</span> } }
+            }
+        }
+    }
+
+    <span class="k">It</span> <span class="s">&#39;complies with an assessment&#39;</span> {
+        <span class="k">New-Subnet</span> | <span class="k">Should</span> <span class="p">-BeCompliantWith</span> $Policy <span class="p">-Related</span> (<span class="k">New-Assessment</span>)
+    }
+
+    <span class="k">It</span> <span class="s">&#39;is audited without an assessment&#39;</span> {
+        <span class="k">New-Subnet</span> | <span class="k">Should</span> <span class="p">-ViolatePolicy</span> $Policy <span class="p">-Related</span> @()
+    }
+
+    <span class="k">It</span> <span class="s">&#39;is audited when its assessment&#39;&#39;s status.code is other-value&#39;</span> {
+        $related = <span class="k">New-Assessment</span>
+        $related.properties.status.code = <span class="s">&#39;other-value&#39;</span>
+        <span class="k">New-Subnet</span> | <span class="k">Should</span> <span class="p">-ViolatePolicy</span> $Policy <span class="p">-Related</span> $related
+    }
+}</code></pre></div>
+<p class="muted">To write and run them yourself, beside the JSON: <code>New-BylawTest ./pol-audit-nsg-on-subnet.json; Invoke-Pester</code>. They need Bylaw 1.1.0 or later and Pester 5 or later.</p>
+</details>
+</section>
 <p class="source">Source: <a href="https://github.com/Azure/AzPolicyFactory/blob/12ca5a90a26cf667fa34ce9bb26252c1755e037b/policyDefinitions/vnet/pol-audit-nsg-on-subnet.json">policyDefinitions/vnet/pol-audit-nsg-on-subnet.json</a> in Azure/AzPolicyFactory, under the <a href="../../notices/">MIT licence</a>.</p>
 
 </main>
 <footer>
   <div class="wrap">
-    <span>Converted by Bylaw 1.1.1 from AzPolicyFactory at <a href="https://github.com/Azure/AzPolicyFactory/tree/12ca5a90a26cf667fa34ce9bb26252c1755e037b">12ca5a9</a>.</span>
+    <span>Converted by Bylaw 1.1.2 from AzPolicyFactory at <a href="https://github.com/Azure/AzPolicyFactory/tree/12ca5a90a26cf667fa34ce9bb26252c1755e037b">12ca5a9</a>.</span>
     <span><a href="../../notices/">Notices</a> · Bylaw is free and open source under the MIT licence.</span>
   </div>
 </footer>

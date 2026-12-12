@@ -23,7 +23,7 @@
 <main class="wrap">
 <p class="crumbs"><a href="../../">Gallery</a> &rsaquo; <a href="../../categories/security-center-granular-pricing/">Security Center - Granular Pricing</a> &rsaquo; Azure built-in policies</p>
 <h1>Configure Azure Defender for Servers to be disabled for resources (resource level) with the selected tag</h1>
-<p class="badges"><span class="badge status-converted">Converted</span> <span class="badge">Policy</span> <span class="badge">DeployIfNotExists</span> <span class="badge">Disabled</span> <span class="badge">Mode Indexed</span> <span class="badge">Version 1.1.0</span></p>
+<p class="badges"><span class="badge status-converted">Converted</span> <span class="badge">Policy</span> <span class="badge">DeployIfNotExists</span> <span class="badge">Disabled</span> <span class="badge">Mode Indexed</span> <span class="badge">Version 1.1.0</span> <span class="badge">No behaviour tests</span></p>
 <p class="badges goals"><span class="muted">Protects:</span> <a class="badge goal" href="../../?goal=defender">Microsoft Defender</a></p>
 <div class="description"><p>Azure Defender for Servers provides real-time threat protection for server workloads and generates hardening recommendations as well as alerts about suspicious activities. This policy will disable the Defender for Servers plan for all resources (VMs, VMSSs and ARC Machines) that have the selected tag name and tag value(s).</p></div>
 <section class="outcome">
@@ -199,13 +199,67 @@
     }
 }</code></pre></div>
 </div>
+<section class="tests">
+<h2>What it does</h2>
+<p><code>New-BylawTest</code> wrote these behaviour tests from the JSON, but couldn't find an example for any of them.</p>
+<table class="cases"><thead><tr><th>Test</th><th>Expects</th><th>Result</th></tr></thead><tbody>
+<tr><td>complies with a pricing</td><td>Compliant</td><td><span class="todo">To fill in: no example found</span></td></tr>
+<tr><td>needs a deployment without a pricing</td><td>Non-compliant</td><td><span class="todo">To fill in: no example found</span></td></tr>
+</tbody></table>
+<p class="muted">A test to fill in is a case <code>New-BylawTest</code> couldn't find an example for. It fails until someone writes one.</p>
+<details><summary>The Pester file <code>New-BylawTest</code> wrote &middot; ASC_Azure_Defender_Servers_Disable_ResourceLevel_ByTag_DINE.Tests.ps1 &middot; 42 lines</summary>
+<div class="panel"><pre><code># Behaviour tests for ASC_Azure_Defender_Servers_Disable_ResourceLevel_ByTag_DINE.json, written by New-BylawTest.
+# Each resource is one Test-BylawCompliance gave the result its test expects. Rename the
+# tests for what they mean, change the values to ones that matter to you, and add the
+# cases that are missing. Run them with Invoke-Pester.
+
+<span class="k">BeforeAll</span> {
+    <span class="k">Import-Module</span> Bylaw <span class="p">-Force</span>
+
+    $script:Policy = <span class="k">Join-Path</span> $PSScriptRoot <span class="s">&#39;ASC_Azure_Defender_Servers_Disable_ResourceLevel_ByTag_DINE.json&#39;</span>
+}
+
+<span class="k">Describe</span> <span class="s">&#39;Configure Azure Defender for Servers to be disabled for resources (resource level) with the selected tag&#39;</span> {
+    <span class="k">BeforeAll</span> {
+        function script:New-VirtualMachine {
+            # TODO: a virtual machine the policy applies to. Bylaw couldn&#39;t find one.
+            @{
+                type     = <span class="s">&#39;Microsoft.Compute/virtualMachines&#39;</span>
+                name     = <span class="s">&#39;example&#39;</span>
+                id       = <span class="s">&#39;/subscriptions/00000000-0000-0000-0000-000000000000/resourceGroups/rg-example/providers/Microsoft.Compute/virtualMachines/example&#39;</span>
+                location = <span class="s">&#39;uksouth&#39;</span>
+            }
+        }
+
+        function script:New-Pricing {
+            # TODO: a pricing that satisfies the existence condition. Bylaw couldn&#39;t find one.
+            @{
+                type       = <span class="s">&#39;Microsoft.Security/pricings&#39;</span>
+                name       = <span class="s">&#39;VirtualMachines&#39;</span>
+                id         = <span class="s">&#39;/subscriptions/00000000-0000-0000-0000-000000000000/resourceGroups/rg-example/providers/Microsoft.Compute/virtualMachines/example/providers/Microsoft.Security/pricings/VirtualMachines&#39;</span>
+                properties = @{ pricingTier = <span class="s">&#39;Free&#39;</span>; inherited = <span class="s">&#39;False&#39;</span> }
+            }
+        }
+    }
+
+    <span class="k">It</span> <span class="s">&#39;complies with a pricing&#39;</span> {
+        <span class="k">New-VirtualMachine</span> | <span class="k">Should</span> <span class="p">-BeCompliantWith</span> $Policy <span class="p">-Related</span> (<span class="k">New-Pricing</span>)
+    }
+
+    <span class="k">It</span> <span class="s">&#39;needs a deployment without a pricing&#39;</span> {
+        <span class="k">New-VirtualMachine</span> | <span class="k">Should</span> <span class="p">-ViolatePolicy</span> $Policy <span class="p">-Related</span> @()
+    }
+}</code></pre></div>
+<p class="muted">To write and run them yourself, beside the JSON: <code>New-BylawTest ./ASC_Azure_Defender_Servers_Disable_ResourceLevel_ByTag_DINE.json; Invoke-Pester</code>. They need Bylaw 1.1.0 or later and Pester 5 or later.</p>
+</details>
+</section>
 <p>Its deployment templates are written beside it:</p><ul><li><code>templates/080fedce-9d4a-4d07-abf0-9f036afbc9c8.json</code></li></ul>
 <p class="source">Source: <a href="https://github.com/Azure/azure-policy/blob/f00a11fea9d0ed9db48f9eed7d1fa04ff7a9810e/built-in-policies/policyDefinitions/Security%20Center%20-%20Granular%20Pricing/ASC_Azure_Defender_Servers_Disable_ResourceLevel_ByTag_DINE.json">built-in-policies/policyDefinitions/Security Center - Granular Pricing/ASC_Azure_Defender_Servers_Disable_ResourceLevel_ByTag_DINE.json</a> in Azure/azure-policy, under the <a href="../../notices/">MIT licence</a>.</p>
 
 </main>
 <footer>
   <div class="wrap">
-    <span>Converted by Bylaw 1.1.1 from Azure built-in policies at <a href="https://github.com/Azure/azure-policy/tree/f00a11fea9d0ed9db48f9eed7d1fa04ff7a9810e">f00a11f</a>.</span>
+    <span>Converted by Bylaw 1.1.2 from Azure built-in policies at <a href="https://github.com/Azure/azure-policy/tree/f00a11fea9d0ed9db48f9eed7d1fa04ff7a9810e">f00a11f</a>.</span>
     <span><a href="../../notices/">Notices</a> · Bylaw is free and open source under the MIT licence.</span>
   </div>
 </footer>

@@ -23,7 +23,7 @@
 <main class="wrap">
 <p class="crumbs"><a href="../../">Gallery</a> &rsaquo; <a href="../../categories/security-center/">Security Center</a> &rsaquo; Azure Community Policy</p>
 <h1>Deploy export to Event Hub for MDfC</h1>
-<p class="badges"><span class="badge status-converted">Converted</span> <span class="badge">Policy</span> <span class="badge">AuditIfNotExists</span> <span class="badge">DeployIfNotExists</span> <span class="badge">Disabled</span> <span class="badge">Mode All</span> <span class="badge">Version 1.0.0</span></p>
+<p class="badges"><span class="badge status-converted">Converted</span> <span class="badge">Policy</span> <span class="badge">AuditIfNotExists</span> <span class="badge">DeployIfNotExists</span> <span class="badge">Disabled</span> <span class="badge">Mode All</span> <span class="badge">Version 1.0.0</span> <span class="badge status-converted">&#10003; 1 behaviour test passes</span></p>
 <p class="badges goals"><span class="muted">Protects:</span> <a class="badge goal" href="../../?goal=local-auth">Local authentication</a></p>
 <div class="description"><p>Deploys Microsoft Defender for Cloud continuous export to an Event Hub via a SAS authorization rule, and applies resource group tags. Why: the built-in export policies create the resource group without tags, so where mandatory tags are enforced at creation the remediation is blocked and export never deploys. Pass resourceGroupTags so the group is created or merged with the required tags. Use createResourceGroup true for a new group or false to merge tags into an existing one.</p></div>
 <section class="outcome">
@@ -944,13 +944,94 @@
     }
 }</code></pre></div>
 </div>
+<section class="tests">
+<h2>What it does</h2>
+<p><code>New-BylawTest</code> wrote these behaviour tests from the JSON, and they pass: each evaluates an example resource with <code>Test-BylawCompliance</code>, offline, and checks the result.</p>
+<table class="cases"><thead><tr><th>Test</th><th>Expects</th><th>Result</th></tr></thead><tbody>
+<tr><td>complies with an automation</td><td>Compliant</td><td><span class="todo">To fill in: no example found</span></td></tr>
+<tr><td>needs a deployment without an automation</td><td>Non-compliant</td><td><span class="pass">&#10003; Passes</span></td></tr>
+</tbody></table>
+<p class="muted">A test to fill in is a case <code>New-BylawTest</code> couldn't find an example for. It fails until someone writes one.</p>
+<details><summary>The Pester file <code>New-BylawTest</code> wrote &middot; azurepolicy.Tests.ps1 &middot; 69 lines</summary>
+<div class="panel"><pre><code># Behaviour tests for azurepolicy.json, written by New-BylawTest.
+# Each resource is one Test-BylawCompliance gave the result its test expects. Rename the
+# tests for what they mean, change the values to ones that matter to you, and add the
+# cases that are missing. Run them with Invoke-Pester.
+
+<span class="k">BeforeAll</span> {
+    <span class="k">Import-Module</span> Bylaw <span class="p">-Force</span>
+
+    $script:Policy = <span class="k">Join-Path</span> $PSScriptRoot <span class="s">&#39;azurepolicy.json&#39;</span>
+}
+
+<span class="k">Describe</span> <span class="s">&#39;Deploy export to Event Hub for MDfC&#39;</span> {
+    <span class="k">BeforeAll</span> {
+        # Values for the parameters with no default, or a Disabled one: change them to ones you assign.
+        $script:Parameters = @{
+            resourceGroupName     = <span class="s">&#39;example&#39;</span>
+            resourceGroupLocation = <span class="s">&#39;uksouth&#39;</span>
+            eventHubDetails       = <span class="s">&#39;example&#39;</span>
+        }
+        $script:ResourceGroup = @{
+            id       = <span class="s">&#39;/subscriptions/00000000-0000-0000-0000-000000000000/resourceGroups/rg-example&#39;</span>
+            name     = <span class="s">&#39;rg-example&#39;</span>
+            location = <span class="s">&#39;uksouth&#39;</span>
+            tags     = @{}
+        }
+        $script:Subscription = @{
+            id             = <span class="s">&#39;/subscriptions/00000000-0000-0000-0000-000000000000&#39;</span>
+            subscriptionId = <span class="s">&#39;00000000-0000-0000-0000-000000000000&#39;</span>
+            tenantId       = <span class="s">&#39;00000000-0000-0000-0000-000000000001&#39;</span>
+            displayName    = <span class="s">&#39;example&#39;</span>
+        }
+
+        function script:New-Subscription {
+            # A subscription the policy applies to.
+            @{
+                type     = <span class="s">&#39;Microsoft.Resources/subscriptions&#39;</span>
+                name     = <span class="s">&#39;example&#39;</span>
+                id       = <span class="s">&#39;/subscriptions/00000000-0000-0000-0000-000000000000/resourceGroups/rg-example/providers/Microsoft.Resources/subscriptions/example&#39;</span>
+                location = <span class="s">&#39;uksouth&#39;</span>
+            }
+        }
+
+        function script:New-Automation {
+            # TODO: an automation that satisfies the existence condition. Bylaw couldn&#39;t find one.
+            @{
+                type       = <span class="s">&#39;Microsoft.Security/automations&#39;</span>
+                name       = <span class="s">&#39;exportToEventHub&#39;</span>
+                id         = <span class="s">&#39;/subscriptions/00000000-0000-0000-0000-000000000000/resourceGroups/rg-example/providers/Microsoft.Resources/subscriptions/example/providers/Microsoft.Security/automations/exportToEventHub&#39;</span>
+                properties = @{
+                    isEnabled = $true
+                    actions   = @(@{
+                        actionType              = <span class="s">&#39;EventHub&#39;</span>
+                        eventHubResourceId      = <span class="s">&#39;example&#39;</span>
+                        isTrustedServiceEnabled = <span class="s">&#39;example&#39;</span>
+                    })
+                    sources   = @(@{ eventSource = <span class="s">&#39;Assessments&#39;</span> })
+                }
+            }
+        }
+    }
+
+    <span class="k">It</span> <span class="s">&#39;complies with an automation&#39;</span> {
+        <span class="k">New-Subscription</span> | <span class="k">Should</span> <span class="p">-BeCompliantWith</span> $Policy <span class="p">-Related</span> (<span class="k">New-Automation</span>) <span class="p">-Parameters</span> $Parameters <span class="p">-ResourceGroup</span> $ResourceGroup <span class="p">-Subscription</span> $Subscription
+    }
+
+    <span class="k">It</span> <span class="s">&#39;needs a deployment without an automation&#39;</span> {
+        <span class="k">New-Subscription</span> | <span class="k">Should</span> <span class="p">-ViolatePolicy</span> $Policy <span class="p">-Related</span> @() <span class="p">-Parameters</span> $Parameters <span class="p">-ResourceGroup</span> $ResourceGroup <span class="p">-Subscription</span> $Subscription
+    }
+}</code></pre></div>
+<p class="muted">To write and run them yourself, beside the JSON: <code>New-BylawTest ./azurepolicy.json; Invoke-Pester</code>. They need Bylaw 1.1.0 or later and Pester 5 or later.</p>
+</details>
+</section>
 <p>Its deployment templates are written beside it:</p><ul><li><code>templates/57ef7078-bc66-4739-83d8-d1715a70d91a.json</code></li></ul>
 <p class="source">Source: <a href="https://github.com/Azure/Community-Policy/blob/ca750913f24f33a50e285a2a294e682ca4e1c679/policyDefinitions/Security%20Center/deploy-export-to-event-hub-for-mdfc/azurepolicy.json">policyDefinitions/Security Center/deploy-export-to-event-hub-for-mdfc/azurepolicy.json</a> in Azure/Community-Policy, under the <a href="../../notices/">MIT licence</a>.</p>
 
 </main>
 <footer>
   <div class="wrap">
-    <span>Converted by Bylaw 1.1.1 from Azure Community Policy at <a href="https://github.com/Azure/Community-Policy/tree/ca750913f24f33a50e285a2a294e682ca4e1c679">ca75091</a>.</span>
+    <span>Converted by Bylaw 1.1.2 from Azure Community Policy at <a href="https://github.com/Azure/Community-Policy/tree/ca750913f24f33a50e285a2a294e682ca4e1c679">ca75091</a>.</span>
     <span><a href="../../notices/">Notices</a> · Bylaw is free and open source under the MIT licence.</span>
   </div>
 </footer>

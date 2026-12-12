@@ -23,7 +23,7 @@
 <main class="wrap">
 <p class="crumbs"><a href="../../">Gallery</a> &rsaquo; <a href="../../categories/managed-identity/">Managed Identity</a> &rsaquo; Azure Community Policy</p>
 <h1>Assign Cross Subscription User-Assigned Managed Identity to Virtual Machine Scale Set</h1>
-<p class="badges"><span class="badge status-converted">Converted</span> <span class="badge">Policy</span> <span class="badge">AuditIfNotExists</span> <span class="badge">DeployIfNotExists</span> <span class="badge">Disabled</span> <span class="badge">Mode Indexed</span> <span class="badge">Version 1.0.0</span></p>
+<p class="badges"><span class="badge status-converted">Converted</span> <span class="badge">Policy</span> <span class="badge">AuditIfNotExists</span> <span class="badge">DeployIfNotExists</span> <span class="badge">Disabled</span> <span class="badge">Mode Indexed</span> <span class="badge">Version 1.0.0</span> <span class="badge">No behaviour tests</span></p>
 <p class="badges goals"><span class="muted">Protects:</span> <a class="badge goal" href="../../?goal=identity">Entra ID and managed identity</a></p>
 <div class="description"><p>Assign User-Assigned Managed Identity that can be located in a different subscription to Virtual Machine Scale Set. Adapted from built-in /providers/Microsoft.Authorization/policyDefinitions/516187d4-ef64-4a1b-ad6b-a7348502976c. This policy is meant to be assigned at Management Group Level, otherwise you must assign manualy the permissions (Microsoft.Authorization/locks/write + Microsoft.Resources/deployments/* + */read) to the Policy Managed Idenity on the cross subscription UAMI.</p></div>
 <section class="outcome">
@@ -520,13 +520,88 @@
     }
 }</code></pre></div>
 </div>
+<section class="tests">
+<h2>What it does</h2>
+<p><code>New-BylawTest</code> wrote these behaviour tests from the JSON, but couldn't find an example for any of them.</p>
+<table class="cases"><thead><tr><th>Test</th><th>Expects</th><th>Result</th></tr></thead><tbody>
+<tr><td>complies with a virtual machine scale set</td><td>Compliant</td><td><span class="todo">To fill in: no example found</span></td></tr>
+<tr><td>needs a deployment without a virtual machine scale set</td><td>Non-compliant</td><td><span class="todo">To fill in: no example found</span></td></tr>
+</tbody></table>
+<p class="muted">A test to fill in is a case <code>New-BylawTest</code> couldn't find an example for. It fails until someone writes one.</p>
+<details><summary>The Pester file <code>New-BylawTest</code> wrote &middot; azurepolicy.Tests.ps1 &middot; 63 lines</summary>
+<div class="panel"><pre><code># Behaviour tests for azurepolicy.json, written by New-BylawTest.
+# Each resource is one Test-BylawCompliance gave the result its test expects. Rename the
+# tests for what they mean, change the values to ones that matter to you, and add the
+# cases that are missing. Run them with Invoke-Pester.
+
+<span class="k">BeforeAll</span> {
+    <span class="k">Import-Module</span> Bylaw <span class="p">-Force</span>
+
+    $script:Policy = <span class="k">Join-Path</span> $PSScriptRoot <span class="s">&#39;azurepolicy.json&#39;</span>
+}
+
+<span class="k">Describe</span> <span class="s">&#39;Assign Cross Subscription User-Assigned Managed Identity to Virtual Machine Scale Set&#39;</span> {
+    <span class="k">BeforeAll</span> {
+        # Values for the parameters with no default, or a Disabled one: change them to ones you assign.
+        $script:Parameters = @{ bringYourOwnUserAssignedManagedIdentity = $true }
+        $script:ResourceGroup = @{
+            id       = <span class="s">&#39;/subscriptions/00000000-0000-0000-0000-000000000000/resourceGroups/rg-example&#39;</span>
+            name     = <span class="s">&#39;rg-example&#39;</span>
+            location = <span class="s">&#39;uksouth&#39;</span>
+            tags     = @{}
+        }
+        $script:Subscription = @{
+            id             = <span class="s">&#39;/subscriptions/00000000-0000-0000-0000-000000000000&#39;</span>
+            subscriptionId = <span class="s">&#39;00000000-0000-0000-0000-000000000000&#39;</span>
+            tenantId       = <span class="s">&#39;00000000-0000-0000-0000-000000000001&#39;</span>
+            displayName    = <span class="s">&#39;example&#39;</span>
+        }
+
+        function script:New-VirtualMachineScaleSet {
+            # TODO: a virtual machine scale set the policy applies to. Bylaw couldn&#39;t find one.
+            @{
+                type     = <span class="s">&#39;Microsoft.Compute/virtualMachineScaleSets&#39;</span>
+                name     = <span class="s">&#39;example&#39;</span>
+                id       = <span class="s">&#39;/subscriptions/00000000-0000-0000-0000-000000000000/resourceGroups/rg-example/providers/Microsoft.Compute/virtualMachineScaleSets/example&#39;</span>
+                location = <span class="s">&#39;uksouth&#39;</span>
+            }
+        }
+
+        function script:New-RequestContext {
+            # The request it is made in.
+            @{}
+        }
+
+        function script:New-RelatedVirtualMachineScaleSet {
+            # TODO: a virtual machine scale set that satisfies the existence condition. Bylaw couldn&#39;t find one.
+            @{
+                type     = <span class="s">&#39;Microsoft.Compute/virtualMachineScaleSets&#39;</span>
+                name     = <span class="s">&#39;example&#39;</span>
+                id       = <span class="s">&#39;/subscriptions/00000000-0000-0000-0000-000000000000/resourceGroups/rg-example/providers/Microsoft.Compute/virtualMachineScaleSets/example&#39;</span>
+                location = <span class="s">&#39;uksouth&#39;</span>
+                identity = @{ type = <span class="s">&#39;example-UserAssigned&#39;</span>; userAssignedIdentities = <span class="s">&#39;example&#39;</span> }
+            }
+        }
+    }
+
+    <span class="k">It</span> <span class="s">&#39;complies with a virtual machine scale set&#39;</span> {
+        <span class="k">New-VirtualMachineScaleSet</span> | <span class="k">Should</span> <span class="p">-BeCompliantWith</span> $Policy <span class="p">-Related</span> (<span class="k">New-RelatedVirtualMachineScaleSet</span>) <span class="p">-Parameters</span> $Parameters <span class="p">-ResourceGroup</span> $ResourceGroup <span class="p">-Subscription</span> $Subscription <span class="p">-RequestContext</span> (<span class="k">New-RequestContext</span>)
+    }
+
+    <span class="k">It</span> <span class="s">&#39;needs a deployment without a virtual machine scale set&#39;</span> {
+        <span class="k">New-VirtualMachineScaleSet</span> | <span class="k">Should</span> <span class="p">-ViolatePolicy</span> $Policy <span class="p">-Related</span> @() <span class="p">-Parameters</span> $Parameters <span class="p">-ResourceGroup</span> $ResourceGroup <span class="p">-Subscription</span> $Subscription <span class="p">-RequestContext</span> (<span class="k">New-RequestContext</span>)
+    }
+}</code></pre></div>
+<p class="muted">To write and run them yourself, beside the JSON: <code>New-BylawTest ./azurepolicy.json; Invoke-Pester</code>. They need Bylaw 1.1.0 or later and Pester 5 or later.</p>
+</details>
+</section>
 <p>Its deployment templates are written beside it:</p><ul><li><code>templates/7a38a53e-958c-50af-acca-fe2785e0cf7c.json</code></li></ul>
 <p class="source">Source: <a href="https://github.com/Azure/Community-Policy/blob/ca750913f24f33a50e285a2a294e682ca4e1c679/policyDefinitions/Managed%20Identity/assign-cross-subscription-user-assigned-managed-identity-to-virtual-machine-scale-set/azurepolicy.json">policyDefinitions/Managed Identity/assign-cross-subscription-user-assigned-managed-identity-to-virtual-machine-scale-set/azurepolicy.json</a> in Azure/Community-Policy, under the <a href="../../notices/">MIT licence</a>.</p>
 
 </main>
 <footer>
   <div class="wrap">
-    <span>Converted by Bylaw 1.1.1 from Azure Community Policy at <a href="https://github.com/Azure/Community-Policy/tree/ca750913f24f33a50e285a2a294e682ca4e1c679">ca75091</a>.</span>
+    <span>Converted by Bylaw 1.1.2 from Azure Community Policy at <a href="https://github.com/Azure/Community-Policy/tree/ca750913f24f33a50e285a2a294e682ca4e1c679">ca75091</a>.</span>
     <span><a href="../../notices/">Notices</a> · Bylaw is free and open source under the MIT licence.</span>
   </div>
 </footer>

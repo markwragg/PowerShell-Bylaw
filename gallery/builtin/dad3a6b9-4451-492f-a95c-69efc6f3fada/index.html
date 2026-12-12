@@ -23,7 +23,7 @@
 <main class="wrap">
 <p class="crumbs"><a href="../../">Gallery</a> &rsaquo; <a href="../../categories/stack-hci/">Stack HCI</a> &rsaquo; Azure built-in policies</p>
 <h1>[Preview]: Azure Stack HCI servers should have consistently enforced application control policies</h1>
-<p class="badges"><span class="badge status-converted">Converted</span> <span class="badge">Policy</span> <span class="badge">Audit</span> <span class="badge">AuditIfNotExists</span> <span class="badge">Disabled</span> <span class="badge">Mode Indexed</span> <span class="badge">Version 1.0.0-preview</span> <span class="badge flag">Preview</span></p>
+<p class="badges"><span class="badge status-converted">Converted</span> <span class="badge">Policy</span> <span class="badge">Audit</span> <span class="badge">AuditIfNotExists</span> <span class="badge">Disabled</span> <span class="badge">Mode Indexed</span> <span class="badge">Version 1.0.0-preview</span> <span class="badge flag">Preview</span> <span class="badge status-converted">&#10003; 4 behaviour tests pass</span></p>
 <div class="description"><p>At a minimum, apply the Microsoft WDAC base policy in enforced mode on all Azure Stack HCI servers. Applied Windows Defender Application Control (WDAC) policies must be consistent across servers in the same cluster.</p></div>
 <section class="outcome">
 <p><code>ConvertTo-Bylaw</code> converted this policy, and proved that the file compiles back to the same definition.</p>
@@ -128,12 +128,81 @@
     }
 }</code></pre></div>
 </div>
+<section class="tests">
+<h2>What it does</h2>
+<p><code>New-BylawTest</code> wrote these behaviour tests from the JSON, and they pass: each evaluates an example resource with <code>Test-BylawCompliance</code>, offline, and checks the result.</p>
+<table class="cases"><thead><tr><th>Test</th><th>Expects</th><th>Result</th></tr></thead><tbody>
+<tr><td>complies with a security setting</td><td>Compliant</td><td><span class="pass">&#10003; Passes</span></td></tr>
+<tr><td>is audited without a security setting</td><td>Non-compliant</td><td><span class="pass">&#10003; Passes</span></td></tr>
+<tr><td>is audited when its security setting&#39;s securityComplianceStatus.wdacCompliance is other-value</td><td>Non-compliant</td><td><span class="pass">&#10003; Passes</span></td></tr>
+<tr><td>isn&#39;t checked when reportedProperties.clusterVersion is missing</td><td>Not applicable</td><td><span class="pass">&#10003; Passes</span></td></tr>
+</tbody></table>
+<details><summary>The Pester file <code>New-BylawTest</code> wrote &middot; WdacComplianceAtCluster_Audit.Tests.ps1 &middot; 56 lines</summary>
+<div class="panel"><pre><code># Behaviour tests for WdacComplianceAtCluster_Audit.json, written by New-BylawTest.
+# Each resource is one Test-BylawCompliance gave the result its test expects. Rename the
+# tests for what they mean, change the values to ones that matter to you, and add the
+# cases that are missing. Run them with Invoke-Pester.
+
+<span class="k">BeforeAll</span> {
+    <span class="k">Import-Module</span> Bylaw <span class="p">-Force</span>
+
+    $script:Policy = <span class="k">Join-Path</span> $PSScriptRoot <span class="s">&#39;WdacComplianceAtCluster_Audit.json&#39;</span>
+}
+
+<span class="k">Describe</span> <span class="s">&#39;[Preview]: Azure Stack HCI servers should have consistently enforced application control policies&#39;</span> {
+    <span class="k">BeforeAll</span> {
+        function script:New-Cluster {
+            # A cluster the policy applies to.
+            @{
+                type       = <span class="s">&#39;Microsoft.AzureStackHCI/clusters&#39;</span>
+                name       = <span class="s">&#39;example&#39;</span>
+                id         = <span class="s">&#39;/subscriptions/00000000-0000-0000-0000-000000000000/resourceGroups/rg-example/providers/Microsoft.AzureStackHCI/clusters/example&#39;</span>
+                location   = <span class="s">&#39;uksouth&#39;</span>
+                properties = @{ reportedProperties = @{ clusterVersion = <span class="s">&#39;example&#39;</span> } }
+            }
+        }
+
+        function script:New-SecuritySetting {
+            # A security setting that satisfies the existence condition.
+            @{
+                type       = <span class="s">&#39;Microsoft.AzureStackHCI/clusters/securitySettings&#39;</span>
+                name       = <span class="s">&#39;example/example&#39;</span>
+                id         = <span class="s">&#39;/subscriptions/00000000-0000-0000-0000-000000000000/resourceGroups/rg-example/providers/Microsoft.AzureStackHCI/clusters/example/securitySettings/example&#39;</span>
+                location   = <span class="s">&#39;uksouth&#39;</span>
+                properties = @{ securityComplianceStatus = @{ wdacCompliance = <span class="s">&#39;Compliant&#39;</span> } }
+            }
+        }
+    }
+
+    <span class="k">It</span> <span class="s">&#39;complies with a security setting&#39;</span> {
+        <span class="k">New-Cluster</span> | <span class="k">Should</span> <span class="p">-BeCompliantWith</span> $Policy <span class="p">-Related</span> (<span class="k">New-SecuritySetting</span>)
+    }
+
+    <span class="k">It</span> <span class="s">&#39;is audited without a security setting&#39;</span> {
+        <span class="k">New-Cluster</span> | <span class="k">Should</span> <span class="p">-ViolatePolicy</span> $Policy <span class="p">-Related</span> @()
+    }
+
+    <span class="k">It</span> <span class="s">&#39;is audited when its security setting&#39;&#39;s securityComplianceStatus.wdacCompliance is other-value&#39;</span> {
+        $related = <span class="k">New-SecuritySetting</span>
+        $related.properties.securityComplianceStatus.wdacCompliance = <span class="s">&#39;other-value&#39;</span>
+        <span class="k">New-Cluster</span> | <span class="k">Should</span> <span class="p">-ViolatePolicy</span> $Policy <span class="p">-Related</span> $related
+    }
+
+    <span class="k">It</span> <span class="s">&#39;isn&#39;&#39;t checked when reportedProperties.clusterVersion is missing&#39;</span> {
+        $resource = <span class="k">New-Cluster</span>
+        $resource.properties.reportedProperties.Remove(<span class="s">&#39;clusterVersion&#39;</span>)
+        $resource | <span class="k">Should</span> <span class="p">-NotApplyTo</span> $Policy <span class="p">-Related</span> @()
+    }
+}</code></pre></div>
+<p class="muted">To write and run them yourself, beside the JSON: <code>New-BylawTest ./WdacComplianceAtCluster_Audit.json; Invoke-Pester</code>. They need Bylaw 1.1.0 or later and Pester 5 or later.</p>
+</details>
+</section>
 <p class="source">Source: <a href="https://github.com/Azure/azure-policy/blob/f00a11fea9d0ed9db48f9eed7d1fa04ff7a9810e/built-in-policies/policyDefinitions/Stack%20HCI/WdacComplianceAtCluster_Audit.json">built-in-policies/policyDefinitions/Stack HCI/WdacComplianceAtCluster_Audit.json</a> in Azure/azure-policy, under the <a href="../../notices/">MIT licence</a>.</p>
 
 </main>
 <footer>
   <div class="wrap">
-    <span>Converted by Bylaw 1.1.1 from Azure built-in policies at <a href="https://github.com/Azure/azure-policy/tree/f00a11fea9d0ed9db48f9eed7d1fa04ff7a9810e">f00a11f</a>.</span>
+    <span>Converted by Bylaw 1.1.2 from Azure built-in policies at <a href="https://github.com/Azure/azure-policy/tree/f00a11fea9d0ed9db48f9eed7d1fa04ff7a9810e">f00a11f</a>.</span>
     <span><a href="../../notices/">Notices</a> · Bylaw is free and open source under the MIT licence.</span>
   </div>
 </footer>

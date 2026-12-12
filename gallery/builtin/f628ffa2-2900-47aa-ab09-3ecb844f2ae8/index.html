@@ -23,7 +23,7 @@
 <main class="wrap">
 <p class="crumbs"><a href="../../">Gallery</a> &rsaquo; <a href="../../categories/storage/">Storage</a> &rsaquo; Azure built-in policies</p>
 <h1>Configure file share with Microsoft.FileShares to use private DNS zones</h1>
-<p class="badges"><span class="badge status-converted">Converted</span> <span class="badge">Policy</span> <span class="badge">DeployIfNotExists</span> <span class="badge">Disabled</span> <span class="badge">Mode Indexed</span> <span class="badge">Version 1.0.0</span></p>
+<p class="badges"><span class="badge status-converted">Converted</span> <span class="badge">Policy</span> <span class="badge">DeployIfNotExists</span> <span class="badge">Disabled</span> <span class="badge">Mode Indexed</span> <span class="badge">Version 1.0.0</span> <span class="badge status-converted">&#10003; 3 behaviour tests pass</span></p>
 <p class="badges goals"><span class="muted">Protects:</span> <a class="badge goal" href="../../?goal=private-link">Private Link</a></p>
 <div class="description"><p>To access the private endpoint(s) for Microsoft.FileShares resources, you need to configure your DNS to resolve the correct names to your private endpoint&#39;s private IP addresses. This policy creates the requisite Azure Private DNS Zone and A records for the interfaces of your Microsoft.FileShares private endpoint(s).</p></div>
 <section class="outcome">
@@ -193,13 +193,77 @@
     }
 }</code></pre></div>
 </div>
+<section class="tests">
+<h2>What it does</h2>
+<p><code>New-BylawTest</code> wrote these behaviour tests from the JSON, and they pass: each evaluates an example resource with <code>Test-BylawCompliance</code>, offline, and checks the result.</p>
+<table class="cases"><thead><tr><th>Test</th><th>Expects</th><th>Result</th></tr></thead><tbody>
+<tr><td>complies with a private dns zone group</td><td>Compliant</td><td><span class="pass">&#10003; Passes</span></td></tr>
+<tr><td>needs a deployment without a private dns zone group</td><td>Non-compliant</td><td><span class="pass">&#10003; Passes</span></td></tr>
+<tr><td>isn&#39;t checked when privateLinkServiceConnections[*].groupIds[*] is other-value</td><td>Not applicable</td><td><span class="pass">&#10003; Passes</span></td></tr>
+</tbody></table>
+<details><summary>The Pester file <code>New-BylawTest</code> wrote &middot; FileShares_PrivateDNSZone_DINE.Tests.ps1 &middot; 52 lines</summary>
+<div class="panel"><pre><code># Behaviour tests for FileShares_PrivateDNSZone_DINE.json, written by New-BylawTest.
+# Each resource is one Test-BylawCompliance gave the result its test expects. Rename the
+# tests for what they mean, change the values to ones that matter to you, and add the
+# cases that are missing. Run them with Invoke-Pester.
+
+<span class="k">BeforeAll</span> {
+    <span class="k">Import-Module</span> Bylaw <span class="p">-Force</span>
+
+    $script:Policy = <span class="k">Join-Path</span> $PSScriptRoot <span class="s">&#39;FileShares_PrivateDNSZone_DINE.json&#39;</span>
+}
+
+<span class="k">Describe</span> <span class="s">&#39;Configure file share with Microsoft.FileShares to use private DNS zones&#39;</span> {
+    <span class="k">BeforeAll</span> {
+        # Values for the parameters with no default, or a Disabled one: change them to ones you assign.
+        $script:Parameters = @{ privateDnsZoneId = <span class="s">&#39;example&#39;</span> }
+
+        function script:New-PrivateEndpoint {
+            # A private endpoint the policy applies to.
+            @{
+                type       = <span class="s">&#39;Microsoft.Network/privateEndpoints&#39;</span>
+                name       = <span class="s">&#39;example&#39;</span>
+                id         = <span class="s">&#39;/subscriptions/00000000-0000-0000-0000-000000000000/resourceGroups/rg-example/providers/Microsoft.Network/privateEndpoints/example&#39;</span>
+                location   = <span class="s">&#39;uksouth&#39;</span>
+                properties = @{ privateLinkServiceConnections = @(@{ properties = @{ groupIds = @(<span class="s">&#39;fileshare&#39;</span>) } }) }
+            }
+        }
+
+        function script:New-PrivateDnsZoneGroup {
+            # A private dns zone group that satisfies the existence condition.
+            @{
+                type     = <span class="s">&#39;Microsoft.Network/privateEndpoints/privateDnsZoneGroups&#39;</span>
+                name     = <span class="s">&#39;example/example&#39;</span>
+                id       = <span class="s">&#39;/subscriptions/00000000-0000-0000-0000-000000000000/resourceGroups/rg-example/providers/Microsoft.Network/privateEndpoints/example/privateDnsZoneGroups/example&#39;</span>
+                location = <span class="s">&#39;uksouth&#39;</span>
+            }
+        }
+    }
+
+    <span class="k">It</span> <span class="s">&#39;complies with a private dns zone group&#39;</span> {
+        <span class="k">New-PrivateEndpoint</span> | <span class="k">Should</span> <span class="p">-BeCompliantWith</span> $Policy <span class="p">-Related</span> (<span class="k">New-PrivateDnsZoneGroup</span>) <span class="p">-Parameters</span> $Parameters
+    }
+
+    <span class="k">It</span> <span class="s">&#39;needs a deployment without a private dns zone group&#39;</span> {
+        <span class="k">New-PrivateEndpoint</span> | <span class="k">Should</span> <span class="p">-ViolatePolicy</span> $Policy <span class="p">-Related</span> @() <span class="p">-Parameters</span> $Parameters
+    }
+
+    <span class="k">It</span> <span class="s">&#39;isn&#39;&#39;t checked when privateLinkServiceConnections[*].groupIds[*] is other-value&#39;</span> {
+        $resource = <span class="k">New-PrivateEndpoint</span>
+        $resource.properties.privateLinkServiceConnections[<span class="l">0</span>].properties.groupIds = @(<span class="s">&#39;other-value&#39;</span>)
+        $resource | <span class="k">Should</span> <span class="p">-NotApplyTo</span> $Policy <span class="p">-Related</span> @() <span class="p">-Parameters</span> $Parameters
+    }
+}</code></pre></div>
+<p class="muted">To write and run them yourself, beside the JSON: <code>New-BylawTest ./FileShares_PrivateDNSZone_DINE.json; Invoke-Pester</code>. They need Bylaw 1.1.0 or later and Pester 5 or later.</p>
+</details>
+</section>
 <p>Its deployment templates are written beside it:</p><ul><li><code>templates/f628ffa2-2900-47aa-ab09-3ecb844f2ae8.json</code></li></ul>
 <p class="source">Source: <a href="https://github.com/Azure/azure-policy/blob/f00a11fea9d0ed9db48f9eed7d1fa04ff7a9810e/built-in-policies/policyDefinitions/Storage/FileShares_PrivateDNSZone_DINE.json">built-in-policies/policyDefinitions/Storage/FileShares_PrivateDNSZone_DINE.json</a> in Azure/azure-policy, under the <a href="../../notices/">MIT licence</a>.</p>
 
 </main>
 <footer>
   <div class="wrap">
-    <span>Converted by Bylaw 1.1.1 from Azure built-in policies at <a href="https://github.com/Azure/azure-policy/tree/f00a11fea9d0ed9db48f9eed7d1fa04ff7a9810e">f00a11f</a>.</span>
+    <span>Converted by Bylaw 1.1.2 from Azure built-in policies at <a href="https://github.com/Azure/azure-policy/tree/f00a11fea9d0ed9db48f9eed7d1fa04ff7a9810e">f00a11f</a>.</span>
     <span><a href="../../notices/">Notices</a> · Bylaw is free and open source under the MIT licence.</span>
   </div>
 </footer>

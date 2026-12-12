@@ -23,7 +23,7 @@
 <main class="wrap">
 <p class="crumbs"><a href="../../">Gallery</a> &rsaquo; <a href="../../categories/sql/">SQL</a> &rsaquo; Azure Community Policy</p>
 <h1>Audit SQL Server firewall rule</h1>
-<p class="badges"><span class="badge status-converted">Converted</span> <span class="badge">Policy</span> <span class="badge">AuditIfNotExists</span> <span class="badge">Disabled</span> <span class="badge">Mode All</span> <span class="badge">Version 1.0.0</span></p>
+<p class="badges"><span class="badge status-converted">Converted</span> <span class="badge">Policy</span> <span class="badge">AuditIfNotExists</span> <span class="badge">Disabled</span> <span class="badge">Mode All</span> <span class="badge">Version 1.0.0</span> <span class="badge status-converted">&#10003; 4 behaviour tests pass</span></p>
 <div class="description"><p>Audits the existence of a rule that enables traffic from a specific IP range to a SQL Server.</p></div>
 <section class="outcome">
 <p><code>ConvertTo-Bylaw</code> converted this policy, and proved that the file compiles back to the same definition.</p>
@@ -132,12 +132,83 @@
     }
 }</code></pre></div>
 </div>
+<section class="tests">
+<h2>What it does</h2>
+<p><code>New-BylawTest</code> wrote these behaviour tests from the JSON, and they pass: each evaluates an example resource with <code>Test-BylawCompliance</code>, offline, and checks the result.</p>
+<table class="cases"><thead><tr><th>Test</th><th>Expects</th><th>Result</th></tr></thead><tbody>
+<tr><td>complies with a firewall rule</td><td>Compliant</td><td><span class="pass">&#10003; Passes</span></td></tr>
+<tr><td>is audited without a firewall rule</td><td>Non-compliant</td><td><span class="pass">&#10003; Passes</span></td></tr>
+<tr><td>is audited when its firewall rule&#39;s startIpAddress is other-value</td><td>Non-compliant</td><td><span class="pass">&#10003; Passes</span></td></tr>
+<tr><td>is audited when its firewall rule&#39;s endIpAddress is other-value</td><td>Non-compliant</td><td><span class="pass">&#10003; Passes</span></td></tr>
+</tbody></table>
+<details><summary>The Pester file <code>New-BylawTest</code> wrote &middot; azurepolicy.Tests.ps1 &middot; 58 lines</summary>
+<div class="panel"><pre><code># Behaviour tests for azurepolicy.json, written by New-BylawTest.
+# Each resource is one Test-BylawCompliance gave the result its test expects. Rename the
+# tests for what they mean, change the values to ones that matter to you, and add the
+# cases that are missing. Run them with Invoke-Pester.
+
+<span class="k">BeforeAll</span> {
+    <span class="k">Import-Module</span> Bylaw <span class="p">-Force</span>
+
+    $script:Policy = <span class="k">Join-Path</span> $PSScriptRoot <span class="s">&#39;azurepolicy.json&#39;</span>
+}
+
+<span class="k">Describe</span> <span class="s">&#39;Audit SQL Server firewall rule&#39;</span> {
+    <span class="k">BeforeAll</span> {
+        # Values for the parameters with no default, or a Disabled one: change them to ones you assign.
+        $script:Parameters = @{ startIpAddress = <span class="s">&#39;example&#39;</span>; endIpAddress = <span class="s">&#39;example&#39;</span> }
+
+        function script:New-Server {
+            # A server the policy applies to.
+            @{
+                type     = <span class="s">&#39;Microsoft.Sql/servers&#39;</span>
+                name     = <span class="s">&#39;example&#39;</span>
+                id       = <span class="s">&#39;/subscriptions/00000000-0000-0000-0000-000000000000/resourceGroups/rg-example/providers/Microsoft.Sql/servers/example&#39;</span>
+                location = <span class="s">&#39;uksouth&#39;</span>
+            }
+        }
+
+        function script:New-FirewallRule {
+            # A firewall rule that satisfies the existence condition.
+            @{
+                type       = <span class="s">&#39;Microsoft.Sql/servers/firewallRules&#39;</span>
+                name       = <span class="s">&#39;example/example&#39;</span>
+                id         = <span class="s">&#39;/subscriptions/00000000-0000-0000-0000-000000000000/resourceGroups/rg-example/providers/Microsoft.Sql/servers/example/firewallRules/example&#39;</span>
+                location   = <span class="s">&#39;uksouth&#39;</span>
+                properties = @{ startIpAddress = <span class="s">&#39;example&#39;</span>; endIpAddress = <span class="s">&#39;example&#39;</span> }
+            }
+        }
+    }
+
+    <span class="k">It</span> <span class="s">&#39;complies with a firewall rule&#39;</span> {
+        <span class="k">New-Server</span> | <span class="k">Should</span> <span class="p">-BeCompliantWith</span> $Policy <span class="p">-Related</span> (<span class="k">New-FirewallRule</span>) <span class="p">-Parameters</span> $Parameters
+    }
+
+    <span class="k">It</span> <span class="s">&#39;is audited without a firewall rule&#39;</span> {
+        <span class="k">New-Server</span> | <span class="k">Should</span> <span class="p">-ViolatePolicy</span> $Policy <span class="p">-Related</span> @() <span class="p">-Parameters</span> $Parameters
+    }
+
+    <span class="k">It</span> <span class="s">&#39;is audited when its firewall rule&#39;&#39;s startIpAddress is other-value&#39;</span> {
+        $related = <span class="k">New-FirewallRule</span>
+        $related.properties.startIpAddress = <span class="s">&#39;other-value&#39;</span>
+        <span class="k">New-Server</span> | <span class="k">Should</span> <span class="p">-ViolatePolicy</span> $Policy <span class="p">-Related</span> $related <span class="p">-Parameters</span> $Parameters
+    }
+
+    <span class="k">It</span> <span class="s">&#39;is audited when its firewall rule&#39;&#39;s endIpAddress is other-value&#39;</span> {
+        $related = <span class="k">New-FirewallRule</span>
+        $related.properties.endIpAddress = <span class="s">&#39;other-value&#39;</span>
+        <span class="k">New-Server</span> | <span class="k">Should</span> <span class="p">-ViolatePolicy</span> $Policy <span class="p">-Related</span> $related <span class="p">-Parameters</span> $Parameters
+    }
+}</code></pre></div>
+<p class="muted">To write and run them yourself, beside the JSON: <code>New-BylawTest ./azurepolicy.json; Invoke-Pester</code>. They need Bylaw 1.1.0 or later and Pester 5 or later.</p>
+</details>
+</section>
 <p class="source">Source: <a href="https://github.com/Azure/Community-Policy/blob/ca750913f24f33a50e285a2a294e682ca4e1c679/policyDefinitions/SQL/audit-sql-server-firewall-rule/azurepolicy.json">policyDefinitions/SQL/audit-sql-server-firewall-rule/azurepolicy.json</a> in Azure/Community-Policy, under the <a href="../../notices/">MIT licence</a>.</p>
 
 </main>
 <footer>
   <div class="wrap">
-    <span>Converted by Bylaw 1.1.1 from Azure Community Policy at <a href="https://github.com/Azure/Community-Policy/tree/ca750913f24f33a50e285a2a294e682ca4e1c679">ca75091</a>.</span>
+    <span>Converted by Bylaw 1.1.2 from Azure Community Policy at <a href="https://github.com/Azure/Community-Policy/tree/ca750913f24f33a50e285a2a294e682ca4e1c679">ca75091</a>.</span>
     <span><a href="../../notices/">Notices</a> · Bylaw is free and open source under the MIT licence.</span>
   </div>
 </footer>

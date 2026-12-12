@@ -23,7 +23,7 @@
 <main class="wrap">
 <p class="crumbs"><a href="../../">Gallery</a> &rsaquo; <a href="../../categories/network/">Network</a> &rsaquo; Azure built-in policies</p>
 <h1>All flow log resources should be in enabled state</h1>
-<p class="badges"><span class="badge status-converted">Converted</span> <span class="badge">Policy</span> <span class="badge">Audit</span> <span class="badge">Disabled</span> <span class="badge">Mode Indexed</span> <span class="badge">Version 1.0.1</span></p>
+<p class="badges"><span class="badge status-converted">Converted</span> <span class="badge">Policy</span> <span class="badge">Audit</span> <span class="badge">Disabled</span> <span class="badge">Mode Indexed</span> <span class="badge">Version 1.0.1</span> <span class="badge">No behaviour tests</span></p>
 <p class="badges goals"><span class="muted">Protects:</span> <a class="badge goal" href="../../?goal=logging">Logging and diagnostics</a></p>
 <div class="description"><p>Audit for flow log resources to verify if flow log status is enabled. Enabling flow logs allows to log information about IP traffic flowing. It can be used for optimizing network flows, monitoring throughput, verifying compliance, detecting intrusions and more.</p></div>
 <section class="outcome">
@@ -109,12 +109,41 @@
     <span class="k">Effect</span> (<span class="k">Param</span> Effect)
 }</code></pre></div>
 </div>
+<section class="tests">
+<h2>What it does</h2>
+<p><code>New-BylawTest</code> wrote no behaviour tests for this policy. Test-BylawCompliance can&#39;t say whether a storage account complies with this policy:</p>
+<details><summary>The Pester file <code>New-BylawTest</code> wrote &middot; NetworkWatcherFlowLog_Enabled_Audit.Tests.ps1 &middot; 22 lines</summary>
+<div class="panel"><pre><code># Behaviour tests for NetworkWatcherFlowLog_Enabled_Audit.json, written by New-BylawTest.
+# Each resource is one Test-BylawCompliance gave the result its test expects. Rename the
+# tests for what they mean, change the values to ones that matter to you, and add the
+# cases that are missing. Run them with Invoke-Pester.
+
+<span class="k">BeforeAll</span> {
+    <span class="k">Import-Module</span> Bylaw <span class="p">-Force</span>
+
+    $script:Policy = <span class="k">Join-Path</span> $PSScriptRoot <span class="s">&#39;NetworkWatcherFlowLog_Enabled_Audit.json&#39;</span>
+}
+
+<span class="k">Describe</span> <span class="s">&#39;All flow log resources should be in enabled state&#39;</span> {
+    <span class="k">BeforeAll</span> {
+        function script:New-StorageAccount {
+            # A storage account, for the tests to change.
+            @{ type = <span class="s">&#39;Microsoft.Storage/storageAccounts&#39;</span>; name = <span class="s">&#39;example&#39;</span>; location = <span class="s">&#39;uksouth&#39;</span> }
+        }
+    }
+
+    # Test-BylawCompliance can&#39;t say whether a storage account complies with this policy:
+    # The policy&#39;s type, name or kind conditions don&#39;t match the resource, so it doesn&#39;t apply.
+}</code></pre></div>
+<p class="muted">To write and run them yourself, beside the JSON: <code>New-BylawTest ./NetworkWatcherFlowLog_Enabled_Audit.json; Invoke-Pester</code>. They need Bylaw 1.1.0 or later and Pester 5 or later.</p>
+</details>
+</section>
 <p class="source">Source: <a href="https://github.com/Azure/azure-policy/blob/f00a11fea9d0ed9db48f9eed7d1fa04ff7a9810e/built-in-policies/policyDefinitions/Network/NetworkWatcherFlowLog_Enabled_Audit.json">built-in-policies/policyDefinitions/Network/NetworkWatcherFlowLog_Enabled_Audit.json</a> in Azure/azure-policy, under the <a href="../../notices/">MIT licence</a>.</p>
 
 </main>
 <footer>
   <div class="wrap">
-    <span>Converted by Bylaw 1.1.1 from Azure built-in policies at <a href="https://github.com/Azure/azure-policy/tree/f00a11fea9d0ed9db48f9eed7d1fa04ff7a9810e">f00a11f</a>.</span>
+    <span>Converted by Bylaw 1.1.2 from Azure built-in policies at <a href="https://github.com/Azure/azure-policy/tree/f00a11fea9d0ed9db48f9eed7d1fa04ff7a9810e">f00a11f</a>.</span>
     <span><a href="../../notices/">Notices</a> · Bylaw is free and open source under the MIT licence.</span>
   </div>
 </footer>

@@ -23,7 +23,7 @@
 <main class="wrap">
 <p class="crumbs"><a href="../../">Gallery</a> &rsaquo; <a href="../../categories/sql/">SQL</a> &rsaquo; Azure built-in policies</p>
 <h1>Geo-redundant backup should be enabled for Azure Database for MariaDB</h1>
-<p class="badges"><span class="badge status-converted">Converted</span> <span class="badge">Policy</span> <span class="badge">Audit</span> <span class="badge">Disabled</span> <span class="badge">Mode Indexed</span> <span class="badge">Version 1.0.1</span></p>
+<p class="badges"><span class="badge status-converted">Converted</span> <span class="badge">Policy</span> <span class="badge">Audit</span> <span class="badge">Disabled</span> <span class="badge">Mode Indexed</span> <span class="badge">Version 1.0.1</span> <span class="badge status-converted">&#10003; 3 behaviour tests pass</span></p>
 <p class="badges goals"><span class="muted">Protects:</span> <a class="badge goal" href="../../?goal=resilience">Backup and resilience</a></p>
 <div class="description"><p>Azure Database for MariaDB allows you to choose the redundancy option for your database server. It can be set to a geo-redundant backup storage in which the data is not only stored within the region in which your server is hosted, but is also replicated to a paired region to provide recovery option in case of a region failure. Configuring geo-redundant storage for backup is only allowed during server create.</p></div>
 <section class="outcome">
@@ -109,12 +109,62 @@
     <span class="k">Effect</span> (<span class="k">Param</span> Effect)
 }</code></pre></div>
 </div>
+<section class="tests">
+<h2>What it does</h2>
+<p><code>New-BylawTest</code> wrote these behaviour tests from the JSON, and they pass: each evaluates an example resource with <code>Test-BylawCompliance</code>, offline, and checks the result.</p>
+<table class="cases"><thead><tr><th>Test</th><th>Expects</th><th>Result</th></tr></thead><tbody>
+<tr><td>complies</td><td>Compliant</td><td><span class="pass">&#10003; Passes</span></td></tr>
+<tr><td>is audited when storageProfile.geoRedundantBackup is Disabled</td><td>Non-compliant</td><td><span class="pass">&#10003; Passes</span></td></tr>
+<tr><td>doesn&#39;t apply to a storage account</td><td>Not applicable</td><td><span class="pass">&#10003; Passes</span></td></tr>
+</tbody></table>
+<details><summary>The Pester file <code>New-BylawTest</code> wrote &middot; GeoRedundant_DBForMariaDB_Audit.Tests.ps1 &middot; 38 lines</summary>
+<div class="panel"><pre><code># Behaviour tests for GeoRedundant_DBForMariaDB_Audit.json, written by New-BylawTest.
+# Each resource is one Test-BylawCompliance gave the result its test expects. Rename the
+# tests for what they mean, change the values to ones that matter to you, and add the
+# cases that are missing. Run them with Invoke-Pester.
+
+<span class="k">BeforeAll</span> {
+    <span class="k">Import-Module</span> Bylaw <span class="p">-Force</span>
+
+    $script:Policy = <span class="k">Join-Path</span> $PSScriptRoot <span class="s">&#39;GeoRedundant_DBForMariaDB_Audit.json&#39;</span>
+}
+
+<span class="k">Describe</span> <span class="s">&#39;Geo-redundant backup should be enabled for Azure Database for MariaDB&#39;</span> {
+    <span class="k">BeforeAll</span> {
+        function script:New-Server {
+            # A server that complies.
+            @{
+                type       = <span class="s">&#39;Microsoft.DBforMariaDB/servers&#39;</span>
+                name       = <span class="s">&#39;example&#39;</span>
+                location   = <span class="s">&#39;uksouth&#39;</span>
+                properties = @{ storageProfile = @{ geoRedundantBackup = <span class="s">&#39;Enabled&#39;</span> } }
+            }
+        }
+    }
+
+    <span class="k">It</span> <span class="s">&#39;complies&#39;</span> {
+        <span class="k">New-Server</span> | <span class="k">Should</span> <span class="p">-BeCompliantWith</span> $Policy
+    }
+
+    <span class="k">It</span> <span class="s">&#39;is audited when storageProfile.geoRedundantBackup is Disabled&#39;</span> {
+        $resource = <span class="k">New-Server</span>
+        $resource.properties.storageProfile.geoRedundantBackup = <span class="s">&#39;Disabled&#39;</span>
+        $resource | <span class="k">Should</span> <span class="p">-ViolatePolicy</span> $Policy
+    }
+
+    <span class="k">It</span> <span class="s">&#39;doesn&#39;&#39;t apply to a storage account&#39;</span> {
+        @{ type = <span class="s">&#39;Microsoft.Storage/storageAccounts&#39;</span>; name = <span class="s">&#39;example&#39;</span> } | <span class="k">Should</span> <span class="p">-NotApplyTo</span> $Policy
+    }
+}</code></pre></div>
+<p class="muted">To write and run them yourself, beside the JSON: <code>New-BylawTest ./GeoRedundant_DBForMariaDB_Audit.json; Invoke-Pester</code>. They need Bylaw 1.1.0 or later and Pester 5 or later.</p>
+</details>
+</section>
 <p class="source">Source: <a href="https://github.com/Azure/azure-policy/blob/f00a11fea9d0ed9db48f9eed7d1fa04ff7a9810e/built-in-policies/policyDefinitions/SQL/GeoRedundant_DBForMariaDB_Audit.json">built-in-policies/policyDefinitions/SQL/GeoRedundant_DBForMariaDB_Audit.json</a> in Azure/azure-policy, under the <a href="../../notices/">MIT licence</a>.</p>
 
 </main>
 <footer>
   <div class="wrap">
-    <span>Converted by Bylaw 1.1.1 from Azure built-in policies at <a href="https://github.com/Azure/azure-policy/tree/f00a11fea9d0ed9db48f9eed7d1fa04ff7a9810e">f00a11f</a>.</span>
+    <span>Converted by Bylaw 1.1.2 from Azure built-in policies at <a href="https://github.com/Azure/azure-policy/tree/f00a11fea9d0ed9db48f9eed7d1fa04ff7a9810e">f00a11f</a>.</span>
     <span><a href="../../notices/">Notices</a> · Bylaw is free and open source under the MIT licence.</span>
   </div>
 </footer>
