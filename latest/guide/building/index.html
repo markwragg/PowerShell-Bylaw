@@ -12,7 +12,7 @@
       
       
       
-        <link rel="canonical" href="https://bylaw.cloud/1.1/guide/building/">
+        <link rel="canonical" href="https://bylaw.cloud/1.2/guide/building/">
       
       
       
@@ -605,6 +605,17 @@
       On this page
     </label>
     <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
+      
+        <li class="md-nav__item">
+  <a href="#bicep" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Bicep
+      </span>
+    </span>
+  </a>
+  
+</li>
       
         <li class="md-nav__item">
   <a href="#checking-without-building" class="md-nav__link">
@@ -2679,6 +2690,8 @@
   
     
     
+      
+        
       
         
       
@@ -5051,6 +5064,41 @@
 
                 
               
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../decisions/0064-bicep-output/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  0064: Bicep output is written as text, one file per definition, with an initiative deploying its members as modules
+
+    
+  </span>
+  
+  
+    
+  
+  
+    <span class="md-status md-status--accepted" title="Accepted">
+    </span>
+  
+
+  
+
+      </a>
+    </li>
+  
+
+                
+              
             </ul>
           </nav>
         
@@ -5107,6 +5155,17 @@
       On this page
     </label>
     <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
+      
+        <li class="md-nav__item">
+  <a href="#bicep" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Bicep
+      </span>
+    </span>
+  </a>
+  
+</li>
       
         <li class="md-nav__item">
   <a href="#checking-without-building" class="md-nav__link">
@@ -5193,24 +5252,55 @@
 
 <h1 id="building">Building<a class="headerlink" href="#building" title="Permanent link">&para;</a></h1>
 <div class="highlight"><pre><span></span><code><span class="n">Build-Bylaw</span> <span class="p">[[</span><span class="n">-Path</span><span class="p">]</span> <span class="p">&lt;</span><span class="n">string</span><span class="p">[]&gt;]</span> <span class="p">[[</span><span class="n">-OutputPath</span><span class="p">]</span> <span class="p">&lt;</span><span class="n">string</span><span class="p">&gt;]</span> <span class="p">[</span><span class="n">-InitiativeOutputPath</span> <span class="p">&lt;</span><span class="n">string</span><span class="p">&gt;]</span>
-            <span class="p">[</span><span class="n">-Format</span> <span class="p">&lt;</span><span class="n">Epac</span><span class="p">|</span><span class="n">PlainJson</span><span class="p">&gt;]</span> <span class="p">[</span><span class="n">-DefinitionScope</span> <span class="p">&lt;</span><span class="n">string</span><span class="p">&gt;]</span> <span class="p">[</span><span class="n">-PassThru</span><span class="p">]</span>
-            <span class="p">[</span><span class="n">-SettingsPath</span> <span class="p">&lt;</span><span class="n">string</span><span class="p">&gt;]</span> <span class="p">[</span><span class="n">-AliasCachePath</span> <span class="p">&lt;</span><span class="n">string</span><span class="p">&gt;]</span> <span class="p">[</span><span class="n">-RoleCachePath</span> <span class="p">&lt;</span><span class="n">string</span><span class="p">&gt;]</span>
+            <span class="p">[</span><span class="n">-Format</span> <span class="p">&lt;</span><span class="n">Epac</span><span class="p">|</span><span class="n">PlainJson</span><span class="p">|</span><span class="n">Bicep</span><span class="p">&gt;]</span> <span class="p">[</span><span class="n">-TargetScope</span> <span class="p">&lt;</span><span class="n">managementGroup</span><span class="p">|</span><span class="n">subscription</span><span class="p">&gt;]</span>
+            <span class="p">[</span><span class="n">-DefinitionScope</span> <span class="p">&lt;</span><span class="n">string</span><span class="p">&gt;]</span> <span class="p">[</span><span class="n">-PassThru</span><span class="p">]</span> <span class="p">[</span><span class="n">-SettingsPath</span> <span class="p">&lt;</span><span class="n">string</span><span class="p">&gt;]</span> <span class="p">[</span><span class="n">-AliasCachePath</span> <span class="p">&lt;</span><span class="n">string</span><span class="p">&gt;]</span> <span class="p">[</span><span class="n">-RoleCachePath</span> <span class="p">&lt;</span><span class="n">string</span><span class="p">&gt;]</span>
             <span class="p">[</span><span class="n">-AllowUnknownAlias</span><span class="p">]</span> <span class="p">[</span><span class="n">-ThrottleLimit</span> <span class="p">&lt;</span><span class="n">int</span><span class="p">&gt;]</span> <span class="p">[</span><span class="n">-WarningsAsErrors</span><span class="p">]</span> <span class="p">[</span><span class="n">-Restricted</span><span class="p">]</span> <span class="p">[</span><span class="n">-WhatIf</span><span class="p">]</span>
 </code></pre></div>
 <ul>
-<li><strong>Formats:</strong> <code>PlainJson</code>, the default, writes <code>{ "name", "properties" }</code>, the layout Azure publishes built-in definitions in, for <code>New-AzPolicyDefinition</code>, the Azure CLI, Bicep, Terraform or the portal. It emits the policy as written: a literal effect stays literal, nothing is generated, and <code>Category</code> and <code>Version</code> are optional. <code>Epac</code> writes EPAC policy definition files with a <code>$schema</code>, and generates what EPAC requires: an <code>effect</code> parameter for a literal effect, and parameter display names. EPAC also needs <code>Category</code> and <code>Version</code> in <code>Properties</code>. The policy rule is the same in both, apart from the effect. <code>-Format</code> chooses for one build, and <code>format</code> in <code>bylaw.json</code> for every build.</li>
-<li><strong>Output layout:</strong> one file per policy or initiative, named after it, in a folder structure that mirrors the sources. Initiatives go to <code>-InitiativeOutputPath</code> when it is set. Files whose content hasn't changed aren't rewritten. With <code>"fileSuffix": true</code> in <code>bylaw.json</code>, policies are named <code>&lt;name&gt;.policy.json</code> and initiatives <code>&lt;name&gt;.initiative.json</code>.</li>
+<li><strong>Formats:</strong> <code>PlainJson</code>, the default, writes <code>{ "name", "properties" }</code>, the layout Azure publishes built-in definitions in, for <code>New-AzPolicyDefinition</code>, the Azure CLI, Bicep, Terraform or the portal. It emits the policy as written: a literal effect stays literal, nothing is generated, and <code>Category</code> and <code>Version</code> are optional. <code>Epac</code> writes EPAC policy definition files with a <code>$schema</code>, and generates what EPAC requires: an <code>effect</code> parameter for a literal effect, and parameter display names. EPAC also needs <code>Category</code> and <code>Version</code> in <code>Properties</code>. The policy rule is the same in both, apart from the effect. <code>Bicep</code> writes <code>.bicep</code> files that deploy the plain JSON definitions: see <a href="#bicep">Bicep</a>. <code>-Format</code> chooses for one build, and <code>format</code> in <code>bylaw.json</code> for every build.</li>
+<li><strong>Output layout:</strong> one file per policy or initiative, named after it, in a folder structure that mirrors the sources. Initiatives go to <code>-InitiativeOutputPath</code> when it is set. Files whose content hasn't changed aren't rewritten. With <code>"fileSuffix": true</code> in <code>bylaw.json</code>, policies are named <code>&lt;name&gt;.policy.json</code> and initiatives <code>&lt;name&gt;.initiative.json</code>, or <code>.policy.bicep</code> and <code>.initiative.bicep</code>.</li>
 <li><strong>All or nothing:</strong> every file is compiled and every error reported. If anything fails, nothing is written.</li>
-<li><strong>No deletion:</strong> Bylaw never deletes output. It warns about JSON files in the output folders that the build didn't produce, so you can remove policies and initiatives you've deleted. Deployment template files are inputs, so they're never reported.</li>
+<li><strong>No deletion:</strong> Bylaw never deletes output. It warns about files of the build's format in the output folders that the build didn't produce, so you can remove policies and initiatives you've deleted. Deployment template files are inputs, so they're never reported.</li>
 <li><strong>Isolation:</strong> each file is compiled in a fresh runspace, so variables and functions can't leak between files. Several files compile at once; <code>-ThrottleLimit</code> sets how many, and <code>-ThrottleLimit 1</code> compiles one at a time. Files that change environment variables or other process-wide state should be built with <code>-ThrottleLimit 1</code>.</li>
 <li><strong>Unique names:</strong> policy and initiative names must be unique across a build, ignoring case.</li>
 <li><strong>Errors, warnings and information:</strong> an error fails the build, and nothing is written. A warning is shown, and the build goes on: something is probably wrong, or doesn't do what it seems to. Information is something worth knowing that isn't likely to be wrong, such as a description that repeats the display name. It is hidden unless you ask for it with <code>-InformationAction Continue</code>, and the summary line says how many there are.</li>
-<li><strong><code>-PassThru</code></strong> returns a result for each policy and initiative, with its <code>Kind</code>, <code>Name</code>, source, output file, JSON, warnings and information.</li>
+<li><strong><code>-PassThru</code></strong> returns a result for each policy and initiative, with its <code>Kind</code>, <code>Name</code>, source, output file, JSON, text, warnings and information. <code>Json</code> is the definition as JSON in every format, so <code>Test-BylawCompliance</code> can test it; <code>Text</code> is what its file holds, which differs only for Bicep.</li>
 <li><strong><code>-Restricted</code></strong> compiles only files made of Bylaw's keywords and literals, for pipelines that build files they can't trust. See <a href="#bylaw-in-a-pipeline">Bylaw in a pipeline</a>.</li>
+</ul>
+<h2 id="bicep">Bicep<a class="headerlink" href="#bicep" title="Permanent link">&para;</a></h2>
+<p><code>-Format Bicep</code>, or <code>"format": "Bicep"</code> in <code>bylaw.json</code>, writes a <code>.bicep</code> file for each policy and initiative (<a href="../../decisions/0064-bicep-output/">ADR-0064</a>). Each deploys the same definition the plain JSON format writes, as a <code>Microsoft.Authorization/policyDefinitions</code> or <code>policySetDefinitions</code> resource, and has an <code>id</code> output. No Bicep CLI is needed to build them.</p>
+<div class="highlight"><pre><span></span><code>// Generated by Bylaw from storage/deny-public-network-access.bylaw.ps1. Edit that file, not this one.
+targetScope = 'managementGroup'
+
+resource policy 'Microsoft.Authorization/policyDefinitions@2025-11-01' = {
+  name: 'storage-deny-public-network-access'
+  properties: {
+    displayName: 'Storage accounts should disable public network access'
+    mode: 'Indexed'
+    policyRule: {
+      if: {
+        ...
+      }
+      then: {
+        effect: '[parameters(\'effect\')]'
+      }
+    }
+  }
+}
+
+output id string = policy.id
+</code></pre></div>
+<ul>
+<li><strong>Deploying:</strong> <code>az deployment mg create --management-group-id &lt;id&gt; --location &lt;region&gt; --template-file &lt;file&gt;</code>, or <code>New-AzManagementGroupDeployment</code>. With <code>-TargetScope subscription</code>, or <code>"targetScope": "subscription"</code> in <code>bylaw.json</code>, the files target a subscription instead: <code>az deployment sub create</code>. The scope applies to every file in the build.</li>
+<li><strong>Initiatives</strong> deploy their policies from the build as modules, so one deployment creates the policies first, then the initiative, and no <code>definitionScope</code> is needed. A policy by <code>-Id</code> keeps its ID. Each module is a nested deployment, and its template is part of the initiative's: an initiative with a great many policies from the build could reach ARM's 4 MB template limit. If it does, deploy the policies on their own, and include them by <code>-Id</code>.</li>
+<li><strong>ARM expressions</strong> such as <code>[parameters('effect')]</code> are written as strings, as the policy needs them. Bicep escapes them when it compiles, so Azure Policy receives them unchanged.</li>
+<li><strong>Numbers</strong> that aren't whole are written as <code>json('0.5')</code>, since Bicep has no decimal literals.</li>
+<li><strong>Linting:</strong> a file whose policy names an Azure host, such as the template URL every Kubernetes policy has, turns off Bicep's <code>no-hardcoded-env-urls</code> rule, since the URL is data for Azure Policy, not something the deployment uses.</li>
+<li><strong>API version:</strong> <code>2025-11-01</code> for both resource types. A Bicep CLI that doesn't know it warns (BCP081) but still compiles, so update the CLI.</li>
 </ul>
 <h2 id="checking-without-building">Checking without building<a class="headerlink" href="#checking-without-building" title="Permanent link">&para;</a></h2>
 <div class="highlight"><pre><span></span><code><span class="nb">Test-Bylaw</span> <span class="p">[[</span><span class="n">-Path</span><span class="p">]</span> <span class="p">&lt;</span><span class="n">string</span><span class="p">[]&gt;]</span> <span class="p">[</span><span class="n">-Quiet</span><span class="p">]</span> <span class="p">[</span><span class="n">-Partial</span><span class="p">]</span> <span class="p">[</span><span class="n">-Restricted</span><span class="p">]</span> <span class="p">[</span><span class="n">-WarningsAsErrors</span><span class="p">]</span>
-           <span class="p">[</span><span class="n">-IncludeSuppressed</span><span class="p">]</span> <span class="p">[</span><span class="n">-Format</span> <span class="p">&lt;</span><span class="n">Epac</span><span class="p">|</span><span class="n">PlainJson</span><span class="p">&gt;]</span> <span class="p">[</span><span class="n">-DefinitionScope</span> <span class="p">&lt;</span><span class="n">string</span><span class="p">&gt;]</span>
+           <span class="p">[</span><span class="n">-IncludeSuppressed</span><span class="p">]</span> <span class="p">[</span><span class="n">-Format</span> <span class="p">&lt;</span><span class="n">Epac</span><span class="p">|</span><span class="n">PlainJson</span><span class="p">|</span><span class="n">Bicep</span><span class="p">&gt;]</span> <span class="p">[</span><span class="n">-DefinitionScope</span> <span class="p">&lt;</span><span class="n">string</span><span class="p">&gt;]</span>
            <span class="p">[</span><span class="n">-SettingsPath</span> <span class="p">&lt;</span><span class="n">string</span><span class="p">&gt;]</span> <span class="p">[</span><span class="n">-AliasCachePath</span> <span class="p">&lt;</span><span class="n">string</span><span class="p">&gt;]</span> <span class="p">[</span><span class="n">-RoleCachePath</span> <span class="p">&lt;</span><span class="n">string</span><span class="p">&gt;]</span>
            <span class="p">[</span><span class="n">-AllowUnknownAlias</span><span class="p">]</span> <span class="p">[</span><span class="n">-ThrottleLimit</span> <span class="p">&lt;</span><span class="n">int</span><span class="p">&gt;]</span>
 </code></pre></div>
@@ -5277,7 +5367,7 @@ Microsoft.Storage/storageAccounts minimumTlsVersion       True Microsoft.Storage
 <span class="w">  </span><span class="nt">"fileSuffix"</span><span class="p">:</span><span class="w"> </span><span class="kc">true</span>
 <span class="p">}</span>
 </code></pre></div>
-<p><code>languageVersion</code> pins the language's behaviour, so upgrading Bylaw never changes the output of existing policies by surprise. It defaults to <code>1.0</code>. <code>format</code> is <code>PlainJson</code>, the default, or <code>Epac</code>, for every build that uses the file. Paths are relative to <code>bylaw.json</code>. <code>definitionScope</code> is a management group or subscription ID. <code>suppress</code> and <code>warningsAsErrors</code> are described in <a href="#suppressing-a-diagnostic">Suppressing a diagnostic</a>, and <code>restricted</code> in <a href="#bylaw-in-a-pipeline">Bylaw in a pipeline</a>. <code>provenance</code> writes <code>"generatedBy": "bylaw"</code> in the metadata of every definition, so definitions Bylaw built can be told apart in Azure. The value never changes, so it adds no noise to diffs, but turning it on changes every definition once, and EPAC, which compares metadata, redeploys them all. It is off by default. <code>fileSuffix</code> names output files <code>&lt;name&gt;.policy.json</code> and <code>&lt;name&gt;.initiative.json</code> rather than <code>&lt;name&gt;.json</code>, so policies and initiatives can be told apart in a shared folder, and an editor can match each to its schema by name. Only files named that way are then reported as output the build didn't produce (BYL5030), so other JSON in the folder is left alone. It is off by default; when you turn it on, every output file is renamed, so delete the old <code>&lt;name&gt;.json</code> files, which aren't reported. Command-line parameters take precedence over these settings, and unknown keys fail the build.</p>
+<p><code>languageVersion</code> pins the language's behaviour, so upgrading Bylaw never changes the output of existing policies by surprise. It defaults to <code>1.0</code>. <code>format</code> is <code>PlainJson</code>, the default, <code>Epac</code> or <code>Bicep</code>, for every build that uses the file, and <code>targetScope</code> is the scope Bicep files target, <code>managementGroup</code>, the default, or <code>subscription</code>. Paths are relative to <code>bylaw.json</code>. <code>definitionScope</code> is a management group or subscription ID. <code>suppress</code> and <code>warningsAsErrors</code> are described in <a href="#suppressing-a-diagnostic">Suppressing a diagnostic</a>, and <code>restricted</code> in <a href="#bylaw-in-a-pipeline">Bylaw in a pipeline</a>. <code>provenance</code> writes <code>"generatedBy": "bylaw"</code> in the metadata of every definition, so definitions Bylaw built can be told apart in Azure. The value never changes, so it adds no noise to diffs, but turning it on changes every definition once, and EPAC, which compares metadata, redeploys them all. It is off by default. <code>fileSuffix</code> names output files <code>&lt;name&gt;.policy.json</code> and <code>&lt;name&gt;.initiative.json</code> rather than <code>&lt;name&gt;.json</code>, so policies and initiatives can be told apart in a shared folder, and an editor can match each to its schema by name. Only files named that way are then reported as output the build didn't produce (BYL5030), so other JSON in the folder is left alone. It is off by default; when you turn it on, every output file is renamed, so delete the old <code>&lt;name&gt;.json</code> files, which aren't reported. Command-line parameters take precedence over these settings, and unknown keys fail the build.</p>
 <p><code>$schema</code> points an editor at the file's JSON schema, which describes each setting and checks its value as you type. Bylaw ignores it. Without <code>$schema</code> in the file, VS Code can match every <code>bylaw.json</code> by name, from your settings:</p>
 <div class="highlight"><pre><span></span><code><span class="nt">"json.schemas"</span><span class="p">:</span><span class="w"> </span><span class="p">[</span>
 <span class="w">  </span><span class="p">{</span><span class="w"> </span><span class="nt">"fileMatch"</span><span class="p">:</span><span class="w"> </span><span class="p">[</span><span class="s2">"bylaw.json"</span><span class="p">],</span><span class="w"> </span><span class="nt">"url"</span><span class="p">:</span><span class="w"> </span><span class="s2">"https://bylaw.cloud/latest/schemas/bylaw.json"</span><span class="w"> </span><span class="p">},</span>

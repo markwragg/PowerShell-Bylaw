@@ -17,9 +17,9 @@
       "default": "1.0"
     },
     "format": {
-      "description": "The output format for every build: PlainJson, the layout Azure publishes built-in definitions in, or Epac, Enterprise Policy as Code's definition files. -Format overrides it.",
+      "description": "The output format for every build: PlainJson, the layout Azure publishes built-in definitions in; Epac, Enterprise Policy as Code's definition files; or Bicep, .bicep files that deploy the definitions. -Format overrides it.",
       "type": "string",
-      "enum": ["PlainJson", "Epac"],
+      "enum": ["PlainJson", "Epac", "Bicep"],
       "default": "PlainJson"
     },
     "aliasCache": {
@@ -73,6 +73,12 @@
       "description": "Name output files <name>.policy.json and <name>.initiative.json rather than <name>.json. Turning it on renames every output file.",
       "type": "boolean",
       "default": false
+    },
+    "targetScope": {
+      "description": "The scope Bicep files target: managementGroup or subscription. Other formats ignore it. -TargetScope overrides it.",
+      "type": "string",
+      "enum": ["managementGroup", "subscription"],
+      "default": "managementGroup"
     }
   }
 }

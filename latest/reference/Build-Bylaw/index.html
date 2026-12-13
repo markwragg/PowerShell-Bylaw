@@ -12,7 +12,7 @@
       
       
       
-        <link rel="canonical" href="https://bylaw.cloud/1.1/reference/Build-Bylaw/">
+        <link rel="canonical" href="https://bylaw.cloud/1.2/reference/Build-Bylaw/">
       
       
       
@@ -1096,6 +1096,17 @@
     <span class="md-ellipsis">
       <span class="md-typeset">
         -Format
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#-targetscope" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        -TargetScope
       </span>
     </span>
   </a>
@@ -2974,6 +2985,8 @@
   
     
     
+      
+        
       
         
       
@@ -5346,6 +5359,41 @@
 
                 
               
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../decisions/0064-bicep-output/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  0064: Bicep output is written as text, one file per definition, with an initiative deploying its members as modules
+
+    
+  </span>
+  
+  
+    
+  
+  
+    <span class="md-status md-status--accepted" title="Accepted">
+    </span>
+  
+
+  
+
+      </a>
+    </li>
+  
+
+                
+              
             </ul>
           </nav>
         
@@ -5576,6 +5624,17 @@
 </li>
         
           <li class="md-nav__item">
+  <a href="#-targetscope" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        -TargetScope
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
   <a href="#-passthru" class="md-nav__link">
     <span class="md-ellipsis">
       <span class="md-typeset">
@@ -5784,9 +5843,10 @@
 <p>Compiles *.bylaw.ps1 files to Azure Policy definition files.</p>
 <h2 id="syntax">SYNTAX<a class="headerlink" href="#syntax" title="Permanent link">&para;</a></h2>
 <div class="highlight"><pre><span></span><code>Build-Bylaw [[-Path] &lt;String[]&gt;] [[-OutputPath] &lt;String&gt;] [-InitiativeOutputPath &lt;String&gt;]
- [-DefinitionScope &lt;String&gt;] [-Format &lt;String&gt;] [-PassThru] [-SettingsPath &lt;String&gt;] [-AliasCachePath &lt;String&gt;]
- [-RoleCachePath &lt;String&gt;] [-AllowUnknownAlias] [-ThrottleLimit &lt;Int32&gt;] [-WarningsAsErrors] [-Restricted]
- [-WhatIf] [-Confirm] [&lt;CommonParameters&gt;]
+ [-DefinitionScope &lt;String&gt;] [-Format &lt;String&gt;] [-TargetScope &lt;String&gt;] [-PassThru] [-SettingsPath &lt;String&gt;]
+ [-AliasCachePath &lt;String&gt;] [-RoleCachePath &lt;String&gt;] [-AllowUnknownAlias] [-ThrottleLimit &lt;Int32&gt;]
+ [-WarningsAsErrors] [-Restricted] [-WhatIf] [-Confirm]
+ [&lt;CommonParameters&gt;]
 </code></pre></div>
 <h2 id="description">DESCRIPTION<a class="headerlink" href="#description" title="Permanent link">&para;</a></h2>
 <p>Finds *.bylaw.ps1 files under -Path (recursively), compiles each one in a fresh runspace,
@@ -5906,7 +5966,26 @@ The policy is
   Epac writes EPAC policy definition files, with a $schema, and generates what EPAC
   requires, such as an effect parameter (ADR-0023).
 Set "format": "Epac" in bylaw.json
-  to use it for every build of an EPAC project.</p>
+  to use it for every build of an EPAC project.
+  Bicep writes .bicep files that deploy the plain JSON definitions, one resource each, with
+  an initiative deploying its policies from the build as modules (ADR-0064).
+Deploy them
+  with az deployment mg create, or New-AzManagementGroupDeployment.</p>
+<div class="highlight"><pre><span></span><code><span class="nt">Type</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">String</span>
+<span class="nt">Parameter Sets</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">(All)</span>
+<span class="nt">Aliases</span><span class="p">:</span>
+
+<span class="nt">Required</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">False</span>
+<span class="nt">Position</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">Named</span>
+<span class="nt">Default value</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">None</span>
+<span class="nt">Accept pipeline input</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">False</span>
+<span class="nt">Accept wildcard characters</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">False</span>
+</code></pre></div>
+<h3 id="-targetscope">-TargetScope<a class="headerlink" href="#-targetscope" title="Permanent link">&para;</a></h3>
+<p>The scope Bicep files target: managementGroup, the default, or subscription.
+Defaults to
+targetScope in bylaw.json.
+Other formats ignore it.</p>
 <div class="highlight"><pre><span></span><code><span class="nt">Type</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">String</span>
 <span class="nt">Parameter Sets</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">(All)</span>
 <span class="nt">Aliases</span><span class="p">:</span>
@@ -5919,7 +5998,10 @@ Set "format": "Epac" in bylaw.json
 </code></pre></div>
 <h3 id="-passthru">-PassThru<a class="headerlink" href="#-passthru" title="Permanent link">&para;</a></h3>
 <p>Returns one result per policy and initiative: Kind, Name, SourceFile, SourceLine,
-OutputFile, Json, Warnings, Information and Suppressed.
+OutputFile, Json, Text, Warnings, Information and Suppressed.
+Json is the definition as
+JSON, in every format, so Test-BylawCompliance can test it; Text is what its file holds,
+which is the same but for Bicep.
 Warnings and Information are
 diagnostics, with Code, Severity, Message and Location, and Suppressed has each one a
 suppression hid, with its Reason; each prints as the line the console shows.
