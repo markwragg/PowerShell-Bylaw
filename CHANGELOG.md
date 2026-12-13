@@ -2,7 +2,7 @@
 
 A `## !Deploy` heading publishes the changes under it to the PowerShell Gallery when they reach `main`, and the build replaces it with the version and date. `## !Deploy 0.2.0` or `## !Deploy 0.2.0-beta` sets the version; without one, the build takes the next patch after the newest published version. See [ADR-0036](docs/adr/0036-release-process.md).
 
-## !Deploy 1.2.0
+## [1.2.0] - 2026-12-13
 
 * `Build-Bylaw -Format Bicep`, or `"format": "Bicep"` in `bylaw.json`, writes a `.bicep` file for each policy and initiative (ADR-0064). Each deploys the definition the plain JSON format writes, as a `Microsoft.Authorization/policyDefinitions` or `policySetDefinitions` resource at API version 2025-11-01, and has an `id` output. Deploy them with `az deployment mg create` or `New-AzManagementGroupDeployment`.
   * Bylaw writes Bicep as text, so building needs no Bicep CLI, and the output is the same whatever CLI is installed. ARM expressions, such as `[parameters('effect')]`, are strings, which Bicep escapes when it compiles, so Azure Policy receives them unchanged.
