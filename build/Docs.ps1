@@ -979,6 +979,29 @@ function ConvertTo-HighlightedJson {
     $html -join ''
 }
 
+$script:BicepKeywords = [System.Collections.Generic.HashSet[string]]::new([string[]] @('targetScope', 'resource', 'module', 'output', 'param', 'var', 'existing', 'import', 'metadata', 'func', 'type', 'if', 'for', 'in'))
+
+function ConvertTo-HighlightedBicep {
+    # Bicep as HTML, coloured: comments and directives, property names, strings, keywords, and
+    # true, false, null and numbers (ADR-0064). Each character is in one match, so removing the
+    # markup gives the text back.
+    param([Parameter(Mandatory)] [string] $Text)
+
+    $pattern = "(?<comment>//[^\n]*|/\*[\s\S]*?\*/|(?m:^#[^\n]*))|(?<key>(?:'(?:[^'\\\n]|\\.)*'|[A-Za-z_][A-Za-z0-9_]*)(?=[ \t]*:))|(?<string>'(?:[^'\\\n]|\\.)*')|(?<word>[A-Za-z_][A-Za-z0-9_]*)|(?<number>\d+)|(?<other>[^'/#A-Za-z_\d]+|.)"
+    $html = foreach ($match in [regex]::Matches($Text, $pattern)) {
+        $encoded = [System.Net.WebUtility]::HtmlEncode($match.Value)
+        $class = if ($match.Groups['comment'].Success) { 'c' }
+        elseif ($match.Groups['key'].Success) { 'y' }
+        elseif ($match.Groups['string'].Success) { 's' }
+        elseif ($match.Groups['number'].Success) { 'l' }
+        elseif ($match.Groups['word'].Success -and $match.Value -cin 'true', 'false', 'null') { 'l' }
+        elseif ($match.Groups['word'].Success -and $script:BicepKeywords.Contains($match.Value)) { 'k' }
+        else { $null }
+        if ($class) { "<span class=`"$class`">$encoded</span>" } else { $encoded }
+    }
+    $html -join ''
+}
+
 function New-LandingPage {
     # Writes the landing page and its logo to OutputPath, from the template and example in
     # LandingPath. The example is compiled with the module in SourceRoot, as plain JSON. Returns

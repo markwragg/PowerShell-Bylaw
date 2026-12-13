@@ -443,6 +443,38 @@ Describe 'Highlighting' {
         [System.Net.WebUtility]::HtmlDecode(($html -replace '<[^>]+>', '')) | Should -BeExactly $Text
         $html | Should -Not -Match '<(?!/?span\b)'
     }
+
+    It 'only adds markup to Bicep' {
+        $text = @'
+// a <comment> & more
+#disable-diagnostics no-hardcoded-env-urls
+targetScope = 'managementGroup'
+
+resource policy 'Microsoft.Authorization/policyDefinitions@2025-11-01' = {
+  name: 'a\'b // not a comment'
+  properties: {
+    'Microsoft.Storage/x': [true, null, 5, json('0.5')]
+    if: { field: '[[x]' }
+  }
+}
+
+output id string = policy.id
+'@
+        $html = ConvertTo-HighlightedBicep -Text $text
+        [System.Net.WebUtility]::HtmlDecode(($html -replace '<[^>]+>', '')) | Should -BeExactly $text
+        $html | Should -Not -Match '<(?!/?span\b)'
+    }
+
+    It 'colours Bicep''s comments, directives, keys, strings, keywords and literals' {
+        $html = ConvertTo-HighlightedBicep -Text "// note`n#disable-diagnostics x`ntargetScope = 'a // b'`nresource policy 't' = {`n  if: true`n  'k-1': 5`n}"
+        $html | Should -Match '<span class="c">// note</span>'
+        $html | Should -Match '<span class="c">#disable-diagnostics x</span>'
+        $html | Should -Match '<span class="k">targetScope</span>'
+        $html | Should -Match '<span class="s">&#39;a // b&#39;</span>' -Because 'a // in a string is part of the string'
+        $html | Should -Match '<span class="k">resource</span> policy'
+        $html | Should -Match '<span class="y">if</span>: <span class="l">true</span>' -Because 'a keyword as a property name is a key'
+        $html | Should -Match '<span class="y">&#39;k-1&#39;</span>: <span class="l">5</span>'
+    }
 }
 
 Describe 'ConvertTo-SiteTableText' {
