@@ -142,6 +142,17 @@ output id string = initiative.id
 * Files are named `<name>.bicep`, or `<name>.policy.bicep` and `<name>.initiative.bicep` with `"fileSuffix": true`.
 * The stale-output warning (BYL5030) looks for `*.bicep` files in a Bicep build.
 
+### In the conversion gallery
+
+The conversion gallery (ADR-0050) shows each policy as Bicep, so a Bicep author can see what the format gives for real policies.
+
+* The panel that shows the source definition gets two tabs, **JSON** and **Bicep**. JSON is selected by default, as the gallery shows today.
+* The Bicep tab is Bylaw's output, built from the converted `.bylaw.ps1` file, and its label says so: "Bicep, built by Bylaw". It matches the JSON in meaning (ADR-0041) but not always in text, because Bylaw orders and flattens conditions in its own way, so it isn't presented as the JSON rewritten.
+* Only policies that convert get the tab. A policy that doesn't convert yet shows only its JSON, as now.
+* The tabs are CSS radio buttons, with no script, so the page works without JavaScript and can be read in either tab without a request.
+* The Bicep is highlighted by a `ConvertTo-HighlightedBicep`, beside the JSON and PowerShell highlighters the gallery and the landing page use. It highlights strings, keywords, comments and numbers.
+* The gallery build already writes every converted policy as Bicep to compile it (see Confirmation), so the tab adds no build step, only the page's HTML. The change in the gallery's size is measured when it is built, and reported in the pull request.
+
 ### Not decided here
 
 * A `.bicep` file as a DeployIfNotExists template stays a compile error (ADR-0031). That needs the CLI at build time, which this ADR avoids.
@@ -157,13 +168,15 @@ output id string = initiative.id
 * Bad, because each module is a nested deployment, so an initiative with many members from the build is slower to deploy, and the compiled template embeds every member's. A very large initiative could reach ARM's 4 MB template limit. The docs say to deploy the definitions first and reference them by `-Id` if it does.
 * Bad, because a definition that several initiatives contain is redeployed with each of them. That is harmless, since deployment is idempotent, but slower.
 * Bad, because there is one more setting, `targetScope`, used only by Bicep.
+* Good, because the gallery shows the format on thousands of real policies.
+* Bad, because every converted policy's gallery page carries a second copy of the policy, so the gallery is larger.
 
 ### Confirmation
 
 * Unit tests for the writer: every escape, keys that need quotes, keywords as keys, empty objects and arrays, nested deployment templates, and strings starting with `[` and `[[`.
 * Golden tests build the examples and golden sources as Bicep and compare the files byte for byte.
 * Where the Bicep CLI is installed, as on CI's runners, every golden file and the ALZ round trip are compiled with `bicep build`, with no errors. Each resource's `properties` in the compiled template, after removing Bicep's `[[` escape from strings, must equal the PlainJson output exactly. Running `bicep format` on a file must leave it unchanged, as an advisory check, since the formatter can change between versions.
-* The CI gallery build also writes its policies as Bicep and compiles them, which covers the escaping over thousands of real policies.
+* The CI gallery build also writes its policies as Bicep and compiles them, which covers the escaping over thousands of real policies. The same files fill the gallery's Bicep tabs. A gallery test checks that a converted policy's page has both tabs, that one that doesn't convert has only JSON, and that the highlighter returns the text it was given once its markup is removed.
 * The docs site's building guide, `llms.txt` and the Agent Skill describe the format.
 
 ## Pros and Cons of the Options
@@ -198,4 +211,4 @@ resource policy 'Microsoft.Authorization/policyDefinitions@<api-version>' = {
 
 * [Bicep string escapes](https://learn.microsoft.com/azure/azure-resource-manager/bicep/data-types#strings), [Bicep modules](https://learn.microsoft.com/azure/azure-resource-manager/bicep/modules), [policy definitions in Bicep](https://learn.microsoft.com/azure/templates/microsoft.authorization/policydefinitions)
 * Prior art: [Azure Policy Builder](https://github.com/KWeiland/Azure-Policy-Builder) (MIT) exports Bicep from its browser editor, with an initiative's definitions in the same file referenced by symbol.
-* Related: [ADR-0006](0006-intermediate-representation.md), [ADR-0007](0007-compile-only.md), [ADR-0009](0009-deterministic-output.md), [ADR-0011](0011-output-formats-and-layout.md), [ADR-0027](0027-plain-json-output.md), [ADR-0031](0031-deployment-templates.md), [ADR-0035](0035-initiative-output.md), [ADR-0041](0041-semantic-comparison.md)
+* Related: [ADR-0006](0006-intermediate-representation.md), [ADR-0007](0007-compile-only.md), [ADR-0009](0009-deterministic-output.md), [ADR-0011](0011-output-formats-and-layout.md), [ADR-0027](0027-plain-json-output.md), [ADR-0031](0031-deployment-templates.md), [ADR-0035](0035-initiative-output.md), [ADR-0041](0041-semantic-comparison.md), [ADR-0050](0050-conversion-gallery.md)
