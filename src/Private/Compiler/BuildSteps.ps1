@@ -182,7 +182,9 @@ function Complete-BylawBicepOutput {
     # Gives each entry its OutputText, its file as Bicep (ADR-0064), from the plain JSON its file's
     # runspace emitted. An initiative's members from the build are modules, by their path from the
     # initiative's file. A build that writes nothing lays the files out as it would under one
-    # folder, so -PassThru gives the text a build would write there.
+    # folder, so -PassThru gives the text a build would write there. Returns BYL5016 for each
+    # initiative whose policies' files have no relative path from it, as on another drive, which
+    # Bicep can't use as a module path.
     [Diagnostics.CodeAnalysis.SuppressMessageAttribute('PSUseShouldProcessForStateChangingFunctions', '', Justification = 'Sets a property on in-memory objects only.')]
     param(
         [Parameter(Mandatory)] [AllowEmptyCollection()] [object[]] $Compiled,
@@ -215,7 +217,12 @@ function Complete-BylawBicepOutput {
             foreach ($member in @($document['properties']['policyDefinitions'])) {
                 $name = $member['policyDefinitionName']
                 if ($name -and $policyFiles.ContainsKey($name)) {
-                    $memberPath[$name] = [System.IO.Path]::GetRelativePath($folder, $policyFiles[$name]).Replace('\', '/')
+                    $relative = [System.IO.Path]::GetRelativePath($folder, $policyFiles[$name])
+                    if ([System.IO.Path]::IsPathRooted($relative)) {
+                        [BylawDiagnostic]::new([BylawSeverity]::Error, 'BYL5016', "Initiative '$($entry.Policy.Name)' deploys policy '$name' as a Bicep module, which needs a relative path from $($files[$index]) to $($policyFiles[$name]), and there is none. Put -OutputPath and -InitiativeOutputPath on the same drive.", [BylawSourceLocation]::new($entry.Source.File, $entry.Policy.Line, 0, 'Initiative'))
+                        continue
+                    }
+                    $memberPath[$name] = $relative.Replace('\', '/')
                 }
             }
         }

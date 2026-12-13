@@ -217,7 +217,14 @@ Describe 'Build-Bylaw -Format Bicep (ADR-0064)' {
         if ($Parameter) {
             $arguments.TargetScope = $Parameter
         }
-        (Build-Bylaw @arguments).Text | Should -BeLike "*`ntargetScope = '$Expected'`n*"
+        (Build-Bylaw @arguments).Text | Should -BeLikeExactly "*`ntargetScope = '$Expected'`n*"
+    }
+
+    It 'writes -TargetScope as Bicep spells it, whatever case it is given in' {
+        # Bicep's targetScope is case-sensitive: 'ManagementGroup' doesn't compile (BCP033).
+        $project = New-TestProject @{ 'a.bylaw.ps1' = Get-TestPolicyText }
+        (Build-Bylaw -Path $project -Format Bicep -TargetScope ManagementGroup -PassThru).Text | Should -BeLikeExactly "*`ntargetScope = 'managementGroup'`n*"
+        (Build-Bylaw -Path $project -Format Bicep -TargetScope SUBSCRIPTION -PassThru).Text | Should -BeLikeExactly "*`ntargetScope = 'subscription'`n*"
     }
 
     It 'reports a targetScope Bicep can''t target, with BYL5015' {
@@ -248,6 +255,17 @@ Describe 'Build-Bylaw -Format Bicep (ADR-0064)' {
         $initiative = Build-Bylaw -Path (Join-Path $project 'src') -Format Bicep -PassThru | Where-Object Kind -EQ 'Initiative'
         $initiative.OutputFile | Should -BeNullOrEmpty
         $initiative.Text | Should -BeLike "*`nmodule def_test_policy '../storage/test-policy.bicep' = {}`n*"
+    }
+
+    It 'reports BYL5016 for an initiative whose policies are on another drive, which has no relative path' -Skip:(-not $IsWindows) {
+        InModuleScope Bylaw {
+            $policy = [pscustomobject]@{ Kind = 'Policy'; OutputFile = 'C:\out\a.bicep'; Source = [pscustomobject]@{ Relative = 'a.bylaw.ps1'; File = 'C:\src\a.bylaw.ps1' }; Policy = [pscustomobject]@{ Name = 'a'; Line = 1; Text = '{ "name": "a", "properties": {} }' } }
+            $initiative = [pscustomobject]@{ Kind = 'Initiative'; OutputFile = 'D:\sets\set.bicep'; Source = [pscustomobject]@{ Relative = 'a.bylaw.ps1'; File = 'C:\src\a.bylaw.ps1' }; Policy = [pscustomobject]@{ Name = 'set'; Line = 9; Text = '{ "name": "set", "properties": { "policyDefinitions": [ { "policyDefinitionReferenceId": "a", "policyDefinitionName": "a" } ] } }' } }
+            $diagnostics = @(Complete-BylawBicepOutput -Compiled @($policy, $initiative) -TargetScope managementGroup -Extension '.bicep')
+            $diagnostics.Code | Should -Be @('BYL5016')
+            $diagnostics[0].Location.Line | Should -Be 9
+            $diagnostics[0].Message | Should -BeLike "*Initiative 'set' deploys policy 'a'*same drive*"
+        }
     }
 
     It 'names files .policy.bicep and .initiative.bicep with "fileSuffix": true' {

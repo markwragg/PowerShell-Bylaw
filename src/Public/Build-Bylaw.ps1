@@ -232,8 +232,14 @@ function Build-Bylaw {
         Set-BylawBuildOutputFile -Compiled @($compiled) -OutputRoot $outputRoot -InitiativeRoot $initiativeRoot -Extension $emitter.FileExtension -FileSuffix:$settings.FileSuffix
         if ($emitter.Name -eq 'Bicep') {
             # -TargetScope, then targetScope in bylaw.json, then a management group (ADR-0064).
-            $scope = if ($TargetScope) { $TargetScope } elseif ($settings.TargetScope) { $settings.TargetScope } else { 'managementGroup' }
-            Complete-BylawBicepOutput -Compiled @($compiled) -TargetScope $scope -Extension $emitter.FileExtension -FileSuffix:$settings.FileSuffix
+            # ValidateSet ignores case, and Bicep doesn't, so -TargetScope ManagementGroup is written
+            # as Bicep spells it.
+            $scope = if ($TargetScope) { $script:BylawBicepTargetScopes | Where-Object { $_ -eq $TargetScope } } elseif ($settings.TargetScope) { $settings.TargetScope } else { 'managementGroup' }
+            $layout = @(Complete-BylawBicepOutput -Compiled @($compiled) -TargetScope $scope -Extension $emitter.FileExtension -FileSuffix:$settings.FileSuffix)
+            if ($layout.Count -gt 0) {
+                Write-BylawDiagnosticBlock -Diagnostics $layout
+                $PSCmdlet.ThrowTerminatingError((New-BylawBuildErrorRecord -Diagnostics $layout))
+            }
         }
         $output = [pscustomobject]@{ Written = 0; Unchanged = 0; Stale = 0 }
         if ($outputRoot) {

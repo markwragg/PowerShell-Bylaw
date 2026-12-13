@@ -141,6 +141,17 @@ Parameter AllowedLocations -Type Array -Default uksouth, ukwest
             Adr         = '0064'
         }
         @{
+            Code        = 'BYL5016'
+            Severity    = 'Error'
+            Title       = 'No relative path for a Bicep module'
+            Explanation = 'A Bicep initiative deploys each of its policies from the build as a module, by the path from the initiative''s file to the policy''s (ADR-0064). Bicep takes only a relative path there, and there is none between two folders on different drives, such as -OutputPath on C: and -InitiativeOutputPath on D:. Nothing is written.'
+            Fix         = 'Put -OutputPath and -InitiativeOutputPath, or initiativeOutputPath in bylaw.json, on the same drive.'
+            Example     = @'
+Build-Bylaw ./policies -OutputPath ./out/policies -InitiativeOutputPath ./out/initiatives -Format Bicep
+'@
+            Adr         = '0064'
+        }
+        @{
             Code        = 'BYL5020'
             Severity    = 'Error'
             Title       = 'Name used twice in the build'
