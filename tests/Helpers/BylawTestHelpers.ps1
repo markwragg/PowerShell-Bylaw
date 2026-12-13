@@ -197,6 +197,21 @@ function Compare-BylawTestBicepBuild {
         $Value
     }
 
+    $sorted = {
+        param($Value)
+        if ($Value -is [System.Collections.IDictionary]) {
+            $copy = [ordered]@{}
+            foreach ($key in @($Value.Keys | Sort-Object -CaseSensitive)) {
+                $copy[$key] = & $sorted $Value[$key]
+            }
+            return $copy
+        }
+        if ($Value -is [System.Collections.IList]) {
+            return , [object[]] @(foreach ($item in $Value) { & $sorted $item })
+        }
+        $Value
+    }
+
     $diagnostics = @(& bicep build --pattern "$($OutputPath.Replace('\', '/'))/**/*.bicep" 2>&1 | ForEach-Object { "$_" } | Where-Object { $_ -match '\) : (Warning|Error) ' })
     foreach ($diagnostic in $diagnostics) {
         "bicep build: $diagnostic"
@@ -219,8 +234,10 @@ function Compare-BylawTestBicepBuild {
                 }
             }
         }
-        $a = $actual | ConvertTo-Json -Depth 100 -Compress
-        $e = $expected | ConvertTo-Json -Depth 100 -Compress
+        # Keys sorted on both sides: PowerShell 7.2's ConvertFrom-Json -AsHashtable doesn't keep their
+        # order, and Azure doesn't depend on it.
+        $a = & $sorted $actual | ConvertTo-Json -Depth 100 -Compress
+        $e = & $sorted $expected | ConvertTo-Json -Depth 100 -Compress
         if ($a -cne $e) {
             $index = 0
             while ($index -lt $a.Length -and $index -lt $e.Length -and $a[$index] -ceq $e[$index]) {
