@@ -2,6 +2,16 @@
 
 A `## !Deploy` heading publishes the changes under it to the PowerShell Gallery when they reach `main`, and the build replaces it with the version and date. `## !Deploy 0.2.0` or `## !Deploy 0.2.0-beta` sets the version; without one, the build takes the next patch after the newest published version. See [ADR-0036](docs/adr/0036-release-process.md).
 
+## Unreleased
+
+* `Build-Bylaw -Format Bicep`, or `"format": "Bicep"` in `bylaw.json`, writes a `.bicep` file for each policy and initiative (ADR-0064). Each deploys the definition the plain JSON format writes, as a `Microsoft.Authorization/policyDefinitions` or `policySetDefinitions` resource at API version 2025-11-01, and has an `id` output. Deploy them with `az deployment mg create` or `New-AzManagementGroupDeployment`.
+  * Bylaw writes Bicep as text, so building needs no Bicep CLI, and the output is the same whatever CLI is installed. ARM expressions, such as `[parameters('effect')]`, are strings, which Bicep escapes when it compiles, so Azure Policy receives them unchanged.
+  * An initiative deploys its policies from the build as modules, by their files' paths, so one deployment creates them first, and no `definitionScope` is needed. A policy by `-Id` keeps its ID.
+  * The files target a management group, or a subscription with `-TargetScope subscription` or `"targetScope": "subscription"` in `bylaw.json`. Any other `targetScope` is BYL5015.
+  * `"fileSuffix": true` names them `<name>.policy.bicep` and `<name>.initiative.bicep`, and stale `.bicep` files are reported as stale `.json` files are (BYL5030).
+* `Build-Bylaw -PassThru` results have a `Text` property, what the output file holds. `Json` is still the definition as JSON in every format, so a Bicep build's results can be given to `Test-BylawCompliance`.
+* `Test-Bylaw -Format` takes `Bicep`, which makes plain JSON's checks, apart from BYL4012: a Bicep initiative needs no definition scope.
+
 ## [1.1.2] - 2026-12-12
 
 * `ConvertTo-Bylaw` converts text with a curly apostrophe or quote, such as a display name with "shouldn’t" typed in Word. PowerShell reads ‘ ’ ‚ and ‛ as single quotes, and the converted file ended its string there, so the conversion failed with BYL6003. `New-BylawTest` writes such text, and a path with one, so its tests parse, and argument completion quotes them too.

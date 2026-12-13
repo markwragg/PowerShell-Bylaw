@@ -37,6 +37,13 @@ function Build-Bylaw {
           Epac writes EPAC policy definition files, with a $schema, and generates what EPAC
           requires, such as an effect parameter (ADR-0023). Set "format": "Epac" in bylaw.json
           to use it for every build of an EPAC project.
+          Bicep writes .bicep files that deploy the plain JSON definitions, one resource each, with
+          an initiative deploying its policies from the build as modules (ADR-0064). Deploy them
+          with az deployment mg create, or New-AzManagementGroupDeployment.
+
+    .PARAMETER TargetScope
+        The scope Bicep files target: managementGroup, the default, or subscription. Defaults to
+        targetScope in bylaw.json. Other formats ignore it.
 
     .PARAMETER InitiativeOutputPath
         Folder for initiatives. Defaults to initiativeOutputPath in bylaw.json, then to -OutputPath.
@@ -51,7 +58,9 @@ function Build-Bylaw {
 
     .PARAMETER PassThru
         Returns one result per policy and initiative: Kind, Name, SourceFile, SourceLine,
-        OutputFile, Json, Warnings, Information and Suppressed. Warnings and Information are
+        OutputFile, Json, Text, Warnings, Information and Suppressed. Json is the definition as
+        JSON, in every format, so Test-BylawCompliance can test it; Text is what its file holds,
+        which is the same but for Bicep. Warnings and Information are
         diagnostics, with Code, Severity, Message and Location, and Suppressed has each one a
         suppression hid, with its Reason; each prints as the line the console shows. Without
         -OutputPath, compiles in memory and writes nothing.
@@ -124,8 +133,11 @@ function Build-Bylaw {
 
         [string] $DefinitionScope,
 
-        [ValidateSet('Epac', 'PlainJson')]
+        [ValidateSet('Epac', 'PlainJson', 'Bicep')]
         [string] $Format,
+
+        [ValidateSet('managementGroup', 'subscription')]
+        [string] $TargetScope,
 
         [switch] $PassThru,
 
@@ -218,6 +230,11 @@ function Build-Bylaw {
 
         # 7. The output: a file for each policy and initiative, unless only -PassThru was asked for.
         Set-BylawBuildOutputFile -Compiled @($compiled) -OutputRoot $outputRoot -InitiativeRoot $initiativeRoot -Extension $emitter.FileExtension -FileSuffix:$settings.FileSuffix
+        if ($emitter.Name -eq 'Bicep') {
+            # -TargetScope, then targetScope in bylaw.json, then a management group (ADR-0064).
+            $scope = if ($TargetScope) { $TargetScope } elseif ($settings.TargetScope) { $settings.TargetScope } else { 'managementGroup' }
+            Complete-BylawBicepOutput -Compiled @($compiled) -TargetScope $scope -Extension $emitter.FileExtension -FileSuffix:$settings.FileSuffix
+        }
         $output = [pscustomobject]@{ Written = 0; Unchanged = 0; Stale = 0 }
         if ($outputRoot) {
             $output = Write-BylawBuildOutput -Compiled @($compiled) -OutputRoot $outputRoot -InitiativeRoot $initiativeRoot -Extension $emitter.FileExtension -SettingsPath $settings.Path -FileSuffix:$settings.FileSuffix

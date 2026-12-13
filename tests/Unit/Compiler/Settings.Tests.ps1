@@ -155,8 +155,10 @@ Describe 'Read-BylawSettingsFile' {
         @{ Code = 'BYL5006'; Case = 'a definitionScope that is a resource group'; Json = '{ "definitionScope": "/subscriptions/x/resourceGroups/rg" }' }
         @{ Code = 'BYL5006'; Case = 'a definitionScope that is not a string'; Json = '{ "definitionScope": 5 }' }
         @{ Code = 'BYL5006'; Case = 'a definitionScope token in another form'; Json = '{ "definitionScope": "#{policyLocationResourceId}#" }' }
-        @{ Code = 'BYL5007'; Case = 'a format that is not an output format'; Json = '{ "format": "Bicep" }' }
+        @{ Code = 'BYL5007'; Case = 'a format that is not an output format'; Json = '{ "format": "Terraform" }' }
         @{ Code = 'BYL5007'; Case = 'a format that is not a string'; Json = '{ "format": 5 }' }
+        @{ Code = 'BYL5015'; Case = 'a targetScope Bicep can''t target'; Json = '{ "targetScope": "tenant" }' }
+        @{ Code = 'BYL5015'; Case = 'a targetScope that is not a string'; Json = '{ "targetScope": 1 }' }
     ) {
         @((Read-TestSettingsFile $Json).Diagnostics.Code) | Should -Contain $Code
     }

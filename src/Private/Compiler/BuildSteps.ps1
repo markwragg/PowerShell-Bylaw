@@ -178,6 +178,52 @@ function Set-BylawBuildOutputFile {
     }
 }
 
+function Complete-BylawBicepOutput {
+    # Gives each entry its OutputText, its file as Bicep (ADR-0064), from the plain JSON its file's
+    # runspace emitted. An initiative's members from the build are modules, by their path from the
+    # initiative's file. A build that writes nothing lays the files out as it would under one
+    # folder, so -PassThru gives the text a build would write there.
+    [Diagnostics.CodeAnalysis.SuppressMessageAttribute('PSUseShouldProcessForStateChangingFunctions', '', Justification = 'Sets a property on in-memory objects only.')]
+    param(
+        [Parameter(Mandatory)] [AllowEmptyCollection()] [object[]] $Compiled,
+        [Parameter(Mandatory)] [string] $TargetScope,
+        [Parameter(Mandatory)] [string] $Extension,
+        [switch] $FileSuffix
+    )
+
+    $layoutRoot = [System.IO.Path]::GetFullPath([System.IO.Path]::Combine([System.IO.Path]::GetTempPath(), 'bylaw-layout'))
+    $files = [string[]]::new($Compiled.Count)
+    $policyFiles = [System.Collections.Generic.Dictionary[string, string]]::new([System.StringComparer]::OrdinalIgnoreCase)
+    for ($index = 0; $index -lt $Compiled.Count; $index++) {
+        $entry = $Compiled[$index]
+        $file = $entry.OutputFile
+        if (-not $file) {
+            $name = $entry.Policy.Name + (Get-BylawOutputExtension -Kind $entry.Kind -Extension $Extension -FileSuffix:$FileSuffix)
+            $file = [System.IO.Path]::GetFullPath([System.IO.Path]::Combine($layoutRoot, [System.IO.Path]::GetDirectoryName($entry.Source.Relative), $name))
+        }
+        $files[$index] = $file
+        if ($entry.Kind -eq 'Policy') {
+            $policyFiles[$entry.Policy.Name] = $file
+        }
+    }
+    for ($index = 0; $index -lt $Compiled.Count; $index++) {
+        $entry = $Compiled[$index]
+        $document = ConvertFrom-BylawJson -Json $entry.Policy.Text
+        $memberPath = @{}
+        if ($entry.Kind -eq 'Initiative') {
+            $folder = [System.IO.Path]::GetDirectoryName($files[$index])
+            foreach ($member in @($document['properties']['policyDefinitions'])) {
+                $name = $member['policyDefinitionName']
+                if ($name -and $policyFiles.ContainsKey($name)) {
+                    $memberPath[$name] = [System.IO.Path]::GetRelativePath($folder, $policyFiles[$name]).Replace('\', '/')
+                }
+            }
+        }
+        $text = ConvertTo-BylawBicep -Document $document -Kind $entry.Kind -SourceFile $entry.Source.Relative -TargetScope $TargetScope -MemberPath $memberPath
+        $entry | Add-Member -NotePropertyName OutputText -NotePropertyValue $text -Force
+    }
+}
+
 function Write-BylawBuildOutput {
     # Warns about each file in the output folders this build didn't produce (BYL5030), since Bylaw
     # never deletes output, then writes each entry's file, skipping one that is unchanged. Returns
@@ -231,7 +277,8 @@ function Write-BylawBuildOutput {
     $unchanged = 0
     foreach ($entry in $Compiled) {
         $file = $entry.OutputFile
-        if ([System.IO.File]::Exists($file) -and [System.IO.File]::ReadAllText($file, $encoding) -ceq $entry.Policy.Text) {
+        $text = Get-BylawBuildOutputText -Entry $entry
+        if ([System.IO.File]::Exists($file) -and [System.IO.File]::ReadAllText($file, $encoding) -ceq $text) {
             Write-Verbose "Unchanged $file"
             $unchanged++
             continue
@@ -239,11 +286,22 @@ function Write-BylawBuildOutput {
         $what = if ($entry.Kind -eq 'Initiative') { 'Write initiative definition' } else { 'Write policy definition' }
         if ($PSCmdlet.ShouldProcess($file, $what)) {
             $null = [System.IO.Directory]::CreateDirectory([System.IO.Path]::GetDirectoryName($file))
-            [System.IO.File]::WriteAllText($file, $entry.Policy.Text, $encoding)
+            [System.IO.File]::WriteAllText($file, $text, $encoding)
         }
         $written++
     }
     [pscustomobject]@{ Written = $written; Unchanged = $unchanged; Stale = $stale }
+}
+
+function Get-BylawBuildOutputText {
+    # What an entry's file holds: its Bicep (ADR-0064), or else its JSON.
+    [OutputType([string])]
+    param([Parameter(Mandatory)] [object] $Entry)
+
+    if ($Entry.PSObject.Properties['OutputText'] -and $null -ne $Entry.OutputText) {
+        return $Entry.OutputText
+    }
+    $Entry.Policy.Text
 }
 
 function ConvertTo-BylawBuildResult {
@@ -272,7 +330,10 @@ function ConvertTo-BylawBuildResult {
             SourceFile  = $entry.Source.File
             SourceLine  = $entry.Policy.Line
             OutputFile  = $entry.OutputFile
+            # The definition as JSON in every format, for Test-BylawCompliance and other tools;
+            # Text is what the file holds, which for Bicep isn't JSON (ADR-0064).
             Json        = $entry.Policy.Text
+            Text        = Get-BylawBuildOutputText -Entry $entry
             Warnings    = [object[]] $warnings
             # Information diagnostics, which the console hides unless asked for (ADR-0053).
             Information = [object[]] $notes

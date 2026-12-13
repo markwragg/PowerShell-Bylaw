@@ -51,7 +51,7 @@ function Test-Bylaw {
         (ADR-0054), with Suppressed set and the suppression's reason.
 
     .PARAMETER Format
-        The output format whose checks to make: PlainJson or Epac. Defaults to format in bylaw.json,
+        The output format whose checks to make: PlainJson, Epac or Bicep. Defaults to format in bylaw.json,
         then to PlainJson. EPAC output has checks of its own (BYL4xxx).
 
     .PARAMETER DefinitionScope
@@ -116,7 +116,7 @@ function Test-Bylaw {
 
         [switch] $IncludeSuppressed,
 
-        [ValidateSet('Epac', 'PlainJson')]
+        [ValidateSet('Epac', 'PlainJson', 'Bicep')]
         [string] $Format,
 
         [string] $DefinitionScope,

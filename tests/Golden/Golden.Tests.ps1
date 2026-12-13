@@ -1,4 +1,4 @@
-# Golden-file tests (ADR-0009): building each golden folder must reproduce the expected JSON beside
+# Golden-file tests (ADR-0009): building each golden folder must reproduce the expected output beside
 # each source file byte for byte. The folders and their formats are listed in GoldenRoots.psd1.
 # EPAC golden files must be valid against the EPAC schema; plain JSON ones (ADR-0027) against
 # Bylaw's own output schemas (ADR-0059).
@@ -21,7 +21,8 @@ BeforeDiscovery {
             DefinitionScope = if ($golden.ContainsKey('DefinitionScope')) { $golden.DefinitionScope } else { $null }
             # Deployment templates (ADR-0031) are inputs, kept in templates folders, and bylaw.json is
             # settings, so neither is a golden file.
-            Golden          = @(Get-ChildItem -LiteralPath $root -Recurse -File -Filter '*.json' | Where-Object { $_.Directory.Name -ne 'templates' -and $_.Name -ne 'bylaw.json' } | ForEach-Object {
+            # Each format's files: .bicep for Bicep (ADR-0064), .json for the others.
+            Golden          = @(Get-ChildItem -LiteralPath $root -Recurse -File -Filter $(if ($golden.Format -eq 'Bicep') { '*.bicep' } else { '*.json' }) | Where-Object { $_.Directory.Name -ne 'templates' -and $_.Name -ne 'bylaw.json' } | ForEach-Object {
                     @{ Relative = [System.IO.Path]::GetRelativePath($root, $_.FullName).Replace('\', '/'); File = $_.FullName; Format = $golden.Format }
                 })
         }

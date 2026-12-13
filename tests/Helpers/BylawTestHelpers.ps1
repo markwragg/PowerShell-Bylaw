@@ -155,3 +155,79 @@ $containers = foreach ($container in $run.Containers) {
     }
     @($line.Substring('BYLAW-TESTS:'.Length) | ConvertFrom-Json -AsHashtable | ForEach-Object { $_ })
 }
+
+function Compare-BylawTestBicepBuild {
+    # Compiles a Bicep build's files with the Bicep CLI, in one call, and compares each resource's
+    # properties, as the deployment gives them to Azure, with the plain JSON for the same policy
+    # (ADR-0064). Bicep is a Build-Bylaw -Format Bicep -OutputPath result list; PlainJson maps each
+    # name to its plain JSON text. A member from the build has its module's ID in Bicep and the
+    # definition scope's in plain JSON, so both are left out. Returns one line per problem.
+    param(
+        [Parameter(Mandatory)] [object[]] $Bicep,
+        [Parameter(Mandatory)] [System.Collections.IDictionary] $PlainJson,
+        [Parameter(Mandatory)] [string] $OutputPath,
+        [Parameter(Mandatory)] [string] $DefinitionScope
+    )
+
+    $deployed = {
+        # Bicep's [[ escape removed, and json() evaluated, as the deployment does. A key ARM reserves,
+        # such as copy in a deployment template, is written [string('copy')], which the deployment
+        # evaluates back to the key.
+        param($Value)
+        if ($Value -is [string]) {
+            if ($Value.StartsWith('[[') -and $Value.EndsWith(']')) {
+                return $Value.Substring(1)
+            }
+            if ($Value -match "^\[json\('(.*)'\)\]$") {
+                return [double]::Parse($Matches[1], [cultureinfo]::InvariantCulture)
+            }
+            return $Value
+        }
+        if ($Value -is [System.Collections.IDictionary]) {
+            $copy = [ordered]@{}
+            foreach ($key in $Value.Keys) {
+                $name = if ($key -match "^\[string\('(.*)'\)\]$") { $Matches[1].Replace("''", "'") } else { $key }
+                $copy[$name] = & $deployed $Value[$key]
+            }
+            return $copy
+        }
+        if ($Value -is [System.Collections.IList]) {
+            return , [object[]] @(foreach ($item in $Value) { & $deployed $item })
+        }
+        $Value
+    }
+
+    $diagnostics = @(& bicep build --pattern "$($OutputPath.Replace('\', '/'))/**/*.bicep" 2>&1 | ForEach-Object { "$_" } | Where-Object { $_ -match '\) : (Warning|Error) ' })
+    foreach ($diagnostic in $diagnostics) {
+        "bicep build: $diagnostic"
+    }
+    foreach ($result in $Bicep) {
+        $templateFile = [System.IO.Path]::ChangeExtension($result.OutputFile, '.json')
+        if (-not (Test-Path -LiteralPath $templateFile)) {
+            "$($result.Name): not compiled"
+            continue
+        }
+        $resources = (Get-Content -LiteralPath $templateFile -Raw | ConvertFrom-Json -AsHashtable -Depth 200).resources
+        $symbol = if ($result.Kind -eq 'Initiative') { 'initiative' } else { 'policy' }
+        $resource = if ($resources -is [System.Collections.IDictionary]) { $resources[$symbol] } else { $resources | Where-Object type -Like 'Microsoft.Authorization/*' | Select-Object -First 1 }
+        $actual = & $deployed $resource.properties
+        $expected = ($PlainJson[$result.Name] | ConvertFrom-Json -AsHashtable -Depth 200).properties
+        if ($result.Kind -eq 'Initiative') {
+            foreach ($member in @($actual.policyDefinitions) + @($expected.policyDefinitions)) {
+                if ($member.policyDefinitionId -like "*reference('def_*" -or $member.policyDefinitionId -like "$DefinitionScope/*") {
+                    $member.policyDefinitionId = '<from the build>'
+                }
+            }
+        }
+        $a = $actual | ConvertTo-Json -Depth 100 -Compress
+        $e = $expected | ConvertTo-Json -Depth 100 -Compress
+        if ($a -cne $e) {
+            $index = 0
+            while ($index -lt $a.Length -and $index -lt $e.Length -and $a[$index] -ceq $e[$index]) {
+                $index++
+            }
+            $from = [Math]::Max(0, $index - 60)
+            "$($result.Name): deploys ...$($a.Substring($from, [Math]::Min(160, $a.Length - $from))) where plain JSON has ...$($e.Substring($from, [Math]::Min(160, $e.Length - $from)))"
+        }
+    }
+}

@@ -9,12 +9,12 @@
 # relative to the settings file.
 
 $script:BylawSettingsFileName = 'bylaw.json'
-$script:BylawSettingsKeys = @('languageVersion', 'aliasCache', 'roleCache', 'initiativeOutputPath', 'definitionScope', 'format', 'suppress', 'warningsAsErrors', 'restricted', 'provenance', 'fileSuffix')
+$script:BylawSettingsKeys = @('languageVersion', 'aliasCache', 'roleCache', 'initiativeOutputPath', 'definitionScope', 'format', 'suppress', 'warningsAsErrors', 'restricted', 'provenance', 'fileSuffix', 'targetScope')
 # Keys an editor reads and Bylaw ignores: $schema names the file's JSON schema,
 # docs/site/schemas/bylaw.json, published at https://bylaw.cloud/latest/schemas/bylaw.json.
 $script:BylawSettingsIgnoredKeys = @('$schema')
 # The output formats, as -Format and format in bylaw.json spell them (ADR-0011).
-$script:BylawFormats = @('PlainJson', 'Epac')
+$script:BylawFormats = @('PlainJson', 'Epac', 'Bicep')
 # The scope the build's policies are deployed at: a management group or a subscription (ADR-0035),
 # or a {token} that a deployment replaces with one, such as AzPolicyFactory's
 # {policyLocationResourceId}. ConvertTo-Bylaw reads a member ID scoped by a token with the same pattern.
@@ -49,12 +49,12 @@ function Find-BylawSettingsFile {
 function Read-BylawSettingsFile {
     # Settings from a bylaw.json path, or the defaults when Path is empty.
     # Returns @{ Settings = @{ Path; LanguageVersion; AliasCache; RoleCache; InitiativeOutputPath;
-    # DefinitionScope; Format; Suppress; WarningsAsErrors; Restricted; Provenance; FileSuffix }; Diagnostics = @(...) }.
+    # DefinitionScope; Format; Suppress; WarningsAsErrors; Restricted; Provenance; FileSuffix; TargetScope }; Diagnostics = @(...) }.
     [CmdletBinding()]
     [OutputType([hashtable])]
     param([string] $Path)
 
-    $settings = @{ Path = $null; LanguageVersion = '1.0'; AliasCache = $null; RoleCache = $null; InitiativeOutputPath = $null; DefinitionScope = $null; Format = $null; Suppress = @{}; WarningsAsErrors = $false; Restricted = $false; Provenance = $false; FileSuffix = $false }
+    $settings = @{ Path = $null; LanguageVersion = '1.0'; AliasCache = $null; RoleCache = $null; InitiativeOutputPath = $null; DefinitionScope = $null; Format = $null; Suppress = @{}; WarningsAsErrors = $false; Restricted = $false; Provenance = $false; FileSuffix = $false; TargetScope = $null }
     $diagnostics = [System.Collections.Generic.List[object]]::new()
     $result = @{ Settings = $settings; Diagnostics = $diagnostics }
     if (-not $Path) {
@@ -139,7 +139,7 @@ function Read-BylawSettingsFile {
         $format = $data['format']
         $match = if ($format -is [string]) { $script:BylawFormats | Where-Object { $_ -eq $format } } else { $null }
         if (-not $match) {
-            & $add 'BYL5007' "format '$format' is not an output format. Use ""PlainJson"" or ""Epac"", as -Format does."
+            & $add 'BYL5007' "format '$format' is not an output format. Use ""PlainJson"", ""Epac"" or ""Bicep"", as -Format does."
         }
         else {
             $settings.Format = $match
@@ -202,6 +202,18 @@ function Read-BylawSettingsFile {
         }
         else {
             $settings.FileSuffix = $data['fileSuffix']
+        }
+    }
+    # The scope Bicep files target (ADR-0064). Other formats ignore it, so one bylaw.json can
+    # serve several.
+    if ($data.Contains('targetScope')) {
+        $scope = $data['targetScope']
+        $match = if ($scope -is [string]) { $script:BylawBicepTargetScopes | Where-Object { $_ -eq $scope } } else { $null }
+        if (-not $match) {
+            & $add 'BYL5015' "targetScope '$scope' is not a scope Bicep output can target. Use ""managementGroup"", the default, or ""subscription"", as -TargetScope does."
+        }
+        else {
+            $settings.TargetScope = $match
         }
     }
     $result

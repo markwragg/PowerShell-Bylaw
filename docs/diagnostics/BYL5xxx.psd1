@@ -60,7 +60,7 @@
             Severity    = 'Error'
             Title       = 'Unknown output format'
             Explanation = 'format in bylaw.json isn''t one of the output formats. It sets the format for every build that uses the settings file, as -Format does for one build (ADR-0011).'
-            Fix         = 'Set format to "PlainJson", the default, or "Epac", spelled as -Format spells it.'
+            Fix         = 'Set format to "PlainJson", the default, "Epac" or "Bicep", spelled as -Format spells it.'
             Example     = @'
 {
   "format": "Epac"
@@ -125,6 +125,20 @@ Effect (Param Effect)
 Parameter AllowedLocations -Type Array -Default uksouth, ukwest
 '@
             Adr         = '0062'
+        }
+        @{
+            Code        = 'BYL5015'
+            Severity    = 'Error'
+            Title       = 'Unknown Bicep target scope'
+            Explanation = 'targetScope in bylaw.json isn''t a scope Bicep output can target. It sets targetScope in every .bicep file the build writes, as -TargetScope does for one build (ADR-0064). Bicep fixes a file''s target scope when it compiles, so it can''t be a parameter of the file.'
+            Fix         = 'Set targetScope to "managementGroup", the default, or "subscription", spelled as -TargetScope spells it.'
+            Example     = @'
+{
+  "format": "Bicep",
+  "targetScope": "subscription"
+}
+'@
+            Adr         = '0064'
         }
         @{
             Code        = 'BYL5020'
