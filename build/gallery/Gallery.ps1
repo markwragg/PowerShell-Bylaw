@@ -264,6 +264,98 @@ function Invoke-GalleryConversion {
     $results
 }
 
+function Invoke-GalleryBicep {
+    # Builds each converted definition as Bicep (ADR-0064), and returns its text keyed by its JSON
+    # file's full path. Results maps each full path to its conversion result.
+    #
+    # A source's bylaws are written to one folder, as a project would have them, so an initiative's
+    # members from the source are modules by their file names. They compile as ConvertTo-Bylaw's
+    # proof does, in runspaces it reuses, since Bylaw wrote them: a fresh runspace a file, as
+    # Build-Bylaw has, took 1.4s a definition on 12 processors. A definition whose name another has
+    # already taken, or that doesn't compile, has none. Where the Bicep CLI is installed, every file
+    # is compiled with it, and one that doesn't compile is a warning, and has none.
+    param(
+        [Parameter(Mandatory)] [AllowEmptyCollection()] [object[]] $Definition,
+        [Parameter(Mandatory)] [hashtable] $Results,
+        [Parameter(Mandatory)] [string] $WorkPath
+    )
+
+    $bicep = @{}
+    if (Test-Path -LiteralPath $WorkPath) {
+        Remove-Item -LiteralPath $WorkPath -Recurse -Force
+    }
+    $source = Join-Path $WorkPath 'src'
+    $null = New-Item -ItemType Directory -Path $source -Force
+    $names = [System.Collections.Generic.HashSet[string]]::new([System.StringComparer]::OrdinalIgnoreCase)
+    $byFile = @{}
+    foreach ($item in $Definition) {
+        $key = [System.IO.Path]::GetFullPath($item.Path)
+        $result = $Results[$key]
+        if (-not $result -or $result.Status -eq 'Failed' -or -not $result.Script -or -not $names.Add($result.Name)) {
+            continue
+        }
+        $file = Join-Path $source "$($result.Name).bylaw.ps1"
+        [System.IO.File]::WriteAllText($file, $result.Script, [System.Text.UTF8Encoding]::new($false))
+        foreach ($relative in $result.Templates.PSBase.Keys) {
+            $path = Join-Path $source $relative
+            $null = New-Item -ItemType Directory -Path ([System.IO.Path]::GetDirectoryName($path)) -Force
+            [System.IO.File]::WriteAllText($path, $result.Templates[$relative], [System.Text.UTF8Encoding]::new($false))
+        }
+        $byFile[[System.IO.Path]::GetFullPath($file)] = $key
+    }
+    if ($byFile.Count -eq 0) {
+        return $bicep
+    }
+
+    $files = [string[]] @($byFile.Keys | Sort-Object)
+    $texts = & (Get-Module -Name Bylaw) {
+        param([string[]] $Files, [string] $Root)
+        $snapshotData = Read-BylawAliasSnapshotData -Path (Resolve-BylawAliasSnapshotPath -AliasCachePath $null -SettingsAliasCache $null)
+        $roleData = Read-BylawRoleMapData -Path (Resolve-BylawRoleMapPath -RoleCachePath $null -SettingsRoleCache $null)
+        # As ConvertTo-Bylaw's proof runs: 2 at once, which was quickest there.
+        $throttle = [Math]::Min((Get-BylawDefaultThrottleLimit), 2)
+        $roots = [string[]] @($Files | ForEach-Object { $Root })
+        $results = @(Invoke-BylawFileInRunspace -File $Files -SnapshotData $snapshotData -RoleData $roleData -AllowUnknownAlias $true -Format 'Bicep' -ThrottleLimit $throttle -Activity 'Gallery: building Bicep' -Noun 'definitions' -ReuseRunspace -ProjectRoot $roots)
+        $compiled = [System.Collections.Generic.List[object]]::new()
+        for ($index = 0; $index -lt $Files.Count; $index++) {
+            $result = $results[$index]
+            $failed = @(@($result.Diagnostics) + @($result.Policies | ForEach-Object { $_.Diagnostics }) + @($result.Initiatives | ForEach-Object { $_.Diagnostics }) | Where-Object { $_ -and $_.Severity -eq [BylawSeverity]::Error }).Count -gt 0
+            if ($failed) {
+                continue
+            }
+            $sourceInfo = [pscustomobject]@{ File = $Files[$index]; Relative = [System.IO.Path]::GetFileName($Files[$index]) }
+            foreach ($policy in @($result.Policies)) { $compiled.Add([pscustomobject]@{ Kind = 'Policy'; Source = $sourceInfo; Policy = $policy; OutputFile = $null }) }
+            foreach ($initiative in @($result.Initiatives)) { $compiled.Add([pscustomobject]@{ Kind = 'Initiative'; Source = $sourceInfo; Policy = $initiative; OutputFile = $null }) }
+        }
+        $null = Complete-BylawBicepOutput -Compiled @($compiled) -TargetScope 'managementGroup' -Extension '.bicep'
+        foreach ($entry in $compiled) {
+            [pscustomobject]@{ File = $entry.Source.File; Name = $entry.Policy.Name; Text = $entry.OutputText }
+        }
+    } $files $source
+
+    $output = Join-Path $WorkPath 'out'
+    $null = New-Item -ItemType Directory -Path $output -Force
+    foreach ($text in @($texts)) {
+        [System.IO.File]::WriteAllText((Join-Path $output "$($text.Name).bicep"), $text.Text, [System.Text.UTF8Encoding]::new($false))
+        $bicep[$byFile[[System.IO.Path]::GetFullPath($text.File)]] = $text.Text
+    }
+    if (Get-Command -Name bicep -CommandType Application -ErrorAction SilentlyContinue) {
+        $failures = @{}
+        foreach ($line in @(& bicep build --pattern "$($output.Replace('\', '/'))/*.bicep" 2>&1 | ForEach-Object { "$_" })) {
+            if ($line -match '^(?<file>.+?\.bicep)\(\d+,\d+\) : Error ') {
+                $failures[[System.IO.Path]::GetFileNameWithoutExtension($Matches.file)] = $line
+            }
+        }
+        foreach ($text in @($texts)) {
+            if ($failures.ContainsKey($text.Name)) {
+                Write-Warning "Gallery: $($text.Name).bicep doesn't compile, so its page has no Bicep: $($failures[$text.Name])"
+                $bicep.Remove($byFile[[System.IO.Path]::GetFullPath($text.File)])
+            }
+        }
+    }
+    $bicep
+}
+
 function Get-GalleryTestCase {
     # The tests in a file New-BylawTest wrote, in order: each one's name, the result it expects
     # (Compliant, NonCompliant or NotApplicable, from its Should assertion), and whether it is a
@@ -689,7 +781,21 @@ function Get-GalleryEntryBody {
     $sourceLines = ($sourceText -split "`n").Count
     $sourceName = Split-Path -Leaf $Entry.Relative
     $null = $html.AppendLine('<div class="panels">')
-    $null = $html.AppendLine("<div class=`"panel`"><div class=`"label`"><strong>Azure Policy JSON</strong><span>$(ConvertTo-GalleryHtml $sourceName) &middot; $sourceLines lines</span></div><pre><code>$(ConvertTo-HighlightedJson -Text $sourceText)</code></pre></div>")
+    $bicep = if ($status -ne 'Failed' -and $Entry.PSObject.Properties['Bicep']) { ($Entry.Bicep -replace "`r`n", "`n").TrimEnd() } else { $null }
+    if ($bicep) {
+        # Two tabs, JSON first, as radio buttons, so they need no script (ADR-0064).
+        $bicepLines = ($bicep -split "`n").Count
+        $bicepName = "$(ConvertTo-GalleryHtml $result.Name).bicep"
+        $null = $html.AppendLine('<div class="panel tabs">')
+        $null = $html.AppendLine('<input type="radio" name="view" id="view-json" checked><input type="radio" name="view" id="view-bicep">')
+        $null = $html.AppendLine("<div class=`"label`"><span class=`"tablist`"><label for=`"view-json`">Azure Policy JSON</label><label for=`"view-bicep`">Bicep, built by Bylaw</label></span><span class=`"view-json`">$(ConvertTo-GalleryHtml $sourceName) &middot; $sourceLines lines</span><span class=`"view-bicep`">$bicepName &middot; $bicepLines lines</span></div>")
+        $null = $html.AppendLine("<pre class=`"view-json`"><code>$(ConvertTo-HighlightedJson -Text $sourceText)</code></pre>")
+        $null = $html.AppendLine("<pre class=`"view-bicep`"><code>$(ConvertTo-HighlightedBicep -Text $bicep)</code></pre>")
+        $null = $html.AppendLine('</div>')
+    }
+    else {
+        $null = $html.AppendLine("<div class=`"panel`"><div class=`"label`"><strong>Azure Policy JSON</strong><span>$(ConvertTo-GalleryHtml $sourceName) &middot; $sourceLines lines</span></div><pre><code>$(ConvertTo-HighlightedJson -Text $sourceText)</code></pre></div>")
+    }
     if ($status -ne 'Failed' -and $result.Script) {
         $bylaw = ($result.Script -replace "`r`n", "`n").TrimEnd()
         $bylawLines = ($bylaw -split "`n").Count
@@ -776,6 +882,8 @@ function New-GallerySite {
         $shown = @($definitions | Where-Object { -not $_.Excluded })
         Write-Information "Gallery: converting $($shown.Count) definitions from $($source.Title)." -InformationAction Continue
         $results = Invoke-GalleryConversion -Definition $shown
+        Write-Information "Gallery: building the definitions from $($source.Title) as Bicep." -InformationAction Continue
+        $bicepResults = Invoke-GalleryBicep -Definition $shown -Results $results -WorkPath (Join-Path $CachePath "bicep-$($source.Name)")
         # Behaviour tests, for a source that asks for them: written from each policy's JSON and run.
         $testResults = @{}
         if ($source['Tests']) {
@@ -795,6 +903,10 @@ function New-GallerySite {
             $used[$slug] = $true
             $definition | Add-Member -NotePropertyName Result -NotePropertyValue $result
             $definition | Add-Member -NotePropertyName Slug -NotePropertyValue $slug
+            $definitionBicep = $bicepResults[[System.IO.Path]::GetFullPath($definition.Path)]
+            if ($definitionBicep) {
+                $definition | Add-Member -NotePropertyName Bicep -NotePropertyValue $definitionBicep
+            }
             $test = $testResults[[System.IO.Path]::GetFullPath($definition.Path)]
             if ($test) {
                 $definition | Add-Member -NotePropertyName Tests -NotePropertyValue $test

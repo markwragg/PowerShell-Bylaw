@@ -162,6 +162,8 @@ The conversion gallery (ADR-0050) shows each policy as Bicep, so a Bicep author 
 * The tabs are CSS radio buttons, with no script, so the page works without JavaScript and can be read in either tab without a request.
 * The Bicep is highlighted by a `ConvertTo-HighlightedBicep`, beside the JSON and PowerShell highlighters the gallery and the landing page use. It highlights strings, keywords, comments and numbers.
 * The gallery build already writes every converted policy as Bicep to compile it (see Confirmation), so the tab adds no build step, only the page's HTML. The change in the gallery's size is measured when it is built, and reported in the pull request.
+* Amended 2026-12-13, when it was built: the gallery didn't already build its policies as Bicep, so the tab adds a step. Each source's converted bylaws are written to one folder and built as Bicep, as ConvertTo-Bylaw's proof compiles them, in runspaces it reuses, since Bylaw wrote them: Build-Bylaw's fresh runspace a file took 1.4s a definition, and would have added over an hour. Built this way, the ALZ library's 195 definitions take 60s, and compiling them with the Bicep CLI 30s more, about as long as converting them. A file that doesn't compile with the CLI is a warning in the build's log, and its page has no Bicep tab.
+* The sources' initiatives name their members by ID, as `-Id` in the converted file, so their Bicep keeps the IDs, and the gallery shows no modules.
 
 ### Not decided here
 
