@@ -5133,6 +5133,17 @@
 </li>
         
           <li class="md-nav__item">
+  <a href="#results-and-direct-runs" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Results and direct runs
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
   <a href="#in-the-conversion-gallery" class="md-nav__link">
     <span class="md-ellipsis">
       <span class="md-typeset">
@@ -5420,6 +5431,17 @@
 </li>
         
           <li class="md-nav__item">
+  <a href="#results-and-direct-runs" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Results and direct runs
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
   <a href="#in-the-conversion-gallery" class="md-nav__link">
     <span class="md-ellipsis">
       <span class="md-typeset">
@@ -5612,18 +5634,19 @@ output id string = policy.id
 </code></pre></div>
 <ul>
 <li><code>properties</code> is the PlainJson document's <code>properties</code>, key for key and in the same order. Nothing is added or left out, so whatever PlainJson decides (ADR-0027) Bicep follows.</li>
-<li>The header comment names the source file by its path relative to the project root, so it is the same on every machine.</li>
-<li>The API version is pinned in the emitter, and changed in a release like any other output change. It is the newest stable version when this is built; a definition's <code>version</code> needs 2023-04-01 or later.</li>
+<li>The header comment names the source file by its path relative to the folder built, as the output folders mirror it (ADR-0011), so it is the same on every machine.</li>
+<li>The API version is pinned in the emitter, and changed in a release like any other output change. It is the newest stable version when this is built; a definition's <code>version</code> needs 2023-04-01 or later. Added 2026-12-13, when it was built: <code>2025-11-01</code>, for both resource types, the newest version Bicep CLI 0.43.1 has types for. An older CLI that doesn't know it warns (BCP081) and still compiles.</li>
+<li>Added 2026-12-13: a file whose policy names a host that Bicep's <code>no-hardcoded-env-urls</code> linter rule flags, such as <code>store.policy.core.windows.net</code> in every Kubernetes policy's template URL, has <code>#disable-diagnostics no-hardcoded-env-urls</code> under the header, with a comment saying why. The URL is data for Azure Policy, not something the deployment uses, and the warning would otherwise appear for every Kubernetes policy. Other files don't have the line.</li>
 <li><code>output id</code> lets an initiative, or the user's own Bicep, use the definition's ID.</li>
 </ul>
 <h3 id="writing-values">Writing values<a class="headerlink" href="#writing-values" title="Permanent link">&para;</a></h3>
 <ul>
 <li><strong>Strings</strong> are single-quoted, with <code>\\</code>, <code>\'</code>, <code>\n</code>, <code>\r</code>, <code>\t</code> and <code>\$</code> (before <code>{</code>) escaped, and any other control character as <code>\u{...}</code>. Multi-line <code>'''</code> strings aren't used: they can't contain <code>'''</code>, and one form keeps the writer simple.</li>
 <li><strong>ARM expressions pass through unchanged.</strong> A Bicep string literal is the exact value deployed: when Bicep compiles <code>'[parameters(\'effect\')]'</code> it writes <code>[[parameters('effect')]</code> in the ARM template, so the definition receives <code>[parameters('effect')]</code>, as Azure Policy needs. A string that the policy itself escapes, starting <code>[[</code>, is written as it is and arrives as it is. No ARM expression is ever written as Bicep, such as <code>parameters('effect')</code> without quotes, because it belongs to the policy, not the deployment.</li>
-<li><strong>Keys</strong> are written bare when they are Bicep identifiers (<code>if</code>, <code>then</code> and the other keywords are allowed as property names), and quoted otherwise, such as <code>'Microsoft.Storage/storageAccounts/publicNetworkAccess'</code> in a <code>details</code> object or a tag name with a hyphen.</li>
+<li><strong>Keys</strong> are written bare when they are Bicep identifiers (<code>if</code>, <code>then</code> and the other keywords are allowed as property names), and quoted otherwise, such as <code>'Microsoft.Storage/storageAccounts/publicNetworkAccess'</code> in a <code>details</code> object or a tag name with a hyphen. <code>true</code>, <code>false</code> and <code>null</code> are quoted too, as Bicep reads them as values there (found 2026-12-13).</li>
 <li><strong>Layout</strong> matches <code>bicep format</code>'s defaults: two-space indentation, one property or array item per line, <code>{}</code> and <code>[]</code> for empty values, LF line endings, and a final newline.</li>
-<li><strong>Numbers, booleans and <code>null</code></strong> as JSON writes them.</li>
-<li>Deployment templates inside DeployIfNotExists (ADR-0031) are part of <code>properties</code>, so they are written the same way, and their expressions pass through as above.</li>
+<li><strong>Booleans, <code>null</code> and whole numbers</strong> as JSON writes them. Amended 2026-12-13: Bicep has no decimal literals, and its integers are 64-bit, so any other number is written <code>json('0.5')</code>, with the text the JSON writer gives it. The deployment evaluates it to the same number.</li>
+<li>Deployment templates inside DeployIfNotExists (ADR-0031) are part of <code>properties</code>, so they are written the same way, and their expressions pass through as above. Found 2026-12-13, in the ALZ library's <code>Deploy-Custom-Route-Table</code>: a key that ARM reserves, such as <code>copy</code> in a template's resource, is written as it is, and Bicep compiles it to <code>[string('copy')]</code>, which the deployment evaluates back to <code>copy</code>. So it needs nothing from Bylaw either.</li>
 </ul>
 <h3 id="scope">Scope<a class="headerlink" href="#scope" title="Permanent link">&para;</a></h3>
 <ul>
@@ -5660,7 +5683,8 @@ output id string = initiative.id
 <ul>
 <li>A member from the build is deployed by a <code>module</code> that points at its definition's <code>.bicep</code> file, by a relative path from the initiative's file, with <code>/</code> on every platform. The member's <code>policyDefinitionId</code> is the module's <code>id</code> output. One deployment of the initiative creates or updates its definitions first, in the right order, and each definition still has one source file.</li>
 <li>A member by <code>-Id</code> keeps the ID as written, as in PlainJson.</li>
-<li>Modules have no <code>name</code>, so Bicep generates one, and the text Bylaw writes doesn't depend on the deployment. This needs a Bicep version that makes a module's name optional; the docs give the minimum.</li>
+<li>Modules have no <code>name</code>, so Bicep generates one, and the text Bylaw writes doesn't depend on the deployment. This needs a Bicep version that makes a module's name optional. Added 2026-12-13: Bicep CLI 0.43.1 does, and names each one <code>&lt;symbol&gt;-&lt;uniqueString(symbol, deployment().name)&gt;</code>, so two deployments of the same initiative don't share a module deployment's name.</li>
+<li>Added 2026-12-13: a member from the build whose policy isn't in the build, as in a direct run of one file (ADR-0062), where BYL3120 isn't checked, is referenced at the target scope, with <code>managementGroupResourceId('Microsoft.Authorization/policyDefinitions', '&lt;name&gt;')</code> or <code>subscriptionResourceId</code>, so the file still deploys where its policies already have been.</li>
 <li>A module's symbol is <code>def_</code> and the definition's name, with each character that isn't a letter, digit or underscore replaced by <code>_</code>. Two names that give the same symbol get <code>_2</code>, <code>_3</code> and so on, in member order.</li>
 <li>The rest of <code>properties</code> is the PlainJson initiative document's, so groups keep <code>displayName</code>, <code>category</code> and <code>description</code>.</li>
 <li>BYL4012 doesn't apply: a member from the build needs no definition scope.</li>
@@ -5670,6 +5694,13 @@ output id string = initiative.id
 <li>One file per definition and per initiative, mirroring the source folders, as for the other formats (ADR-0011). Initiatives go to <code>-InitiativeOutputPath</code> when it is set (ADR-0035).</li>
 <li>Files are named <code>&lt;name&gt;.bicep</code>, or <code>&lt;name&gt;.policy.bicep</code> and <code>&lt;name&gt;.initiative.bicep</code> with <code>"fileSuffix": true</code>.</li>
 <li>The stale-output warning (BYL5030) looks for <code>*.bicep</code> files in a Bicep build.</li>
+</ul>
+<h3 id="results-and-direct-runs">Results and direct runs<a class="headerlink" href="#results-and-direct-runs" title="Permanent link">&para;</a></h3>
+<p>Added 2026-12-13, when it was built. Behaviour tests give <code>Build-Bylaw -PassThru</code> results to <code>Test-BylawCompliance</code>, which reads their JSON, and a project with <code>"format": "Bicep"</code> would otherwise give it Bicep.</p>
+<ul>
+<li>A result's <code>Json</code> is the definition as JSON in every format: for Bicep, the plain JSON document, whose initiative members from the build have <code>policyDefinitionName</code>. A new property, <code>Text</code>, is what the output file holds, which is <code>Json</code> in the JSON formats.</li>
+<li>Running a <code>.bylaw.ps1</code> file (ADR-0062) returns its JSON, as before, in every format.</li>
+<li>So the Bicep text is written after the build gives each file its path, in the main runspace, from the JSON each file's runspace emitted: an initiative's file needs the paths of its policies' files, which other files' runspaces produce.</li>
 </ul>
 <h3 id="in-the-conversion-gallery">In the conversion gallery<a class="headerlink" href="#in-the-conversion-gallery" title="Permanent link">&para;</a></h3>
 <p>The conversion gallery (ADR-0050) shows each policy as Bicep, so a Bicep author can see what the format gives for real policies.</p>

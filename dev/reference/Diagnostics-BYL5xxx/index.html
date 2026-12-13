@@ -2630,6 +2630,28 @@
 </li>
       
         <li class="md-nav__item">
+  <a href="#byl5015" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        BYL5015
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#byl5016" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        BYL5016
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#byl5020" class="md-nav__link">
     <span class="md-ellipsis">
       <span class="md-typeset">
@@ -5467,6 +5489,28 @@
 </li>
       
         <li class="md-nav__item">
+  <a href="#byl5015" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        BYL5015
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#byl5016" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        BYL5016
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#byl5020" class="md-nav__link">
     <span class="md-ellipsis">
       <span class="md-typeset">
@@ -5659,6 +5703,16 @@
 <td>Arguments to a file run directly</td>
 </tr>
 <tr>
+<td><a href="#byl5015">BYL5015</a></td>
+<td>Error</td>
+<td>Unknown Bicep target scope</td>
+</tr>
+<tr>
+<td><a href="#byl5016">BYL5016</a></td>
+<td>Error</td>
+<td>No relative path for a Bicep module</td>
+</tr>
+<tr>
 <td><a href="#byl5020">BYL5020</a></td>
 <td>Error</td>
 <td>Name used twice in the build</td>
@@ -5740,7 +5794,7 @@
 <h2 id="byl5007">BYL5007<a class="headerlink" href="#byl5007" title="Permanent link">&para;</a></h2>
 <p><strong>Unknown output format</strong> (error)</p>
 <p>format in bylaw.json isn't one of the output formats. It sets the format for every build that uses the settings file, as -Format does for one build (ADR-0011).</p>
-<p><strong>To fix it:</strong> Set format to "PlainJson", the default, or "Epac", spelled as -Format spells it.</p>
+<p><strong>To fix it:</strong> Set format to "PlainJson", the default, "Epac" or "Bicep", spelled as -Format spells it.</p>
 <p>For example:</p>
 <div class="highlight"><pre><span></span><code><span class="p">{</span>
   <span class="s2">"format"</span><span class="p">:</span> <span class="s2">"Epac"</span>
@@ -5787,6 +5841,25 @@
 <div class="highlight"><pre><span></span><code><span class="k">Parameter</span> <span class="n">AllowedLocations</span> <span class="n">-Type</span> <span class="n">Array</span> <span class="n">-Default</span> <span class="n">uksouth</span><span class="p">,</span> <span class="n">ukwest</span>
 </code></pre></div>
 <p>See <a href="../../decisions/0062-running-a-file-builds-it/">ADR-0062</a>.</p>
+<h2 id="byl5015">BYL5015<a class="headerlink" href="#byl5015" title="Permanent link">&para;</a></h2>
+<p><strong>Unknown Bicep target scope</strong> (error)</p>
+<p>targetScope in bylaw.json isn't a scope Bicep output can target. It sets targetScope in every .bicep file the build writes, as -TargetScope does for one build (ADR-0064). Bicep fixes a file's target scope when it compiles, so it can't be a parameter of the file.</p>
+<p><strong>To fix it:</strong> Set targetScope to "managementGroup", the default, or "subscription", spelled as -TargetScope spells it.</p>
+<p>For example:</p>
+<div class="highlight"><pre><span></span><code><span class="p">{</span>
+  <span class="s2">"format"</span><span class="p">:</span> <span class="s2">"Bicep"</span><span class="p">,</span>
+  <span class="s2">"targetScope"</span><span class="p">:</span> <span class="s2">"subscription"</span>
+<span class="p">}</span>
+</code></pre></div>
+<p>See <a href="../../decisions/0064-bicep-output/">ADR-0064</a>.</p>
+<h2 id="byl5016">BYL5016<a class="headerlink" href="#byl5016" title="Permanent link">&para;</a></h2>
+<p><strong>No relative path for a Bicep module</strong> (error)</p>
+<p>A Bicep initiative deploys each of its policies from the build as a module, by the path from the initiative's file to the policy's (ADR-0064). Bicep takes only a relative path there, and there is none between two folders on different drives, such as -OutputPath on C: and -InitiativeOutputPath on D:. Nothing is written.</p>
+<p><strong>To fix it:</strong> Put -OutputPath and -InitiativeOutputPath, or initiativeOutputPath in bylaw.json, on the same drive.</p>
+<p>For example:</p>
+<div class="highlight"><pre><span></span><code><span class="n">Build-Bylaw</span> <span class="p">./</span><span class="n">policies</span> <span class="n">-OutputPath</span> <span class="p">./</span><span class="n">out</span><span class="p">/</span><span class="n">policies</span> <span class="n">-InitiativeOutputPath</span> <span class="p">./</span><span class="n">out</span><span class="p">/</span><span class="n">initiatives</span> <span class="n">-Format</span> <span class="n">Bicep</span>
+</code></pre></div>
+<p>See <a href="../../decisions/0064-bicep-output/">ADR-0064</a>.</p>
 <h2 id="byl5020">BYL5020<a class="headerlink" href="#byl5020" title="Permanent link">&para;</a></h2>
 <p><strong>Name used twice in the build</strong> (error)</p>
 <p>Policy and initiative names become definition names and file names, so they must be unique across the build, ignoring case, policies and initiatives together. The message gives the first one.</p>
