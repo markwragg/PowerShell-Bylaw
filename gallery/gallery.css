@@ -17,6 +17,7 @@
   --tok-param: #6f42c1;
   --tok-key: #0b6b55;
   --tok-literal: #8a5a00;
+  --tok-comment: #5a6472;
 }
 @media (prefers-color-scheme: dark) {
   :root {
@@ -35,6 +36,7 @@
     --tok-param: #c3a6ff;
     --tok-key: #5fd4b0;
     --tok-literal: #e6c06a;
+    --tok-comment: #9aa4b2;
   }
 }
 * { box-sizing: border-box; }
@@ -79,6 +81,22 @@ h2 { margin-top: 36px; }
 .p { color: var(--tok-param); }
 .y { color: var(--tok-key); }
 .l { color: var(--tok-literal); }
+.c { color: var(--tok-comment); font-style: italic; }
+/* The JSON and Bicep tabs (ADR-0064): radio buttons, so they work without script. Each shows its
+   own code and file name; JSON is checked by default. */
+.tabs > input { position: absolute; opacity: 0; pointer-events: none; }
+.panel .label .tablist { display: flex; gap: 4px; color: var(--text); font-family: inherit; font-size: 0.9rem; overflow: visible; }
+.tablist label { padding: 1px 10px; border: 1px solid transparent; border-radius: 999px; cursor: pointer; color: var(--muted); white-space: nowrap; }
+.tablist label:hover { color: var(--text); }
+#view-json:checked ~ .label label[for="view-json"],
+#view-bicep:checked ~ .label label[for="view-bicep"] { color: var(--text); font-weight: 650; border-color: var(--border); background: var(--bg); }
+#view-json:focus-visible ~ .label label[for="view-json"],
+#view-bicep:focus-visible ~ .label label[for="view-bicep"] { outline: 2px solid var(--accent); outline-offset: 1px; }
+.tabs .view-bicep,
+#view-bicep:checked ~ .view-json,
+#view-bicep:checked ~ .label .view-json { display: none; }
+#view-bicep:checked ~ pre.view-bicep { display: block; }
+#view-bicep:checked ~ .label span.view-bicep { display: inline; }
 .source { color: var(--muted); font-size: 0.92rem; }
 /* A policy's behaviour tests: each test and how it ran, then the Pester file, folded. */
 .tests { margin: 28px 0; }
