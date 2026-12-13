@@ -96,7 +96,8 @@
   .point p { margin: 0; color: var(--muted); }
   .why .aside { margin: 28px 0 0; color: var(--muted); }
   section.next { padding: 48px 0 64px; }
-  .cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 16px; }
+  /* Six cards: three by two, then two by three, then one column, so no row is left with one. */
+  .cards { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; }
   .card { display: block; border: 1px solid var(--border); border-radius: 12px; padding: 18px 20px; text-decoration: none; color: var(--text); }
   .card:hover { border-color: var(--accent); }
   .card strong { display: block; margin-bottom: 4px; }
@@ -112,10 +113,12 @@
   }
   @media (max-width: 860px) {
     nav.links { gap: 14px; }
+    .cards { grid-template-columns: repeat(2, 1fr); }
   }
   @media (max-width: 520px) {
     nav.links a.optional { display: none; }
     .install { font-size: 0.74rem; padding: 9px 12px; }
+    .cards { grid-template-columns: 1fr; }
   }
 </style>
 </head>
