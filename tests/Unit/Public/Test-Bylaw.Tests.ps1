@@ -254,7 +254,7 @@ Describe 'Test-Bylaw and Build-Bylaw agree' {
         $common = [System.Management.Automation.PSCmdlet]::CommonParameters + [System.Management.Automation.PSCmdlet]::OptionalCommonParameters
         $build = @((Get-Command Build-Bylaw).Parameters.Keys | Where-Object { $_ -notin $common })
         $test = @((Get-Command Test-Bylaw).Parameters.Keys | Where-Object { $_ -notin $common })
-        $expected = @($build | Where-Object { $_ -notin 'OutputPath', 'InitiativeOutputPath', 'PassThru' }) + @('Quiet', 'Partial', 'IncludeSuppressed')
+        $expected = @($build | Where-Object { $_ -notin 'OutputPath', 'InitiativeOutputPath', 'PassThru', 'TargetScope' }) + @('Quiet', 'Partial', 'IncludeSuppressed')
         @($test | Sort-Object) | Should -Be @($expected | Sort-Object)
     }
 }

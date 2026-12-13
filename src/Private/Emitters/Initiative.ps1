@@ -122,9 +122,11 @@ function ConvertTo-BylawEpacInitiativeDocument {
 }
 
 function ConvertTo-BylawPlainJsonInitiativeDocument {
+    # With -ByName, a member from the build is referenced by policyDefinitionName, for the Bicep
+    # emitter to turn into its module's ID (ADR-0064).
     [CmdletBinding()]
     [OutputType([System.Collections.Specialized.OrderedDictionary])]
-    param([Parameter(Mandatory)] [BylawInitiative] $Initiative, [string] $DefinitionScope)
+    param([Parameter(Mandatory)] [BylawInitiative] $Initiative, [string] $DefinitionScope, [switch] $ByName)
 
     $properties = [ordered]@{
         displayName = $Initiative.Properties.DisplayName
@@ -149,7 +151,7 @@ function ConvertTo-BylawPlainJsonInitiativeDocument {
         $properties['parameters'] = $parameters
     }
     $properties['policyDefinitions'] = [object[]] @(foreach ($member in $Initiative.Members) {
-            ConvertTo-BylawInitiativeMemberObject -Member $member -Initiative $Initiative -DefinitionScope $DefinitionScope
+            ConvertTo-BylawInitiativeMemberObject -Member $member -Initiative $Initiative -DefinitionScope $DefinitionScope -ByName:$ByName
         })
     if ($Initiative.Groups.Count -gt 0) {
         # In the order Learn lists a group's properties.

@@ -281,7 +281,7 @@ Describe 'Emitter registry' {
     }
 
     It 'rejects an unknown format and lists the valid ones' {
-        { InModuleScope Bylaw { Get-BylawEmitter -Format 'Bicep' } } | Should -Throw "*Unknown output format 'Bicep'*Valid formats: Epac*"
+        { InModuleScope Bylaw { Get-BylawEmitter -Format 'Terraform' } } | Should -Throw "*Unknown output format 'Terraform'*Valid formats: Epac*"
     }
 
     It 'refuses a policy that has not been compiled' {

@@ -135,7 +135,8 @@ compiles to an `if` that matches any resource breaking any requirement:
 
 An emitter turns a `BylawPolicy` with its compiled rule into JSON. [Emitter.ps1](../src/Private/Emitters/Emitter.ps1) registers each output format, and each format provides three functions: **Test**, which reports what the format needs that the policy lacks, as BYL4xxx; **Emit**, which builds ordered objects; and **Serialize**, which writes text.
 
-- [PlainJson.ps1](../src/Private/Emitters/PlainJson.ps1) and [Epac.ps1](../src/Private/Emitters/Epac.ps1) are the two formats ([ADR-0011](adr/0011-output-formats-and-layout.md), [ADR-0027](adr/0027-plain-json-output.md)).
+- [PlainJson.ps1](../src/Private/Emitters/PlainJson.ps1) and [Epac.ps1](../src/Private/Emitters/Epac.ps1) are the JSON formats ([ADR-0011](adr/0011-output-formats-and-layout.md), [ADR-0027](adr/0027-plain-json-output.md)).
+- [Bicep.ps1](../src/Private/Emitters/Bicep.ps1) is the Bicep format ([ADR-0064](adr/0064-bicep-output.md)). In each file's runspace it emits the plain JSON document; `Complete-BylawBicepOutput`, a build step, writes each file as Bicep once every output path is known, since an initiative's file refers to its policies' files as modules.
 - [Definition.ps1](../src/Private/Emitters/Definition.ps1) and [RuleObject.ps1](../src/Private/Emitters/RuleObject.ps1) hold what both formats share: properties, parameters, and the rule and effect objects.
 - [Initiative.ps1](../src/Private/Emitters/Initiative.ps1) emits initiatives in each format.
 - [JsonWriter.ps1](../src/Private/Emitters/JsonWriter.ps1) writes the text. Output is byte-identical on every OS and PowerShell version, with keys in a fixed order ([ADR-0009](adr/0009-deterministic-output.md)). The golden tests depend on this.

@@ -59,6 +59,7 @@ Describe 'The bylaw.json schema' {
         @{ Case = 'a token as definitionScope'; Json = '{ "definitionScope": "{policyLocationResourceId}" }' }
         @{ Case = 'a lower-case code in suppress'; Json = '{ "suppress": { "byl3029": "Kept for assignments that set them." } }' }
         @{ Case = 'every switch off'; Json = '{ "warningsAsErrors": false, "restricted": false, "provenance": false, "fileSuffix": false }' }
+        @{ Case = 'Bicep, targeting a subscription'; Json = '{ "format": "Bicep", "targetScope": "subscription" }' }
     ) {
         Test-Schema $Json | Should -BeTrue
         (Read-TestSettingsFile $Json).Diagnostics | Should -BeNullOrEmpty
@@ -75,12 +76,13 @@ Describe 'The bylaw.json schema' {
         @{ Case = 'an initiativeOutputPath that is not a string'; Json = '{ "initiativeOutputPath": true }' }
         @{ Case = 'a definitionScope that is a resource group'; Json = '{ "definitionScope": "/subscriptions/x/resourceGroups/rg" }' }
         @{ Case = 'a definitionScope token in another form'; Json = '{ "definitionScope": "#{policyLocationResourceId}#" }' }
-        @{ Case = 'a format that is not an output format'; Json = '{ "format": "Bicep" }' }
+        @{ Case = 'a format that is not an output format'; Json = '{ "format": "Terraform" }' }
         @{ Case = 'suppress that isn''t an object'; Json = '{ "suppress": ["BYL3029"] }' }
         @{ Case = 'a code that isn''t a Bylaw code'; Json = '{ "suppress": { "PSAvoidUsingWriteHost": "x" } }' }
         @{ Case = 'a code without a reason'; Json = '{ "suppress": { "BYL3029": " " } }' }
         @{ Case = 'warningsAsErrors that isn''t a boolean'; Json = '{ "warningsAsErrors": "yes" }' }
         @{ Case = 'restricted that isn''t a boolean'; Json = '{ "restricted": 1 }' }
+        @{ Case = 'a targetScope Bicep can''t target'; Json = '{ "targetScope": "tenant" }' }
     ) {
         Test-Schema $Json | Should -BeFalse
         (Read-TestSettingsFile $Json).Diagnostics | Should -Not -BeNullOrEmpty

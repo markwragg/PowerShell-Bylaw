@@ -303,16 +303,25 @@ function Get-GalleryTestCase {
     if ($current) { [pscustomobject]$current }
 }
 
-function Invoke-GalleryPester {
-    # Runs the Pester files under the folders in another PowerShell process, as a user would, and
-    # returns each test's File, Name, Result and Message. A file that fails before its tests run has
-    # one result named '(file)'.
-    param([Parameter(Mandatory)] [string[]] $Path)
-
+function Get-GalleryPesterVersion {
+    # The newest Pester 5 or later installed, which the gallery's behaviour tests run with.
     $pester = Get-Module -Name Pester -ListAvailable | Where-Object { $_.Version.Major -ge 5 } | Sort-Object -Property Version -Descending | Select-Object -First 1
     if (-not $pester) {
         throw "The gallery runs each definition's behaviour tests with Pester 5 or later, which isn't installed. Run ./build/build.ps1 -Task Bootstrap first."
     }
+    "$($pester.Version)"
+}
+
+function Invoke-GalleryPester {
+    # Runs the Pester files under the folders in another PowerShell process, as a user would, and
+    # returns each test's File, Name, Result and Message. A file that fails before its tests run has
+    # one result named '(file)'. PesterVersion is from Get-GalleryPesterVersion, found once by the
+    # caller: Get-Module -ListAvailable in parallel runspaces can throw ArgumentNullException.
+    param(
+        [Parameter(Mandatory)] [string[]] $Path,
+        [Parameter(Mandatory)] [string] $PesterVersion
+    )
+
     # Beside the first folder, not in it, so Pester doesn't run it as a test file, with the folders
     # in a file of their own, one a line.
     $first = $Path[0]
@@ -335,7 +344,7 @@ $containers = foreach ($container in $run.Containers) {
 }
 'BYLAW-TESTS:' + (ConvertTo-Json -InputObject @(@($tests) + @($containers)) -Depth 4 -Compress)
 '@, [System.Text.UTF8Encoding]::new($false))
-    $output = & (Get-Process -Id $PID).Path -NoProfile -NonInteractive -File $runner -List $list -PesterVersion $pester.Version 2>&1
+    $output = & (Get-Process -Id $PID).Path -NoProfile -NonInteractive -File $runner -List $list -PesterVersion $PesterVersion 2>&1
     Remove-Item -LiteralPath $runner, $list -Force
     $line = @($output | ForEach-Object { "$_" } | Where-Object { $_.StartsWith('BYLAW-TESTS:') }) | Select-Object -Last 1
     if (-not $line) {
@@ -445,10 +454,11 @@ $results = foreach ($job in ([System.IO.File]::ReadAllText($List) | ConvertFrom-
     $folders = @($written.Keys | ForEach-Object { Split-Path -Parent $_ } | Sort-Object { [int] (Split-Path -Leaf $_) })
     $groups = [System.Math]::Min($ThrottleLimit, $folders.Count)
     $chunks = @(for ($g = 0; $g -lt $groups; $g++) { , @(for ($i = $g; $i -lt $folders.Count; $i += $groups) { $folders[$i] }) })
+    $pesterVersion = Get-GalleryPesterVersion
     $pesterFunction = ${function:Invoke-GalleryPester}.ToString()
     $results = @($chunks | ForEach-Object -ThrottleLimit $ThrottleLimit -Parallel {
             ${function:Invoke-GalleryPester} = $using:pesterFunction
-            Invoke-GalleryPester -Path $_
+            Invoke-GalleryPester -Path $_ -PesterVersion $using:pesterVersion
         })
     # Each file's results, by its full path.
     $byFile = @{}

@@ -81,18 +81,19 @@ output id string = policy.id
 ```
 
 * `properties` is the PlainJson document's `properties`, key for key and in the same order. Nothing is added or left out, so whatever PlainJson decides (ADR-0027) Bicep follows.
-* The header comment names the source file by its path relative to the project root, so it is the same on every machine.
-* The API version is pinned in the emitter, and changed in a release like any other output change. It is the newest stable version when this is built; a definition's `version` needs 2023-04-01 or later.
+* The header comment names the source file by its path relative to the folder built, as the output folders mirror it (ADR-0011), so it is the same on every machine.
+* The API version is pinned in the emitter, and changed in a release like any other output change. It is the newest stable version when this is built; a definition's `version` needs 2023-04-01 or later. Added 2026-12-13, when it was built: `2025-11-01`, for both resource types, the newest version Bicep CLI 0.43.1 has types for. An older CLI that doesn't know it warns (BCP081) and still compiles.
+* Added 2026-12-13: a file whose policy names a host that Bicep's `no-hardcoded-env-urls` linter rule flags, such as `store.policy.core.windows.net` in every Kubernetes policy's template URL, has `#disable-diagnostics no-hardcoded-env-urls` under the header, with a comment saying why. The URL is data for Azure Policy, not something the deployment uses, and the warning would otherwise appear for every Kubernetes policy. Other files don't have the line.
 * `output id` lets an initiative, or the user's own Bicep, use the definition's ID.
 
 ### Writing values
 
 * **Strings** are single-quoted, with `\\`, `\'`, `\n`, `\r`, `\t` and `\$` (before `{`) escaped, and any other control character as `\u{...}`. Multi-line `'''` strings aren't used: they can't contain `'''`, and one form keeps the writer simple.
 * **ARM expressions pass through unchanged.** A Bicep string literal is the exact value deployed: when Bicep compiles `'[parameters(\'effect\')]'` it writes `[[parameters('effect')]` in the ARM template, so the definition receives `[parameters('effect')]`, as Azure Policy needs. A string that the policy itself escapes, starting `[[`, is written as it is and arrives as it is. No ARM expression is ever written as Bicep, such as `parameters('effect')` without quotes, because it belongs to the policy, not the deployment.
-* **Keys** are written bare when they are Bicep identifiers (`if`, `then` and the other keywords are allowed as property names), and quoted otherwise, such as `'Microsoft.Storage/storageAccounts/publicNetworkAccess'` in a `details` object or a tag name with a hyphen.
+* **Keys** are written bare when they are Bicep identifiers (`if`, `then` and the other keywords are allowed as property names), and quoted otherwise, such as `'Microsoft.Storage/storageAccounts/publicNetworkAccess'` in a `details` object or a tag name with a hyphen. `true`, `false` and `null` are quoted too, as Bicep reads them as values there (found 2026-12-13).
 * **Layout** matches `bicep format`'s defaults: two-space indentation, one property or array item per line, `{}` and `[]` for empty values, LF line endings, and a final newline.
-* **Numbers, booleans and `null`** as JSON writes them.
-* Deployment templates inside DeployIfNotExists (ADR-0031) are part of `properties`, so they are written the same way, and their expressions pass through as above.
+* **Booleans, `null` and whole numbers** as JSON writes them. Amended 2026-12-13: Bicep has no decimal literals, and its integers are 64-bit, so any other number is written `json('0.5')`, with the text the JSON writer gives it. The deployment evaluates it to the same number.
+* Deployment templates inside DeployIfNotExists (ADR-0031) are part of `properties`, so they are written the same way, and their expressions pass through as above. Found 2026-12-13, in the ALZ library's `Deploy-Custom-Route-Table`: a key that ARM reserves, such as `copy` in a template's resource, is written as it is, and Bicep compiles it to `[string('copy')]`, which the deployment evaluates back to `copy`. So it needs nothing from Bylaw either.
 
 ### Scope
 
@@ -131,7 +132,8 @@ output id string = initiative.id
 
 * A member from the build is deployed by a `module` that points at its definition's `.bicep` file, by a relative path from the initiative's file, with `/` on every platform. The member's `policyDefinitionId` is the module's `id` output. One deployment of the initiative creates or updates its definitions first, in the right order, and each definition still has one source file.
 * A member by `-Id` keeps the ID as written, as in PlainJson.
-* Modules have no `name`, so Bicep generates one, and the text Bylaw writes doesn't depend on the deployment. This needs a Bicep version that makes a module's name optional; the docs give the minimum.
+* Modules have no `name`, so Bicep generates one, and the text Bylaw writes doesn't depend on the deployment. This needs a Bicep version that makes a module's name optional. Added 2026-12-13: Bicep CLI 0.43.1 does, and names each one `<symbol>-<uniqueString(symbol, deployment().name)>`, so two deployments of the same initiative don't share a module deployment's name.
+* Added 2026-12-13: a member from the build whose policy isn't in the build, as in a direct run of one file (ADR-0062), where BYL3120 isn't checked, is referenced at the target scope, with `managementGroupResourceId('Microsoft.Authorization/policyDefinitions', '<name>')` or `subscriptionResourceId`, so the file still deploys where its policies already have been.
 * A module's symbol is `def_` and the definition's name, with each character that isn't a letter, digit or underscore replaced by `_`. Two names that give the same symbol get `_2`, `_3` and so on, in member order.
 * The rest of `properties` is the PlainJson initiative document's, so groups keep `displayName`, `category` and `description`.
 * BYL4012 doesn't apply: a member from the build needs no definition scope.
@@ -141,6 +143,14 @@ output id string = initiative.id
 * One file per definition and per initiative, mirroring the source folders, as for the other formats (ADR-0011). Initiatives go to `-InitiativeOutputPath` when it is set (ADR-0035).
 * Files are named `<name>.bicep`, or `<name>.policy.bicep` and `<name>.initiative.bicep` with `"fileSuffix": true`.
 * The stale-output warning (BYL5030) looks for `*.bicep` files in a Bicep build.
+
+### Results and direct runs
+
+Added 2026-12-13, when it was built. Behaviour tests give `Build-Bylaw -PassThru` results to `Test-BylawCompliance`, which reads their JSON, and a project with `"format": "Bicep"` would otherwise give it Bicep.
+
+* A result's `Json` is the definition as JSON in every format: for Bicep, the plain JSON document, whose initiative members from the build have `policyDefinitionName`. A new property, `Text`, is what the output file holds, which is `Json` in the JSON formats.
+* Running a `.bylaw.ps1` file (ADR-0062) returns its JSON, as before, in every format.
+* So the Bicep text is written after the build gives each file its path, in the main runspace, from the JSON each file's runspace emitted: an initiative's file needs the paths of its policies' files, which other files' runspaces produce.
 
 ### In the conversion gallery
 

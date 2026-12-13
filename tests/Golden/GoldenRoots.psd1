@@ -7,5 +7,7 @@
         @{ Path = 'examples'; Format = 'PlainJson' }
         @{ Path = 'tests/Golden'; Format = 'Epac' }
         @{ Path = 'tests/GoldenPlainJson'; Format = 'PlainJson'; DefinitionScope = '/providers/Microsoft.Management/managementGroups/golden' }
+        # Bicep files (ADR-0064), whose initiatives need no definition scope.
+        @{ Path = 'tests/GoldenBicep'; Format = 'Bicep' }
     )
 }

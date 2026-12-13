@@ -5,7 +5,9 @@
 #   Emit      [BylawPolicy] -> document: the output as ordered objects
 #   Serialize document      -> text: bytes on disk (a Bicep emitter can bring its own)
 #   TestInitiative, EmitInitiative: the same for an initiative (ADR-0035)
-# plus FileExtension for the output file. A Bicep emitter would add an entry here.
+# plus FileExtension for the output file. Bicep (ADR-0064) emits and serializes plain JSON in the
+# file's runspace, and Complete-BylawBicepOutput writes the Bicep once the build knows where every
+# file goes, since an initiative's file refers to its members' files.
 
 $script:BylawEmitters = [ordered]@{
     Epac      = [pscustomobject]@{
@@ -26,6 +28,16 @@ $script:BylawEmitters = [ordered]@{
         Serialize      = 'ConvertTo-BylawJson'
         TestInitiative = 'Test-BylawPlainJsonInitiative'
         EmitInitiative = 'ConvertTo-BylawPlainJsonInitiativeDocument'
+    }
+    # ADR-0064.
+    Bicep     = [pscustomobject]@{
+        Name           = 'Bicep'
+        FileExtension  = '.bicep'
+        Test           = 'Test-BylawPlainJsonPolicy'
+        Emit           = 'ConvertTo-BylawPlainJsonDocument'
+        Serialize      = 'ConvertTo-BylawJson'
+        TestInitiative = 'Test-BylawBicepInitiative'
+        EmitInitiative = 'ConvertTo-BylawBicepInitiativeDocument'
     }
 }
 

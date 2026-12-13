@@ -76,6 +76,24 @@ Describe 'ALZ converted files' -Tag 'Alz' {
         $invalid | Should -BeNullOrEmpty
     }
 
+    It 'build, as Bicep, to files the Bicep CLI compiles to the plain JSON properties (ADR-0064)' -Skip:($null -eq (Get-Command -Name bicep -CommandType Application -ErrorAction SilentlyContinue)) {
+        # About 200 real definitions, with every kind of string Bicep must escape. The CLI is on CI's
+        # runners; locally, the test is skipped without it.
+        . (Join-Path $PSScriptRoot '../Helpers/BylawTestHelpers.ps1')
+        Import-Module -Name (Join-Path $PSScriptRoot '../../src/Bylaw.psd1') -Force
+        $source = Join-Path $PSScriptRoot 'converted'
+        $scope = '/providers/Microsoft.Management/managementGroups/alz'
+        $out = Join-Path $TestDrive 'alz-bicep'
+        $common = @{ Path = $source; AllowUnknownAlias = $true; PassThru = $true; WarningAction = 'SilentlyContinue'; InformationAction = 'Ignore' }
+        $bicep = @(Build-Bylaw @common -OutputPath $out -Format Bicep)
+        $plain = @{}
+        foreach ($result in Build-Bylaw @common -Format PlainJson -DefinitionScope $scope) {
+            $plain[$result.Name] = $result.Json
+        }
+        $bicep.Count | Should -BeGreaterThan 100
+        Compare-BylawTestBicepBuild -Bicep $bicep -PlainJson $plain -OutputPath $out -DefinitionScope $scope | Should -BeNullOrEmpty
+    }
+
     It 'has no committed files that the conversion no longer writes' {
         $root = Join-Path $PSScriptRoot 'converted'
         $expected = @($Results.Values | ForEach-Object { $_.Files.Keys }) | Sort-Object

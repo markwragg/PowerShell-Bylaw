@@ -515,7 +515,7 @@ Describe 'Build-Bylaw settings and aliases' {
 
     It 'fails before compiling on an unknown format in bylaw.json (BYL5007)' {
         Mock -ModuleName Bylaw Invoke-BylawFileInRunspace { }
-        $project = New-TestProject @{ 'bylaw.json' = '{ "format": "Bicep" }'; 'a.bylaw.ps1' = Get-TestPolicyText }
+        $project = New-TestProject @{ 'bylaw.json' = '{ "format": "Terraform" }'; 'a.bylaw.ps1' = Get-TestPolicyText }
         { Build-Bylaw -Path $project -PassThru } | Should -Throw '*BYL5007*'
         Should -Invoke -ModuleName Bylaw Invoke-BylawFileInRunspace -Times 0 -Exactly
     }
