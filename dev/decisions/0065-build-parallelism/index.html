@@ -20,6 +20,8 @@
         <link rel="prev" href="../0064-bicep-output/">
       
       
+        <link rel="next" href="../0066-build-worker-processes/">
+      
       
         
       
@@ -2697,6 +2699,8 @@
       
         
       
+        
+      
     
     
     
@@ -5200,6 +5204,41 @@
 
                 
               
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../0066-build-worker-processes/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  0066: A large build compiles in worker processes with server garbage collection
+
+    
+  </span>
+  
+  
+    
+  
+  
+    <span class="md-status md-status--accepted" title="Accepted">
+    </span>
+  
+
+  
+
+      </a>
+    </li>
+  
+
+                
+              
             </ul>
           </nav>
         
@@ -5509,7 +5548,7 @@
 <ul>
 <li>Good, because a large build on a 4-processor runner takes a third of the time it did.</li>
 <li>Good, because a build no longer risks running out of memory from many runspaces each holding a copy of Bylaw.</li>
-<li>Bad, because a machine with many processors can't use them all in one process. Server garbage collection, which collects on every processor at once, built the same 151 files in 63 seconds 4 at once on the Windows runner, against 107. A module can't turn it on for its own process: it is set before .NET starts, with <code>DOTNET_gcServer=1</code>.</li>
+<li>Bad, because a machine with many processors can't use them all in one process. Server garbage collection, which collects on every processor at once, built the same 151 files in 63 seconds 4 at once on the Windows runner, against 107. A module can't turn it on for its own process: it is set before .NET starts, with <code>DOTNET_gcServer=1</code>. ADR-0066 compiles large builds in worker processes that have it.</li>
 </ul>
 <h2 id="pros-and-cons-of-the-options">Pros and Cons of the Options<a class="headerlink" href="#pros-and-cons-of-the-options" title="Permanent link">&para;</a></h2>
 <h3 id="one-per-processor-at-most-16-as-before">One per processor, at most 16, as before<a class="headerlink" href="#one-per-processor-at-most-16-as-before" title="Permanent link">&para;</a></h3>
@@ -5581,6 +5620,22 @@
             </div>
           </a>
         
+        
+          
+          <a href="../0066-build-worker-processes/" class="md-footer__link md-footer__link--next" aria-label="Next: 0066: A large build compiles in worker processes with server garbage collection">
+            <div class="md-footer__title">
+              <span class="md-footer__direction">
+                Next
+              </span>
+              <div class="md-ellipsis">
+                0066: A large build compiles in worker processes with server garbage collection
+              </div>
+            </div>
+            <div class="md-footer__button md-icon">
+              
+              <svg xmlns="http://www.w3.org/2000/svg" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" class="lucide lucide-arrow-right" viewBox="0 0 24 24"><path d="M5 12h14M12 5l7 7-7 7"/></svg>
+            </div>
+          </a>
         
       </nav>
     

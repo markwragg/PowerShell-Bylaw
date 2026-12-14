@@ -3083,6 +3083,8 @@
       
         
       
+        
+      
     
     
     
@@ -5398,6 +5400,41 @@
 
                 
               
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../decisions/0066-build-worker-processes/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  0066: A large build compiles in worker processes with server garbage collection
+
+    
+  </span>
+  
+  
+    
+  
+  
+    <span class="md-status md-status--accepted" title="Accepted">
+    </span>
+  
+
+  
+
+      </a>
+    </li>
+  
+
+                
+              
             </ul>
           </nav>
         
@@ -6032,9 +6069,12 @@ at or above -Path is used, up to the repository root.</p>
 <span class="nt">Accept wildcard characters</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">False</span>
 </code></pre></div>
 <h3 id="-throttlelimit">-ThrottleLimit<a class="headerlink" href="#-throttlelimit" title="Permanent link">&para;</a></h3>
-<p>How many files to compile at once, each in its own fresh runspace.
-Defaults to half the
-number of processors, at most 4.</p>
+<p>How many files to compile at once, each in its own fresh runspace, in this process.
+Without
+it, half the number of processors at once, at most 4, and a build of 40 or more files
+compiles in separate PowerShell processes, which use more of the processors (ADR-0066).
+Use 1 to compile one file at a time.
+Output is the same either way.</p>
 <div class="highlight"><pre><span></span><code><span class="nt">Type</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">Int32</span>
 <span class="nt">Parameter Sets</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">(All)</span>
 <span class="nt">Aliases</span><span class="p">:</span>
