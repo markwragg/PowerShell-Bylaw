@@ -266,6 +266,21 @@ Describe 'Build-Bylaw parallel compilation' {
         $many.Exception.Message | Should -BeLike '*p5.bylaw.ps1*'
     }
 
+    It 'compiles <Expected> file(s) at once by default on <Processors> processor(s)' -ForEach @(
+        @{ Processors = 1; Expected = 1 }
+        @{ Processors = 2; Expected = 1 }
+        @{ Processors = 4; Expected = 2 }
+        @{ Processors = 6; Expected = 3 }
+        @{ Processors = 12; Expected = 4 }
+        @{ Processors = 64; Expected = 4 }
+    ) {
+        # Half the processors, at most 4 (ADR-0065).
+        InModuleScope Bylaw -Parameters @{ Processors = $Processors } {
+            param($Processors)
+            Get-BylawDefaultThrottleLimit -ProcessorCount $Processors
+        } | Should -Be $Expected
+    }
+
     It 'rejects a -ThrottleLimit of <Value>' -ForEach @(@{ Value = 0 }, @{ Value = 65 }) {
         { Build-Bylaw -Path $ParallelGood -PassThru -ThrottleLimit $Value } | Should -Throw
     }

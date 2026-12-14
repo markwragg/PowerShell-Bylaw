@@ -57,11 +57,14 @@ catch {
 '@
 
 function Get-BylawDefaultThrottleLimit {
-    # Files compiled at once by default: one per processor, at most 16.
+    # Files compiled at once by default: half the processors, at most 4 (ADR-0065). Each file's
+    # runspace imports Bylaw afresh, and the garbage collection that costs is what limits a build,
+    # not the processors: on GitHub's 4-processor runners, 151 files took 107s 2 at once and 337s
+    # 4 at once.
     [OutputType([int])]
-    param()
+    param([int] $ProcessorCount = [Environment]::ProcessorCount)
 
-    [Math]::Max(1, [Math]::Min([Environment]::ProcessorCount, 16))
+    [int] [Math]::Max(1, [Math]::Min([Math]::Floor($ProcessorCount / 2), 4))
 }
 
 function Invoke-BylawFileInRunspace {
