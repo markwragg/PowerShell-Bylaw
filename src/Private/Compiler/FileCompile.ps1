@@ -270,37 +270,9 @@ function Complete-BylawFileJob {
             $failure = $_.Exception.InnerException ?? $_.Exception
         }
 
+        $result = ConvertFrom-BylawPlainFileResult -Plain $output
         $diagnostics = [System.Collections.Generic.List[object]]::new()
-        $policies = @()
-        $initiatives = @()
-        if ($null -ne $output) {
-            foreach ($plain in $output.Diagnostics) {
-                $diagnostics.Add((ConvertFrom-BylawPlainDiagnostic -Plain $plain))
-            }
-            $policies = @(foreach ($policy in $output.Policies) {
-                    [pscustomobject]@{
-                        Name          = $policy.Name
-                        Line          = $policy.Line
-                        Text          = $policy.Text
-                        Inputs        = @($policy.Inputs)
-                        Version       = $policy.Version
-                        PolicyVersion = $policy.PolicyVersion
-                        Parameters    = @($policy.Parameters)
-                        Checks        = @($policy.Checks)
-                        Diagnostics   = @($policy.Diagnostics | ForEach-Object { ConvertFrom-BylawPlainDiagnostic -Plain $_ })
-                    }
-                })
-            $initiatives = @(foreach ($initiative in $output.Initiatives) {
-                    [pscustomobject]@{
-                        Name        = $initiative.Name
-                        Line        = $initiative.Line
-                        Text        = $initiative.Text
-                        Parameters  = @($initiative.Parameters)
-                        Members     = @($initiative.Members)
-                        Diagnostics = @($initiative.Diagnostics | ForEach-Object { ConvertFrom-BylawPlainDiagnostic -Plain $_ })
-                    }
-                })
-        }
+        $diagnostics.AddRange([object[]] @($result.Diagnostics))
         foreach ($record in $shell.Streams.Error) {
             $diagnostics.Add((ConvertTo-BylawErrorRecordDiagnostic -ErrorRecord $record -File $File -Code 'BYL5011' -Prefix 'The file wrote an error'))
         }
@@ -309,8 +281,8 @@ function Complete-BylawFileJob {
         }
         [pscustomobject]@{
             Diagnostics = $diagnostics.ToArray()
-            Policies    = $policies
-            Initiatives = $initiatives
+            Policies    = $result.Policies
+            Initiatives = $result.Initiatives
         }
     }
     finally {
@@ -506,6 +478,70 @@ function ConvertFrom-BylawPlainDiagnostic {
 
     $location = [BylawSourceLocation]::new($Plain.File, $Plain.Line, $Plain.Column, $Plain.Keyword)
     [BylawDiagnostic]::new([BylawSeverity] $Plain.Severity, $Plain.Code, $Plain.Message, $location)
+}
+
+function ConvertFrom-BylawPlainFileResult {
+    # A file's result as plain data, from its runspace (Invoke-BylawFileCompile) or a worker process
+    # (ConvertTo-BylawPlainFileResult), with its diagnostics as BylawDiagnostic again. $null, when
+    # the file failed before it compiled, gives a result with nothing in it.
+    param([AllowNull()] [object] $Plain)
+
+    $diagnostics = [System.Collections.Generic.List[object]]::new()
+    $policies = @()
+    $initiatives = @()
+    if ($null -ne $Plain) {
+        foreach ($item in $Plain.Diagnostics) {
+            $diagnostics.Add((ConvertFrom-BylawPlainDiagnostic -Plain $item))
+        }
+        $policies = @(foreach ($policy in $Plain.Policies) {
+                [pscustomobject]@{
+                    Name          = $policy.Name
+                    Line          = $policy.Line
+                    Text          = $policy.Text
+                    Inputs        = @($policy.Inputs)
+                    Version       = $policy.Version
+                    PolicyVersion = $policy.PolicyVersion
+                    Parameters    = @($policy.Parameters)
+                    Checks        = @($policy.Checks)
+                    Diagnostics   = @($policy.Diagnostics | ForEach-Object { ConvertFrom-BylawPlainDiagnostic -Plain $_ })
+                }
+            })
+        $initiatives = @(foreach ($initiative in $Plain.Initiatives) {
+                [pscustomobject]@{
+                    Name        = $initiative.Name
+                    Line        = $initiative.Line
+                    Text        = $initiative.Text
+                    Parameters  = @($initiative.Parameters)
+                    Members     = @($initiative.Members)
+                    Diagnostics = @($initiative.Diagnostics | ForEach-Object { ConvertFrom-BylawPlainDiagnostic -Plain $_ })
+                }
+            })
+    }
+    [pscustomobject]@{
+        Diagnostics = $diagnostics.ToArray()
+        Policies    = $policies
+        Initiatives = $initiatives
+    }
+}
+
+function ConvertTo-BylawPlainFileResult {
+    # A file's compiled result, from Invoke-BylawFileInRunspace, with its diagnostics as plain data,
+    # so it can cross to another process (ADR-0066).
+    param([Parameter(Mandatory)] [object] $Result)
+
+    [pscustomobject]@{
+        Diagnostics = @($Result.Diagnostics | ForEach-Object { ConvertTo-BylawPlainDiagnostic -Diagnostic $_ })
+        Policies    = @(foreach ($policy in $Result.Policies) {
+                $plain = $policy.PSObject.Copy()
+                $plain.Diagnostics = @($policy.Diagnostics | ForEach-Object { ConvertTo-BylawPlainDiagnostic -Diagnostic $_ })
+                $plain
+            })
+        Initiatives = @(foreach ($initiative in $Result.Initiatives) {
+                $plain = $initiative.PSObject.Copy()
+                $plain.Diagnostics = @($initiative.Diagnostics | ForEach-Object { ConvertTo-BylawPlainDiagnostic -Diagnostic $_ })
+                $plain
+            })
+    }
 }
 
 function Get-BylawPolicyInputFile {

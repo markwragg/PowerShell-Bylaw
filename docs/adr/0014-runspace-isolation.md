@@ -25,7 +25,7 @@ Chosen option: "A fresh runspace per file".
 * All compiler passes and the emitter run inside that runspace. Only plain data comes back: emitted text, diagnostics, and result data for `-PassThru` (ADR-0006).
 * The runspace is disposed after use, including on failure.
 * The runspace inherits the current working directory, set to the folder that contains the file, so relative paths inside the file resolve predictably.
-* Several files compile at once, each in its own fresh runspace. `Build-Bylaw -ThrottleLimit` sets how many: by default half the number of processors, at most 4 (ADR-0065; before, one per processor, at most 16), and `1` compiles one at a time. A `RunspacePool` is not used, because it reuses runspaces and state could then leak from one file into the next.
+* Several files compile at once, each in its own fresh runspace. `Build-Bylaw -ThrottleLimit` sets how many: by default half the number of processors, at most 4 (ADR-0065; before, one per processor, at most 16), and a build of 40 or more files compiles in worker processes, each still with a fresh runspace per file (ADR-0066). `-ThrottleLimit 1` compiles one at a time, in the caller's process. A `RunspacePool` is not used, because it reuses runspaces and state could then leak from one file into the next.
 * Results are collected in file order (ADR-0013), not completion order, so output, warnings and errors are the same at any throttle limit.
 * The alias snapshot is read once by the caller and passed to every runspace. Runspaces only read it, so sharing it across threads is safe.
 

@@ -63,7 +63,7 @@ So the best throttle grows with the processors but stops gaining at about 4, and
 
 * Good, because a large build on a 4-processor runner takes a third of the time it did.
 * Good, because a build no longer risks running out of memory from many runspaces each holding a copy of Bylaw.
-* Bad, because a machine with many processors can't use them all in one process. Server garbage collection, which collects on every processor at once, built the same 151 files in 63 seconds 4 at once on the Windows runner, against 107. A module can't turn it on for its own process: it is set before .NET starts, with `DOTNET_gcServer=1`.
+* Bad, because a machine with many processors can't use them all in one process. Server garbage collection, which collects on every processor at once, built the same 151 files in 63 seconds 4 at once on the Windows runner, against 107. A module can't turn it on for its own process: it is set before .NET starts, with `DOTNET_gcServer=1`. ADR-0066 compiles large builds in worker processes that have it.
 
 ## Pros and Cons of the Options
 
