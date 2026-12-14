@@ -8,7 +8,7 @@ import * as vscode from 'vscode';
 import { jsonWithoutPolicy, testableFile, testFileFor } from './behaviourTest';
 import { convertibleFile, jsonWithoutDefinition, Outcome, summarise } from './conversion';
 import { BylawDiagnostic, groupByFile, PlacedDiagnostic, placeDiagnostic } from './diagnostics';
-import { PreviewFormat, previewFormat, PreviewState, previewText, projectFolder } from './preview';
+import { PreviewFormat, previewFormat, PreviewState, previewText, projectFolder, projectFormat } from './preview';
 import { BylawSession } from './session';
 
 const bylawFile = /\.bylaw\.ps1$/i;
@@ -54,6 +54,7 @@ export function activate(context: vscode.ExtensionContext): void {
             provideTextDocumentContent: (uri) => compilePreview(context, uri),
         }),
         previewChanged,
+        vscode.commands.registerCommand('bylaw.showOutput', (uri?: vscode.Uri) => showPreview(uri)),
         vscode.commands.registerCommand('bylaw.showPreview', (uri?: vscode.Uri) => showPreview(uri, 'JSON')),
         vscode.commands.registerCommand('bylaw.showBicepPreview', (uri?: vscode.Uri) => showPreview(uri, 'Bicep')),
         vscode.commands.registerCommand('bylaw.createTest', (uri?: vscode.Uri, uris?: vscode.Uri[]) => createTests(context, uri, uris)),
@@ -111,13 +112,17 @@ function previewUri(source: vscode.Uri, format: PreviewFormat): vscode.Uri {
     return vscode.Uri.from({ scheme: previewScheme, path: source.path.replace(bylawFile, extension), query: source.toString() });
 }
 
-/** Opens the compiled JSON, or Bicep, of a .bylaw.ps1 file beside it: the one given, or the active editor's. */
-async function showPreview(uri: vscode.Uri | undefined, format: PreviewFormat): Promise<void> {
+/**
+ * Opens the compiled JSON, or Bicep, of a .bylaw.ps1 file beside it: the one given, or the active
+ * editor's. Without a format, the one its bylaw.json sets, as Build-Bylaw would write it.
+ */
+async function showPreview(uri: vscode.Uri | undefined, chosen?: PreviewFormat): Promise<void> {
     const source = uri ?? vscode.window.activeTextEditor?.document.uri;
     if (!source || source.scheme !== 'file' || !bylawFile.test(source.fsPath)) {
-        void vscode.window.showInformationMessage(`Open a .bylaw.ps1 file to see its compiled ${format}.`);
+        void vscode.window.showInformationMessage(`Open a .bylaw.ps1 file to see what it compiles to.`);
         return;
     }
+    const format = chosen ?? projectFormat(source.fsPath, (file) => fs.existsSync(file), (file) => fs.readFileSync(file, 'utf8'));
     const document = await vscode.workspace.openTextDocument(previewUri(source, format));
     // JSON with comments, for the comments the preview adds while a file has errors. Bicep is
     // coloured by the Bicep extension, when it's installed, and is plain text without it.

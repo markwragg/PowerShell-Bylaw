@@ -74,6 +74,40 @@ export function projectFolder(file: string, workspaceFolders: string[], exists: 
     return within;
 }
 
+/**
+ * The bylaw.json Build-Bylaw uses for a file: the nearest one at or above its folder, looking no
+ * higher than a folder with .git in it, as Bylaw looks. Undefined when there is none.
+ */
+export function settingsFile(file: string, exists: (file: string) => boolean): string | undefined {
+    for (let folder = path.dirname(file); ; folder = path.dirname(folder)) {
+        const candidate = path.join(folder, 'bylaw.json');
+        if (exists(candidate)) {
+            return candidate;
+        }
+        if (exists(path.join(folder, '.git')) || path.dirname(folder) === folder) {
+            return undefined;
+        }
+    }
+}
+
+/**
+ * The format a file's preview button shows: Bicep when its bylaw.json sets "format": "Bicep", as
+ * Build-Bylaw would write it, and JSON otherwise, including for a bylaw.json that doesn't parse,
+ * whose errors the preview shows.
+ */
+export function projectFormat(file: string, exists: (file: string) => boolean, read: (file: string) => string): PreviewFormat {
+    const settings = settingsFile(file, exists);
+    if (!settings) {
+        return 'JSON';
+    }
+    try {
+        const format = (JSON.parse(read(settings)) as { format?: unknown }).format;
+        return typeof format === 'string' && format.toLowerCase() === 'bicep' ? 'Bicep' : 'JSON';
+    } catch {
+        return 'JSON';
+    }
+}
+
 function isWithin(file: string, folder: string): boolean {
     const relative = path.relative(folder, file);
     return relative === '' || (!relative.startsWith('..') && !path.isAbsolute(relative));

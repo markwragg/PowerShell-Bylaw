@@ -1,6 +1,6 @@
 import * as assert from 'assert';
 import * as path from 'path';
-import { previewFormat, PreviewState, previewText, projectFolder } from '../src/preview';
+import { previewFormat, PreviewState, previewText, projectFolder, projectFormat, settingsFile } from '../src/preview';
 import { CompiledResult } from '../src/session';
 
 const policy: CompiledResult = { kind: 'Policy', name: 'a', line: 1, json: '{\n  "name": "a"\n}' };
@@ -91,5 +91,37 @@ describe('projectFolder', () => {
 
     it('is undefined for a file outside every workspace folder', () => {
         assert.strictEqual(projectFolder(path.join(path.sep, 'elsewhere', 'a.bylaw.ps1'), [root], () => false), undefined);
+    });
+});
+
+describe('settingsFile and projectFormat', () => {
+    const root = path.join(path.sep, 'repo');
+    const nested = path.join(root, 'policies', 'storage', 'a.bylaw.ps1');
+    const files = (contents: Record<string, string>) => ({
+        exists: (file: string) => file in contents,
+        read: (file: string) => contents[file],
+    });
+
+    it('finds the nearest bylaw.json at or above the file, as Bylaw does', () => {
+        const { exists } = files({ [path.join(root, 'bylaw.json')]: '{}', [path.join(root, 'policies', 'bylaw.json')]: '{}' });
+        assert.strictEqual(settingsFile(nested, exists), path.join(root, 'policies', 'bylaw.json'));
+    });
+
+    it('looks no higher than a folder with .git in it', () => {
+        const { exists } = files({ [path.join(root, 'policies', '.git')]: '', [path.join(root, 'bylaw.json')]: '{}' });
+        assert.strictEqual(settingsFile(nested, exists), undefined);
+    });
+
+    it('is Bicep when bylaw.json sets it, in any case', () => {
+        const { exists, read } = files({ [path.join(root, 'bylaw.json')]: '{ "languageVersion": "1.0", "format": "bicep" }' });
+        assert.strictEqual(projectFormat(nested, exists, read), 'Bicep');
+    });
+
+    it('is JSON for another format, no bylaw.json, or one that doesn\'t parse', () => {
+        const epac = files({ [path.join(root, 'bylaw.json')]: '{ "format": "Epac" }' });
+        assert.strictEqual(projectFormat(nested, epac.exists, epac.read), 'JSON');
+        assert.strictEqual(projectFormat(nested, () => false, () => ''), 'JSON');
+        const broken = files({ [path.join(root, 'bylaw.json')]: '{ "format": ' });
+        assert.strictEqual(projectFormat(nested, broken.exists, broken.read), 'JSON');
     });
 });

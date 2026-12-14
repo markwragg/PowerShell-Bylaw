@@ -30,13 +30,13 @@ When you open or save a `.bylaw.ps1` file, the extension checks it with Bylaw's 
 | `bylaw.powerShellPath` | PowerShell 7.2 or later to check with: `pwsh` by default, or a path to it. |
 | `bylaw.modulePath` | A Bylaw module to use instead of the installed one, such as a clone's `src/Bylaw.psd1`. |
 
-## Compiled JSON
+## Compiled JSON and Bicep
 
-**Bylaw: Show Compiled JSON**, or the preview button at the top right of a `.bylaw.ps1` file, opens the JSON the file compiles to beside it, as `Build-Bylaw` would write it, in the format your `bylaw.json` sets. It compiles in memory and writes nothing, and compiles again whenever you save a Bylaw file or `bylaw.json`. A file with several policies shows each one, named.
+The preview button at the top right of a `.bylaw.ps1` file, or **Bylaw: Show Compiled Output**, opens what the file compiles to beside it, as `Build-Bylaw` would write it, in the format your `bylaw.json` sets: Bicep when it sets `"format": "Bicep"`, and JSON otherwise. **Bylaw: Show Compiled JSON** always shows the JSON. It compiles in memory and writes nothing, and compiles again whenever you save a Bylaw file or `bylaw.json`. A file with several policies shows each one, named.
 
 While a file doesn't compile, the preview shows its errors, above the JSON it last compiled to. An initiative whose members are defined in other files is compiled with its project, the folder holding the nearest `bylaw.json`, or the workspace, so their IDs and parameters are filled in. In a workspace you haven't trusted, it compiles in restricted mode, as checking does.
 
-**Bylaw: Show Compiled Bicep**, in the editor's **...** menu, the explorer's **Bylaw** menu and the command palette, opens the Bicep the file compiles to, as `Build-Bylaw -Format Bicep` would write it, whatever format your `bylaw.json` sets. It works like the JSON preview, and needs Bylaw 1.2.0 or later. An initiative compiled with its project deploys its members from the project as modules. With [Microsoft's Bicep extension](https://marketplace.visualstudio.com/items?itemName=ms-azuretools.vscode-bicep) installed, it's coloured as Bicep; without it, it's plain text. In a project whose `bylaw.json` sets `"format": "Bicep"`, the JSON preview shows the definition as plain JSON.
+**Bylaw: Show Compiled Bicep**, in the editor's **...** menu, the explorer's **Bylaw** menu and the command palette, opens the Bicep the file compiles to, as `Build-Bylaw -Format Bicep` would write it, whatever format your `bylaw.json` sets. It works like the JSON preview, and needs Bylaw 1.2.0 or later. An initiative compiled with its project deploys its members from the project as modules. With [Microsoft's Bicep extension](https://marketplace.visualstudio.com/items?itemName=ms-azuretools.vscode-bicep) installed, it's coloured as Bicep; without it, it's plain text. In a project whose `bylaw.json` sets `"format": "Bicep"`, **Show Compiled JSON** shows the definition as plain JSON. A preview keeps its format while it's open, so after changing `format`, open it again.
 
 ## Converting policy JSON to Bylaw
 
