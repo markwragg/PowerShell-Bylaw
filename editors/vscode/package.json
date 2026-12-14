@@ -1,7 +1,7 @@
 {
   "name": "bylaw",
   "displayName": "Bylaw",
-  "description": "Write Azure Policy in PowerShell with Bylaw: see errors and warnings as you save, preview the compiled JSON, convert policy JSON to Bylaw, write behaviour tests, and use snippets and keyword highlighting.",
+  "description": "Write Azure Policy in PowerShell with Bylaw: see errors and warnings as you save, preview the compiled JSON or Bicep, convert policy JSON to Bylaw, write behaviour tests, and use snippets and keyword highlighting.",
   "version": "0.2.0",
   "publisher": "Bylaw",
   "license": "MIT",
@@ -64,6 +64,12 @@
         "icon": "$(open-preview)"
       },
       {
+        "command": "bylaw.showBicepPreview",
+        "title": "Show Compiled Bicep",
+        "category": "Bylaw",
+        "icon": "$(open-preview)"
+      },
+      {
         "command": "bylaw.createTest",
         "title": "Create Behaviour Test",
         "category": "Bylaw",
@@ -88,6 +94,11 @@
           "command": "bylaw.showPreview",
           "when": "resourceScheme == file && resourceFilename =~ /\\.bylaw\\.ps1$/i",
           "group": "navigation"
+        },
+        {
+          "command": "bylaw.showBicepPreview",
+          "when": "resourceScheme == file && resourceFilename =~ /\\.bylaw\\.ps1$/i",
+          "group": "1_bylaw"
         }
       ],
       "explorer/context": [
@@ -104,19 +115,28 @@
           "group": "1_bylaw@1"
         },
         {
+          "command": "bylaw.showBicepPreview",
+          "when": "resourceScheme == file && resourceFilename =~ /\\.bylaw\\.ps1$/i",
+          "group": "1_bylaw@2"
+        },
+        {
           "command": "bylaw.createTest",
           "when": "resourceScheme == file && resourceFilename =~ /\\.(bylaw\\.ps1|json)$/i",
-          "group": "1_bylaw@2"
+          "group": "1_bylaw@3"
         },
         {
           "command": "bylaw.convert",
           "when": "resourceScheme == file && resourceFilename =~ /\\.jsonc?$/i",
-          "group": "1_bylaw@3"
+          "group": "1_bylaw@4"
         }
       ],
       "commandPalette": [
         {
           "command": "bylaw.showPreview",
+          "when": "resourceScheme == file && resourceFilename =~ /\\.bylaw\\.ps1$/i"
+        },
+        {
+          "command": "bylaw.showBicepPreview",
           "when": "resourceScheme == file && resourceFilename =~ /\\.bylaw\\.ps1$/i"
         },
         {

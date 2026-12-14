@@ -36,6 +36,8 @@ When you open or save a `.bylaw.ps1` file, the extension checks it with Bylaw's 
 
 While a file doesn't compile, the preview shows its errors, above the JSON it last compiled to. An initiative whose members are defined in other files is compiled with its project, the folder holding the nearest `bylaw.json`, or the workspace, so their IDs and parameters are filled in. In a workspace you haven't trusted, it compiles in restricted mode, as checking does.
 
+**Bylaw: Show Compiled Bicep**, in the editor's **...** menu, the explorer's **Bylaw** menu and the command palette, opens the Bicep the file compiles to, as `Build-Bylaw -Format Bicep` would write it, whatever format your `bylaw.json` sets. It works like the JSON preview, and needs Bylaw 1.2.0 or later. An initiative compiled with its project deploys its members from the project as modules. With [Microsoft's Bicep extension](https://marketplace.visualstudio.com/items?itemName=ms-azuretools.vscode-bicep) installed, it's coloured as Bicep; without it, it's plain text. In a project whose `bylaw.json` sets `"format": "Bicep"`, the JSON preview shows the definition as plain JSON.
+
 ## Converting policy JSON to Bylaw
 
 **Bylaw: Convert to Bylaw**, from the command palette or by right-clicking a policy or initiative definition's JSON file, writes it as a `.bylaw.ps1` file beside it, named for the definition, and opens it. It uses Bylaw's `ConvertTo-Bylaw`, which compiles the file it writes and checks that it gives the same definition, so a file that wouldn't isn't written. A DeployIfNotExists policy's template is written to `templates`, beside it.

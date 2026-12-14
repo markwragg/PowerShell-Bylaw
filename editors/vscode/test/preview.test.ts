@@ -1,6 +1,6 @@
 import * as assert from 'assert';
 import * as path from 'path';
-import { PreviewState, previewText, projectFolder } from '../src/preview';
+import { previewFormat, PreviewState, previewText, projectFolder } from '../src/preview';
 import { CompiledResult } from '../src/session';
 
 const policy: CompiledResult = { kind: 'Policy', name: 'a', line: 1, json: '{\n  "name": "a"\n}' };
@@ -32,6 +32,37 @@ describe('previewText', () => {
         assert.match(failing, /^\/\/ a\.bylaw\.ps1 doesn't compile now, so this is the JSON it last compiled to/);
         assert.ok(failing.endsWith('//   one\n//   two\n\n{\n  "name": "a"\n}\n'), failing);
         assert.strictEqual(previewText(file, state, [policy]), '{\n  "name": "a"\n}\n');
+    });
+});
+
+describe('previewText, for Bicep', () => {
+    const bicep: CompiledResult = { ...policy, text: "targetScope = 'managementGroup'\n" };
+
+    it('shows the Bicep, not the JSON', () => {
+        assert.strictEqual(previewText(file, {}, [bicep], undefined, 'Bicep'), "targetScope = 'managementGroup'\n");
+        assert.strictEqual(previewText(file, {}, [bicep]), '{\n  "name": "a"\n}\n', 'the JSON preview shows the JSON');
+    });
+
+    it('names each policy and initiative when a file has several, with Bicep comments', () => {
+        const text = previewText(file, {}, [bicep, { kind: 'Initiative', name: 'set', line: 9, json: '{}', text: "module def_a 'a.bicep' = {}" }], undefined, 'Bicep');
+        assert.strictEqual(text, "// Policy a, from line 1\ntargetScope = 'managementGroup'\n\n// Initiative set, from line 9\nmodule def_a 'a.bicep' = {}\n");
+    });
+
+    it('says there is no Bicep yet, or keeps the last Bicep, while a file doesn\'t compile', () => {
+        const state: PreviewState = {};
+        assert.match(previewText(file, state, undefined, 'BYL2001', 'Bicep'), /^\/\/ a\.bylaw\.ps1 doesn't compile, so there is no Bicep to show yet\./);
+        previewText(file, state, [bicep], undefined, 'Bicep');
+        const failing = previewText(file, state, undefined, 'BYL2001', 'Bicep');
+        assert.match(failing, /^\/\/ a\.bylaw\.ps1 doesn't compile now, so this is the Bicep it last compiled to\./);
+        assert.ok(failing.endsWith("targetScope = 'managementGroup'\n"), failing);
+    });
+});
+
+describe('previewFormat', () => {
+    it('is Bicep for a .bicep preview, and JSON otherwise', () => {
+        assert.strictEqual(previewFormat('/p/a.bicep'), 'Bicep');
+        assert.strictEqual(previewFormat('/p/a.BICEP'), 'Bicep');
+        assert.strictEqual(previewFormat('/p/a.json'), 'JSON');
     });
 });
 

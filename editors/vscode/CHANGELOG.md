@@ -4,6 +4,7 @@ The Bylaw extension for VS Code. A `vscode-v<version>` tag publishes it to the M
 
 ## Unreleased
 
+* **Bylaw: Show Compiled Bicep** opens the Bicep a `.bylaw.ps1` file compiles to beside it, as `Build-Bylaw -Format Bicep` would write it, whatever format `bylaw.json` sets, and compiles it again on save, as the JSON preview does. It's in the editor's **...** menu, the explorer's **Bylaw** menu and the command palette. An initiative compiled with its project deploys its members from the project as modules. It's coloured as Bicep when Microsoft's Bicep extension is installed. Needs Bylaw 1.2.0 or later; an older Bylaw says to update it.
 * On Windows, a file whose path has a character outside ASCII, such as an accented letter in a user's folder name, is checked, previewed and converted. PowerShell read the extension's requests in the console's code page, so the path was garbled and the file reported as not found (BYL5040), and messages with such characters were garbled.
 
 ## 0.2.0 - 2026-12-10

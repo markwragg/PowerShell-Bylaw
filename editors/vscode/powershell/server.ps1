@@ -10,7 +10,9 @@
 #   answer:   BYLAW:{"id":1,"diagnostics":[...]}     or {"id":1,"error":"..."}
 #
 #   request:  {"id":2,"command":"compile","path":"C:/p/a.bylaw.ps1","project":"C:/p","restricted":false}
-#   answer:   BYLAW:{"id":2,"results":[{"kind":"Policy","name":"a","json":"{...}"}]}   or {"id":2,"error":"..."}
+#   answer:   BYLAW:{"id":2,"results":[{"kind":"Policy","name":"a","json":"{...}","text":"{...}"}]}   or {"id":2,"error":"..."}
+#             "format":"Bicep" in the request builds Bicep, whatever bylaw.json says; each result's
+#             json is still JSON, and text is the Bicep (Bylaw 1.2.0 or later).
 #
 #   request:  {"id":3,"command":"scaffoldTest","path":"C:/p/a.bylaw.ps1","restricted":false}
 #   answer:   BYLAW:{"id":3,"text":"BeforeAll {..."}   or {"id":3,"error":"..."}
@@ -37,14 +39,23 @@ function Write-Answer([hashtable] $Answer) {
     [Console]::Out.Flush()
 }
 
-function Get-CompiledJson([string] $Path, [string] $Project, [bool] $Restricted) {
+function Get-CompiledJson([string] $Path, [string] $Project, [bool] $Restricted, [string] $Format) {
     # The file's policies and initiatives, as Build-Bylaw writes them, compiled in memory. A file
     # compiles alone, with the settings of the bylaw.json above it, except an initiative whose
     # members are defined in other files (BYL3120): then its project is built, and this file's
     # results are kept. A build that fails throws its errors, one a line. Build-Bylaw's blocks and
-    # summary, written to the host, are dropped: the check shows the same diagnostics.
+    # summary, written to the host, are dropped: the check shows the same diagnostics. Format, if
+    # given, is the format to build in, such as Bicep, in place of bylaw.json's.
+    $formatted = @{}
+    if ($Format) {
+        $formats = @((Get-Command -Name Build-Bylaw -Module $module.Name).Parameters['Format'].Attributes | Where-Object { $_ -is [System.Management.Automation.ValidateSetAttribute] } | ForEach-Object ValidValues)
+        if ($formats -notcontains $Format) {
+            throw "Bylaw $($module.Version) doesn't write $Format. Update it to 1.2.0 or later with Update-PSResource Bylaw."
+        }
+        $formatted.Format = $Format
+    }
     try {
-        $results = Build-Bylaw -Path $Path -PassThru -Restricted:$Restricted 6>$null 3>$null
+        $results = Build-Bylaw -Path $Path -PassThru -Restricted:$Restricted @formatted 6>$null 3>$null
     }
     catch {
         $codes = @($_.Exception.Diagnostics | ForEach-Object Code | Select-Object -Unique)
@@ -53,11 +64,13 @@ function Get-CompiledJson([string] $Path, [string] $Project, [bool] $Restricted)
         }
         $full = [System.IO.Path]::GetFullPath($Path)
         $comparison = if ($IsWindows) { [System.StringComparison]::OrdinalIgnoreCase } else { [System.StringComparison]::Ordinal }
-        $results = Build-Bylaw -Path $Project -PassThru -Restricted:$Restricted 6>$null 3>$null |
+        $results = Build-Bylaw -Path $Project -PassThru -Restricted:$Restricted @formatted 6>$null 3>$null |
             Where-Object { [string]::Equals([System.IO.Path]::GetFullPath($_.SourceFile), $full, $comparison) }
     }
     foreach ($result in @($results)) {
-        [ordered]@{ kind = $result.Kind; name = $result.Name; line = $result.SourceLine; json = $result.Json }
+        # Text, what the file holds, is from Bylaw 1.2.0; before, it was the JSON.
+        $text = if ($result.PSObject.Properties['Text']) { $result.Text } else { $result.Json }
+        [ordered]@{ kind = $result.Kind; name = $result.Name; line = $result.SourceLine; json = $result.Json; text = $text }
     }
 }
 
@@ -127,7 +140,7 @@ while ($null -ne ($line = [Console]::In.ReadLine())) {
             continue
         }
         if ($request['command'] -eq 'compile') {
-            Write-Answer @{ id = $id; results = @(Get-CompiledJson -Path $request['path'] -Project $request['project'] -Restricted ([bool] $request['restricted'])) }
+            Write-Answer @{ id = $id; results = @(Get-CompiledJson -Path $request['path'] -Project $request['project'] -Restricted ([bool] $request['restricted']) -Format $request['format']) }
             continue
         }
         $found = @(Test-Bylaw -Path ([string[]] $request['paths']) -Partial:([bool] $request['partial']) -Restricted:([bool] $request['restricted']))
