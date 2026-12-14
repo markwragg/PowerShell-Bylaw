@@ -122,22 +122,22 @@ Describe 'Compiling in worker processes' {
             Case  = 'errors and warnings in files'
             Codes = 'BYL2', 'BYL5010', 'BYL5011', 'BYL5021'
             Files = { @{
-                'good.bylaw.ps1'    = Get-TestPolicyText -Name 'good'
-                'broken.bylaw.ps1'  = Get-TestPolicyText -Name 'broken' -Body "Require 'r' { Field nope | Must -Be 'x' }"
-                'throws.bylaw.ps1'  = "throw 'on purpose'"
-                'syntax.bylaw.ps1'  = "Policy 'syntax' { Properties @{ DisplayName = 'x' "
-                'writes.bylaw.ps1'  = "Write-Error 'an error'`n" + (Get-TestPolicyText -Name 'writes')
-                'empty.bylaw.ps1'   = '# nothing'
-                'warns.bylaw.ps1'   = Get-TestPolicyText -Name 'warns' -Extra "Parameter Unused -Default 'x'"
-            } }
+                    'good.bylaw.ps1'    = Get-TestPolicyText -Name 'good'
+                    'broken.bylaw.ps1'  = Get-TestPolicyText -Name 'broken' -Body "Require 'r' { Field nope | Must -Be 'x' }"
+                    'throws.bylaw.ps1'  = "throw 'on purpose'"
+                    'syntax.bylaw.ps1'  = "Policy 'syntax' { Properties @{ DisplayName = 'x' "
+                    'writes.bylaw.ps1'  = "Write-Error 'an error'`n" + (Get-TestPolicyText -Name 'writes')
+                    'empty.bylaw.ps1'   = '# nothing'
+                    'warns.bylaw.ps1'   = Get-TestPolicyText -Name 'warns' -Extra "Parameter Unused -Default 'x'"
+                } }
         }
         @{
             Case  = 'initiative members that don''t fit'
             Codes = 'BYL3120', 'BYL3121', 'BYL3123', 'BYL3124', 'BYL3125'
             Files = { @{
-                'bylaw.json'           = '{ "format": "Epac" }'
-                'policy.bylaw.ps1'     = Get-TestPolicyText -Name 'storage-tier'
-                'initiative.bylaw.ps1' = @"
+                    'bylaw.json'           = '{ "format": "Epac" }'
+                    'policy.bylaw.ps1'     = Get-TestPolicyText -Name 'storage-tier'
+                    'initiative.bylaw.ps1' = @"
 Initiative 'storage-baseline' {
     Properties @{ DisplayName = 'Storage baseline'; Category = 'Storage'; Version = '1.0.0' }
     Parameter Locations -Type String -Default 'uksouth'
@@ -147,15 +147,15 @@ Initiative 'storage-baseline' {
     PolicyDefinition 'storage-tiers'
 }
 "@
-            } }
+                } }
         }
         @{
             Case  = 'initiative members that fit, with default and allowed values'
             Codes = @()
             Files = { @{
-                'bylaw.json'           = '{ "format": "Epac" }'
-                'policy.bylaw.ps1'     = Get-TestPolicyText -Name 'storage-tier'
-                'initiative.bylaw.ps1' = @"
+                    'bylaw.json'           = '{ "format": "Epac" }'
+                    'policy.bylaw.ps1'     = Get-TestPolicyText -Name 'storage-tier'
+                    'initiative.bylaw.ps1' = @"
 Initiative 'storage-baseline' {
     Properties @{ DisplayName = 'Storage baseline'; Category = 'Storage'; Version = '1.0.0' }
     Parameter Locations -Type Array -Default @('uksouth', 'ukwest')
@@ -164,7 +164,7 @@ Initiative 'storage-baseline' {
     PolicyDefinition 'storage-tier' -Reference 'second' -Parameters @{ Tier = 'Cool'; Locations = @('uksouth') }
 }
 "@
-            } }
+                } }
         }
     ) {
         # Files is a script block, since the helpers it calls exist only once the tests run.
@@ -208,7 +208,7 @@ Initiative 'storage-baseline' {
             $deadline = [DateTime]::UtcNow.AddSeconds(60)
             while ($workers.Count -lt 2 -and -not $async.IsCompleted -and [DateTime]::UtcNow -lt $deadline) {
                 Start-Sleep -Milliseconds 200
-                $workers = @(Get-Process | Where-Object { $_.Parent.Id -eq $PID })
+                $workers = @(Get-Process -Name pwsh | Where-Object { $parent = $_.Parent; $null -ne $parent -and $parent.Id -eq $PID })
             }
             $workers.Count | Should -Be 2
             $shell.Stop()

@@ -30,7 +30,7 @@ How can a large build use the processors it has, without giving up a fresh runsp
 
 ## Decision Outcome
 
-Chosen option: "Worker processes with server garbage collection, for large builds", because it made the largest builds measured twice as fast, with the same output, and needs nothing from the user.
+Chosen option: "Worker processes with server garbage collection, for large builds", because it made large builds a quarter to a half quicker, with the same output, and needs nothing from the user.
 
 * When `-ThrottleLimit` isn't given, a build of 40 or more files compiles in worker processes. The caller's process doesn't need them when it already uses server garbage collection, or has one processor.
 * There is one worker for every 6 processors, at least 1 and at most 4, and no more than one for every 40 files. Each compiles up to 4 files at once, or as many as there are processors if fewer. On GitHub's 4-processor runners that is 1 worker; on 12 processors, 2.
@@ -54,11 +54,19 @@ The Azure Landing Zones Library's 151 converted policies, with Bylaw 1.2.0:
 | 12-processor workstation: 3 workers with the workstation collector, 2 at once each | 98 s |
 | 12-processor workstation: 2 workers, 4 at once each | 61 s |
 
+The same files built from source with this decision's code, `Build-Bylaw` with its default against `-ThrottleLimit` in the caller's process:
+
+| | Default, in workers | In the caller |
+|---|---|---|
+| windows-latest, 4 processors: 1 worker, 4 at once, against 2 at once | 87 to 95 s | 121 s |
+| ubuntu-latest, 4 processors: 1 worker, 4 at once, against 2 at once | 75 to 79 s | 102 s |
+| 12-processor workstation: 2 workers, 4 at once each, against 4 at once | 37 s | 72 s |
+
 A worker costs a few seconds to start and import Bylaw, about 8 seconds on the workstation, where 12 files took 18 seconds in a worker and 9.9 in the caller. It saves about a quarter of a second a file, so it pays for itself at about 30 files; the threshold is 40.
 
 ### Consequences
 
-* Good, because a large build takes about half the time it did after ADR-0065 on 4 or 12 processors.
+* Good, because a large build takes about a quarter less time than after ADR-0065 on a 4-processor runner, and half the time on 12 processors.
 * Good, because the files still compile in fresh runspaces, so ADR-0014's isolation is unchanged, and a file that changes process-wide state affects only the worker's process, not the caller's.
 * Bad, because a large build starts processes, which some locked-down environments may not allow. The build then compiles in the caller's process, more slowly.
 * Bad, because the results are serialized, so a property that didn't survive serialization would differ. Tests build the examples, and projects with errors, warnings and initiative member checks, both ways, and compare everything.
