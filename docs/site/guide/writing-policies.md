@@ -119,7 +119,7 @@ The blocks compile to an `anyOf` with a branch for each. `Resource *` can't be u
 
 ## Parameters
 
-A parameter with one or two options fits on one line. When it has more, give them as a hashtable after the name, one option per line. Bylaw files don't use backtick line continuation.
+A parameter with one or two options fits on one line. When it has more, give them as a hashtable after the name, one option per line.
 
 ```powershell
 Parameter Effect -AllowedValues Audit, Deny, Disabled -Default Deny
