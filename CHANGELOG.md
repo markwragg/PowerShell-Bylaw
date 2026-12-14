@@ -5,6 +5,7 @@ A `## !Deploy` heading publishes the changes under it to the PowerShell Gallery 
 ## Unreleased
 
 * `Build-Bylaw` and `Test-Bylaw` compile half as many files at once as there are processors, at most 4, unless `-ThrottleLimit` says otherwise (ADR-0065). Before, they compiled one per processor, at most 16, which on a 4-processor CI runner made a large build 3 times slower: building the Azure Landing Zones Library's 151 policies took 337 seconds on GitHub's runners, and now takes 107. On more processors, a large build could stall or run out of memory.
+* A build of 40 or more files, without `-ThrottleLimit`, compiles in separate PowerShell processes that use server garbage collection, which scales with the processors where Bylaw's own process doesn't (ADR-0066). Each file still compiles in a fresh runspace, and the output is the same. The Azure Landing Zones Library's 151 policies build in about 60 seconds on GitHub's 4-processor runners and on a 12-processor workstation, against 107 and 123. If the processes can't start, the build compiles in the current process. `-ThrottleLimit` compiles in the current process, that many files at once.
 
 ## [1.2.0] - 2026-12-13
 

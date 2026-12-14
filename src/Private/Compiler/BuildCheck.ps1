@@ -153,12 +153,15 @@ function Invoke-BylawBuildCheck {
 
     $throttle = if ($ThrottleLimit -gt 0) { $ThrottleLimit } else { Get-BylawDefaultThrottleLimit }
     $throttle = [Math]::Min($throttle, $Sources.Count)
+    # A large build compiles in worker processes, unless -ThrottleLimit says how many files this
+    # process compiles at once (ADR-0066).
+    $workers = if ($ThrottleLimit -gt 0) { $null } else { Get-BylawWorkerPlan -FileCount $Sources.Count }
     # Restricted mode, from -Restricted or bylaw.json; neither can turn the other off (ADR-0047).
     $isRestricted = $Restricted -or $Settings.Restricted
     if ($isRestricted) {
         Write-Verbose 'Restricted mode: files may use only Bylaw''s keywords and literals'
     }
-    $compile = Invoke-BylawBuildCompile -Sources $Sources -SnapshotData $Data.SnapshotData -RoleData $Data.RoleData -AllowUnknownAlias $AllowUnknownAlias -Format $Emitter.Name -DefinitionScope $Data.DefinitionScope -ThrottleLimit $throttle -Restricted $isRestricted -SettingsPath $Settings.Path -Provenance $Settings.Provenance
+    $compile = Invoke-BylawBuildCompile -Sources $Sources -SnapshotData $Data.SnapshotData -RoleData $Data.RoleData -AllowUnknownAlias $AllowUnknownAlias -Format $Emitter.Name -DefinitionScope $Data.DefinitionScope -ThrottleLimit $throttle -Workers $workers -Restricted $isRestricted -SettingsPath $Settings.Path -Provenance $Settings.Provenance
     $compiled = $compile.Compiled
     $diagnostics = $compile.Diagnostics
 

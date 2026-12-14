@@ -79,8 +79,10 @@ function Build-Bylaw {
         Reports unknown aliases as warnings instead of errors, for the whole build.
 
     .PARAMETER ThrottleLimit
-        How many files to compile at once, each in its own fresh runspace. Defaults to half the
-        number of processors, at most 4. Use 1 to compile one file at a time. Output is the same either way.
+        How many files to compile at once, each in its own fresh runspace, in this process. Without
+        it, half the number of processors at once, at most 4, and a build of 40 or more files
+        compiles in separate PowerShell processes, which use more of the processors (ADR-0066).
+        Use 1 to compile one file at a time. Output is the same either way.
 
     .PARAMETER WarningsAsErrors
         Fails the build when a warning that isn't suppressed remains, as an error does, so nothing is

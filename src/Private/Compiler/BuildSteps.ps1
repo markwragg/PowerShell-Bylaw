@@ -42,6 +42,9 @@ function Invoke-BylawBuildCompile {
         [Parameter(Mandatory)] [string] $Format,
         [string] $DefinitionScope,
         [Parameter(Mandatory)] [int] $ThrottleLimit,
+        # From Get-BylawWorkerPlan: @{ Workers; ThrottleLimit } to compile in worker processes
+        # (ADR-0066), or $null to compile in this process, ThrottleLimit at once.
+        [AllowNull()] [hashtable] $Workers,
         # Restricted mode (ADR-0047). Each file's project root is the folder holding bylaw.json,
         # or, without one, the folder it was found in.
         [bool] $Restricted,
@@ -50,14 +53,41 @@ function Invoke-BylawBuildCompile {
         [bool] $Provenance
     )
 
-    Write-Verbose "Compiling $($Sources.Count) file(s), up to $ThrottleLimit at once"
     $restriction = @{}
     if ($Restricted) {
         $restriction.ProjectRoot = [string[]] @(foreach ($source in $Sources) {
                 if ($SettingsPath) { [System.IO.Path]::GetDirectoryName($SettingsPath) } else { $source.Root }
             })
     }
-    $results = @(Invoke-BylawFileInRunspace -File @($Sources.File) -SnapshotData $SnapshotData -RoleData $RoleData -AllowUnknownAlias $AllowUnknownAlias -Format $Format -DefinitionScope $DefinitionScope -ThrottleLimit $ThrottleLimit -Provenance $Provenance @restriction)
+    $compile = @{
+        File              = @($Sources.File)
+        SnapshotData      = $SnapshotData
+        RoleData          = $RoleData
+        AllowUnknownAlias = $AllowUnknownAlias
+        Format            = $Format
+        DefinitionScope   = $DefinitionScope
+        Provenance        = $Provenance
+    }
+    $results = $null
+    if ($Workers) {
+        Write-Verbose "Compiling $($Sources.Count) file(s) in $($Workers.Workers) worker process(es), up to $($Workers.ThrottleLimit) at once in each"
+        try {
+            $results = @(Invoke-BylawFileInWorker @compile @restriction -Workers $Workers.Workers -ThrottleLimit $Workers.ThrottleLimit)
+        }
+        catch [System.Management.Automation.PipelineStoppedException] {
+            throw
+        }
+        catch {
+            # A worker couldn't start, such as in a host without pwsh, or failed: the files compile
+            # here instead, with the same results.
+            Write-Verbose "Worker processes failed, so the files compile in this process: $($_.Exception.Message)"
+            $results = $null
+        }
+    }
+    if ($null -eq $results) {
+        Write-Verbose "Compiling $($Sources.Count) file(s), up to $ThrottleLimit at once"
+        $results = @(Invoke-BylawFileInRunspace @compile @restriction -ThrottleLimit $ThrottleLimit)
+    }
     $diagnostics = [System.Collections.Generic.List[object]]::new()
     $compiled = [System.Collections.Generic.List[object]]::new()
     for ($index = 0; $index -lt $Sources.Count; $index++) {

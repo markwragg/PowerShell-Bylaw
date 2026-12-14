@@ -69,3 +69,4 @@ Bylaw records significant design decisions as [MADR 4.0.0](https://adr.github.io
 | [0063](0063-behaviour-tests-written-from-a-policy.md) | New-BylawTest writes behaviour tests from a policy, each one checked with Test-BylawCompliance | Accepted |
 | [0064](0064-bicep-output.md) | Bicep output is written as text, one file per definition, with an initiative deploying its members as modules | Accepted |
 | [0065](0065-build-parallelism.md) | Build-Bylaw compiles half as many files at once as there are processors, at most 4 | Accepted |
+| [0066](0066-build-worker-processes.md) | A large build compiles in worker processes with server garbage collection | Accepted |
