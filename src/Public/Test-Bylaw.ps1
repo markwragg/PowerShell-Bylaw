@@ -72,8 +72,8 @@ function Test-Bylaw {
         Reports unknown aliases as warnings instead of errors.
 
     .PARAMETER ThrottleLimit
-        How many files to compile at once, each in its own fresh runspace. Defaults to the number
-        of processors, at most 16.
+        How many files to compile at once, each in its own fresh runspace. Defaults to half the
+        number of processors, at most 4.
 
     .EXAMPLE
         Test-Bylaw -Path ./policies
