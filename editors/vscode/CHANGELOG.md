@@ -2,7 +2,7 @@
 
 The Bylaw extension for VS Code. A `vscode-v<version>` tag publishes it to the Marketplace (ADR-0060); the version is the one in `package.json`, which the release checks matches the tag.
 
-## Unreleased
+## 0.3.0 - 2026-12-14
 
 * **Bylaw: Show Compiled Bicep** opens the Bicep a `.bylaw.ps1` file compiles to beside it, as `Build-Bylaw -Format Bicep` would write it, whatever format `bylaw.json` sets, and compiles it again on save, as the JSON preview does. It's in the editor's **...** menu, the explorer's **Bylaw** menu and the command palette. An initiative compiled with its project deploys its members from the project as modules. It's coloured as Bicep when Microsoft's Bicep extension is installed. Needs Bylaw 1.2.0 or later; an older Bylaw says to update it.
 * The preview button on a `.bylaw.ps1` file, now **Bylaw: Show Compiled Output**, shows what `Build-Bylaw` would write: Bicep in a project whose `bylaw.json` sets `"format": "Bicep"`, and JSON otherwise. **Bylaw: Show Compiled JSON** always shows the JSON.
