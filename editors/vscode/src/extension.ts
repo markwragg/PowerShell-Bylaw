@@ -1,5 +1,5 @@
 // The Bylaw extension (ADR-0060): BYL diagnostics in the Problems panel, from Test-Bylaw
-// (ADR-0061), a preview of a file's compiled JSON, and a file of behaviour tests for a file's
+// (ADR-0061), a preview of a file's compiled JSON or Bicep, and a file of behaviour tests for a file's
 // policies. Snippets and keyword highlighting are contributed in package.json.
 
 import * as fs from 'fs';
@@ -8,7 +8,7 @@ import * as vscode from 'vscode';
 import { jsonWithoutPolicy, testableFile, testFileFor } from './behaviourTest';
 import { convertibleFile, jsonWithoutDefinition, Outcome, summarise } from './conversion';
 import { BylawDiagnostic, groupByFile, PlacedDiagnostic, placeDiagnostic } from './diagnostics';
-import { PreviewState, previewText, projectFolder } from './preview';
+import { PreviewFormat, previewFormat, PreviewState, previewText, projectFolder, projectFormat } from './preview';
 import { BylawSession } from './session';
 
 const bylawFile = /\.bylaw\.ps1$/i;
@@ -54,7 +54,9 @@ export function activate(context: vscode.ExtensionContext): void {
             provideTextDocumentContent: (uri) => compilePreview(context, uri),
         }),
         previewChanged,
-        vscode.commands.registerCommand('bylaw.showPreview', (uri?: vscode.Uri) => showPreview(uri)),
+        vscode.commands.registerCommand('bylaw.showOutput', (uri?: vscode.Uri) => showPreview(uri)),
+        vscode.commands.registerCommand('bylaw.showPreview', (uri?: vscode.Uri) => showPreview(uri, 'JSON')),
+        vscode.commands.registerCommand('bylaw.showBicepPreview', (uri?: vscode.Uri) => showPreview(uri, 'Bicep')),
         vscode.commands.registerCommand('bylaw.createTest', (uri?: vscode.Uri, uris?: vscode.Uri[]) => createTests(context, uri, uris)),
         vscode.commands.registerCommand('bylaw.convert', (uri?: vscode.Uri, uris?: vscode.Uri[]) => convertFiles(context, uri, uris)),
         vscode.workspace.onDidChangeConfiguration((event) => {
@@ -97,25 +99,35 @@ function restartSession(): void {
     refreshPreviews();
 }
 
-// The previews open, by their URI, each with the JSON it last compiled to.
+// The previews open, by their URI, each with the text it last compiled to.
 const previews = new Map<string, PreviewState>();
 const previewChanged = new vscode.EventEmitter<vscode.Uri>();
 
-/** A preview's URI: the source's path with .json for .bylaw.ps1, so its tab is named for the output, and the source in the query. */
-function previewUri(source: vscode.Uri): vscode.Uri {
-    return vscode.Uri.from({ scheme: previewScheme, path: source.path.replace(bylawFile, '.json'), query: source.toString() });
+/**
+ * A preview's URI: the source's path with .json, or .bicep, for .bylaw.ps1, so its tab is named for
+ * the output and its format is known from its name, and the source in the query.
+ */
+function previewUri(source: vscode.Uri, format: PreviewFormat): vscode.Uri {
+    const extension = format === 'Bicep' ? '.bicep' : '.json';
+    return vscode.Uri.from({ scheme: previewScheme, path: source.path.replace(bylawFile, extension), query: source.toString() });
 }
 
-/** Opens the compiled JSON of a .bylaw.ps1 file beside it: the one given, or the active editor's. */
-async function showPreview(uri?: vscode.Uri): Promise<void> {
+/**
+ * Opens the compiled JSON, or Bicep, of a .bylaw.ps1 file beside it: the one given, or the active
+ * editor's. Without a format, the one its bylaw.json sets, as Build-Bylaw would write it.
+ */
+async function showPreview(uri: vscode.Uri | undefined, chosen?: PreviewFormat): Promise<void> {
     const source = uri ?? vscode.window.activeTextEditor?.document.uri;
     if (!source || source.scheme !== 'file' || !bylawFile.test(source.fsPath)) {
-        void vscode.window.showInformationMessage('Open a .bylaw.ps1 file to see its compiled JSON.');
+        void vscode.window.showInformationMessage(`Open a .bylaw.ps1 file to see what it compiles to.`);
         return;
     }
-    const document = await vscode.workspace.openTextDocument(previewUri(source));
-    // JSON with comments, for the comments the preview adds while a file has errors.
-    await vscode.languages.setTextDocumentLanguage(document, 'jsonc');
+    const format = chosen ?? projectFormat(source.fsPath, (file) => fs.existsSync(file), (file) => fs.readFileSync(file, 'utf8'));
+    const document = await vscode.workspace.openTextDocument(previewUri(source, format));
+    // JSON with comments, for the comments the preview adds while a file has errors. Bicep is
+    // coloured by the Bicep extension, when it's installed, and is plain text without it.
+    const language = format === 'JSON' ? 'jsonc' : (await vscode.languages.getLanguages()).includes('bicep') ? 'bicep' : 'plaintext';
+    await vscode.languages.setTextDocumentLanguage(document, language);
     await vscode.window.showTextDocument(document, { viewColumn: vscode.ViewColumn.Beside, preserveFocus: true, preview: true });
 }
 
@@ -127,12 +139,13 @@ function refreshPreviews(): void {
     }
 }
 
-/** A preview's text: its source compiled in memory, as saved, with Build-Bylaw -PassThru. */
+/** A preview's text: its source compiled in memory, as saved, with Build-Bylaw -PassThru, and -Format Bicep for a Bicep preview. */
 async function compilePreview(context: vscode.ExtensionContext, uri: vscode.Uri): Promise<string> {
     const key = uri.toString();
     const state = previews.get(key) ?? {};
     previews.set(key, state);
     const file = vscode.Uri.parse(uri.query).fsPath;
+    const format = previewFormat(uri.path);
     const folders = (vscode.workspace.workspaceFolders ?? []).filter((folder) => folder.uri.scheme === 'file').map((folder) => folder.uri.fsPath);
     try {
         await getSession(context).start();
@@ -144,10 +157,11 @@ async function compilePreview(context: vscode.ExtensionContext, uri: vscode.Uri)
             path: file,
             project: projectFolder(file, folders, (candidate) => fs.existsSync(candidate)),
             restricted: !vscode.workspace.isTrusted,
+            ...(format === 'Bicep' ? { format: 'Bicep' as const } : {}),
         });
-        return previewText(file, state, results);
+        return previewText(file, state, results, undefined, format);
     } catch (error) {
-        return previewText(file, state, undefined, (error as Error).message);
+        return previewText(file, state, undefined, (error as Error).message, format);
     }
 }
 

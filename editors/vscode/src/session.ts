@@ -33,6 +33,8 @@ export interface CompileRequest {
     project?: string;
     /** Run only Bylaw's keywords (Build-Bylaw -Restricted), for files VS Code doesn't trust. */
     restricted: boolean;
+    /** Build Bicep, whatever bylaw.json says (Build-Bylaw -Format Bicep). Needs Bylaw 1.2.0 or later. */
+    format?: 'Bicep';
 }
 
 export interface TestRequest {
@@ -66,7 +68,10 @@ export interface CompiledResult {
     kind: 'Policy' | 'Initiative';
     name: string;
     line: number;
+    /** The definition as JSON, in every format. */
     json: string;
+    /** What the file holds: Bicep for a Bicep build, or the JSON. Missing from a server before this one. */
+    text?: string;
 }
 
 interface Answer {
