@@ -1438,6 +1438,89 @@ Describe 'ConvertTo-Bylaw' {
             $thrown.Exception.Message | Should -BeLike $Message
         }
     }
+
+    Context 'a related type picked by the resource''s type (ADR-0068)' {
+        BeforeAll {
+            # The shape of Community Policy's DSC policies: a branch for each type, and the
+            # related type picked with if() over field('type').
+            function Format-SplitDefinition {
+                param(
+                    [string] $Name = 'dsc',
+                    [string] $If = '',
+                    [string] $Type = "[if(equals(tolower(field('Type')),'microsoft.compute/virtualmachines'),'Microsoft.Compute/virtualMachines/extensions','Microsoft.HybridCompute/machines/extensions')]",
+                    [switch] $Epac
+                )
+                if (-not $If) {
+                    $If = '{ "anyOf": [ { "allOf": [ { "field": "type", "equals": "Microsoft.Compute/virtualMachines" }, { "field": "Microsoft.Compute/virtualMachines/storageProfile.osDisk.osType", "like": "Windows*" } ] }, { "allOf": [ { "field": "type", "equals": "Microsoft.HybridCompute/machines" }, { "field": "Microsoft.HybridCompute/imageOffer", "like": "windows*" } ] } ] }'
+                }
+                $schema = if ($Epac) { '"$schema": "https://raw.githubusercontent.com/Azure/enterprise-azure-policy-as-code/main/Schemas/policy-definition-schema.json", ' } else { '' }
+                @"
+{ $schema"name": "$Name", "properties": { "displayName": "Onboard machines to DSC", "mode": "Indexed", "metadata": { "category": "Automation", "version": "1.0.0" },
+  "parameters": { "effect": { "type": "String", "metadata": { "displayName": "Effect", "description": "The effect" }, "allowedValues": [ "AuditIfNotExists", "Disabled" ], "defaultValue": "AuditIfNotExists" } },
+  "policyRule": { "if": $If,
+    "then": { "effect": "[parameters('effect')]", "details": { "type": "$Type", "name": "DSC" } } } } }
+"@
+            }
+        }
+
+        It 'splits it into a policy for each type and an initiative that assigns them' {
+            $result = Format-SplitDefinition | ConvertTo-Bylaw -WarningAction SilentlyContinue
+            $result.Status | Should -Be 'Converted' -Because (($result.Diagnostics | ForEach-Object { "$_" }) -join '; ')
+            $result.Name | Should -Be 'dsc'
+            $result.Script | Should -Match "(?m)^Policy 'dsc-virtualmachines' \{"
+            $result.Script | Should -Match "(?m)^Policy 'dsc-machines' \{"
+            $result.Script | Should -Match "(?m)^Initiative 'dsc' \{"
+            $result.Script | Should -Match "AuditIfNotExists 'Microsoft\.Compute/virtualMachines/extensions'"
+            $result.Script | Should -Match "AuditIfNotExists 'Microsoft\.HybridCompute/machines/extensions'"
+            $result.Script | Should -Match "DisplayName = 'Onboard machines to DSC \(Microsoft\.Compute/virtualMachines\)'"
+            # The comment naming the source once.
+            ([regex]::Matches($result.Script, '# Converted from')).Count | Should -Be 1
+            $warning = $result.Diagnostics | Where-Object Code -EQ 'BYL6018'
+            $warning.Message | Should -BeLike "*'dsc-virtualmachines' for Microsoft.Compute/virtualMachines, 'dsc-machines' for Microsoft.HybridCompute/machines, and an initiative named 'dsc'*definitionScope*"
+            $result.Diagnostics | Where-Object Code -EQ 'BYL6017' | Should -BeNullOrEmpty
+        }
+
+        It 'keeps conditions beside the branches in each policy' {
+            $if = '{ "allOf": [ { "field": "tags[''dsc'']", "equals": "true" }, { "anyOf": [ { "allOf": [ { "field": "type", "equals": "Microsoft.Compute/virtualMachines" }, { "field": "Microsoft.Compute/virtualMachines/storageProfile.osDisk.osType", "like": "Windows*" } ] }, { "allOf": [ { "field": "type", "equals": "Microsoft.HybridCompute/machines" }, { "field": "Microsoft.HybridCompute/imageOffer", "like": "windows*" } ] } ] } ] }'
+            $result = Format-SplitDefinition -If $if | ConvertTo-Bylaw -WarningAction SilentlyContinue
+            $result.Status | Should -Be 'Converted' -Because (($result.Diagnostics | ForEach-Object { "$_" }) -join '; ')
+            ([regex]::Matches($result.Script, "Tag dsc \| Must -Be 'true'")).Count | Should -Be 2
+        }
+
+        It 'names the members by policyDefinitionName in EPAC, which needs no definition scope' {
+            $result = Format-SplitDefinition -Epac | ConvertTo-Bylaw -WarningAction SilentlyContinue
+            $result.Status | Should -Be 'Converted' -Because (($result.Diagnostics | ForEach-Object { "$_" }) -join '; ')
+            $result.Script | Should -Match "PolicyDefinition 'dsc-virtualmachines'"
+            ($result.Diagnostics | Where-Object Code -EQ 'BYL6018').Message | Should -Not -BeLike '*definitionScope*'
+        }
+
+        It 'writes one file that builds to both policies and the initiative' {
+            $folder = Join-Path $TestDrive 'split'
+            Format-SplitDefinition | Set-Content -LiteralPath (Join-Path $TestDrive 'dsc.json')
+            $null = ConvertTo-Bylaw -Path (Join-Path $TestDrive 'dsc.json') -OutputPath $folder -WarningAction SilentlyContinue
+            @(Get-ChildItem -LiteralPath $folder -File).Name | Should -Be 'dsc.bylaw.ps1'
+            $built = Build-Bylaw -Path (Join-Path $folder 'dsc.bylaw.ps1') -DefinitionScope '/providers/Microsoft.Management/managementGroups/contoso' -PassThru -WarningAction SilentlyContinue
+            @($built.Name) | Should -Be @('dsc-virtualmachines', 'dsc-machines', 'dsc')
+        }
+
+        It 'reports one it can''t split as BYL6002, saying why: <Case>' -ForEach @(
+            @{ Case = 'a parameter in the expression'; Type = "[if(equals(field('type'), parameters('effect')), 'Microsoft.Compute/virtualMachines/extensions', 'Microsoft.HybridCompute/machines/extensions')]"; If = ''; Message = 'uses parameters(), so the type alone doesn''t decide it.' }
+            @{ Case = 'another field in the expression'; Type = "[if(equals(field('location'), 'x'), 'Microsoft.Compute/virtualMachines/extensions', 'Microsoft.HybridCompute/machines/extensions')]"; If = ''; Message = 'reads a field other than the type.' }
+            @{ Case = 'a type tested with like'; Type = ''; If = '{ "anyOf": [ { "field": "type", "like": "Microsoft.Compute/*" }, { "field": "type", "equals": "Microsoft.HybridCompute/machines" } ] }'; Message = 'only equals or in with types written out can be split by.' }
+            @{ Case = 'an if without the types'; Type = ''; If = '{ "field": "location", "notEquals": "global" }'; Message = 'doesn''t limit the resource to the types it names, none.' }
+            @{ Case = 'one type'; Type = ''; If = '{ "field": "type", "equals": "Microsoft.Compute/virtualMachines" }'; Message = 'admits only one type, Microsoft.Compute/virtualMachines,' }
+        ) {
+            $arguments = @{}
+            if ($Type) { $arguments.Type = $Type }
+            if ($If) { $arguments.If = $If }
+            $result = Format-SplitDefinition @arguments | ConvertTo-Bylaw -ErrorAction SilentlyContinue
+            $result.Status | Should -Be 'Failed'
+            # The messages quote expressions, whose [ ] -BeLike would read as wildcards.
+            $message = ($result.Diagnostics | Where-Object Code -EQ 'BYL6002').Message
+            $message | Should -Match ([regex]::Escape("It can't be split into a policy for each type either (ADR-0068), because its"))
+            $message | Should -Match ([regex]::Escape($Message))
+        }
+    }
 }
 
 Describe 'Split-BylawSourceLine' {

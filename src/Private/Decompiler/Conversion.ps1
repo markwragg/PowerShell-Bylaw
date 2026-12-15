@@ -33,6 +33,9 @@ function ConvertTo-BylawConversion {
         # For a partial, how many lines of Script come before its Resource block, so a warning's line
         # is given in the part the caller sees.
         PartialOffset = 0
+        # A split (ADR-0068): each block's name -> the definition it is proved against. $null for
+        # a file of one block, proved against Definition.
+        Parts         = $null
     }
     $location = [BylawSourceLocation]::new($Entry.Source, 0, 0, 'ConvertTo-Bylaw')
 
@@ -131,8 +134,16 @@ function ConvertTo-BylawConversion {
         $result.Definition = $definition
         $result.Diagnostics.Add([BylawDiagnostic]::new([BylawSeverity]::Warning, 'BYL6016', "The definition has no display name, which Bylaw requires, so its display name is '$Name', from -Name. Change DisplayName to describe what it requires.", $location))
     }
+    # A policy whose related type is an expression of its own type is split into a policy for
+    # each type and an initiative that assigns them (ADR-0068).
+    $split = if (-not $result.Partial) { Get-BylawRelatedTypeSplit -Definition $definition -Format $result.Format -FallbackName $fallback }
     try {
-        $converted = ConvertTo-BylawPolicySource -Definition $definition -Snapshot $Snapshot -Format $result.Format -Source $fileName -FallbackName $fallback
+        $converted = if ($split -and -not $split.Problem) {
+            ConvertTo-BylawSplitPolicySource -Split $split -Snapshot $Snapshot -Format $result.Format -Source $fileName
+        }
+        else {
+            ConvertTo-BylawPolicySource -Definition $definition -Snapshot $Snapshot -Format $result.Format -Source $fileName -FallbackName $fallback
+        }
     }
     catch {
         # A bug, not a problem with the input: reported, so the other definitions still convert.
@@ -140,12 +151,26 @@ function ConvertTo-BylawConversion {
         return $result
     }
     $result.Name = $converted.Name
+    if ($split -and -not $split.Problem) {
+        $converted.NameFromFile = -not $ownName
+    }
     if ($converted.NameFromFile -and -not $Name) {
         $result.Diagnostics.Add([BylawDiagnostic]::new([BylawSeverity]::Warning, 'BYL6008', "The definition has no name, so it is named '$($converted.Name)' after its file. Check the name: it is the definition's identity in Azure (ADR-0010).", $location))
     }
     if ($converted.Problem) {
-        $result.Diagnostics.Add([BylawDiagnostic]::new([BylawSeverity]::Error, 'BYL6002', "$($converted.Problem)", $location))
+        $problem = $converted.Problem
+        if ($split -and $split.Problem) {
+            $problem += " It can't be split into a policy for each type either (ADR-0068), because $($split.Problem)"
+        }
+        $result.Diagnostics.Add([BylawDiagnostic]::new([BylawSeverity]::Error, 'BYL6002', $problem, $location))
         return $result
+    }
+    if ($split -and -not $split.Problem) {
+        # Proved block by block, each against the definition derived for it.
+        $result.Parts = $converted.Parts
+        $policies = @($split.Parts | ForEach-Object { "'$($_.Name)' for $($_.Type)" }) -join ', '
+        $scope = if ($result.Format -eq 'Epac') { '' } else { " Build it with the scope the policies are deployed at as its definition scope, `"definitionScope`" in bylaw.json or -DefinitionScope, so the initiative can give its members their IDs (ADR-0035)." }
+        $result.Diagnostics.Add([BylawDiagnostic]::new([BylawSeverity]::Warning, 'BYL6018', "Its related resource type is an expression that picks one for each type, which Bylaw writes out, so it is split into a policy for each type, $policies, and an initiative named '$($converted.Name)' that assigns them with the same parameters. Assign the initiative in place of the policy, and remove the policy's assignments: its remediation tasks and compliance history don't carry over.$scope", $location))
     }
     if ($converted.ModeMissing) {
         $result.Diagnostics.Add([BylawDiagnostic]::new([BylawSeverity]::Warning, 'BYL6012', "The definition has no mode, so it is converted as Mode = 'Indexed': Azure treats a policy without a mode as Indexed. If it was deployed with New-AzPolicyDefinition, which uses All when the mode is missing, set Mode = 'All' to match.", $location))
@@ -166,7 +191,11 @@ function ConvertTo-BylawConversion {
         $names = @($converted.ReferenceIds.PSBase.Values | ForEach-Object { "'$_'" }) -join ', '
         $result.Diagnostics.Add([BylawDiagnostic]::new([BylawSeverity]::Warning, 'BYL6010', "$($converted.ReferenceIds.Count) member(s) have no policyDefinitionReferenceId, so they are named after their policies: $names. Azure generates one for a member without it, so if the initiative is already deployed, set -ReferenceId to the ID Azure gave each member: assignments, exemptions and non-compliance messages refer to members by it.", $location))
     }
-    if ($converted.DefinitionScope) {
+    # A split's token is only the proof's scope: BYL6018 says what the file needs instead.
+    if ($converted.DefinitionScope -and $result.Parts) {
+        $result.DefinitionScope = $converted.DefinitionScope
+    }
+    elseif ($converted.DefinitionScope) {
         $result.DefinitionScope = $converted.DefinitionScope
         $result.Diagnostics.Add([BylawDiagnostic]::new([BylawSeverity]::Warning, 'BYL6017', "$($converted.ScopedMembers) member(s) are policies deployed at $($converted.DefinitionScope), a token your deployment replaces, so they are written as members from the build, by name. Build them with the token as the definition scope, `"definitionScope`": `"$($converted.DefinitionScope)`" in bylaw.json or -DefinitionScope '$($converted.DefinitionScope)', and the output has the token as the input does, for your deployment to replace (ADR-0035).", $location))
     }
@@ -882,12 +911,33 @@ function Complete-BylawConversionProof {
         }
         return
     }
-    $comparison = Compare-BylawDefinition -Reference $Result.Definition -Difference $policy.Text
-    if ($comparison.Result -ne 'Equivalent') {
-        $first = @($comparison.Differences | Select-Object -First 3 | ForEach-Object { "$($_.Path): $($_.Message)" }) -join ' '
-        $Result.Status = 'Failed'
-        $Result.Diagnostics.Add([BylawDiagnostic]::new([BylawSeverity]::Error, 'BYL6004', "The converted file doesn't compile to the same definition ($($comparison.Result)), so it wasn't kept. $first", $location))
-        return
+    # Each block against the definition it was written from: the input, or for a split, the
+    # definition derived for that block (ADR-0068).
+    $pairs = if ($Result.Parts) {
+        $blocks = @(@($Compiled.Policies) + @($Compiled.Initiatives) | Where-Object { $null -ne $_ })
+        $names = @($blocks | ForEach-Object { $_.Name })
+        $expected = @($Result.Parts.PSBase.Keys)
+        if ($blocks.Count -ne $expected.Count -or @($expected | Where-Object { $_ -notin $names }).Count -gt 0) {
+            $Result.Status = 'Failed'
+            $Result.Diagnostics.Add([BylawDiagnostic]::new([BylawSeverity]::Error, 'BYL6004', "The converted file doesn't compile to the definitions it was split into, $($expected -join ', '), but to $($names -join ', '), so it wasn't kept.", $location))
+            return
+        }
+        foreach ($block in $blocks) {
+            [pscustomobject]@{ Name = $block.Name; Reference = $Result.Parts[$block.Name]; Text = $block.Text }
+        }
+    }
+    else {
+        [pscustomobject]@{ Name = ''; Reference = $Result.Definition; Text = $policy.Text }
+    }
+    foreach ($pair in @($pairs)) {
+        $comparison = Compare-BylawDefinition -Reference $pair.Reference -Difference $pair.Text
+        if ($comparison.Result -ne 'Equivalent') {
+            $first = @($comparison.Differences | Select-Object -First 3 | ForEach-Object { "$($_.Path): $($_.Message)" }) -join ' '
+            $which = if ($pair.Name) { " for $($pair.Name)" } else { '' }
+            $Result.Status = 'Failed'
+            $Result.Diagnostics.Add([BylawDiagnostic]::new([BylawSeverity]::Error, 'BYL6004', "The converted file doesn't compile to the same definition$which ($($comparison.Result)), so it wasn't kept. $first", $location))
+            return
+        }
     }
     if ($Result.EscapeHatch -gt 0) {
         $Result.Status = 'EscapeHatch'
