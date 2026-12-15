@@ -45,13 +45,13 @@
             Name       = 'alz'
             Title      = 'Azure Landing Zones Library'
             Repository = 'Azure/Azure-Landing-Zones-Library'
-            Commit     = '3ac1ed6753a709b90b9c29b40262d60ae11d6bf3'
+            Commit     = 'b5161097c792e5c863a421b182df39219a93faf3'
             # The pinned copy in tests/Alz (ADR-0042), so the commit is the one its notice records.
             Path       = 'tests/Alz'
             Folders    = @('policy_definitions', 'policy_set_definitions')
             Layout     = 'Files'
             Exclude    = @()
-            Url        = 'https://github.com/Azure/Azure-Landing-Zones-Library/blob/3ac1ed6753a709b90b9c29b40262d60ae11d6bf3/platform/alz/{path}'
+            Url        = 'https://github.com/Azure/Azure-Landing-Zones-Library/blob/b5161097c792e5c863a421b182df39219a93faf3/platform/alz/{path}'
             Tests      = $true
         }
         @{

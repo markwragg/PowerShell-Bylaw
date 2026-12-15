@@ -113,4 +113,19 @@ $snapshot = [ordered]@{
     policySetDefinitions = @($files | Where-Object path -Like '*/policy_set_definitions/*').Count
 }
 [System.IO.File]::WriteAllText((Join-Path $Destination 'snapshot.json'), (($snapshot | ConvertTo-Json) -replace "`r`n", "`n") + "`n", [System.Text.UTF8Encoding]::new($false))
+
+# The gallery shows this copy, and links each entry's source at the commit its alz entry names, so
+# a new copy of tests/Alz moves that commit too. A copy anywhere else (-Latest) leaves it alone.
+$root = (Resolve-Path (Join-Path $PSScriptRoot '../..')).ProviderPath
+if ([System.IO.Path]::GetFullPath($Destination).TrimEnd('\', '/') -eq [System.IO.Path]::GetFullPath((Join-Path $root 'tests/Alz'))) {
+    $sourcesPath = Join-Path $root 'build/gallery/sources.psd1'
+    $sourcesText = [System.IO.File]::ReadAllText($sourcesPath)
+    $entry = [regex]::Match($sourcesText, "(?s)@\{[^@]*?Name\s*=\s*'alz'.*?\n        \}")
+    $pinned = [regex]::Match($entry.Value, "Commit\s*=\s*'([0-9a-f]{40})'")
+    if (-not $pinned.Success) {
+        throw "Couldn't find the alz entry's commit in $sourcesPath."
+    }
+    $sourcesText = $sourcesText.Remove($entry.Index, $entry.Length).Insert($entry.Index, $entry.Value.Replace($pinned.Groups[1].Value, $sha))
+    [System.IO.File]::WriteAllText($sourcesPath, $sourcesText, [System.Text.UTF8Encoding]::new($false))
+}
 Write-Information -InformationAction Continue "Copied $($snapshot.policyDefinitions) policy definitions and $($snapshot.policySetDefinitions) policy set definitions from $Repository at $sha ($date) to $Destination."

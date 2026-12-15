@@ -229,6 +229,15 @@ Describe 'Get-GallerySourceRoot' {
     }
 }
 
+Describe 'The gallery''s sources' {
+    It 'pins the ALZ source at the commit of the copy in tests/Alz, so its links show what it shows' {
+        $alz = @(Get-GallerySourceList -Path (Join-Path $RepoRoot 'build/gallery/sources.psd1') | Where-Object { $_.Name -eq 'alz' })[0]
+        $copy = Get-Content -Raw (Join-Path $RepoRoot 'tests/Alz/snapshot.json') | ConvertFrom-Json
+        $alz.Commit | Should -Be $copy.commit
+        $alz.Url | Should -BeLike "*/blob/$($copy.commit)/*"
+    }
+}
+
 Describe 'Test-GalleryPlaceholder' {
     It 'finds a rule that can never match: <Case>' -ForEach @(
         @{ Case = 'inside allOf'; Rule = @{ allOf = @(@{ field = 'type'; equals = 'x' }, @{ value = 'false'; equals = 'true' }) }; Expected = $true }
