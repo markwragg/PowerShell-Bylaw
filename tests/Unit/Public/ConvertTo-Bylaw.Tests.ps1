@@ -62,6 +62,8 @@ BeforeAll {
         'not-count-expression'   = Format-TestDefinition -Name 'not-count-expression' -Type '' -Parameters '"mandatoryTags": { "type": "Array", "defaultValue": [] }' -If '{ "not": { "count": { "value": "[parameters(''mandatoryTags'')]" }, "greater": "[length(parameters(''mandatoryTags''))]" } }'
         'unused-guard-or'        = Format-TestDefinition -Name 'unused-guard-or' -If "{ ""anyOf"": [ { ""field"": ""$storage/supportsHttpsTrafficOnly"", ""exists"": false }, { ""field"": ""$storage/supportsHttpsTrafficOnly"", ""notEquals"": true } ] }"
         'unused-guard-and'       = Format-TestDefinition -Name 'unused-guard-and' -If "{ ""allOf"": [ { ""field"": ""$storage/minimumTlsVersion"", ""exists"": true }, { ""field"": ""$storage/minimumTlsVersion"", ""less"": ""TLS1_2"" } ] }"
+        'guard-second-or'        = Format-TestDefinition -Name 'guard-second-or' -If "{ ""anyOf"": [ { ""field"": ""$storage/allowBlobPublicAccess"", ""equals"": ""true"" }, { ""field"": ""$storage/allowBlobPublicAccess"", ""exists"": ""false"" } ] }"
+        'guard-second-and'       = Format-TestDefinition -Name 'guard-second-and' -If "{ ""allOf"": [ { ""field"": ""$storage/minimumTlsVersion"", ""notEquals"": ""TLS1_2"" }, { ""field"": ""$storage/minimumTlsVersion"", ""exists"": ""true"" } ] }"
         'array-equals'           = Format-TestDefinition -Name 'array-equals' -Type $nsg -If "{ ""field"": ""$nsg/securityRules[*].direction"", ""equals"": ""Inbound"" }"
         'array-not-equals'       = Format-TestDefinition -Name 'array-not-equals' -Type $nsg -If "{ ""field"": ""$nsg/securityRules[*].direction"", ""notEquals"": ""Inbound"" }"
         'array-in-count'         = Format-TestDefinition -Name 'array-in-count' -Type $nsg -If "{ ""count"": { ""field"": ""$nsg/securityRules[*]"", ""where"": { ""field"": ""$nsg/securityRules[*].destinationPortRanges[*]"", ""equals"": ""*"" } }, ""greater"": 0 }"
@@ -518,6 +520,19 @@ Describe 'ConvertTo-Bylaw' {
             $result.Script | Should -BeLike "*$Expected*"
             $result.Script | Should -Not -BeLike '*-Exist*'
             $result.Script | Should -Not -BeLike '*AnyOf*'
+        }
+
+        It 'reads a guard written after its condition as one statement, as built-ins often write it: <Case>' -ForEach @(
+            # anyOf[ equals, exists: false ] is the strict Must -Not -Be, as with the guard first.
+            @{ Case = 'guard-second-or'; Expected = "Field allowBlobPublicAccess | Must -Not -Be 'true'"; Unexpected = '*-IfPresent*' }
+            # allOf[ notEquals, exists: true ] is Must -Be -IfPresent.
+            @{ Case = 'guard-second-and'; Expected = "Field minimumTlsVersion | Must -Be 'TLS1_2' -IfPresent"; Unexpected = '*Must -Exist*' }
+        ) {
+            $result = $Results[$Case]
+            $result.Status | Should -Be 'Converted' -Because (($result.Diagnostics | ForEach-Object { "$_" }) -join '; ')
+            $result.Script.Contains($Expected) | Should -BeTrue -Because $result.Script
+            $result.Script | Should -Not -BeLike $Unexpected
+            @([regex]::Matches($result.Script, '(?m)^\s*Require ')).Count | Should -Be 1 -Because $result.Script
         }
 
         It 'guards the array only for an operator that is false on a missing field' {

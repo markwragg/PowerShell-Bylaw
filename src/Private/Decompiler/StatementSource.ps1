@@ -85,6 +85,11 @@ function Get-BylawGuardPattern {
         }
         $guard = Get-BylawLeafCondition -Condition $children[0]
         $leaf = Get-BylawLeafCondition -Condition $children[1]
+        # Bylaw writes the guard first, but its place doesn't change what Azure does, and Microsoft's
+        # built-ins often put it second: anyOf[ equals false, exists false ].
+        if ($null -ne $guard -and $null -ne $leaf -and $guard.Operator -ne 'exists' -and $leaf.Operator -eq 'exists') {
+            $guard, $leaf = $leaf, $guard
+        }
         if ($null -eq $guard -or $null -eq $leaf -or $guard.Subject -ne 'field' -or $leaf.Subject -ne 'field' -or $guard.Operator -ne 'exists' -or $leaf.Operator -eq 'exists') {
             return $null
         }

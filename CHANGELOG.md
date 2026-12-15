@@ -5,6 +5,7 @@ A `## !Deploy` heading publishes the changes under it to the PowerShell Gallery 
 ## Unreleased
 
 * The bundled aliases and built-in roles are refreshed from Azure as of 2026-12-15: 16 new resource types, such as `Microsoft.FoundryLocal/modelsServices` and `Microsoft.Sql/servers/serverProtectionSettings`, and 127 new aliases, such as Redis Enterprise's `firewallRules`, so policies on them build without `Update-BylawAliasCache` or `-AllowUnknownAlias`. The Quantum Workspace Owner, Service Catalog Contributor and Service Catalog Reader roles are added. No alias or role is removed (#256).
+* `ConvertTo-Bylaw` reads a missing-field guard written after its condition as one statement, as it already did with the guard first. Key Vault's built-in soft delete policy, `anyOf[ equals false, exists false ]`, converts to one `Require` with `Field enableSoftDelete | Must -Not -Be 'false'`, not a `-IfPresent` requirement and a separate `Must -Exist` one. The converted rule is unchanged. 11 definitions in the gallery's sources convert this way, including the Azure Landing Zones Library's `Deny-EH-minTLS` (ADR-0039).
 
 ## [1.3.0] - 2026-12-15
 
