@@ -12,7 +12,7 @@
       
       
       
-        <link rel="canonical" href="https://bylaw.cloud/1.2/decisions/0014-runspace-isolation/">
+        <link rel="canonical" href="https://bylaw.cloud/1.3/decisions/0014-runspace-isolation/">
       
       
       
@@ -2697,6 +2697,10 @@
       
         
       
+        
+      
+        
+      
     
     
     
@@ -5115,6 +5119,76 @@
 
                 
               
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../0065-build-parallelism/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  0065: Build-Bylaw compiles half as many files at once as there are processors, at most 4
+
+    
+  </span>
+  
+  
+    
+  
+  
+    <span class="md-status md-status--accepted" title="Accepted">
+    </span>
+  
+
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../0066-build-worker-processes/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  0066: A large build compiles in worker processes with server garbage collection
+
+    
+  </span>
+  
+  
+    
+  
+  
+    <span class="md-status md-status--accepted" title="Accepted">
+    </span>
+  
+
+  
+
+      </a>
+    </li>
+  
+
+                
+              
             </ul>
           </nav>
         
@@ -5289,7 +5363,7 @@
 <li>All compiler passes and the emitter run inside that runspace. Only plain data comes back: emitted text, diagnostics, and result data for <code>-PassThru</code> (ADR-0006).</li>
 <li>The runspace is disposed after use, including on failure.</li>
 <li>The runspace inherits the current working directory, set to the folder that contains the file, so relative paths inside the file resolve predictably.</li>
-<li>Several files compile at once, each in its own fresh runspace. <code>Build-Bylaw -ThrottleLimit</code> sets how many: by default the number of processors, at most 16, and <code>1</code> compiles one at a time. A <code>RunspacePool</code> is not used, because it reuses runspaces and state could then leak from one file into the next.</li>
+<li>Several files compile at once, each in its own fresh runspace. <code>Build-Bylaw -ThrottleLimit</code> sets how many: by default half the number of processors, at most 4 (ADR-0065; before, one per processor, at most 16), and a build of 40 or more files compiles in worker processes, each still with a fresh runspace per file (ADR-0066). <code>-ThrottleLimit 1</code> compiles one at a time, in the caller's process. A <code>RunspacePool</code> is not used, because it reuses runspaces and state could then leak from one file into the next.</li>
 <li>Results are collected in file order (ADR-0013), not completion order, so output, warnings and errors are the same at any throttle limit.</li>
 <li>The alias snapshot is read once by the caller and passed to every runspace. Runspaces only read it, so sharing it across threads is safe.</li>
 </ul>

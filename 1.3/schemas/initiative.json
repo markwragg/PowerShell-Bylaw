@@ -1,0 +1,143 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "https://bylaw.cloud/latest/schemas/initiative.json",
+  "title": "Azure Policy initiative (policy set definition), as Bylaw writes it",
+  "description": "An initiative in the plain JSON format (ADR-0035): the layout Azure publishes built-in policy sets in. Build-Bylaw writes it; edit the .bylaw.ps1 file, not this one. See https://bylaw.cloud/latest/guide/initiatives/",
+  "type": "object",
+  "required": ["name", "properties"],
+  "additionalProperties": false,
+  "properties": {
+    "name": {
+      "description": "The initiative's name, from Initiative's first argument: the last segment of its resource ID. 1 to 64 characters, none of < > * % & : \\ ? . + / \" |, and no space at either end.",
+      "type": "string",
+      "pattern": "^[^<>*%&:\\\\?.+/\"|\\u0000-\\u001F\\u007F ]([^<>*%&:\\\\?.+/\"|\\u0000-\\u001F\\u007F]{0,62}[^<>*%&:\\\\?.+/\"|\\u0000-\\u001F\\u007F ])?$"
+    },
+    "properties": {
+      "type": "object",
+      "required": ["displayName", "policyDefinitions"],
+      "additionalProperties": false,
+      "properties": {
+        "displayName": {
+          "description": "The name shown in the portal, from Properties @{ DisplayName }. At most 128 characters.",
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "description": {
+          "description": "From Properties @{ Description }. At most 512 characters.",
+          "type": "string",
+          "maxLength": 512
+        },
+        "metadata": { "$ref": "#/definitions/metadata" },
+        "version": {
+          "description": "The initiative's version, from Properties @{ Version }: major.minor.patch, with an optional -preview or -deprecated suffix.",
+          "type": "string",
+          "pattern": "^[0-9]+\\.[0-9]+\\.[0-9]+(-(preview|deprecated))?$"
+        },
+        "parameters": { "$ref": "#/definitions/parameters" },
+        "policyDefinitions": {
+          "description": "The members, from the PolicyDefinition statements.",
+          "type": "array",
+          "minItems": 1,
+          "items": { "$ref": "#/definitions/member" }
+        },
+        "policyDefinitionGroups": {
+          "description": "The groups members can belong to, from the Group statements.",
+          "type": "array",
+          "items": { "$ref": "#/definitions/group" }
+        }
+      }
+    }
+  },
+  "definitions": {
+    "metadata": {
+      "description": "Free-form metadata. Bylaw writes version, category, preview and deprecated from Properties, then the keys of Properties @{ Metadata }, then generatedBy with provenance on.",
+      "type": "object",
+      "properties": {
+        "version": { "description": "From Properties @{ Version }.", "type": "string" },
+        "category": { "description": "The category the portal groups the definition under, from Properties @{ Category }.", "type": "string" },
+        "preview": { "description": "From Properties @{ Preview }.", "type": "boolean" },
+        "deprecated": { "description": "From Properties @{ Deprecated }.", "type": "boolean" },
+        "generatedBy": { "description": "Written with \"provenance\": true in bylaw.json (ADR-0019).", "type": "string", "enum": ["bylaw"] }
+      }
+    },
+    "parameters": {
+      "description": "The parameters an assignment sets, by name, from the Parameter statements.",
+      "type": "object",
+      "additionalProperties": { "$ref": "#/definitions/parameter" }
+    },
+    "parameter": {
+      "type": "object",
+      "required": ["type"],
+      "additionalProperties": false,
+      "properties": {
+        "type": {
+          "description": "The parameter's type, from Parameter -Type.",
+          "type": "string",
+          "enum": ["String", "Array", "Object", "Boolean", "Integer", "Float", "DateTime"]
+        },
+        "metadata": {
+          "description": "displayName and description, from Parameter -DisplayName and -Description, then the keys of -Metadata, such as strongType or assignPermissions.",
+          "type": "object",
+          "properties": {
+            "displayName": { "type": "string" },
+            "description": { "type": "string" },
+            "strongType": { "description": "A list the portal offers values from, such as location or resourceTypes.", "type": "string" },
+            "assignPermissions": { "description": "Whether the portal grants the assignment's identity roles at this parameter's scope.", "type": "boolean" }
+          }
+        },
+        "allowedValues": { "description": "From Parameter -AllowedValues.", "type": "array" },
+        "defaultValue": { "description": "From Parameter -Default." },
+        "schema": { "description": "A JSON schema an Object parameter's value must follow, from Parameter -Schema.", "type": "object" }
+      }
+    },
+    "member": {
+      "type": "object",
+      "required": ["policyDefinitionReferenceId", "policyDefinitionId"],
+      "additionalProperties": false,
+      "properties": {
+        "policyDefinitionReferenceId": {
+          "description": "The member's ID within the initiative, from PolicyDefinition -ReferenceId, or the policy's name. Exemptions and assignment overrides name members by it, so changing it breaks them.",
+          "type": "string",
+          "minLength": 1
+        },
+        "policyDefinitionId": {
+          "description": "The member's definition: a built-in at /providers/Microsoft.Authorization/policyDefinitions/<name>, or a policy from the build at the definition scope.",
+          "type": "string",
+          "pattern": "/providers/Microsoft\\.Authorization/policyDefinitions/[^/]+$"
+        },
+        "definitionVersion": {
+          "description": "The member's version, from PolicyDefinition -Version: a major version such as 1.*.*, or major.minor such as 1.2.*.",
+          "type": "string"
+        },
+        "parameters": {
+          "description": "Values for the member's parameters, from PolicyDefinition -Parameters: each a literal, or an initiative parameter such as [parameters('effect')].",
+          "type": "object",
+          "additionalProperties": {
+            "type": "object",
+            "required": ["value"],
+            "additionalProperties": false,
+            "properties": { "value": {} }
+          }
+        },
+        "groupNames": {
+          "description": "The groups the member is in, from PolicyDefinition -Group.",
+          "type": "array",
+          "items": { "type": "string" }
+        }
+      }
+    },
+    "group": {
+      "type": "object",
+      "required": ["name"],
+      "additionalProperties": false,
+      "properties": {
+        "name": { "description": "The group's name, which members' groupNames use.", "type": "string", "minLength": 1 },
+        "category": { "type": "string" },
+        "displayName": { "type": "string" },
+        "description": { "type": "string" },
+        "additionalMetadataId": { "description": "The ID of a regulatory compliance control's metadata.", "type": "string" }
+      }
+    }
+  }
+}

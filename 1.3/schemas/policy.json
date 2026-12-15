@@ -1,0 +1,197 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "https://bylaw.cloud/latest/schemas/policy.json",
+  "title": "Azure Policy definition, as Bylaw writes it",
+  "description": "A policy definition in the plain JSON format (ADR-0027): the layout Azure publishes built-in definitions in. Build-Bylaw writes it; edit the .bylaw.ps1 file, not this one. See https://bylaw.cloud/latest/guide/building/",
+  "type": "object",
+  "required": ["name", "properties"],
+  "additionalProperties": false,
+  "properties": {
+    "name": {
+      "description": "The definition's name, from Policy's first argument: the last segment of its resource ID. 1 to 64 characters, none of < > * % & : \\ ? . + / \" |, and no space at either end.",
+      "type": "string",
+      "pattern": "^[^<>*%&:\\\\?.+/\"|\\u0000-\\u001F\\u007F ]([^<>*%&:\\\\?.+/\"|\\u0000-\\u001F\\u007F]{0,62}[^<>*%&:\\\\?.+/\"|\\u0000-\\u001F\\u007F ])?$"
+    },
+    "properties": {
+      "type": "object",
+      "required": ["displayName", "mode", "policyRule"],
+      "additionalProperties": false,
+      "properties": {
+        "displayName": {
+          "description": "The name shown in the portal, from Properties @{ DisplayName }. At most 128 characters.",
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "description": {
+          "description": "From Properties @{ Description }. At most 512 characters.",
+          "type": "string",
+          "maxLength": 512
+        },
+        "mode": {
+          "description": "Which resources the policy evaluates. All: resource groups, subscriptions and every resource type. Indexed: only types that support tags and location. Microsoft.Kubernetes.Data: Kubernetes admission control (Kubernetes). Microsoft.Network.Data: Azure Virtual Network Manager (AddToNetworkGroup).",
+          "type": "string",
+          "enum": ["All", "Indexed", "Microsoft.Kubernetes.Data", "Microsoft.Network.Data"]
+        },
+        "metadata": { "$ref": "#/definitions/metadata" },
+        "version": {
+          "description": "The definition's version, from Properties @{ Version }: major.minor.patch, with an optional -preview or -deprecated suffix.",
+          "type": "string",
+          "pattern": "^[0-9]+\\.[0-9]+\\.[0-9]+(-(preview|deprecated))?$"
+        },
+        "parameters": { "$ref": "#/definitions/parameters" },
+        "policyRule": {
+          "description": "The rule: a condition, and the effect when it is true.",
+          "type": "object",
+          "required": ["if", "then"],
+          "additionalProperties": false,
+          "properties": {
+            "if": { "$ref": "#/definitions/condition" },
+            "then": {
+              "description": "What happens to a resource the condition matches.",
+              "type": "object",
+              "required": ["effect"],
+              "additionalProperties": false,
+              "properties": {
+                "effect": {
+                  "description": "The effect: a literal, or a parameter that an assignment sets, such as [parameters('effect')].",
+                  "anyOf": [
+                    {
+                      "type": "string",
+                      "enum": ["Append", "Audit", "AuditAction", "AuditIfNotExists", "Deny", "DenyAction", "DeployIfNotExists", "Disabled", "Manual", "Modify", "Mutate", "addToNetworkGroup"]
+                    },
+                    { "$ref": "#/definitions/expression" }
+                  ]
+                },
+                "details": {
+                  "description": "The effect's details, whose shape depends on the effect: an array for Append; an object for AuditIfNotExists, DeployIfNotExists, Modify, DenyAction, Manual, Kubernetes and AddToNetworkGroup policies.",
+                  "type": ["object", "array"]
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "definitions": {
+    "expression": {
+      "description": "An Azure Resource Manager template expression, in square brackets.",
+      "type": "string",
+      "pattern": "^\\[[\\s\\S]*\\]$"
+    },
+    "metadata": {
+      "description": "Free-form metadata. Bylaw writes version, category, preview and deprecated from Properties, then the keys of Properties @{ Metadata }, then generatedBy with provenance on.",
+      "type": "object",
+      "properties": {
+        "version": { "description": "From Properties @{ Version }.", "type": "string" },
+        "category": { "description": "The category the portal groups the definition under, from Properties @{ Category }.", "type": "string" },
+        "preview": { "description": "From Properties @{ Preview }.", "type": "boolean" },
+        "deprecated": { "description": "From Properties @{ Deprecated }.", "type": "boolean" },
+        "generatedBy": { "description": "Written with \"provenance\": true in bylaw.json (ADR-0019).", "type": "string", "enum": ["bylaw"] }
+      }
+    },
+    "parameters": {
+      "description": "The parameters an assignment sets, by name, from the Parameter statements.",
+      "type": "object",
+      "additionalProperties": { "$ref": "#/definitions/parameter" }
+    },
+    "parameter": {
+      "type": "object",
+      "required": ["type"],
+      "additionalProperties": false,
+      "properties": {
+        "type": {
+          "description": "The parameter's type, from Parameter -Type.",
+          "type": "string",
+          "enum": ["String", "Array", "Object", "Boolean", "Integer", "Float", "DateTime"]
+        },
+        "metadata": {
+          "description": "displayName and description, from Parameter -DisplayName and -Description, then the keys of -Metadata, such as strongType or assignPermissions.",
+          "type": "object",
+          "properties": {
+            "displayName": { "type": "string" },
+            "description": { "type": "string" },
+            "strongType": { "description": "A list the portal offers values from, such as location or resourceTypes.", "type": "string" },
+            "assignPermissions": { "description": "Whether the portal grants the assignment's identity roles at this parameter's scope.", "type": "boolean" }
+          }
+        },
+        "allowedValues": { "description": "From Parameter -AllowedValues.", "type": "array" },
+        "defaultValue": { "description": "From Parameter -Default." },
+        "schema": { "description": "A JSON schema an Object parameter's value must follow, from Parameter -Schema.", "type": "object" }
+      }
+    },
+    "condition": {
+      "description": "A condition: allOf, anyOf, not, or a comparison of a field, value or count.",
+      "anyOf": [
+        {
+          "type": "object",
+          "required": ["allOf"],
+          "additionalProperties": false,
+          "properties": { "allOf": { "description": "True when every condition is.", "type": "array", "minItems": 1, "items": { "$ref": "#/definitions/condition" } } }
+        },
+        {
+          "type": "object",
+          "required": ["anyOf"],
+          "additionalProperties": false,
+          "properties": { "anyOf": { "description": "True when any condition is.", "type": "array", "minItems": 1, "items": { "$ref": "#/definitions/condition" } } }
+        },
+        {
+          "type": "object",
+          "required": ["not"],
+          "additionalProperties": false,
+          "properties": { "not": { "$ref": "#/definitions/condition" } }
+        },
+        { "$ref": "#/definitions/comparison" }
+      ]
+    },
+    "comparison": {
+      "description": "One of field, value or count, and one operator.",
+      "type": "object",
+      "additionalProperties": false,
+      "allOf": [
+        { "oneOf": [{ "required": ["field"] }, { "required": ["value"] }, { "required": ["count"] }] },
+        {
+          "oneOf": [
+            { "required": ["equals"] }, { "required": ["notEquals"] },
+            { "required": ["like"] }, { "required": ["notLike"] },
+            { "required": ["match"] }, { "required": ["notMatch"] },
+            { "required": ["matchInsensitively"] }, { "required": ["notMatchInsensitively"] },
+            { "required": ["contains"] }, { "required": ["notContains"] },
+            { "required": ["in"] }, { "required": ["notIn"] },
+            { "required": ["containsKey"] }, { "required": ["notContainsKey"] },
+            { "required": ["less"] }, { "required": ["lessOrEquals"] },
+            { "required": ["greater"] }, { "required": ["greaterOrEquals"] },
+            { "required": ["exists"] }
+          ]
+        }
+      ],
+      "properties": {
+        "field": { "description": "A field: an alias, or type, name, location, kind, fullName, identity.type, or tags['name'].", "type": "string" },
+        "value": { "description": "A value to compare, often a template expression." },
+        "count": { "$ref": "#/definitions/count" },
+        "equals": {}, "notEquals": {},
+        "like": { "type": "string" }, "notLike": { "type": "string" },
+        "match": { "type": "string" }, "notMatch": { "type": "string" },
+        "matchInsensitively": { "type": "string" }, "notMatchInsensitively": { "type": "string" },
+        "contains": {}, "notContains": {},
+        "in": { "type": ["array", "string"] }, "notIn": { "type": ["array", "string"] },
+        "containsKey": {}, "notContainsKey": {},
+        "less": {}, "lessOrEquals": {}, "greater": {}, "greaterOrEquals": {},
+        "exists": { "type": ["boolean", "string"] }
+      }
+    },
+    "count": {
+      "description": "How many members of an array, or of a value, meet the where condition.",
+      "type": "object",
+      "additionalProperties": false,
+      "oneOf": [{ "required": ["field"] }, { "required": ["value"] }],
+      "properties": {
+        "field": { "description": "An array alias, ending in [*].", "type": "string" },
+        "value": { "description": "An array, or an expression that returns one." },
+        "name": { "description": "The name current() takes, for a value count.", "type": "string" },
+        "where": { "$ref": "#/definitions/condition" }
+      }
+    }
+  }
+}
