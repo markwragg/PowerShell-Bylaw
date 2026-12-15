@@ -58,14 +58,14 @@
             Name       = 'azpolicyfactory'
             Title      = 'AzPolicyFactory'
             Repository = 'Azure/AzPolicyFactory'
-            Commit     = '12ca5a90a26cf667fa34ce9bb26252c1755e037b'
+            Commit     = '0e7e5445743767dde7bf13f34f7783cb5dcb2595'
             # One definition per file, named pol-* and polset-*. Its initiatives name their members
             # with a {policyLocationResourceId} token its pipeline replaces, read as their definition
             # scope (BYL6017).
             Folders    = @('policyDefinitions', 'policyInitiatives')
             Layout     = 'Files'
             Exclude    = @()
-            Url        = 'https://github.com/Azure/AzPolicyFactory/blob/12ca5a90a26cf667fa34ce9bb26252c1755e037b/{path}'
+            Url        = 'https://github.com/Azure/AzPolicyFactory/blob/0e7e5445743767dde7bf13f34f7783cb5dcb2595/{path}'
             Tests      = $true
         }
     )
