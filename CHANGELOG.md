@@ -2,6 +2,10 @@
 
 A `## !Deploy` heading publishes the changes under it to the PowerShell Gallery when they reach `main`, and the build replaces it with the version and date. `## !Deploy 0.2.0` or `## !Deploy 0.2.0-beta` sets the version; without one, the build takes the next patch after the newest published version. See [ADR-0036](docs/adr/0036-release-process.md).
 
+## Unreleased
+
+* The bundled aliases and built-in roles are refreshed from Azure as of 2026-12-15: 16 new resource types, such as `Microsoft.FoundryLocal/modelsServices` and `Microsoft.Sql/servers/serverProtectionSettings`, and 127 new aliases, such as Redis Enterprise's `firewallRules`, so policies on them build without `Update-BylawAliasCache` or `-AllowUnknownAlias`. The Quantum Workspace Owner, Service Catalog Contributor and Service Catalog Reader roles are added. No alias or role is removed (#256).
+
 ## [1.3.0] - 2026-12-15
 
 * `Build-Bylaw` and `Test-Bylaw` compile half as many files at once as there are processors, at most 4, unless `-ThrottleLimit` says otherwise (ADR-0065). Before, they compiled one per processor, at most 16, which on a 4-processor CI runner made a large build 3 times slower: building the Azure Landing Zones Library's 151 policies took 337 seconds on GitHub's runners, and now takes 107. On more processors, a large build could stall or run out of memory.
