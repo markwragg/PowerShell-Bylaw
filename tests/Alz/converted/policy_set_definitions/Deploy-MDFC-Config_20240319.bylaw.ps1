@@ -5,7 +5,7 @@ Initiative 'Deploy-MDFC-Config_20240319' {
         DisplayName = 'Deploy Microsoft Defender for Cloud configuration'
         Description = 'Deploy Microsoft Defender for Cloud configuration'
         Category    = 'Security Center'
-        Version     = '2.4.2'
+        Version     = '2.4.3'
         Metadata    = [ordered]@{ alzCloudEnvironments = @('AzureCloud'); replacesPolicy = 'Deploy-MDFC-Config'; source = 'https://github.com/Azure/Enterprise-Scale/' }
     }
 
@@ -358,8 +358,9 @@ Initiative 'Deploy-MDFC-Config_20240319' {
         ReferenceId = 'defenderForAI'
         Version     = '1.*.*'
         Parameters  = [ordered]@{
-            effect                    = (Param EnableAscForAI)
-            isAIPromptEvidenceEnabled = (Param AscForAIIsAIPromptEvidenceEnabled)
+            effect                              = (Param EnableAscForAI)
+            isAIPromptEvidenceEnabled           = (Param AscForAIIsAIPromptEvidenceEnabled)
+            isAIPromptSharingWithPurviewEnabled = 'false'
         }
     }
 

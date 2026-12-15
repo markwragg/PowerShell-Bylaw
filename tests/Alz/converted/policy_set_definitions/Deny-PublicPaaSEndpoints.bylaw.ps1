@@ -5,7 +5,7 @@ Initiative 'Deny-PublicPaaSEndpoints' {
         DisplayName = 'Public network access should be disabled for PaaS services'
         Description = 'This policy initiative is a group of policies that prevents creation of Azure PaaS services with exposed public endpoints'
         Category    = 'Network'
-        Version     = '5.3.0'
+        Version     = '5.4.0'
         Metadata    = [ordered]@{ alzCloudEnvironments = @('AzureCloud'); source = 'https://github.com/Azure/Enterprise-Scale/' }
     }
 
@@ -120,6 +120,13 @@ Initiative 'Deny-PublicPaaSEndpoints' {
         DisplayName   = 'Public network access should be disabled for KeyVault'
         Description   = 'This policy denies creation of Key Vaults with IP Firewall exposed to all public endpoints'
         JsonName      = 'KeyVaultPublicIpDenyEffect'
+    }
+    Parameter ManagedRedisPublicIpDenyEffect @{
+        AllowedValues = @('Audit', 'Deny', 'Disabled')
+        Default       = 'Deny'
+        DisplayName   = 'Public network access should be disabled for Azure Managed Redis'
+        Description   = 'This policy denies creation of Azure Managed Redis with exposed public endpoints'
+        JsonName      = 'ManagedRedisPublicIpDenyEffect'
     }
     Parameter MariaDbPublicIpDenyEffect @{
         AllowedValues = @('Audit', 'Deny', 'Disabled')
@@ -405,6 +412,15 @@ Initiative 'Deny-PublicPaaSEndpoints' {
         Version     = '1.*.*'
         Parameters  = @{
             effect = (Param RedisCachePublicIpDenyEffect)
+        }
+    }
+
+    PolicyDefinition @{
+        Id          = '0f8a6cc3-040f-4b9b-8828-b37490729517'
+        ReferenceId = 'ManagedRedisDenyPublicIP'
+        Version     = '1.*.*-preview'
+        Parameters  = @{
+            effect = (Param ManagedRedisPublicIpDenyEffect)
         }
     }
 

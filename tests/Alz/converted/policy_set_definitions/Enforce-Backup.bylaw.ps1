@@ -5,7 +5,7 @@ Initiative 'Enforce-Backup' {
         DisplayName = 'Enforce enhanced recovery and backup policies'
         Description = 'Enforce enhanced recovery and backup policies on assigned scopes.'
         Category    = 'Backup'
-        Version     = '1.1.0'
+        Version     = '1.1.1'
         Metadata    = [ordered]@{ alzCloudEnvironments = @('AzureCloud', 'AzureChinaCloud', 'AzureUSGovernment'); source = 'https://github.com/Azure/Enterprise-Scale/' }
     }
 

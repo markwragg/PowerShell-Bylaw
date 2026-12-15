@@ -5,7 +5,7 @@ the Azure Landing Zones Library, as they are, for testing only (ADR-0042). They 
 published module.
 
 - Source: https://github.com/Azure/Azure-Landing-Zones-Library, folders `platform/alz/policy_definitions` and `platform/alz/policy_set_definitions`
-- Commit: [8f5b9db5c624b2e16666ca57af87fbf3cc3b4a67](https://github.com/Azure/Azure-Landing-Zones-Library/tree/8f5b9db5c624b2e16666ca57af87fbf3cc3b4a67) (2026-12-05)
+- Commit: [b5161097c792e5c863a421b182df39219a93faf3](https://github.com/Azure/Azure-Landing-Zones-Library/tree/b5161097c792e5c863a421b182df39219a93faf3) (2026-12-14)
 - Licence: MIT
 
 ## Licence
