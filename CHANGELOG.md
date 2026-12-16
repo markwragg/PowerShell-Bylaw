@@ -12,6 +12,8 @@ A `## !Deploy` heading publishes the changes under it to the PowerShell Gallery 
   * Each is proved against a definition derived from the input: the policy's `if` is the type's branch of the input's, and its related type is the expression's value for that type. The deployment template is kept whole.
   * A new warning, BYL6018, names the policies and says to assign the initiative in place of the policy. In plain JSON, the initiative needs a `definitionScope` to build.
   * It splits only when the `if` tests the type with `equals` or `in`, of types written out, and admits no other type, and when the type alone decides the expression, in any case. Otherwise the BYL6002 error now says why it can't be split.
+* `Test-BylawCompliance` applies a `Modify` or `Append` policy's operations to a copy of a resource that doesn't comply, and returns it as `Remediated`, with each operation's outcome in `Operations` (ADR-0069). A new assertion, `Should -BeRemediatedBy`, checks that the copy complies when it is evaluated again, so a test can check that a policy fixes what it tests for.
+  * Each operation is `Applied`, `Skipped`, `Unknown` or `Denied`. An operation whose outcome Learn doesn't document, such as `add` on a field that has another value, or an operation on a missing array, is `Unknown` rather than a guess, and `Remediated` is then `$null`. An `Append` that would change a field's value is `Denied`, as Azure denies the request.
 
 ## [1.3.1] - 2026-12-15
 

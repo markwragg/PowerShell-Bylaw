@@ -112,6 +112,7 @@ In VS Code, the [Bylaw extension](https://marketplace.visualstudio.com/items?ite
 | `Should -BeCompliantWith $policy` | The policy applies to the resource, and the resource complies. |
 | `Should -ViolatePolicy $policy` | The policy applies to the resource, and the resource doesn't comply. |
 | `Should -NotApplyTo $policy` | The policy doesn't apply to the resource: another type, a `When` that excludes it, or an assignment that sets the effect to `Disabled`. |
+| `Should -BeRemediatedBy $policy` | A `Modify` or `Append` policy doesn't comply, and the resource it would produce does. See [Remediation](#remediation). |
 
 Each takes the same parameters as [Test-BylawCompliance](../reference/Test-BylawCompliance.md): `-Parameters`, `-Related`, `-ResourceGroup`, `-Subscription`, `-RequestContext` and `-AliasCachePath`. They are explained below.
 
@@ -120,7 +121,7 @@ What "doesn't comply" means depends on the effect:
 - **`Deny`:** Azure would deny the request.
 - **`Audit`:** Azure would report the resource.
 - **`DenyAction`:** Azure would deny a request to delete the resource, and report it as protected.
-- **`Modify` and `Append`:** Azure would remediate the resource. The operations aren't applied, so a test can't check the resource they would produce.
+- **`Modify` and `Append`:** Azure would change the request. `Should -BeRemediatedBy` checks the resource it would produce. See [Remediation](#remediation).
 - **`AuditIfNotExists` and `DeployIfNotExists`:** no related resource satisfies the existence condition. See [Related resources](#related-resources).
 
 Whether a policy applies follows Azure's rules. For most effects, only the `type`, `name` and `kind` conditions decide it. A resource of another type isn't evaluated, so it is `NotApplicable`, not compliant. For `AuditIfNotExists` and `DeployIfNotExists`, the whole `if` decides.
@@ -271,6 +272,31 @@ Bylaw looks only at the related resources Azure would look at:
 
 The resource complies when one of them satisfies the existence condition, or, when there is no existence condition, when one exists. Inside the existence condition, fields are the related resource's, and `field()` reads the evaluated resource's. Give `-Related @()` for a resource with none.
 
+### Remediation
+
+A `Modify` or `Append` policy changes the request rather than denying it. `Test-BylawCompliance` applies its operations to a copy of the resource, and returns it as `Remediated`, with each operation in `Operations`:
+
+```powershell
+$result = Test-BylawCompliance -Policy $policy -Resource $account
+$result.Remediated.properties.minimumTlsVersion   # TLS1_2
+$result.Operations                                # Applied then.details.operations[0]: addOrReplace properties.minimumTlsVersion, value TLS1_2
+```
+
+`Should -BeRemediatedBy` checks that the resource doesn't comply, and that the copy does when it is evaluated again with the same arguments. With `-Not`, it checks that the copy still doesn't comply, for a policy whose operations don't fix what its `if` tests:
+
+```powershell
+$account | Should -BeRemediatedBy $policy
+$account | Should -Not -BeRemediatedBy $brokenPolicy
+```
+
+Each operation has a state:
+
+- **`Applied`:** the operation changed the copy.
+- **`Skipped`:** its `condition` is false, or the field already has the value, or there is nothing to remove.
+- **`Unknown`:** Learn doesn't document what Azure does, such as `add` on a field that has another value, an operation on a missing array, or a value that reads a field an earlier operation changed. `Remediated` is then `$null`, and the assertion fails with the operation and the reason.
+- **`Denied`:** an `Append` would change a field that already has another value, which Azure denies. `Remediated` is `$null`.
+
+The copy is the request as Azure would send it on, not the resource Azure would store, which can have properties Azure sets itself.
 ### Resource groups and subscriptions
 
 A policy that reads `resourceGroup()` or `subscription()` needs them. Give them with `-ResourceGroup` and `-Subscription`, as hashtables in the same shape:
@@ -302,7 +328,7 @@ Azure tests the caller only when a request is made, so a compliance scan never r
 
 - **The evaluator is a second implementation of Azure's rules.** Its answers are tested against answers recorded from Azure in a sandbox, and it says `Inconclusive` rather than guess, but it can still differ from Azure where neither has caught it.
 - **It evaluates a resource, not a request.** A `Deny` policy in Azure sees the request to create or update a resource, which may not have every property the resource will have, such as one Azure sets later. Write example resources as the request would have them when that matters. A `DenyAction` policy is evaluated against the resource, as Azure evaluates it when the delete request is made; the tests can't check `-CascadeBehavior`, which acts on the resource group.
-- **It doesn't deploy anything.** `Modify`, `Append` and `DeployIfNotExists` report whether they would act, not what the result would be.
+- **It doesn't deploy anything.** `DeployIfNotExists` reports whether it would deploy, not what the deployment would create. `Modify` and `Append` are applied to a copy of the resource, but an operation Learn doesn't document the outcome of is `Unknown`, not a guess.
 
 The [examples](https://github.com/markwragg/PowerShell-Bylaw/tree/main/examples) include four behaviour test files to copy from, for `Deny` with arrays, parameters and `-IfPresent`, `DeployIfNotExists` with related resources, and a policy for every type.
 
