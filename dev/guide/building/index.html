@@ -626,6 +626,23 @@
     </span>
   </a>
   
+    <nav class="md-nav" aria-label="Checking without building">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#checking-policy-json" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Checking policy JSON
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
 </li>
       
         <li class="md-nav__item">
@@ -2690,6 +2707,8 @@
   
     
     
+      
+        
       
         
       
@@ -5182,6 +5201,41 @@
   
   
     <li class="md-nav__item">
+      <a href="../../decisions/0067-checking-policy-json/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  0067: Test-Bylaw checks Azure Policy JSON by converting it, and reports each problem at the JSON
+
+    
+  </span>
+  
+  
+    
+  
+  
+    <span class="md-status md-status--accepted" title="Accepted">
+    </span>
+  
+
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
       <a href="../../decisions/0068-splitting-related-type-expressions/" class="md-nav__link">
         
   
@@ -5286,6 +5340,23 @@
       </span>
     </span>
   </a>
+  
+    <nav class="md-nav" aria-label="Checking without building">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#checking-policy-json" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Checking policy JSON
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
   
 </li>
       
@@ -5410,7 +5481,7 @@ output id string = policy.id
 <li><strong>API version:</strong> <code>2025-11-01</code> for both resource types. A Bicep CLI that doesn't know it warns (BCP081) but still compiles, so update the CLI.</li>
 </ul>
 <h2 id="checking-without-building">Checking without building<a class="headerlink" href="#checking-without-building" title="Permanent link">&para;</a></h2>
-<div class="highlight"><pre><span></span><code><span class="nb">Test-Bylaw</span> <span class="p">[[</span><span class="n">-Path</span><span class="p">]</span> <span class="p">&lt;</span><span class="n">string</span><span class="p">[]&gt;]</span> <span class="p">[</span><span class="n">-Quiet</span><span class="p">]</span> <span class="p">[</span><span class="n">-Partial</span><span class="p">]</span> <span class="p">[</span><span class="n">-Restricted</span><span class="p">]</span> <span class="p">[</span><span class="n">-WarningsAsErrors</span><span class="p">]</span>
+<div class="highlight"><pre><span></span><code><span class="nb">Test-Bylaw</span> <span class="p">[[</span><span class="n">-Path</span><span class="p">]</span> <span class="p">&lt;</span><span class="n">string</span><span class="p">[]&gt;]</span> <span class="p">[</span><span class="n">-IncludeJson</span><span class="p">]</span> <span class="p">[</span><span class="n">-Quiet</span><span class="p">]</span> <span class="p">[</span><span class="n">-Partial</span><span class="p">]</span> <span class="p">[</span><span class="n">-Restricted</span><span class="p">]</span> <span class="p">[</span><span class="n">-WarningsAsErrors</span><span class="p">]</span>
            <span class="p">[</span><span class="n">-IncludeSuppressed</span><span class="p">]</span> <span class="p">[</span><span class="n">-Format</span> <span class="p">&lt;</span><span class="n">Epac</span><span class="p">|</span><span class="n">PlainJson</span><span class="p">|</span><span class="n">Bicep</span><span class="p">&gt;]</span> <span class="p">[</span><span class="n">-DefinitionScope</span> <span class="p">&lt;</span><span class="n">string</span><span class="p">&gt;]</span>
            <span class="p">[</span><span class="n">-SettingsPath</span> <span class="p">&lt;</span><span class="n">string</span><span class="p">&gt;]</span> <span class="p">[</span><span class="n">-AliasCachePath</span> <span class="p">&lt;</span><span class="n">string</span><span class="p">&gt;]</span> <span class="p">[</span><span class="n">-RoleCachePath</span> <span class="p">&lt;</span><span class="n">string</span><span class="p">&gt;]</span>
            <span class="p">[</span><span class="n">-AllowUnknownAlias</span><span class="p">]</span> <span class="p">[</span><span class="n">-ThrottleLimit</span> <span class="p">&lt;</span><span class="n">int</span><span class="p">&gt;]</span>
@@ -5440,6 +5511,25 @@ Warning  BYL3029    3 Parameter 'Spare' is declared but never used.
 <span class="p">}</span>
 </code></pre></div>
 <p>Checking a file runs it, as building it does, so use <code>-Restricted</code> for files you don't control.</p>
+<h3 id="checking-policy-json">Checking policy JSON<a class="headerlink" href="#checking-policy-json" title="Permanent link">&para;</a></h3>
+<p><code>Test-Bylaw</code> checks Azure Policy definitions and initiatives in JSON too, in the EPAC format or as plain JSON, by the same checks (ADR-0067). Name a <code>.json</code> or <code>.jsonc</code> file in <code>-Path</code>, or add <code>-IncludeJson</code> to search folders for them as well as for <code>.bylaw.ps1</code> files:</p>
+<div class="highlight"><pre><span></span><code><span class="nb">Test-Bylaw</span> <span class="p">./</span><span class="n">Definitions</span><span class="p">/</span><span class="n">policyDefinitions</span> <span class="n">-IncludeJson</span>
+<span class="nb">Test-Bylaw</span> <span class="p">./</span><span class="n">storage-tls</span><span class="p">.</span><span class="n">json</span><span class="p">,</span> <span class="p">./</span><span class="n">policies</span>
+</code></pre></div>
+<div class="highlight"><pre><span></span><code>Severity Code    Line Message
+-------- ----    ---- -------
+Error    BYL2001    0 Alias 'Microsoft.Storage/storageAccounts/publicNetworkAccez' is not in the alias snapshot. …
+Warning  BYL3029    0 Parameter 'Spare' is declared but never used.
+</code></pre></div>
+<ul>
+<li><strong>Each definition is converted</strong> as <a href="../converting/">ConvertTo-Bylaw</a> converts it, proved to compile back to the same definition, and checked. Nothing is written beside it.</li>
+<li><strong>A problem's <code>File</code> is the JSON.</strong> <code>Line</code> and <code>Column</code> are 0, since the checks read the converted file, and the message names fields and parameters as Bylaw writes them, such as <code>Spare</code> for <code>spare</code>.</li>
+<li><strong>JSON and <code>.bylaw.ps1</code> files are one build,</strong> so an initiative's members can be policies in either, and names must be unique across both (BYL5020).</li>
+<li><strong>A definition that can't be converted</strong> is reported with its BYL6xxx code, as <code>ConvertTo-Bylaw</code> reports it, and isn't checked further. With <code>-IncludeJson</code>, a file that is only part of a definition, such as Community-Policy's <code>azurepolicy.rules.json</code>, is skipped, and so is <code>bylaw.json</code>; any other JSON that isn't a definition is BYL6001, so point it at folders of definitions, not a build's output.</li>
+<li><strong>EPAC definitions are checked as EPAC,</strong> with its checks (BYL4xxx), unless <code>-Format</code> or <code>format</code> in <code>bylaw.json</code> says otherwise.</li>
+<li><strong>An alias the snapshot doesn't have</strong> is an error, BYL2001, as it is in a <code>.bylaw.ps1</code> file, unless <code>-AllowUnknownAlias</code>.</li>
+</ul>
+<p>JSON doesn't run, so checking it is safe without <code>-Restricted</code>. Each check converts and compiles the definition, so it takes about as long as <code>ConvertTo-Bylaw</code> and a build together.</p>
 <h2 id="aliases">Aliases<a class="headerlink" href="#aliases" title="Permanent link">&para;</a></h2>
 <p>Bylaw checks field names against an alias snapshot, offline: every resource type's aliases at one point in time. The <strong>bundled snapshot</strong> ships with the module, so most policies need nothing more. For types or aliases Azure has added since, write a fresh snapshot from Azure, your <strong>alias cache</strong>, which builds then use instead. This needs <code>Az.Resources</code> and a signed-in account, and only reads alias metadata:</p>
 <div class="highlight"><pre><span></span><code><span class="nb">Connect-AzAccount</span>

@@ -1127,6 +1127,28 @@
   
 </li>
         
+          <li class="md-nav__item">
+  <a href="#example-5" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        EXAMPLE 5
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#example-6" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        EXAMPLE 6
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
       </ul>
     </nav>
   
@@ -1149,6 +1171,17 @@
     <span class="md-ellipsis">
       <span class="md-typeset">
         -Path
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#-includejson" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        -IncludeJson
       </span>
     </span>
   </a>
@@ -2952,6 +2985,8 @@
   
     
     
+      
+        
       
         
       
@@ -5444,6 +5479,41 @@
   
   
     <li class="md-nav__item">
+      <a href="../../decisions/0067-checking-policy-json/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  0067: Test-Bylaw checks Azure Policy JSON by converting it, and reports each problem at the JSON
+
+    
+  </span>
+  
+  
+    
+  
+  
+    <span class="md-status md-status--accepted" title="Accepted">
+    </span>
+  
+
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
       <a href="../../decisions/0068-splitting-related-type-expressions/" class="md-nav__link">
         
   
@@ -5618,6 +5688,28 @@
   
 </li>
         
+          <li class="md-nav__item">
+  <a href="#example-5" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        EXAMPLE 5
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#example-6" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        EXAMPLE 6
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
       </ul>
     </nav>
   
@@ -5640,6 +5732,17 @@
     <span class="md-ellipsis">
       <span class="md-typeset">
         -Path
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#-includejson" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        -IncludeJson
       </span>
     </span>
   </a>
@@ -5885,11 +5988,12 @@
 
 <h1 id="test-bylaw">Test-Bylaw<a class="headerlink" href="#test-bylaw" title="Permanent link">&para;</a></h1>
 <h2 id="synopsis">SYNOPSIS<a class="headerlink" href="#synopsis" title="Permanent link">&para;</a></h2>
-<p>Checks *.bylaw.ps1 files without building them, and returns every diagnostic as an object.</p>
+<p>Checks *.bylaw.ps1 files, or Azure Policy JSON, without building them, and returns every
+diagnostic as an object.</p>
 <h2 id="syntax">SYNTAX<a class="headerlink" href="#syntax" title="Permanent link">&para;</a></h2>
-<div class="highlight"><pre><span></span><code>Test-Bylaw [[-Path] &lt;String[]&gt;] [-Quiet] [-Partial] [-Restricted] [-WarningsAsErrors] [-IncludeSuppressed]
- [-Format &lt;String&gt;] [-DefinitionScope &lt;String&gt;] [-SettingsPath &lt;String&gt;] [-AliasCachePath &lt;String&gt;]
- [-RoleCachePath &lt;String&gt;] [-AllowUnknownAlias] [-ThrottleLimit &lt;Int32&gt;]
+<div class="highlight"><pre><span></span><code>Test-Bylaw [[-Path] &lt;String[]&gt;] [-IncludeJson] [-Quiet] [-Partial] [-Restricted] [-WarningsAsErrors]
+ [-IncludeSuppressed] [-Format &lt;String&gt;] [-DefinitionScope &lt;String&gt;] [-SettingsPath &lt;String&gt;]
+ [-AliasCachePath &lt;String&gt;] [-RoleCachePath &lt;String&gt;] [-AllowUnknownAlias] [-ThrottleLimit &lt;Int32&gt;]
  [&lt;CommonParameters&gt;]
 </code></pre></div>
 <h2 id="description">DESCRIPTION<a class="headerlink" href="#description" title="Permanent link">&para;</a></h2>
@@ -5905,6 +6009,18 @@ Use -Quiet to ask only whether a build would succeed.</p>
 <p>Checking a file runs it, as building it does: .bylaw.ps1 files are PowerShell scripts and
 run with your permissions.
 To check files you don't control, use -Restricted (ADR-0047).</p>
+<p>It checks policy and initiative definitions in JSON too, in the EPAC format or as plain JSON:
+a .json or .jsonc file named in -Path, or, with -IncludeJson, each one in a folder (ADR-0067).
+Each is converted as ConvertTo-Bylaw converts it, proved to compile back to the same
+definition, and checked with the .bylaw.ps1 files by the same checks, so an initiative's
+members can be policies in either.
+Nothing is written beside them.
+A diagnostic about a JSON
+definition has its file, but no line or column, since the checks read the converted file,
+and names fields and parameters as Bylaw writes them.
+One that can't be converted is
+reported with its BYL6xxx code, as ConvertTo-Bylaw reports it, and isn't checked further.
+JSON doesn't run, so checking it is safe without -Restricted.</p>
 <p>Each object has Severity (Error, Warning or Information), Code, Message, File, Line, Column,
 Keyword, HelpUri, Suppressed and SuppressionReason.
 Line and Column start at 1, and are 0
@@ -5928,6 +6044,14 @@ for it.</p>
 <p>Checks one file of a project, as an editor does when it is saved, without reporting the
 members and partner policies it can't see.</p>
 <h3 id="example-4">EXAMPLE 4<a class="headerlink" href="#example-4" title="Permanent link">&para;</a></h3>
+<div class="highlight"><pre><span></span><code>Test-Bylaw -Path ./Definitions/policyDefinitions -IncludeJson
+</code></pre></div>
+<p>Checks an EPAC repository's policy definitions, in JSON, by the checks Bylaw makes.</p>
+<h3 id="example-5">EXAMPLE 5<a class="headerlink" href="#example-5" title="Permanent link">&para;</a></h3>
+<div class="highlight"><pre><span></span><code>Test-Bylaw -Path ./storage-tls.json, ./policies
+</code></pre></div>
+<p>Checks a JSON definition together with a folder of .bylaw.ps1 files.</p>
+<h3 id="example-6">EXAMPLE 6<a class="headerlink" href="#example-6" title="Permanent link">&para;</a></h3>
 <div class="highlight"><pre><span></span><code>Test-Bylaw ./policies | ForEach-Object {
     $level = @{ Error = 'error'; Warning = 'warning'; Information = 'notice' }[$_.Severity]
     "::$level file=$($_.File),line=$($_.Line),col=$($_.Column)::$($_.Code) $($_.Message)"
@@ -5937,7 +6061,11 @@ members and partner policies it can't see.</p>
 <h2 id="parameters">PARAMETERS<a class="headerlink" href="#parameters" title="Permanent link">&para;</a></h2>
 <h3 id="-path">-Path<a class="headerlink" href="#-path" title="Permanent link">&para;</a></h3>
 <p>Source files or folders.
-Defaults to the current folder.</p>
+Defaults to the current folder.
+Folders are searched for
+*.bylaw.ps1 files, and, with -IncludeJson, for *.json and *.jsonc files too.
+A .json or .jsonc
+file named here is checked as a JSON definition.</p>
 <div class="highlight"><pre><span></span><code><span class="nt">Type</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">String[]</span>
 <span class="nt">Parameter Sets</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">(All)</span>
 <span class="nt">Aliases</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">FullName</span>
@@ -5946,6 +6074,25 @@ Defaults to the current folder.</p>
 <span class="nt">Position</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">1</span>
 <span class="nt">Default value</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">.</span>
 <span class="nt">Accept pipeline input</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">True (ByPropertyName, ByValue)</span>
+<span class="nt">Accept wildcard characters</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">False</span>
+</code></pre></div>
+<h3 id="-includejson">-IncludeJson<a class="headerlink" href="#-includejson" title="Permanent link">&para;</a></h3>
+<p>Also searches the folders in -Path for policy and initiative definitions in JSON, *.json and
+*.jsonc apart from bylaw.json, and checks them (ADR-0067).
+A file found that is only part of
+a definition, such as Community-Policy's azurepolicy.rules.json, or an ARM deployment
+template, is skipped, as ConvertTo-Bylaw skips it.
+Any other JSON that isn't a definition is
+reported as BYL6001, so point it at the folders of definitions, not at a build's output
+beside its .bylaw.ps1 files, whose policies would be checked twice.</p>
+<div class="highlight"><pre><span></span><code><span class="nt">Type</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">SwitchParameter</span>
+<span class="nt">Parameter Sets</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">(All)</span>
+<span class="nt">Aliases</span><span class="p">:</span>
+
+<span class="nt">Required</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">False</span>
+<span class="nt">Position</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">Named</span>
+<span class="nt">Default value</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">False</span>
+<span class="nt">Accept pipeline input</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">False</span>
 <span class="nt">Accept wildcard characters</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">False</span>
 </code></pre></div>
 <h3 id="-quiet">-Quiet<a class="headerlink" href="#-quiet" title="Permanent link">&para;</a></h3>
@@ -6028,7 +6175,7 @@ The diagnostics themselves keep their severity.</p>
 <h3 id="-format">-Format<a class="headerlink" href="#-format" title="Permanent link">&para;</a></h3>
 <p>The output format whose checks to make: PlainJson, Epac or Bicep.
 Defaults to format in bylaw.json,
-then to PlainJson.
+then to Epac when every JSON definition checked is in the EPAC format, then to PlainJson.
 EPAC output has checks of its own (BYL4xxx).</p>
 <div class="highlight"><pre><span></span><code><span class="nt">Type</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">String</span>
 <span class="nt">Parameter Sets</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">(All)</span>
@@ -6043,7 +6190,8 @@ EPAC output has checks of its own (BYL4xxx).</p>
 <h3 id="-definitionscope">-DefinitionScope<a class="headerlink" href="#-definitionscope" title="Permanent link">&para;</a></h3>
 <p>The scope the build's policies are deployed at, as for Build-Bylaw.
 Defaults to
-definitionScope in bylaw.json.</p>
+definitionScope in bylaw.json, then, for JSON whose initiatives' members are scoped by a token
+your deployment replaces, such as {policyLocationResourceId}, to that token (BYL6017).</p>
 <div class="highlight"><pre><span></span><code><span class="nt">Type</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">String</span>
 <span class="nt">Parameter Sets</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">(All)</span>
 <span class="nt">Aliases</span><span class="p">:</span>
