@@ -2779,6 +2779,8 @@
       
         
       
+        
+      
     
     
     
@@ -5129,6 +5131,41 @@
 
                 
               
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../decisions/0068-splitting-related-type-expressions/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  0068: ConvertTo-Bylaw splits a policy whose related type depends on the resource's type into a policy for each type and an initiative
+
+    
+  </span>
+  
+  
+    
+  
+  
+    <span class="md-status md-status--accepted" title="Accepted">
+    </span>
+  
+
+  
+
+      </a>
+    </li>
+  
+
+                
+              
             </ul>
           </nav>
         
@@ -5276,6 +5313,7 @@
 <li><strong>The violation becomes <code>Require</code> blocks.</strong> The conditions before it are <code>When</code>, and each alternative of the violation is a <code>Require</code>, inverted back into the compliant state, with the missing-field handling recognised so <code>-IfPresent</code> and <code>-Strict</code> come back where they were. JSON has no descriptions, so a <code>Require</code> is named after what it tests: rename them to say what they require.</li>
 <li><strong>Effects</strong> come back as their keywords, with their details: <code>Modify</code>, <code>Append</code>, <code>DenyAction</code>, <code>Manual</code>, <code>AuditIfNotExists</code> and <code>DeployIfNotExists</code>, with roles by name where the role map has them. EPAC's generated effect parameter becomes the literal effect, as above, since the EPAC build generates it again. A <code>DeployIfNotExists</code> template is written beside the file, as <code>templates/&lt;name&gt;.json</code>.</li>
 <li><strong>Initiatives</strong> become <code>Initiative</code> files. EPAC members referenced by name are written by name, built-in policies by GUID, and any other ID in full. The exception is an ID whose scope is a token your deployment replaces, such as <code>{policyLocationResourceId}/providers/Microsoft.Authorization/policyDefinitions/&lt;name&gt;</code>. That member is written by name, and BYL6017 says to build it with the token as <code>definitionScope</code>, which gives back the same ID.</li>
+<li><strong>A related type picked by the resource's type</strong>, such as Community Policy's DSC policies' <code>[if(equals(tolower(field('type')), 'microsoft.compute/virtualmachines'), ...)]</code>, is split, because <code>AuditIfNotExists</code> and <code>DeployIfNotExists</code> take the related type written out. One file holds a <code>Policy</code> for each type, named <code>&lt;name&gt;-&lt;type&gt;</code>, with that type's related type, and an <code>Initiative</code> with the definition's name that assigns them all with the same parameters. Each is proved against a definition derived from the input, and BYL6018 says what changed: assign the initiative in place of the policy, and in plain JSON, build it with a <code>definitionScope</code>. It splits only when the <code>if</code> tests the type with <code>equals</code> or <code>in</code>, and the type alone decides the expression; otherwise it's BYL6002, with the reason (<a href="../../decisions/0068-splitting-related-type-expressions/">ADR-0068</a>).</li>
 <li><strong>What Bylaw's keywords can't express</strong> is written with <code>Condition</code> (<a href="../raw-conditions/#raw-conditions">Raw conditions</a>), and the result's status is <code>EscapeHatch</code> rather than <code>Converted</code>, with a warning (BYL6005). Check those statements, and replace them as the language grows.</li>
 <li><strong>What it can't convert</strong> is reported as an error, with a <code>BYL6xxx</code> code and the reason, and nothing is written for it; the other definitions still convert. Use <code>-ErrorAction Stop</code> to stop at the first.</li>
 <li><strong>Names:</strong> a definition without a name, such as a <code>properties</code> file, is named after its file, with a warning (BYL6008). See <a href="#a-definition-without-a-name">A definition without a name</a> for one on the pipeline.</li>

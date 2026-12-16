@@ -3063,6 +3063,8 @@
       
         
       
+        
+      
     
     
     
@@ -5413,6 +5415,41 @@
 
                 
               
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../decisions/0068-splitting-related-type-expressions/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  0068: ConvertTo-Bylaw splits a policy whose related type depends on the resource's type into a policy for each type and an initiative
+
+    
+  </span>
+  
+  
+    
+  
+  
+    <span class="md-status md-status--accepted" title="Accepted">
+    </span>
+  
+
+  
+
+      </a>
+    </li>
+  
+
+                
+              
             </ul>
           </nav>
         
@@ -5836,6 +5873,10 @@ then proved; $ProgressPreference = 'SilentlyContinue' hides it.</p>
 <p>Every effect converts, with its details.
 A DeployIfNotExists template is written beside the
 file, as templates/\&lt;name&gt;.json, and returned in the result's Templates.</p>
+<p>A policy whose AuditIfNotExists or DeployIfNotExists related type is an expression of the
+resource's type, such as [if(equals(tolower(field('type')), ...), ...)], is split in one
+file into a policy for each type and an initiative with the definition's name that assigns
+them, each proved against a definition derived from the input (BYL6018, ADR-0068).</p>
 <p>A policy rule on its own, { "if": ..., "then": ...
 }, given directly rather than found in a
 folder, converts to the part of a file a rule is: its Resource block and effect, for a quick
