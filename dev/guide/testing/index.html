@@ -756,6 +756,17 @@
 </li>
         
           <li class="md-nav__item">
+  <a href="#remediation" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Remediation
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
   <a href="#resource-groups-and-subscriptions" class="md-nav__link">
     <span class="md-ellipsis">
       <span class="md-typeset">
@@ -2784,6 +2795,8 @@
   
     
     
+      
+        
       
         
       
@@ -5341,6 +5354,41 @@
 
                 
               
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../decisions/0069-simulating-modify-and-append/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  0069: Test-BylawCompliance applies Modify and Append operations, and checks the result against the same rule
+
+    
+  </span>
+  
+  
+    
+  
+  
+    <span class="md-status md-status--accepted" title="Accepted">
+    </span>
+  
+
+  
+
+      </a>
+    </li>
+  
+
+                
+              
             </ul>
           </nav>
         
@@ -5514,6 +5562,17 @@
     <span class="md-ellipsis">
       <span class="md-typeset">
         Related resources
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#remediation" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Remediation
       </span>
     </span>
   </a>
@@ -5708,6 +5767,10 @@
 <td><code>Should -NotApplyTo $policy</code></td>
 <td>The policy doesn't apply to the resource: another type, a <code>When</code> that excludes it, or an assignment that sets the effect to <code>Disabled</code>.</td>
 </tr>
+<tr>
+<td><code>Should -BeRemediatedBy $policy</code></td>
+<td>A <code>Modify</code> or <code>Append</code> policy doesn't comply, and the resource it would produce does. See <a href="#remediation">Remediation</a>.</td>
+</tr>
 </tbody>
 </table>
 <p>Each takes the same parameters as <a href="../../reference/Test-BylawCompliance/">Test-BylawCompliance</a>: <code>-Parameters</code>, <code>-Related</code>, <code>-ResourceGroup</code>, <code>-Subscription</code>, <code>-RequestContext</code> and <code>-AliasCachePath</code>. They are explained below.</p>
@@ -5716,7 +5779,7 @@
 <li><strong><code>Deny</code>:</strong> Azure would deny the request.</li>
 <li><strong><code>Audit</code>:</strong> Azure would report the resource.</li>
 <li><strong><code>DenyAction</code>:</strong> Azure would deny a request to delete the resource, and report it as protected.</li>
-<li><strong><code>Modify</code> and <code>Append</code>:</strong> Azure would remediate the resource. The operations aren't applied, so a test can't check the resource they would produce.</li>
+<li><strong><code>Modify</code> and <code>Append</code>:</strong> Azure would change the request. <code>Should -BeRemediatedBy</code> checks the resource it would produce. See <a href="#remediation">Remediation</a>.</li>
 <li><strong><code>AuditIfNotExists</code> and <code>DeployIfNotExists</code>:</strong> no related resource satisfies the existence condition. See <a href="#related-resources">Related resources</a>.</li>
 </ul>
 <p>Whether a policy applies follows Azure's rules. For most effects, only the <code>type</code>, <code>name</code> and <code>kind</code> conditions decide it. A resource of another type isn't evaluated, so it is <code>NotApplicable</code>, not compliant. For <code>AuditIfNotExists</code> and <code>DeployIfNotExists</code>, the whole <code>if</code> decides.</p>
@@ -5830,6 +5893,24 @@ An inconclusive result fails the assertion. To expect one, check (Test-BylawComp
 <li><strong>Name:</strong> when the policy gives <code>details.name</code>, the resource has to have that name.</li>
 </ul>
 <p>The resource complies when one of them satisfies the existence condition, or, when there is no existence condition, when one exists. Inside the existence condition, fields are the related resource's, and <code>field()</code> reads the evaluated resource's. Give <code>-Related @()</code> for a resource with none.</p>
+<h3 id="remediation">Remediation<a class="headerlink" href="#remediation" title="Permanent link">&para;</a></h3>
+<p>A <code>Modify</code> or <code>Append</code> policy changes the request rather than denying it. <code>Test-BylawCompliance</code> applies its operations to a copy of the resource, and returns it as <code>Remediated</code>, with each operation in <code>Operations</code>:</p>
+<div class="highlight"><pre><span></span><code><span class="nv">$result</span> <span class="p">=</span> <span class="nb">Test-BylawCompliance</span> <span class="n">-Policy</span> <span class="nv">$policy</span> <span class="n">-Resource</span> <span class="nv">$account</span>
+<span class="nv">$result</span><span class="p">.</span><span class="n">Remediated</span><span class="p">.</span><span class="n">properties</span><span class="p">.</span><span class="n">minimumTlsVersion</span>   <span class="c"># TLS1_2</span>
+<span class="nv">$result</span><span class="p">.</span><span class="n">Operations</span>                                <span class="c"># Applied then.details.operations[0]: addOrReplace properties.minimumTlsVersion, value TLS1_2</span>
+</code></pre></div>
+<p><code>Should -BeRemediatedBy</code> checks that the resource doesn't comply, and that the copy does when it is evaluated again with the same arguments. With <code>-Not</code>, it checks that the copy still doesn't comply, for a policy whose operations don't fix what its <code>if</code> tests:</p>
+<div class="highlight"><pre><span></span><code><span class="nv">$account</span> <span class="p">|</span> <span class="n">Should</span> <span class="n">-BeRemediatedBy</span> <span class="nv">$policy</span>
+<span class="nv">$account</span> <span class="p">|</span> <span class="n">Should</span> <span class="o">-Not</span> <span class="n">-BeRemediatedBy</span> <span class="nv">$brokenPolicy</span>
+</code></pre></div>
+<p>Each operation has a state:</p>
+<ul>
+<li><strong><code>Applied</code>:</strong> the operation changed the copy.</li>
+<li><strong><code>Skipped</code>:</strong> its <code>condition</code> is false, or the field already has the value, or there is nothing to remove.</li>
+<li><strong><code>Unknown</code>:</strong> Learn doesn't document what Azure does, such as <code>add</code> on a field that has another value, an operation on a missing array, or a value that reads a field an earlier operation changed. <code>Remediated</code> is then <code>$null</code>, and the assertion fails with the operation and the reason.</li>
+<li><strong><code>Denied</code>:</strong> an <code>Append</code> would change a field that already has another value, which Azure denies. <code>Remediated</code> is <code>$null</code>.</li>
+</ul>
+<p>The copy is the request as Azure would send it on, not the resource Azure would store, which can have properties Azure sets itself.</p>
 <h3 id="resource-groups-and-subscriptions">Resource groups and subscriptions<a class="headerlink" href="#resource-groups-and-subscriptions" title="Permanent link">&para;</a></h3>
 <p>A policy that reads <code>resourceGroup()</code> or <code>subscription()</code> needs them. Give them with <code>-ResourceGroup</code> and <code>-Subscription</code>, as hashtables in the same shape:</p>
 <div class="highlight"><pre><span></span><code><span class="nv">$group</span> <span class="p">=</span> <span class="p">@{</span> <span class="n">name</span> <span class="p">=</span> <span class="s1">'rg-app'</span><span class="p">;</span> <span class="n">location</span> <span class="p">=</span> <span class="s1">'westeurope'</span><span class="p">;</span> <span class="n">tags</span> <span class="p">=</span> <span class="p">@{</span> <span class="n">CostCenter</span> <span class="p">=</span> <span class="s1">'42'</span> <span class="p">}</span> <span class="p">}</span>
@@ -5850,7 +5931,7 @@ An inconclusive result fails the assertion. To expect one, check (Test-BylawComp
 <ul>
 <li><strong>The evaluator is a second implementation of Azure's rules.</strong> Its answers are tested against answers recorded from Azure in a sandbox, and it says <code>Inconclusive</code> rather than guess, but it can still differ from Azure where neither has caught it.</li>
 <li><strong>It evaluates a resource, not a request.</strong> A <code>Deny</code> policy in Azure sees the request to create or update a resource, which may not have every property the resource will have, such as one Azure sets later. Write example resources as the request would have them when that matters. A <code>DenyAction</code> policy is evaluated against the resource, as Azure evaluates it when the delete request is made; the tests can't check <code>-CascadeBehavior</code>, which acts on the resource group.</li>
-<li><strong>It doesn't deploy anything.</strong> <code>Modify</code>, <code>Append</code> and <code>DeployIfNotExists</code> report whether they would act, not what the result would be.</li>
+<li><strong>It doesn't deploy anything.</strong> <code>DeployIfNotExists</code> reports whether it would deploy, not what the deployment would create. <code>Modify</code> and <code>Append</code> are applied to a copy of the resource, but an operation Learn doesn't document the outcome of is <code>Unknown</code>, not a guess.</li>
 </ul>
 <p>The <a href="https://github.com/markwragg/PowerShell-Bylaw/tree/main/examples">examples</a> include four behaviour test files to copy from, for <code>Deny</code> with arrays, parameters and <code>-IfPresent</code>, <code>DeployIfNotExists</code> with related resources, and a policy for every type.</p>
 <h2 id="sandbox-tests-does-azure-do-what-you-expect">Sandbox tests: does Azure do what you expect?<a class="headerlink" href="#sandbox-tests-does-azure-do-what-you-expect" title="Permanent link">&para;</a></h2>
