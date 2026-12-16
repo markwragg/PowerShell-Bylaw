@@ -5837,8 +5837,16 @@
 <span class="nv">$policy</span> <span class="p">=</span> <span class="nv">$results</span> <span class="p">|</span> <span class="nb">Where-Object</span> <span class="n">Name</span> <span class="o">-EQ</span> <span class="s1">'storage-require-secure-transfer'</span>
 </code></pre></div>
 <h3 id="when-a-test-fails">When a test fails<a class="headerlink" href="#when-a-test-fails" title="Permanent link">&para;</a></h3>
-<p>A failed assertion shows the result, its reason, and a trace of every condition in the rule. Each line has where the condition is in the rule, what it compares, the value it read from the resource, and whether it was true. This trace is for a storage account with TLS 1.0, tested with <code>Should -BeCompliantWith</code>:</p>
+<p>A failed assertion shows the result, its reason, the rule in plain English, and a trace of every condition in the rule. The rule shows the value used for each parameter it reads. Each trace line has where the condition is in the rule, what it compares, the value it read from the resource, and whether it was true. This is for a storage account with TLS 1.0, tested with <code>Should -BeCompliantWith</code>:</p>
 <div class="highlight"><pre><span></span><code>Expected 'st1' to comply with 'Storage accounts should use secure transfer', but it is NonCompliant. The if condition is true: Azure reports it as non-compliant.
+Rule:
+  If all of these are true:
+    - type is 'Microsoft.Storage/storageAccounts'
+    - any of these are true:
+      - Microsoft.Storage/storageAccounts/supportsHttpsTrafficOnly isn't true
+      - Microsoft.Storage/storageAccounts/minimumTlsVersion is none of the allowedTlsVersions parameter (["TLS1_2","TLS1_3"])
+      - Microsoft.Storage/storageAccounts/allowBlobPublicAccess is true
+  then Audit (the effect parameter).
 Trace:
   True    if.allOf[0]: field 'type' equals 'Microsoft.Storage/storageAccounts', read 'Microsoft.Storage/storageAccounts'
   False   if.allOf[1].anyOf[0]: field 'Microsoft.Storage/storageAccounts/supportsHttpsTrafficOnly' notEquals true, read true
@@ -5846,7 +5854,7 @@ Trace:
   False   if.allOf[1].anyOf[2]: field 'Microsoft.Storage/storageAccounts/allowBlobPublicAccess' equals true, read missing
 </code></pre></div>
 <p>The trace is of the compiled rule, so a <code>Require</code> appears inverted: the rule finds a violation, and <code>True</code> marks the condition that found it. Here, <code>minimumTlsVersion</code> is <code>TLS1_0</code>, which isn't in the allowed list. <code>read missing</code> means the resource doesn't have the property.</p>
-<p>To look at a result in a test, or outside Pester, call <code>Test-BylawCompliance</code>. It returns <code>Result</code>, <code>Applies</code>, <code>Effect</code>, <code>Reason</code> and <code>Trace</code>:</p>
+<p>To look at a result in a test, or outside Pester, call <code>Test-BylawCompliance</code>. It returns <code>Result</code>, <code>Applies</code>, <code>Effect</code>, <code>Reason</code>, <code>Summary</code> and <code>Trace</code>:</p>
 <div class="highlight"><pre><span></span><code><span class="nv">$result</span> <span class="p">=</span> <span class="nb">Test-BylawCompliance</span> <span class="n">-Policy</span> <span class="nv">$policy</span> <span class="n">-Resource</span> <span class="p">(</span><span class="nb">New-StorageAccount</span> <span class="n">-Properties</span> <span class="p">@{</span> <span class="n">minimumTlsVersion</span> <span class="p">=</span> <span class="s1">'TLS1_0'</span> <span class="p">})</span>
 <span class="nv">$result</span><span class="p">.</span><span class="n">Result</span>   <span class="c"># NonCompliant</span>
 <span class="nv">$result</span><span class="p">.</span><span class="n">Trace</span> <span class="p">|</span> <span class="nb">Where-Object</span> <span class="n">State</span> <span class="o">-EQ</span> <span class="s1">'True'</span>
