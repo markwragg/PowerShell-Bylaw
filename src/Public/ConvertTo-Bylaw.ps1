@@ -26,6 +26,11 @@ function ConvertTo-Bylaw {
         Every effect converts, with its details. A DeployIfNotExists template is written beside the
         file, as templates/<name>.json, and returned in the result's Templates.
 
+        A policy whose AuditIfNotExists or DeployIfNotExists related type is an expression of the
+        resource's type, such as [if(equals(tolower(field('type')), ...), ...)], is split in one
+        file into a policy for each type and an initiative with the definition's name that assigns
+        them, each proved against a definition derived from the input (BYL6018, ADR-0068).
+
         A policy rule on its own, { "if": ..., "then": ... }, given directly rather than found in a
         folder, converts to the part of a file a rule is: its Resource block and effect, for a quick
         look at how a rule reads in Bylaw. It is proved as other conversions are, inside a definition
