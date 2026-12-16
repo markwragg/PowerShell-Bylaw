@@ -232,7 +232,7 @@ function Invoke-BylawEvaluatorPolicy {
     $context = New-BylawEvaluatorContext -Resource $Resource -Parameters $Parameters -AliasPaths $AliasPaths -ResourceGroup $ResourceGroup -Subscription $Subscription -RequestContext $RequestContext
     $finish = {
         param($Effect, $Applies, $Result, $Reason, $Trace)
-        @{ Effect = $Effect; Applies = $Applies; Result = $Result; Reason = $Reason; Trace = [hashtable[]] @($Trace) }
+        @{ Effect = $Effect; Applies = $Applies; Result = $Result; Reason = $Reason; Trace = [hashtable[]] @($Trace); Remediated = $null; Operations = [hashtable[]] @() }
     }
 
     if ($Definition.Mode -notin 'All', 'Indexed') {
@@ -314,7 +314,14 @@ function Invoke-BylawEvaluatorPolicy {
             'Audit' { 'Azure reports it as non-compliant.' }
             default { "Azure would remediate it with $effect." }
         }
-        return (& $finish $effect $true 'NonCompliant' "The if condition is true: $what" $trace)
+        $result = & $finish $effect $true 'NonCompliant' "The if condition is true: $what" $trace
+        # What the remediation leaves, from the resource as it was (ADR-0069).
+        if ($effect -in 'Modify', 'Append') {
+            $remediation = Invoke-BylawEvaluatorRemediation -Effect $effect -Then $then -Context $context
+            $result.Remediated = $remediation.Remediated
+            $result.Operations = $remediation.Operations
+        }
+        return $result
     }
     & $finish $effect $true 'Compliant' 'The policy applies, and its if condition is false.' $trace
 }
