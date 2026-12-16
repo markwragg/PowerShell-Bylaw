@@ -71,3 +71,4 @@ Bylaw records significant design decisions as [MADR 4.0.0](https://adr.github.io
 | [0065](0065-build-parallelism.md) | Build-Bylaw compiles half as many files at once as there are processors, at most 4 | Accepted |
 | [0066](0066-build-worker-processes.md) | A large build compiles in worker processes with server garbage collection | Accepted |
 | [0067](0067-checking-policy-json.md) | Test-Bylaw checks Azure Policy JSON by converting it, and reports each problem at the JSON | Proposed |
+| [0068](0068-splitting-related-type-expressions.md) | ConvertTo-Bylaw splits a policy whose related type depends on the resource's type into a policy for each type and an initiative | Accepted |

@@ -17,7 +17,7 @@
             Code        = 'BYL6002'
             Severity    = 'Error'
             Title       = 'Definition can''t be converted'
-            Explanation = 'The definition uses something this version of ConvertTo-Bylaw doesn''t convert, or that Bylaw''s keywords can''t write: a resource provider mode, an effect parameter it doesn''t declare, effect details of an unknown shape, a DenyAction other than delete, or whose cascade behavior is a parameter or expression, a related resource type that is an expression, a Modify operation other than addOrReplace, add or remove, a Modify or DeployIfNotExists without roles, a deployment with a template link, a mode other than incremental, or properties other than its mode, template and parameters, or in an initiative a member or group with properties Bylaw doesn''t write, a group with a display name, category or description in EPAC (which its schema doesn''t allow), or policyDefinitionName in plain JSON. Also a top-level version in EPAC, whose schemas don''t have it (ADR-0016) and a deployment parameter passed as something other than a value or a Key Vault reference. Also a definition with no name given on the pipeline, which has no file to be named after, and one with a name of its own given with -Name, which only names a definition without one. The message says which.'
+            Explanation = 'The definition uses something this version of ConvertTo-Bylaw doesn''t convert, or that Bylaw''s keywords can''t write: a resource provider mode, an effect parameter it doesn''t declare, effect details of an unknown shape, a DenyAction other than delete, or whose cascade behavior is a parameter or expression, a related resource type that is an expression it can''t split into a policy for each type (BYL6018, ADR-0068), a Modify operation other than addOrReplace, add or remove, a Modify or DeployIfNotExists without roles, a deployment with a template link, a mode other than incremental, or properties other than its mode, template and parameters, or in an initiative a member or group with properties Bylaw doesn''t write, a group with a display name, category or description in EPAC (which its schema doesn''t allow), or policyDefinitionName in plain JSON. Also a top-level version in EPAC, whose schemas don''t have it (ADR-0016) and a deployment parameter passed as something other than a value or a Key Vault reference. Also a definition with no name given on the pipeline, which has no file to be named after, and one with a name of its own given with -Name, which only names a definition without one. The message says which.'
             Fix         = 'Write the policy in Bylaw by hand for now, using the JSON as a guide. Later versions convert more. For a definition with no name, give it one with -Name; for one with a name, leave -Name out.'
             Adr         = '0039'
         }
@@ -179,6 +179,20 @@ Policy 'deny-non-network-resources' {
 {
   "languageVersion": "1.0",
   "definitionScope": "{policyLocationResourceId}"
+}
+'@
+        }
+        @{
+            Code        = 'BYL6018'
+            Severity    = 'Warning'
+            Title       = 'Split into a policy for each type'
+            Explanation = 'The policy''s AuditIfNotExists or DeployIfNotExists related resource type is an expression that picks one for each type the policy covers, as Community Policy''s DSC policies pick a virtual machine or an Arc machine extension. Bylaw takes the related type written out (ADR-0030), so the definition was split, in one file, into a policy for each type, named <name>-<type>, with that type''s related type, and an initiative with the definition''s name that assigns them with the same parameters. Each was proved against a definition derived from the input. The deployment template is kept whole in each. The definitions have new names, so a policy already deployed under the old name keeps its assignments, exemptions and remediation tasks until you remove them. In plain JSON the initiative names its members by ID, which Build-Bylaw gives them only with a definition scope (ADR-0035).'
+            Fix         = 'Assign the initiative where the policy was assigned, with the same parameters, and remove the policy''s assignments. In plain JSON, build the file with the scope the policies are deployed at as its definition scope: "definitionScope" in bylaw.json, or -DefinitionScope. Rename the policies if you like: the initiative refers to them by name.'
+            Adr         = '0068'
+            Example     = @'
+{
+  "languageVersion": "1.0",
+  "definitionScope": "/providers/Microsoft.Management/managementGroups/contoso"
 }
 '@
         }

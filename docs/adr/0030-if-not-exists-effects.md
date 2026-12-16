@@ -48,7 +48,7 @@ AuditIfNotExists 'Microsoft.Compute/virtualMachines/extensions' {
 
 ### The related resource
 
-* `-Type` is required and emitted as `details.type`. It's checked against the alias snapshot like a `Resource` type. Like `Resource`'s type, it's the first positional parameter, so the name can be left out: `AuditIfNotExists 'Microsoft.Compute/virtualMachines/extensions' { ... }`. A block with no type is still BYL1038.
+* `-Type` is required and emitted as `details.type`. It's checked against the alias snapshot like a `Resource` type. Like `Resource`'s type, it's the first positional parameter, so the name can be left out: `AuditIfNotExists 'Microsoft.Compute/virtualMachines/extensions' { ... }`. A block with no type is still BYL1038. Amended 2026-12-16: the type is still written out, never an expression. `ConvertTo-Bylaw` converts a definition that picks its related type with an expression of the resource's type, such as Community Policy's DSC policies, by splitting it into a policy for each type, each with its related type written out, and an initiative that assigns them (ADR-0068).
 * `-Name`, a literal or an `Arm` or `Param` expression, emits `details.name`. Learn: when `-Type` is the same as the `Resource` type, `name` is required and must be `[field('name')]`, or `[field('fullName')]` for a child resource. Anything else is a compile error. For `AuditIfNotExists`, Bylaw also warns that Learn suggests the `audit` effect instead.
 * `-ResourceGroupName` emits `details.resourceGroupName`.
 * `-ExistenceScope ResourceGroup` or `Subscription` emits `details.existenceScope`, omitted when not set (Azure's default is `ResourceGroup`). Learn: `resourceGroupName` and `existenceScope` don't apply when the related type is a child of the `Resource` type, so setting either then is a warning.
@@ -107,4 +107,4 @@ AuditIfNotExists 'Microsoft.Compute/virtualMachines/extensions' {
 ## More Information
 
 * [AuditIfNotExists effect](https://learn.microsoft.com/azure/governance/policy/concepts/effect-audit-if-not-exists), [DeployIfNotExists effect](https://learn.microsoft.com/azure/governance/policy/concepts/effect-deploy-if-not-exists)
-* Related: [ADR-0002](0002-desired-state-semantics.md), [ADR-0004](0004-strict-missing-field-behaviour.md), [ADR-0022](0022-modify-role-resolution.md), [ADR-0031](0031-deployment-templates.md), [ADR-0032](0032-count-expressions.md)
+* Related: [ADR-0002](0002-desired-state-semantics.md), [ADR-0004](0004-strict-missing-field-behaviour.md), [ADR-0022](0022-modify-role-resolution.md), [ADR-0031](0031-deployment-templates.md), [ADR-0032](0032-count-expressions.md), [ADR-0068](0068-splitting-related-type-expressions.md)

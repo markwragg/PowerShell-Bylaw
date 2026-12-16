@@ -2,12 +2,16 @@
 
 A `## !Deploy` heading publishes the changes under it to the PowerShell Gallery when they reach `main`, and the build replaces it with the version and date. `## !Deploy 0.2.0` or `## !Deploy 0.2.0-beta` sets the version; without one, the build takes the next patch after the newest published version. See [ADR-0036](docs/adr/0036-release-process.md).
 
-## !Deploy 1.4.0
+## Unreleased
 
 * `Test-Bylaw` checks Azure Policy definitions and initiatives in JSON, in the EPAC format or as plain JSON, by the checks it makes for `.bylaw.ps1` files (ADR-0067). Name a `.json` or `.jsonc` file in `-Path`, or add `-IncludeJson` to search folders for them too: `Test-Bylaw ./Definitions/policyDefinitions -IncludeJson`. Each definition is converted as `ConvertTo-Bylaw` converts it, proved, and checked with the `.bylaw.ps1` files as one build, so an initiative's members can be in either. Nothing is written beside the JSON.
   * A problem's `File` is the JSON, with `Line` and `Column` 0, since the checks read the converted file.
   * A definition that can't be converted is reported with its BYL6xxx code. An alias the snapshot doesn't have is BYL2001, an error unless `-AllowUnknownAlias`.
   * EPAC definitions are checked as EPAC unless `-Format` or `bylaw.json` says otherwise, and `bylaw.json`'s `suppress` applies to the JSON's diagnostics too.
+* `ConvertTo-Bylaw` converts a policy whose `AuditIfNotExists` or `DeployIfNotExists` related resource type is an expression of the resource's type, as in Community Policy's two DSC policies, `[if(equals(tolower(field('Type')),'microsoft.compute/virtualmachines'),'Microsoft.Compute/virtualMachines/extensions','Microsoft.HybridCompute/machines/extensions')]`. Bylaw takes the related type written out, so before, these failed with BYL6002. Now one file holds a policy for each type, named `<name>-<type>`, with that type's related type, and an initiative with the definition's name that assigns them with the same parameters (ADR-0068).
+  * Each is proved against a definition derived from the input: the policy's `if` is the type's branch of the input's, and its related type is the expression's value for that type. The deployment template is kept whole.
+  * A new warning, BYL6018, names the policies and says to assign the initiative in place of the policy. In plain JSON, the initiative needs a `definitionScope` to build.
+  * It splits only when the `if` tests the type with `equals` or `in`, of types written out, and admits no other type, and when the type alone decides the expression, in any case. Otherwise the BYL6002 error now says why it can't be split.
 
 ## [1.3.1] - 2026-12-15
 
