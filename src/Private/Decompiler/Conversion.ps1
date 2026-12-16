@@ -845,6 +845,80 @@ function Find-BylawJsonLine {
 # location test.
 $script:BylawStandInWarnings = @('BYL3040')
 
+function Complete-BylawEpacReference {
+    # An EPAC input as Bylaw's EPAC build completes it (ADR-0023), from Output, the compiled
+    # definition's text, for what the input leaves out and only that: a parameter's display name,
+    # the effect parameter's description, and an effect parameter for a literal effect, whose
+    # default is that effect. Returns Reference, a copy when anything is added, and Added, what
+    # was, as text.
+    param([Parameter(Mandatory)] [System.Collections.IDictionary] $Reference, [Parameter(Mandatory)] [string] $Output)
+
+    $added = [System.Collections.Generic.List[string]]::new()
+    $compiled = ConvertFrom-BylawJson -Json $Output
+    $outProperties = Get-BylawSourcePropertyBag -Definition $compiled
+    $outParameters = Get-BylawDictionaryValue -Dictionary $outProperties -Key 'parameters'
+    if ($outParameters -isnot [System.Collections.IDictionary] -or $outParameters.Count -eq 0) {
+        return [pscustomobject]@{ Reference = $Reference; Added = $added }
+    }
+    $copy = ConvertFrom-BylawJson -Json (ConvertTo-BylawJson -InputObject $Reference)
+    $properties = Get-BylawSourcePropertyBag -Definition $copy
+    $parameters = Get-BylawDictionaryValue -Dictionary $properties -Key 'parameters'
+    $findKey = {
+        param([System.Collections.IDictionary] $Dictionary, [string] $Key)
+        @($Dictionary.PSBase.Keys | Where-Object { [string]::Equals([string] $_, $Key, [System.StringComparison]::OrdinalIgnoreCase) }) | Select-Object -First 1
+    }
+
+    # A literal effect: EPAC's build writes an effect parameter whose default is it.
+    $then = Get-BylawDictionaryValue -Dictionary (Get-BylawDictionaryValue -Dictionary $properties -Key 'policyRule') -Key 'then'
+    $outThen = Get-BylawDictionaryValue -Dictionary (Get-BylawDictionaryValue -Dictionary $outProperties -Key 'policyRule') -Key 'then'
+    $effect = Get-BylawDictionaryValue -Dictionary $then -Key 'effect'
+    $outEffect = Get-BylawDictionaryValue -Dictionary $outParameters -Key 'effect'
+    $hasEffectParameter = $parameters -is [System.Collections.IDictionary] -and $null -ne (& $findKey $parameters 'effect')
+    if ($effect -is [string] -and -not (Test-BylawEvaluatorExpression -Value $effect) -and -not $hasEffectParameter -and
+        [string] (Get-BylawDictionaryValue -Dictionary $outThen -Key 'effect') -eq "[parameters('effect')]" -and
+        $outEffect -is [System.Collections.IDictionary] -and [string]::Equals([string] (Get-BylawDictionaryValue -Dictionary $outEffect -Key 'defaultValue'), $effect, [System.StringComparison]::OrdinalIgnoreCase)) {
+        if ($parameters -isnot [System.Collections.IDictionary]) {
+            $parameters = [ordered]@{}
+            $properties[$(if ($key = & $findKey $properties 'parameters') { $key } else { 'parameters' })] = $parameters
+        }
+        $parameters['effect'] = ConvertFrom-BylawJson -Json (ConvertTo-BylawJson -InputObject $outEffect)
+        $then[(& $findKey $then 'effect')] = "[parameters('effect')]"
+        $added.Add("an effect parameter for its effect, $effect, which is its default")
+    }
+
+    # Each parameter's display name, and the effect parameter's description.
+    if ($parameters -is [System.Collections.IDictionary]) {
+        foreach ($name in @($parameters.PSBase.Keys)) {
+            $parameter = $parameters[$name]
+            $outParameter = Get-BylawDictionaryValue -Dictionary $outParameters -Key ([string] $name)
+            $outMetadata = Get-BylawDictionaryValue -Dictionary $outParameter -Key 'metadata'
+            if ($parameter -isnot [System.Collections.IDictionary] -or $outMetadata -isnot [System.Collections.IDictionary]) {
+                continue
+            }
+            $metadataKey = & $findKey $parameter 'metadata'
+            $metadata = if ($metadataKey) { $parameter[$metadataKey] } else { $null }
+            if ($null -ne $metadata -and $metadata -isnot [System.Collections.IDictionary]) {
+                continue
+            }
+            $keys = @('displayName') + @(if ([string] $name -ieq 'effect') { 'description' })
+            foreach ($key in $keys) {
+                $value = Get-BylawDictionaryValue -Dictionary $outMetadata -Key $key
+                if (-not $value -or ($null -ne $metadata -and [string] (Get-BylawDictionaryValue -Dictionary $metadata -Key $key))) {
+                    continue
+                }
+                if ($null -eq $metadata) {
+                    $metadata = [ordered]@{}
+                    $parameter['metadata'] = $metadata
+                    $metadataKey = 'metadata'
+                }
+                $metadata[$(if ($existing = & $findKey $metadata $key) { $existing } else { $key })] = $value
+                $added.Add("parameter $name's $key, '$value'")
+            }
+        }
+    }
+    [pscustomobject]@{ Reference = $(if ($added.Count) { $copy } else { $Reference }); Added = $added }
+}
+
 function Complete-BylawConversionProof {
     # The status of one result from its compiled output.
     param([Parameter(Mandatory)] [object] $Result, [Parameter(Mandatory)] [object] $Compiled)
@@ -882,7 +956,18 @@ function Complete-BylawConversionProof {
         }
         return
     }
-    $comparison = Compare-BylawDefinition -Reference $Result.Definition -Difference $policy.Text
+    # EPAC output always has an effect parameter and parameter display names, generated where the
+    # file doesn't say (ADR-0023), so an EPAC input without them is compared as the EPAC build
+    # completes it, and told so (BYL6019).
+    $reference = $Result.Definition
+    if ($Result.Format -eq 'Epac') {
+        $completed = Complete-BylawEpacReference -Reference $reference -Output $policy.Text
+        $reference = $completed.Reference
+        if ($completed.Added.Count -gt 0) {
+            $Result.Diagnostics.Add([BylawDiagnostic]::new([BylawSeverity]::Information, 'BYL6019', "The definition leaves out what Bylaw's EPAC build always writes, generating it where the file doesn't say (ADR-0023): $($completed.Added -join '; '). The proof compared the input with them added, and the converted file builds with them.", $location))
+        }
+    }
+    $comparison = Compare-BylawDefinition -Reference $reference -Difference $policy.Text
     if ($comparison.Result -ne 'Equivalent') {
         $first = @($comparison.Differences | Select-Object -First 3 | ForEach-Object { "$($_.Path): $($_.Message)" }) -join ' '
         $Result.Status = 'Failed'

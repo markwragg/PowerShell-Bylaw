@@ -2,6 +2,10 @@
 
 A `## !Deploy` heading publishes the changes under it to the PowerShell Gallery when they reach `main`, and the build replaces it with the version and date. `## !Deploy 0.2.0` or `## !Deploy 0.2.0-beta` sets the version; without one, the build takes the next patch after the newest published version. See [ADR-0036](docs/adr/0036-release-process.md).
 
+## Unreleased
+
+* `ConvertTo-Bylaw` converts an EPAC definition that leaves out what Bylaw's EPAC build always writes (ADR-0023): an effect parameter without `metadata`, or without a description, a parameter without a display name, or a literal effect, for which the build writes an effect parameter. Before, these failed with BYL6004, as if the conversion were wrong, because the proof compiles the file in EPAC and the output had them. The proof now compares the input with the generated values added, only where it has none, and a new information message, BYL6019, lists them.
+
 ## [1.3.1] - 2026-12-15
 
 * The bundled aliases and built-in roles are refreshed from Azure as of 2026-12-15: 16 new resource types, such as `Microsoft.FoundryLocal/modelsServices` and `Microsoft.Sql/servers/serverProtectionSettings`, and 127 new aliases, such as Redis Enterprise's `firewallRules`, so policies on them build without `Update-BylawAliasCache` or `-AllowUnknownAlias`. The Quantum Workspace Owner, Service Catalog Contributor and Service Catalog Reader roles are added. No alias or role is removed (#256).

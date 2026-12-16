@@ -63,6 +63,8 @@ Chosen option: "Generate what can be derived, and fail the EPAC build for what c
 * A declared effect parameter (`Effect (Param Effect)`) gets `metadata.displayName` `Effect`, and the same description unless the author sets one.
 * Any other parameter without a `DisplayName` gets one from its name, split into words in sentence case: `AllowedLocations` becomes `Allowed locations` and `TLSVersion` becomes `TLS version`.
 
+Amended 2026-12-16: `ConvertTo-Bylaw` proves an EPAC input in this format (ADR-0039), so an input without what is generated here, such as an effect parameter without `metadata`, a parameter without a display name, or a literal effect, failed with BYL6004, as if the conversion were wrong. Its proof now compares the input as this build completes it: the generated value is added only where the input has none, and BYL6019, information, lists what was added. A value the input has is still compared as it is, so an effect parameter with another display name still fails.
+
 **Errors:**
 
 * `BYL4001`: `Category` is not set. There is no sensible default.
