@@ -303,14 +303,14 @@ Describe 'ConvertTo-Bylaw' {
             $json = (Format-TestDefinition -Name 'epac-complete' -Parameters '"effect": { "type": "String", "metadata": { "displayName": "Effect", "description": "Mine" }, "allowedValues": [ "Audit", "Deny" ], "defaultValue": "Audit" }' -Effect '"[parameters(''effect'')]"' -If '{ "field": "Microsoft.Storage/storageAccounts/minimumTlsVersion", "notEquals": "TLS1_2" }').Replace('{ "name"', '{ "$schema": "https://raw.githubusercontent.com/Azure/enterprise-azure-policy-as-code/main/Schemas/policy-definition-schema.json", "name"').Replace('"mode": "Indexed",', '"mode": "Indexed", "metadata": { "version": "1.0.0", "category": "Storage" },')
             $result = $json | ConvertTo-Bylaw -WarningAction SilentlyContinue
             $result.Status | Should -Be 'Converted' -Because (($result.Diagnostics | ForEach-Object { "$_" }) -join '; ')
-            $result.Diagnostics.Code | Should -Not -Contain 'BYL6019'
+            @($result.Diagnostics | Where-Object Code -EQ 'BYL6019') | Should -BeNullOrEmpty
         }
 
         It 'still fails EPAC whose effect parameter has another display name, which the EPAC build doesn''t replace' {
             $json = (Format-TestDefinition -Name 'epac-other-name' -Parameters '"effect": { "type": "String", "metadata": { "displayName": "Mode" }, "allowedValues": [ "Audit", "Deny" ], "defaultValue": "Audit" }' -Effect '"[parameters(''effect'')]"' -If '{ "field": "Microsoft.Storage/storageAccounts/minimumTlsVersion", "notEquals": "TLS1_2" }').Replace('{ "name"', '{ "$schema": "https://raw.githubusercontent.com/Azure/enterprise-azure-policy-as-code/main/Schemas/policy-definition-schema.json", "name"').Replace('"mode": "Indexed",', '"mode": "Indexed", "metadata": { "version": "1.0.0", "category": "Storage" },')
             $result = $json | ConvertTo-Bylaw -WarningAction SilentlyContinue -ErrorAction SilentlyContinue
             $result.Status | Should -Be 'Failed'
-            $result.Diagnostics.Code | Should -Not -Contain 'BYL6019'
+            @($result.Diagnostics | Where-Object Code -EQ 'BYL6019') | Should -BeNullOrEmpty
         }
 
         It 'writes a count with -Where as written, and its comparison inverted' {
