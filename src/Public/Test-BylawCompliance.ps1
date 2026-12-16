@@ -17,6 +17,9 @@ function Test-BylawCompliance {
           decided.
         - Effect: the policy's effect, with its parameter's value.
         - Reason: why the result is what it is.
+        - Summary: the policy rule in plain English, as an outline of its if and then its effect,
+          with the value used for each parameter it reads. It describes the rule, not the
+          resource: the trace says what each condition read.
         - Trace: each condition, with where it is in the rule, the value it read and its result.
 
         Whether a policy applies follows Azure's rules. For AuditIfNotExists and DeployIfNotExists,
@@ -143,6 +146,8 @@ function Test-BylawCompliance {
         catch [System.ArgumentException] {
             $PSCmdlet.ThrowTerminatingError((New-BylawErrorRecord -Message $_.Exception.Message -Id 'BylawComplianceInvalidPolicy' -Category InvalidArgument))
         }
+        # The same for every resource: it describes the rule, with the parameter values used.
+        $summary = Get-BylawEvaluatorRuleSummary -Rule $definition.Rule -Parameters $values
         $snapshot = if ($AliasCachePath) {
             $full = $PSCmdlet.GetUnresolvedProviderPathFromPSPath($AliasCachePath)
             if (-not [System.IO.File]::Exists($full) -and -not [System.IO.File]::Exists((Get-BylawAliasPathFilePath -SnapshotPath $full))) {
@@ -215,7 +220,8 @@ function Test-BylawCompliance {
                 Applies    = $evaluation.Applies
                 Effect     = $evaluation.Effect
                 Reason     = $evaluation.Reason
-                Trace      = [object[]] @($trace)
+                Summary    = $summary
+                Trace     = [object[]] @($trace)
             }
             $result.PSObject.Methods.Add([System.Management.Automation.PSScriptMethod]::new('ToString', $script:BylawResultToString))
             $result
