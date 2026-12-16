@@ -115,6 +115,14 @@ Describe 'Test-BylawCompliance applies Modify' {
         $result.Remediated.tags.owner | Should -Be 'platform'
     }
 
+    It 'works out a field given by an expression, as the tag inheritance policies write it' {
+        $operation = @{ operation = 'add'; field = "[concat('tags[', 'own', 'er', ']')]"; value = "[resourceGroup().tags['owner']]" }
+        $result = Test-BylawCompliance -Policy (New-ModifyPolicy -Operations @($SetTls, $operation)) -Resource (New-Account) -ResourceGroup @{ name = 'rg'; tags = @{ owner = 'platform' } } -AliasCachePath $Cache
+        $result.Remediated.tags.owner | Should -Be 'platform'
+        $result.Operations[1].Operation | Should -Be 'add tags[owner]'
+        $result.Operations[1].State | Should -Be 'Applied'
+    }
+
     It 'creates the objects missing on the way to a field' {
         $operation = @{ operation = 'addOrReplace'; field = 'Microsoft.Storage/storageAccounts/networkAcls.defaultAction'; value = 'Deny' }
         $result = Test-BylawCompliance -Policy (New-ModifyPolicy -Operations @($operation)) -Resource (New-Account) -AliasCachePath $Cache

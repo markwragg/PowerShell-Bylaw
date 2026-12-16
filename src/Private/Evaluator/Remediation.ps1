@@ -59,6 +59,23 @@ function Invoke-BylawEvaluatorRemediation {
             & $add $text $null 'Unknown' "The operation $(Format-BylawEvaluatorValue $entry['operation']) isn't addOrReplace, add or remove."
             continue
         }
+        # A field given by an expression, such as [concat('tags[', parameters('tagName'), ']')], as
+        # the tag inheritance policies write it.
+        if (Test-BylawEvaluatorExpression -Value $field) {
+            try {
+                $named = Resolve-BylawEvaluatorOperand -Value $field -Context $Context
+            }
+            catch [System.NotSupportedException] {
+                & $add $text $null 'Unknown' "Its field couldn't be worked out: $($_.Exception.Message)"
+                continue
+            }
+            if ($named -isnot [string] -or -not $named) {
+                & $add $text $null 'Unknown' "Its field, $field, gives $(Format-BylawEvaluatorValue $named), not a field name."
+                continue
+            }
+            $field = $named
+            $text = "$kind $field"
+        }
 
         # A value or condition that reads a field an earlier operation changed: Learn doesn't say
         # whether it sees the change.

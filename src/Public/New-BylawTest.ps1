@@ -24,6 +24,11 @@ function New-BylawTest {
         - for AuditIfNotExists and DeployIfNotExists, a related resource that satisfies the
           existence condition, and the changes to it that make the resource violate the policy.
 
+        For a Modify or Append policy, a violation the operations fix is tested with
+        Should -BeRemediatedBy (ADR-0069). One they leave non-compliant is marked TODO. One Azure
+        would deny, or whose operations Test-BylawCompliance can't apply, is tested with
+        Should -ViolatePolicy, with a comment that says why.
+
         Every test it writes has been checked to give the result it expects, so the file passes as
         it is. Where it can't find a case, such as a violation that needs more items in an array, it
         writes a test marked TODO, which fails until it is filled in. For a policy

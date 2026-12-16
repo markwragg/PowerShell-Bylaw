@@ -88,6 +88,7 @@ Each `Unknown` rule above becomes a decided one only when the run records Azure'
 * The conformance suite's Modify and Append cases match `modify-results.json` from a recorded sandbox run.
 * The behaviour-test guide gains a section on testing remediation, and the "What behaviour tests can't tell you" list is updated.
 * Status on 2026-12-16: the evaluator, `Remediated`, `Operations`, `Should -BeRemediatedBy`, the unit tests and the guide are done. An `Append` conflict is an operation in state `Denied`, with `Remediated` `$null`. Still to do: the sandbox recording behind `modify-results.json`, and `New-BylawTest` writing `Should -BeRemediatedBy` tests.
+* Status on 2026-12-16, later: `New-BylawTest` writes `Should -BeRemediatedBy` for a violation the operations fix, a failing test marked TODO for one they leave non-compliant, and `Should -ViolatePolicy` with the reason when Azure would deny the request or an operation is `Unknown`. A field given by an expression, as the tag inheritance policies write it, is worked out before it is written. Still to do: the sandbox recording.
 
 ## Pros and Cons of the Options
 

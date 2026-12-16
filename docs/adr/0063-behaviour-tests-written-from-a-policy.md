@@ -52,6 +52,8 @@ Added on 2026-12-09: for a policy on the caller (ADR-0044), the claims and the I
 
 Added on 2026-12-09: a policy definition's JSON file, given by its path, gets tests too, which read the file with no build; it was the same search on the same JSON. A folder still gives only its `.bylaw.ps1` files, since the JSON beside them is usually their output, and testing both would test each policy twice.
 
+Added on 2026-12-16: for a `Modify` or `Append` policy, a violation is tested by what remediation makes of it (ADR-0069): `Should -BeRemediatedBy` when the operations fix it, a test marked TODO when they don't, and `Should -ViolatePolicy`, with the reason, when Azure would deny the request or the evaluator can't apply an operation.
+
 Only what it checked becomes a test:
 
 * If no change gives a violation, it writes a test marked TODO, which fails until it's filled in.

@@ -344,6 +344,9 @@ function Get-BylawScaffoldDescribe {
         }
         $violations = 0
         $exempt = 0
+        # A Modify or Append policy's violations are tested by what remediation makes of them
+        # (ADR-0069).
+        $remediates = "$effect" -in 'Modify', 'Append'
         $undecided = $null
         if (-not $base) {
             # Nothing either complies or violates: say why, rather than write tests that fail.
@@ -360,7 +363,9 @@ function Get-BylawScaffoldDescribe {
         }
         elseif ($violating) {
             $violations++
-            Add-BylawScaffoldIt -Lines $tests -Name $verb -Body @("$mainName | Should -ViolatePolicy `$Policy$tail")
+            $remediation = if ($remediates) { Get-BylawScaffoldRemediation -Context $context -Resource $violating.Resource } else { $null }
+            $test = Get-BylawScaffoldViolationTest -Name $verb -Body @("$mainName | Should -ViolatePolicy `$Policy$tail") -Remediation $remediation
+            Add-BylawScaffoldIt -Lines $tests -Name $test.Name -Body $test.Body
         }
         else {
             Add-BylawScaffoldIt -Lines $tests -Name 'complies' -Body @("$mainName | Should -BeCompliantWith `$Policy$tail")
@@ -372,7 +377,9 @@ function Get-BylawScaffoldDescribe {
                 if ($change.Result -eq 'NonCompliant' -and $found -and $violations -lt 6) {
                     $violations++
                     $body = Get-BylawScaffoldChangeBody -Change $change -Function $mainName -Assertion 'Should -ViolatePolicy $Policy' -Tail $tail -PlainTail $plainTail
-                    Add-BylawScaffoldIt -Lines $tests -Name "$verb when $($change.Description)" -Body $body
+                    $remediation = if ($remediates) { Get-BylawScaffoldRemediation -Context $context -Resource $change.Resource } else { $null }
+                    $test = Get-BylawScaffoldViolationTest -Name "$verb when $($change.Description)" -Body $body -Remediation $remediation
+                    Add-BylawScaffoldIt -Lines $tests -Name $test.Name -Body $test.Body
                 }
                 elseif ($change.Result -eq 'NotApplicable' -and $exempt -lt 3) {
                     $exempt++
@@ -694,6 +701,70 @@ function Get-BylawScaffoldChangeBody {
         return @('$request = New-RequestContext') + (Get-BylawScaffoldAssignment -Variable 'request' -Change $inRequest) + @("$Function | $Assertion$PlainTail -RequestContext `$request")
     }
     @("`$resource = $Function") + (Get-BylawScaffoldAssignment -Variable 'resource' -Change $Change) + @("`$resource | $Assertion$Tail")
+}
+
+function Get-BylawScaffoldRemediation {
+    # What a Modify or Append policy's remediation makes of a resource that violates it (ADR-0069):
+    # @{ State; Reason }. State is Fixed when the remediated copy complies, NotFixed when it
+    # doesn't, Denied when Azure would deny the request rather than change it, and Unapplied when
+    # the evaluator couldn't apply the operations.
+    param([hashtable] $Context, [System.Collections.IDictionary] $Resource)
+
+    $parts = Split-BylawScaffoldRequest -Resource $Resource
+    $arguments = @{ Policy = $Context.Policy; Parameters = $Context.Parameters; WarningAction = 'SilentlyContinue' }
+    if ($Context.Group) { $arguments.ResourceGroup = $Context.Group }
+    if ($Context.Subscription) { $arguments.Subscription = $Context.Subscription }
+    if ($null -ne $parts.Request) { $arguments.RequestContext = $parts.Request }
+    try {
+        $result = Test-BylawCompliance @arguments -Resource $parts.Resource
+        if ($result.Result -ne 'NonCompliant') { return $null }
+        if ($null -eq $result.Remediated) {
+            $blocked = @($result.Operations | Where-Object { $_.State -in 'Unknown', 'Denied' }) | Select-Object -First 1
+            if ($blocked -and $blocked.State -eq 'Denied') {
+                return @{ State = 'Denied'; Reason = "$($blocked.Path), $($blocked.Operation): $($blocked.Reason)" }
+            }
+            $why = if ($blocked) { "$($blocked.Path), $($blocked.Operation), is $($blocked.State): $($blocked.Reason)" } else { 'no operation applied' }
+            return @{ State = 'Unapplied'; Reason = $why }
+        }
+        $again = Test-BylawCompliance @arguments -Resource $result.Remediated
+        if ($again.Result -eq 'Compliant') { return @{ State = 'Fixed'; Reason = '' } }
+        @{ State = 'NotFixed'; Reason = "$($again.Result): $($again.Reason)" }
+    }
+    catch {
+        Write-Verbose $_.Exception.Message
+        $null
+    }
+}
+
+function Get-BylawScaffoldViolationTest {
+    # A violation test for a Modify or Append policy, by what remediation makes of the resource:
+    # Should -BeRemediatedBy when the remediated copy complies; when it doesn't, the same, marked
+    # TODO, as it fails until the policy or the test is changed; and when Azure would deny the
+    # request, or the operations can't be applied, Should -ViolatePolicy with the reason.
+    # @{ Name; Body }.
+    param([string] $Name, [string[]] $Body, [AllowNull()] [hashtable] $Remediation)
+
+    if ($null -eq $Remediation) { return @{ Name = $Name; Body = $Body } }
+    $remediated = [string[]] $Body.Clone()
+    $remediated[-1] = $remediated[-1].Replace('Should -ViolatePolicy', 'Should -BeRemediatedBy')
+    switch ($Remediation.State) {
+        'Fixed' {
+            return @{ Name = $Name; Body = $remediated }
+        }
+        'NotFixed' {
+            $text = "TODO: the policy's operations leave it non-compliant. $($Remediation.Reason) Fix the operations, or assert Should -Not -BeRemediatedBy if that's intended."
+            $lines = @(foreach ($line in (Split-BylawScaffoldComment -Text $text)) { "# $line" })
+            return @{ Name = "$Name, TODO: it is still non-compliant once remediated"; Body = $lines + $remediated }
+        }
+        'Denied' {
+            $lines = @(foreach ($line in (Split-BylawScaffoldComment -Text "It isn't remediated: $($Remediation.Reason)")) { "# $line" })
+            return @{ Name = $Name; Body = $lines + $Body }
+        }
+        default {
+            $lines = @(foreach ($line in (Split-BylawScaffoldComment -Text "Test-BylawCompliance can't apply the operations, so this tests only the violation. $($Remediation.Reason)")) { "# $line" })
+            return @{ Name = $Name; Body = $lines + $Body }
+        }
+    }
 }
 
 function Get-BylawScaffoldType {
@@ -1036,8 +1107,9 @@ function Get-BylawScaffoldChange {
             $new = $entry.Values[$value]
             $description = if ([object]::ReferenceEquals($new, $script:BylawScaffoldAbsent)) { "$($entry.Label) is missing" }
             else { "$($entry.Label) is $(Format-BylawScaffoldShort $new)" }
-            $changes.Add(@{ Path = $entry.Path; Value = $new; Description = $description; Field = $field })
-            $resources.Add((New-BylawScaffoldResource -Subject $Subject -Choice $changed))
+            $changedResource = New-BylawScaffoldResource -Subject $Subject -Choice $changed
+            $changes.Add(@{ Path = $entry.Path; Value = $new; Description = $description; Field = $field; Resource = $changedResource })
+            $resources.Add($changedResource)
         }
     }
     if ($changes.Count -eq 0) { return @() }
