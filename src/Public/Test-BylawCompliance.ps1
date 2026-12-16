@@ -17,6 +17,9 @@ function Test-BylawCompliance {
           decided.
         - Effect: the policy's effect, with its parameter's value.
         - Reason: why the result is what it is.
+        - Summary: the policy rule in plain English, as an outline of its if and then its effect,
+          with the value used for each parameter it reads. It describes the rule, not the
+          resource: the trace says what each condition read.
         - Trace: each condition, with where it is in the rule, the value it read and its result.
         - Remediated: for a Modify or Append policy that acts on the resource, a copy of it with the
           operations applied, as Azure would change the request (ADR-0069). $null otherwise, and
@@ -154,6 +157,8 @@ function Test-BylawCompliance {
         catch [System.ArgumentException] {
             $PSCmdlet.ThrowTerminatingError((New-BylawErrorRecord -Message $_.Exception.Message -Id 'BylawComplianceInvalidPolicy' -Category InvalidArgument))
         }
+        # The same for every resource: it describes the rule, with the parameter values used.
+        $summary = Get-BylawEvaluatorRuleSummary -Rule $definition.Rule -Parameters $values
         $snapshot = if ($AliasCachePath) {
             $full = $PSCmdlet.GetUnresolvedProviderPathFromPSPath($AliasCachePath)
             if (-not [System.IO.File]::Exists($full) -and -not [System.IO.File]::Exists((Get-BylawAliasPathFilePath -SnapshotPath $full))) {
@@ -226,6 +231,7 @@ function Test-BylawCompliance {
                 Applies    = $evaluation.Applies
                 Effect     = $evaluation.Effect
                 Reason     = $evaluation.Reason
+                Summary    = $summary
                 Trace      = [object[]] @($trace)
                 Remediated = $evaluation.Remediated
                 Operations = [object[]] @(foreach ($entry in $evaluation.Operations) {

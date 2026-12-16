@@ -197,10 +197,18 @@ $policy = $results | Where-Object Name -EQ 'storage-require-secure-transfer'
 
 ### When a test fails
 
-A failed assertion shows the result, its reason, and a trace of every condition in the rule. Each line has where the condition is in the rule, what it compares, the value it read from the resource, and whether it was true. This trace is for a storage account with TLS 1.0, tested with `Should -BeCompliantWith`:
+A failed assertion shows the result, its reason, the rule in plain English, and a trace of every condition in the rule. The rule shows the value used for each parameter it reads. Each trace line has where the condition is in the rule, what it compares, the value it read from the resource, and whether it was true. This is for a storage account with TLS 1.0, tested with `Should -BeCompliantWith`:
 
 ```text
 Expected 'st1' to comply with 'Storage accounts should use secure transfer', but it is NonCompliant. The if condition is true: Azure reports it as non-compliant.
+Rule:
+  If all of these are true:
+    - type is 'Microsoft.Storage/storageAccounts'
+    - any of these are true:
+      - Microsoft.Storage/storageAccounts/supportsHttpsTrafficOnly isn't true
+      - Microsoft.Storage/storageAccounts/minimumTlsVersion is none of the allowedTlsVersions parameter (["TLS1_2","TLS1_3"])
+      - Microsoft.Storage/storageAccounts/allowBlobPublicAccess is true
+  then Audit (the effect parameter).
 Trace:
   True    if.allOf[0]: field 'type' equals 'Microsoft.Storage/storageAccounts', read 'Microsoft.Storage/storageAccounts'
   False   if.allOf[1].anyOf[0]: field 'Microsoft.Storage/storageAccounts/supportsHttpsTrafficOnly' notEquals true, read true
@@ -210,7 +218,7 @@ Trace:
 
 The trace is of the compiled rule, so a `Require` appears inverted: the rule finds a violation, and `True` marks the condition that found it. Here, `minimumTlsVersion` is `TLS1_0`, which isn't in the allowed list. `read missing` means the resource doesn't have the property.
 
-To look at a result in a test, or outside Pester, call `Test-BylawCompliance`. It returns `Result`, `Applies`, `Effect`, `Reason` and `Trace`:
+To look at a result in a test, or outside Pester, call `Test-BylawCompliance`. It returns `Result`, `Applies`, `Effect`, `Reason`, `Summary` and `Trace`:
 
 ```powershell
 $result = Test-BylawCompliance -Policy $policy -Resource (New-StorageAccount -Properties @{ minimumTlsVersion = 'TLS1_0' })

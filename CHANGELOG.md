@@ -4,6 +4,7 @@ A `## !Deploy` heading publishes the changes under it to the PowerShell Gallery 
 
 ## Unreleased
 
+* `Test-BylawCompliance` results have a `Summary`: the policy rule in plain English, an outline of its `if` and then its effect, with the value used for each parameter it reads. A `not` around one condition reads as its complement, such as `tags[env] doesn't exist`, and a count, an IfNotExists effect's related resource, and the changes Modify and Append would make are described too. A failed `Should -BeCompliantWith`, `-ViolatePolicy` or `-NotApplyTo` shows it under `Rule:`, before the trace (ADR-0038).
 * `Test-Bylaw` checks Azure Policy definitions and initiatives in JSON, in the EPAC format or as plain JSON, by the checks it makes for `.bylaw.ps1` files (ADR-0067). Name a `.json` or `.jsonc` file in `-Path`, or add `-IncludeJson` to search folders for them too: `Test-Bylaw ./Definitions/policyDefinitions -IncludeJson`. Each definition is converted as `ConvertTo-Bylaw` converts it, proved, and checked with the `.bylaw.ps1` files as one build, so an initiative's members can be in either. Nothing is written beside the JSON.
   * A problem's `File` is the JSON, with `Line` and `Column` 0, since the checks read the converted file.
   * A definition that can't be converted is reported with its BYL6xxx code. An alias the snapshot doesn't have is BYL2001, an error unless `-AllowUnknownAlias`.

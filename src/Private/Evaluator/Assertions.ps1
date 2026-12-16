@@ -22,6 +22,12 @@ function Format-BylawComplianceFailure {
     else {
         $lines.Add("Expected $resource $Expected '$($Result.Policy)'$because, but it is $($Result.Result). $($Result.Reason)")
     }
+    if ($Result.Summary) {
+        $lines.Add('Rule:')
+        foreach ($line in $Result.Summary -split '\r?\n') {
+            $lines.Add("  $line")
+        }
+    }
     if ($Result.Trace.Count) {
         $lines.Add('Trace:')
         foreach ($entry in $Result.Trace) {

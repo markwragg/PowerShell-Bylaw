@@ -415,10 +415,10 @@ Describe 'The Pester assertions' {
         New-TestAccount -Tls 'TLS1_0' | Should -BeCompliantWith $policy -Parameters @{ versions = @('TLS1_0') } -AliasCachePath $Cache
     }
 
-    It 'fail with the result, the reason and the trace' {
+    It 'fail with the result, the reason, the rule and the trace' {
         $policy = New-TestPolicy
         { New-TestAccount -Tls 'TLS1_0' | Should -BeCompliantWith $policy -AliasCachePath $Cache -Because 'it is a test' } |
-            Should -Throw "*Expected 'st1' to comply with 'Storage accounts should use TLS 1.2', because it is a test, but it is NonCompliant.*Trace:*if.allOf``[1``]*read 'TLS1_0'*"
+            Should -Throw "*Expected 'st1' to comply with 'Storage accounts should use TLS 1.2', because it is a test, but it is NonCompliant.*Rule:*  If all of these are true:*then Deny (the effect parameter).*Trace:*if.allOf``[1``]*read 'TLS1_0'*"
     }
 
     It 'check every resource piped to them, and report the first that fails' {
@@ -695,5 +695,125 @@ namespace BylawTest {
         $results = Test-BylawCompliance -Policy (New-TestPolicy) -Resource @{ name = 'st1' } -AliasCachePath $Cache -ErrorVariable problems -ErrorAction SilentlyContinue
         $results | Should -BeNullOrEmpty
         "$($problems[0])" | Should -BeLike '-Resource has no type*'
+    }
+}
+Describe 'The rule in plain English (Summary)' {
+    BeforeAll {
+        function script:Get-TestSummary {
+            # The Summary of a policy with this if and then, on any resource.
+            param([object] $If, [hashtable] $Then = @{ effect = 'Audit' }, [hashtable] $Parameters)
+            $splat = @{ Policy = (New-TestPolicy -If $If -Then $Then); Resource = (New-TestAccount); AliasCachePath = $Cache }
+            if ($Parameters) { $splat.Parameters = $Parameters }
+            (Test-BylawCompliance @splat).Summary -split '\r?\n'
+        }
+    }
+
+    It 'outlines the if, with the values used for its parameters, then the effect' {
+        Get-TestSummary -Then @{ effect = "[parameters('effect')]" } | Should -Be @(
+            'If all of these are true:'
+            "  - type is 'Microsoft.Storage/storageAccounts'"
+            '  - Microsoft.Storage/storageAccounts/minimumTlsVersion is none of the versions parameter (["TLS1_2","TLS1_3"])'
+            'then Deny (the effect parameter).'
+        )
+    }
+
+    It 'uses the parameter values given, over their defaults' {
+        $summary = Get-TestSummary -Then @{ effect = "[parameters('effect')]" } -Parameters @{ effect = 'Audit'; versions = @('TLS1_3') }
+        $summary[2] | Should -BeLike '*the versions parameter (`["TLS1_3"`])'
+        $summary[3] | Should -Be 'then Audit (the effect parameter).'
+    }
+
+    It 'reads a single condition on one line, and an effect written out by its name' {
+        Get-TestSummary -If @{ field = 'location'; notLike = 'uk*' } -Then @{ effect = 'deny' } | Should -Be @(
+            "If location isn't like 'uk*'"
+            'then Deny.'
+        )
+    }
+
+    It 'nests anyOf in allOf, and reads not around one condition as its complement' {
+        $if = @{ allOf = @(
+                @{ not = @{ field = 'tags[env]'; exists = 'true' } }
+                @{ anyOf = @(
+                        @{ not = @{ field = 'Microsoft.Storage/storageAccounts/minimumTlsVersion'; greaterOrEquals = 'TLS1_2' } }
+                        @{ value = '[resourceGroup().name]'; matchInsensitively = 'rg-##' }
+                    )
+                }
+            )
+        }
+        Get-TestSummary -If $if | Should -Be @(
+            'If all of these are true:'
+            "  - tags[env] doesn't exist"
+            '  - any of these are true:'
+            "    - Microsoft.Storage/storageAccounts/minimumTlsVersion is less than 'TLS1_2'"
+            "    - the value [resourceGroup().name] matches, in any case, 'rg-##'"
+            'then Audit.'
+        )
+    }
+
+    It 'reads not around a group as none of, or not all of' {
+        $none = Get-TestSummary -If @{ not = @{ anyOf = @(@{ field = 'location'; equals = 'uksouth' }, @{ field = 'location'; equals = 'ukwest' }) } }
+        $none[0] | Should -Be 'If none of these are true:'
+        $notAll = Get-TestSummary -If @{ not = @{ allOf = @(@{ field = 'location'; equals = 'uksouth' }, @{ field = 'kind'; equals = 'BlobStorage' }) } }
+        $notAll[0] | Should -Be 'If not all of these are true:'
+    }
+
+    It 'reads a count, with its where' {
+        $if = @{ count = @{
+                field = 'Microsoft.Network/networkSecurityGroups/securityRules[*]'
+                where = @{ allOf = @(
+                        @{ field = 'Microsoft.Network/networkSecurityGroups/securityRules[*].access'; equals = 'Allow' }
+                        @{ field = 'Microsoft.Network/networkSecurityGroups/securityRules[*].direction'; equals = 'Inbound' }
+                    )
+                }
+            }
+            greater = 0
+        }
+        Get-TestSummary -If $if | Should -Be @(
+            'If the count of Microsoft.Network/networkSecurityGroups/securityRules[*] is greater than 0, counting the items where all of these are true:'
+            "  - Microsoft.Network/networkSecurityGroups/securityRules[*].access is 'Allow'"
+            "  - Microsoft.Network/networkSecurityGroups/securityRules[*].direction is 'Inbound'"
+            'then Audit.'
+        )
+    }
+
+    It 'names a parameter that has no value' {
+        $policy = New-TestPolicy -If @{ field = 'location'; in = "[parameters('regions')]" }
+        $policy.properties.parameters.regions = @{ type = 'Array' }
+        $summary = (Test-BylawCompliance -Policy $policy -Resource (New-TestAccount) -AliasCachePath $Cache).Summary
+        $summary | Should -BeLike 'If location is one of the regions parameter, which has no value*'
+    }
+
+    It 'says what an IfNotExists effect looks for' {
+        $then = @{ effect = 'AuditIfNotExists'; details = @{
+                type               = 'Microsoft.Insights/diagnosticSettings'
+                existenceCondition = @{ field = 'Microsoft.Insights/diagnosticSettings/workspaceId'; exists = $true }
+            }
+        }
+        (Get-TestSummary -If @{ field = 'type'; equals = 'Microsoft.Storage/storageAccounts' } -Then $then)[1] |
+            Should -Be 'then AuditIfNotExists, unless a related Microsoft.Insights/diagnosticSettings exists where Microsoft.Insights/diagnosticSettings/workspaceId exists.'
+    }
+
+    It 'says what Modify and Append would change' {
+        $modify = @{ effect = 'Modify'; details = @{ roleDefinitionIds = @('/x'); operations = @(
+                    @{ operation = 'addOrReplace'; field = 'tags[env]'; value = 'dev' }
+                    @{ operation = 'remove'; field = 'tags[old]' }
+                )
+            }
+        }
+        Get-TestSummary -If @{ field = 'tags[env]'; exists = $false } -Then $modify | Should -Be @(
+            "If tags[env] doesn't exist"
+            'then Modify, which would:'
+            "  - set tags[env] to 'dev'"
+            '  - remove tags[old]'
+        )
+        $append = @{ effect = 'Append'; details = @(@{ field = 'Microsoft.Storage/storageAccounts/supportsHttpsTrafficOnly'; value = $true }) }
+        (Get-TestSummary -If @{ field = 'location'; equals = 'uksouth' } -Then $append)[2] |
+            Should -Be '  - add true to Microsoft.Storage/storageAccounts/supportsHttpsTrafficOnly'
+    }
+
+    It 'is the same for every resource of one call' {
+        $results = Test-BylawCompliance -Policy (New-TestPolicy) -Resource (New-TestAccount), (New-TestAccount -Tls 'TLS1_0') -AliasCachePath $Cache
+        $results[0].Summary | Should -Not -BeNullOrEmpty
+        $results[1].Summary | Should -Be $results[0].Summary
     }
 }
