@@ -196,5 +196,13 @@ Policy 'deny-non-network-resources' {
 }
 '@
         }
+        @{
+            Code        = 'BYL6019'
+            Severity    = 'Information'
+            Title       = 'EPAC input completed as the EPAC build writes it'
+            Explanation = 'The EPAC definition leaves out something Bylaw''s EPAC build always writes (ADR-0023): a parameter''s display name, which EPAC''s schema requires, the effect parameter''s display name, Effect, and description, or an effect parameter for a literal effect, whose default is that effect. The converted file builds with them, so the proof compared the input with them added, only where the input has none, and the message lists what was added. The rule is the same; the EPAC file Build-Bylaw writes has these values where the input didn''t.'
+            Fix         = 'Nothing is needed. To keep your own text, set DisplayName or Description on the parameter in the converted file. For a literal effect, the generated parameter''s default is the effect, so the policy behaves as written unless an assignment overrides it.'
+            Adr         = '0023'
+        }
     )
 }

@@ -282,6 +282,37 @@ Describe 'ConvertTo-Bylaw' {
             $result.Script | Should -Not -BeLike '*Parameter Effect*'
         }
 
+        It 'converts EPAC without <Case>, which the EPAC build writes, and says so (BYL6019)' -ForEach @(
+            @{ Case = 'an effect parameter''s metadata'; Effect = '"[parameters(''effect'')]"'; Parameters = '"tls": { "type": "String", "metadata": { "displayName": "TLS version" }, "defaultValue": "TLS1_2" }, "effect": { "type": "String", "allowedValues": [ "Audit", "Deny" ], "defaultValue": "Audit" }'; Added = @("parameter effect's displayName, 'Effect'", "parameter effect's description, 'Enable or disable the execution of the policy'") }
+            @{ Case = 'an effect parameter''s description'; Effect = '"[parameters(''effect'')]"'; Parameters = '"tls": { "type": "String", "metadata": { "displayName": "TLS version" }, "defaultValue": "TLS1_2" }, "effect": { "type": "String", "metadata": { "displayName": "Effect" }, "allowedValues": [ "Audit", "Deny" ], "defaultValue": "Audit" }'; Added = @("parameter effect's description, 'Enable or disable the execution of the policy'") }
+            @{ Case = 'a parameter''s display name'; Effect = '"[parameters(''effect'')]"'; Parameters = '"tls": { "type": "String", "defaultValue": "TLS1_2" }, "effect": { "type": "String", "metadata": { "displayName": "Effect", "description": "Enable or disable the execution of the policy" }, "allowedValues": [ "Audit", "Deny", "Disabled" ], "defaultValue": "Deny" }'; Added = @("parameter tls's displayName, 'Tls'") }
+            @{ Case = 'an effect parameter for a literal effect'; Effect = '"Deny"'; Parameters = '"tls": { "type": "String", "metadata": { "displayName": "TLS version" }, "defaultValue": "TLS1_2" }'; Added = @('an effect parameter for its effect, Deny, which is its default') }
+        ) {
+            $json = (Format-TestDefinition -Name 'epac-incomplete' -Parameters $Parameters -Effect $Effect -If '{ "field": "Microsoft.Storage/storageAccounts/minimumTlsVersion", "notEquals": "[parameters(''tls'')]" }').Replace('{ "name"', '{ "$schema": "https://raw.githubusercontent.com/Azure/enterprise-azure-policy-as-code/main/Schemas/policy-definition-schema.json", "name"').Replace('"mode": "Indexed",', '"mode": "Indexed", "metadata": { "version": "1.0.0", "category": "Storage" },')
+            $result = $json | ConvertTo-Bylaw -WarningAction SilentlyContinue
+            $result.Status | Should -Be 'Converted' -Because (($result.Diagnostics | ForEach-Object { "$_" }) -join '; ')
+            $information = @($result.Diagnostics | Where-Object Code -EQ 'BYL6019')
+            $information.Count | Should -Be 1
+            "$($information[0].Severity)" | Should -Be 'Information'
+            foreach ($text in $Added) {
+                $information[0].Message | Should -Match ([regex]::Escape($text))
+            }
+        }
+
+        It 'reports nothing added for EPAC that has everything the EPAC build writes' {
+            $json = (Format-TestDefinition -Name 'epac-complete' -Parameters '"effect": { "type": "String", "metadata": { "displayName": "Effect", "description": "Mine" }, "allowedValues": [ "Audit", "Deny" ], "defaultValue": "Audit" }' -Effect '"[parameters(''effect'')]"' -If '{ "field": "Microsoft.Storage/storageAccounts/minimumTlsVersion", "notEquals": "TLS1_2" }').Replace('{ "name"', '{ "$schema": "https://raw.githubusercontent.com/Azure/enterprise-azure-policy-as-code/main/Schemas/policy-definition-schema.json", "name"').Replace('"mode": "Indexed",', '"mode": "Indexed", "metadata": { "version": "1.0.0", "category": "Storage" },')
+            $result = $json | ConvertTo-Bylaw -WarningAction SilentlyContinue
+            $result.Status | Should -Be 'Converted' -Because (($result.Diagnostics | ForEach-Object { "$_" }) -join '; ')
+            @($result.Diagnostics | Where-Object Code -EQ 'BYL6019') | Should -BeNullOrEmpty
+        }
+
+        It 'still fails EPAC whose effect parameter has another display name, which the EPAC build doesn''t replace' {
+            $json = (Format-TestDefinition -Name 'epac-other-name' -Parameters '"effect": { "type": "String", "metadata": { "displayName": "Mode" }, "allowedValues": [ "Audit", "Deny" ], "defaultValue": "Audit" }' -Effect '"[parameters(''effect'')]"' -If '{ "field": "Microsoft.Storage/storageAccounts/minimumTlsVersion", "notEquals": "TLS1_2" }').Replace('{ "name"', '{ "$schema": "https://raw.githubusercontent.com/Azure/enterprise-azure-policy-as-code/main/Schemas/policy-definition-schema.json", "name"').Replace('"mode": "Indexed",', '"mode": "Indexed", "metadata": { "version": "1.0.0", "category": "Storage" },')
+            $result = $json | ConvertTo-Bylaw -WarningAction SilentlyContinue -ErrorAction SilentlyContinue
+            $result.Status | Should -Be 'Failed'
+            @($result.Diagnostics | Where-Object Code -EQ 'BYL6019') | Should -BeNullOrEmpty
+        }
+
         It 'writes a count with -Where as written, and its comparison inverted' {
             $Results['count-where'].Script | Should -BeLike "*Count 'securityRules``[``*``]' -Where {*} | Must -BeLessOrEqual 5*"
         }
