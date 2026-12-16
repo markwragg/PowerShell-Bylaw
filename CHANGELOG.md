@@ -2,6 +2,13 @@
 
 A `## !Deploy` heading publishes the changes under it to the PowerShell Gallery when they reach `main`, and the build replaces it with the version and date. `## !Deploy 0.2.0` or `## !Deploy 0.2.0-beta` sets the version; without one, the build takes the next patch after the newest published version. See [ADR-0036](docs/adr/0036-release-process.md).
 
+## !Deploy 1.4.0
+
+* `Test-Bylaw` checks Azure Policy definitions and initiatives in JSON, in the EPAC format or as plain JSON, by the checks it makes for `.bylaw.ps1` files (ADR-0067). Name a `.json` or `.jsonc` file in `-Path`, or add `-IncludeJson` to search folders for them too: `Test-Bylaw ./Definitions/policyDefinitions -IncludeJson`. Each definition is converted as `ConvertTo-Bylaw` converts it, proved, and checked with the `.bylaw.ps1` files as one build, so an initiative's members can be in either. Nothing is written beside the JSON.
+  * A problem's `File` is the JSON, with `Line` and `Column` 0, since the checks read the converted file.
+  * A definition that can't be converted is reported with its BYL6xxx code. An alias the snapshot doesn't have is BYL2001, an error unless `-AllowUnknownAlias`.
+  * EPAC definitions are checked as EPAC unless `-Format` or `bylaw.json` says otherwise, and `bylaw.json`'s `suppress` applies to the JSON's diagnostics too.
+
 ## [1.3.1] - 2026-12-15
 
 * The bundled aliases and built-in roles are refreshed from Azure as of 2026-12-15: 16 new resource types, such as `Microsoft.FoundryLocal/modelsServices` and `Microsoft.Sql/servers/serverProtectionSettings`, and 127 new aliases, such as Redis Enterprise's `firewallRules`, so policies on them build without `Update-BylawAliasCache` or `-AllowUnknownAlias`. The Quantum Workspace Owner, Service Catalog Contributor and Service Catalog Reader roles are added. No alias or role is removed (#256).

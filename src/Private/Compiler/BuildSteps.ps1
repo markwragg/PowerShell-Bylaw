@@ -45,8 +45,9 @@ function Invoke-BylawBuildCompile {
         # From Get-BylawWorkerPlan: @{ Workers; ThrottleLimit } to compile in worker processes
         # (ADR-0066), or $null to compile in this process, ThrottleLimit at once.
         [AllowNull()] [hashtable] $Workers,
-        # Restricted mode (ADR-0047). Each file's project root is the folder holding bylaw.json,
-        # or, without one, the folder it was found in.
+        # Restricted mode (ADR-0047). Each file's project root is its source's ProjectRoot, when it
+        # has one, such as a file Test-Bylaw converted from JSON (ADR-0067); otherwise the folder
+        # holding bylaw.json, or, without one, the folder it was found in.
         [bool] $Restricted,
         [string] $SettingsPath,
         # metadata.generatedBy in every definition (ADR-0019).
@@ -56,7 +57,9 @@ function Invoke-BylawBuildCompile {
     $restriction = @{}
     if ($Restricted) {
         $restriction.ProjectRoot = [string[]] @(foreach ($source in $Sources) {
-                if ($SettingsPath) { [System.IO.Path]::GetDirectoryName($SettingsPath) } else { $source.Root }
+                if ($source.PSObject.Properties['ProjectRoot'] -and $source.ProjectRoot) { $source.ProjectRoot }
+                elseif ($SettingsPath) { [System.IO.Path]::GetDirectoryName($SettingsPath) }
+                else { $source.Root }
             })
     }
     $compile = @{

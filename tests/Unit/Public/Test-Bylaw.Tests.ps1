@@ -254,7 +254,135 @@ Describe 'Test-Bylaw and Build-Bylaw agree' {
         $common = [System.Management.Automation.PSCmdlet]::CommonParameters + [System.Management.Automation.PSCmdlet]::OptionalCommonParameters
         $build = @((Get-Command Build-Bylaw).Parameters.Keys | Where-Object { $_ -notin $common })
         $test = @((Get-Command Test-Bylaw).Parameters.Keys | Where-Object { $_ -notin $common })
-        $expected = @($build | Where-Object { $_ -notin 'OutputPath', 'InitiativeOutputPath', 'PassThru', 'TargetScope' }) + @('Quiet', 'Partial', 'IncludeSuppressed')
+        $expected = @($build | Where-Object { $_ -notin 'OutputPath', 'InitiativeOutputPath', 'PassThru', 'TargetScope' }) + @('Quiet', 'Partial', 'IncludeSuppressed', 'IncludeJson')
         @($test | Sort-Object) | Should -Be @($expected | Sort-Object)
+    }
+}
+
+Describe 'Test-Bylaw on JSON' {
+    BeforeAll {
+        function script:Get-TestJsonPolicy {
+            # A plain JSON policy definition. Field is its storage account alias; Parameters is extra
+            # JSON for its parameters.
+            param([string] $Name = 'json-policy', [string] $Field = 'publicNetworkAccess', [string] $Parameters = '')
+            @"
+{
+  "name": "$Name",
+  "properties": {
+    "displayName": "JSON policy",
+    "mode": "Indexed",
+    "parameters": { $Parameters },
+    "policyRule": {
+      "if": { "allOf": [
+        { "field": "type", "equals": "Microsoft.Storage/storageAccounts" },
+        { "field": "Microsoft.Storage/storageAccounts/$Field", "notEquals": "Disabled" }
+      ] },
+      "then": { "effect": "deny" }
+    }
+  }
+}
+"@
+        }
+
+        $script:JsonClean = New-TestProject @{ 'defs/clean.json' = Get-TestJsonPolicy -Name 'clean' }
+        $script:JsonProject = New-TestProject @{
+            'defs/warned.json'      = Get-TestJsonPolicy -Name 'warned' -Parameters '"spare": { "type": "String", "defaultValue": "x" }'
+            'defs/sub/broken.jsonc' = "// A misspelt alias`n$(Get-TestJsonPolicy -Name 'broken' -Field 'publicNetworkAccez')"
+            'defs/not-a-policy.json' = '{ "x": 1 }'
+            'defs/rules/azurepolicy.rules.json' = '{ "if": { "field": "type", "equals": "Microsoft.Storage/storageAccounts" }, "then": { "effect": "deny" } }'
+            'defs/bylaw.json'       = '{ "languageVersion": "1.0" }'
+            'policies/a.bylaw.ps1'  = Get-TestPolicyText -Name 'from-bylaw'
+        }
+    }
+
+    It 'checks a JSON file named in -Path, at the JSON, without writing beside it' {
+        $file = Join-Path $JsonProject 'defs/warned.json'
+        $found = @(Test-Bylaw -Path $file)
+        @($found.Code) | Should -Be @('BYL3029')
+        $found[0].File | Should -BeExactly $file
+        $found[0].Line | Should -Be 0 -Because 'the line was the converted file''s'
+        $found[0].Column | Should -Be 0
+        $found[0].Keyword | Should -BeExactly 'Parameter'
+        @(Get-ChildItem -LiteralPath (Join-Path $JsonProject 'defs') -Recurse -File -Filter '*.bylaw.ps1') | Should -BeNullOrEmpty
+    }
+
+    It 'returns nothing for a JSON definition with no problems' {
+        Test-Bylaw -Path (Join-Path $JsonClean 'defs/clean.json') | Should -BeNullOrEmpty
+        Test-Bylaw -Path (Join-Path $JsonClean 'defs/clean.json') -Quiet | Should -BeTrue
+    }
+
+    It 'reports an alias the snapshot doesn''t have as an error, unless -AllowUnknownAlias' {
+        $file = Join-Path $JsonProject 'defs/sub/broken.jsonc'
+        $found = @(Test-Bylaw -Path $file)
+        @($found.Code) | Should -Be @('BYL2001')
+        $found[0].File | Should -BeExactly $file
+        $found[0].Message | Should -BeLike '*publicNetworkAccez*'
+        Test-Bylaw -Path $file -Quiet | Should -BeFalse
+        @((Test-Bylaw -Path $file -AllowUnknownAlias).Severity) | Should -Not -Contain 'Error'
+    }
+
+    It 'reports JSON that isn''t a definition with its BYL6xxx code' {
+        $found = @(Test-Bylaw -Path (Join-Path $JsonProject 'defs/not-a-policy.json'))
+        $found.Count | Should -Be 1
+        $found[0].Code | Should -BeLike 'BYL6*'
+        $found[0].Severity | Should -BeExactly 'Error'
+    }
+
+    It 'searches a folder for JSON only with -IncludeJson, skipping bylaw.json and parts of definitions' {
+        $defs = Join-Path $JsonProject 'defs'
+        Test-Bylaw -Path $defs -WarningAction SilentlyContinue | Should -BeNullOrEmpty
+        $found = @(Test-Bylaw -Path $defs -IncludeJson)
+        @($found | ForEach-Object { "$([System.IO.Path]::GetFileName($_.File)):$($_.Code)" }) | Should -Be @('not-a-policy.json:BYL6002', 'broken.jsonc:BYL2001', 'warned.json:BYL3029') -Because 'they are ordered by file'
+    }
+
+    It 'checks JSON and .bylaw.ps1 files together' {
+        $found = @(Test-Bylaw -Path (Join-Path $JsonProject 'defs/warned.json'), (Join-Path $JsonProject 'policies'))
+        @($found.Code) | Should -Be @('BYL3029')
+        $clash = New-TestProject @{ 'same.json' = Get-TestJsonPolicy -Name 'same'; 'same.bylaw.ps1' = Get-TestPolicyText -Name 'same' }
+        $names = @(Test-Bylaw -Path $clash -IncludeJson | Where-Object Code -EQ 'BYL5020')
+        $names.Count | Should -Be 1
+        $names[0].Message | Should -Not -BeLike '*bylaw-check-*' -Because 'the message names the JSON, not the converted file'
+    }
+
+    It 'checks an initiative''s members against JSON policies in the build' {
+        $settings = '{ "languageVersion": "1.0", "definitionScope": "/providers/Microsoft.Management/managementGroups/contoso" }'
+        $initiative = "Initiative 'set' {`n    Properties @{ DisplayName = 'Set' }`n    PolicyDefinition 'member'`n}`n"
+        $project = New-TestProject @{ 'member.json' = Get-TestJsonPolicy -Name 'member'; 'set.bylaw.ps1' = $initiative; 'bylaw.json' = $settings }
+        Test-Bylaw -Path $project -IncludeJson | Should -BeNullOrEmpty
+        @(Test-Bylaw -Path $project).Code | Should -Contain 'BYL3120' -Because 'without the JSON, the member isn''t in the build'
+    }
+
+    It 'checks EPAC JSON as EPAC, unless -Format says otherwise' {
+        # An EPAC definition Bylaw built, which passes EPAC's checks (BYL4xxx).
+        $epac = [System.IO.File]::ReadAllText((Join-Path $RepositoryRoot 'tests/Golden/effects/golden-denyaction-parameter.json'))
+        $project = New-TestProject @{ 'epac.json' = $epac; 'plain.json' = Get-TestJsonPolicy -Name 'plain' }
+        Test-Bylaw -Path (Join-Path $project 'epac.json') | Should -BeNullOrEmpty
+        Test-Bylaw -Path (Join-Path $project 'plain.json') | Should -BeNullOrEmpty
+        @(Test-Bylaw -Path (Join-Path $project 'plain.json') -Format Epac).Code | Should -Contain 'BYL4001'
+    }
+
+    It 'suppresses a JSON definition''s diagnostics with bylaw.json''s suppress' {
+        $project = New-TestProject @{
+            'warned.json' = Get-TestJsonPolicy -Name 'warned' -Parameters '"spare": { "type": "String", "defaultValue": "x" }'
+            'bylaw.json'  = '{ "languageVersion": "1.0", "suppress": { "BYL3029": "kept for assignments" } }'
+        }
+        Test-Bylaw -Path (Join-Path $project 'warned.json') | Should -BeNullOrEmpty
+        $hidden = @(Test-Bylaw -Path (Join-Path $project 'warned.json') -IncludeSuppressed)
+        @($hidden.Code) | Should -Be @('BYL3029')
+        $hidden[0].File | Should -BeExactly (Join-Path $project 'warned.json')
+        $hidden[0].Suppressed | Should -BeTrue
+    }
+
+    It 'checks a policy rule on its own, without the warnings its stand-ins would get' {
+        $project = New-TestProject @{ 'rule.json' = '{ "if": { "field": "Microsoft.Storage/storageAccounts/publicNetworkAccez", "notEquals": "Disabled" }, "then": { "effect": "deny" } }' }
+        $found = @(Test-Bylaw -Path (Join-Path $project 'rule.json'))
+        @($found.Code) | Should -Contain 'BYL2001'
+        @($found.Code) | Should -Not -Contain 'BYL3040'
+    }
+
+    It 'leaves no converted files behind' {
+        $before = @(Get-ChildItem -LiteralPath ([System.IO.Path]::GetTempPath()) -Directory -Filter 'bylaw-check-*' -ErrorAction SilentlyContinue).Count
+        $null = Test-Bylaw -Path (Join-Path $JsonProject 'defs') -IncludeJson
+        @(Get-ChildItem -LiteralPath ([System.IO.Path]::GetTempPath()) -Directory -Filter 'bylaw-check-*' -ErrorAction SilentlyContinue).Count | Should -Be $before
     }
 }
