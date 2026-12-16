@@ -1,6 +1,6 @@
 ---
-status: proposed
-date: 2026-12-15
+status: accepted
+date: 2026-12-16
 decision-makers: Bylaw maintainers
 ---
 
@@ -29,7 +29,7 @@ How can a test check what a `Modify` or `Append` policy does to a resource, with
 
 ## Decision Outcome
 
-Proposed option: "Apply the operations in the evaluator, return the resulting resource, and evaluate it against the rule again". It is the only option that sees parameters, expressions and the resource's own values, and that catches the mistakes above on every change.
+Chosen option: "Apply the operations in the evaluator, return the resulting resource, and evaluate it against the rule again". It is the only option that sees parameters, expressions and the resource's own values, and that catches the mistakes above on every change.
 
 ### Writing a test
 
@@ -87,6 +87,7 @@ Each `Unknown` rule above becomes a decided one only when the run records Azure'
 * Unit tests cover each operation form, each documented array case, operation conditions, effect parameters, and each `Unknown` reason.
 * The conformance suite's Modify and Append cases match `modify-results.json` from a recorded sandbox run.
 * The behaviour-test guide gains a section on testing remediation, and the "What behaviour tests can't tell you" list is updated.
+* Status on 2026-12-16: the evaluator, `Remediated`, `Operations`, `Should -BeRemediatedBy`, the unit tests and the guide are done. An `Append` conflict is an operation in state `Denied`, with `Remediated` `$null`. Still to do: the sandbox recording behind `modify-results.json`, and `New-BylawTest` writing `Should -BeRemediatedBy` tests.
 
 ## Pros and Cons of the Options
 
