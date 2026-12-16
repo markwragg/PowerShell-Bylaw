@@ -65,20 +65,24 @@ function Resolve-BylawBuildSource {
     # Step 1: the files to build (ADR-0013), the settings (ADR-0012) and the format (ADR-0011).
     # Diagnostics, when there are any, stop the build before anything is compiled.
     param(
-        [Parameter(Mandatory)] [string[]] $Path,
+        [Parameter(Mandatory)] [AllowEmptyCollection()] [string[]] $Path,
         [string] $SettingsPath,
-        [string] $Format
+        [string] $Format,
+        # Where to look for bylaw.json when Path finds no .bylaw.ps1 files, such as the folder of
+        # the JSON Test-Bylaw checks (ADR-0067). Without it, finding no files ends here.
+        [string] $SettingsStart
     )
 
-    $discovery = Find-BylawSourceFile -Path $Path
+    $discovery = if ($Path.Count -gt 0) { Find-BylawSourceFile -Path $Path } else { @{ Files = @(); Diagnostics = @() } }
     if ($discovery.Diagnostics.Count -gt 0) {
         return [pscustomobject]@{ Diagnostics = @($discovery.Diagnostics); Sources = @(); Settings = $null; Emitter = $null }
     }
     $sources = @($discovery.Files)
-    if ($sources.Count -eq 0) {
+    if ($sources.Count -eq 0 -and -not $SettingsStart) {
         return [pscustomobject]@{ Diagnostics = @(); Sources = @(); Settings = $null; Emitter = $null }
     }
-    $settingsFile = if ($SettingsPath) { $SettingsPath } else { Find-BylawSettingsFile -StartPath $sources[0].Root }
+    $start = if ($sources.Count -gt 0) { $sources[0].Root } else { $SettingsStart }
+    $settingsFile = if ($SettingsPath) { $SettingsPath } else { Find-BylawSettingsFile -StartPath $start }
     $settingsResult = Read-BylawSettingsFile -Path $settingsFile
     if ($settingsResult.Diagnostics.Count -gt 0) {
         return [pscustomobject]@{ Diagnostics = @($settingsResult.Diagnostics); Sources = $sources; Settings = $null; Emitter = $null }
@@ -148,7 +152,10 @@ function Invoke-BylawBuildCheck {
         [Parameter(Mandatory)] [object] $Data,
         [bool] $AllowUnknownAlias,
         [int] $ThrottleLimit,
-        [bool] $Restricted
+        [bool] $Restricted,
+        # Diagnostics found before compiling, such as Test-Bylaw's from converting JSON (ADR-0067):
+        # reported, and suppressed, with the compiler's.
+        [object[]] $Found = @()
     )
 
     $throttle = if ($ThrottleLimit -gt 0) { $ThrottleLimit } else { Get-BylawDefaultThrottleLimit }
@@ -164,6 +171,9 @@ function Invoke-BylawBuildCheck {
     $compile = Invoke-BylawBuildCompile -Sources $Sources -SnapshotData $Data.SnapshotData -RoleData $Data.RoleData -AllowUnknownAlias $AllowUnknownAlias -Format $Emitter.Name -DefinitionScope $Data.DefinitionScope -ThrottleLimit $throttle -Workers $workers -Restricted $isRestricted -SettingsPath $Settings.Path -Provenance $Settings.Provenance
     $compiled = $compile.Compiled
     $diagnostics = $compile.Diagnostics
+    foreach ($diagnostic in $Found) {
+        $diagnostics.Add($diagnostic)
+    }
 
     # The checks across the build: unique names, then, when every file compiled cleanly,
     # initiative members and resource checks against the build's policies.
