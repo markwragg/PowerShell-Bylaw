@@ -70,3 +70,4 @@ Bylaw records significant design decisions as [MADR 4.0.0](https://adr.github.io
 | [0064](0064-bicep-output.md) | Bicep output is written as text, one file per definition, with an initiative deploying its members as modules | Accepted |
 | [0065](0065-build-parallelism.md) | Build-Bylaw compiles half as many files at once as there are processors, at most 4 | Accepted |
 | [0066](0066-build-worker-processes.md) | A large build compiles in worker processes with server garbage collection | Accepted |
+| [0068](0068-splitting-related-type-expressions.md) | ConvertTo-Bylaw splits a policy whose related type depends on the resource's type into a policy for each type and an initiative | Accepted |
