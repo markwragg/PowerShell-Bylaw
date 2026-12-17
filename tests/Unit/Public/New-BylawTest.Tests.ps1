@@ -105,6 +105,14 @@ Describe 'New-BylawTest, for the examples' {
         $text | Should -Match "It 'isn''t checked when storageProfile\.osDisk\.osType is other-value'"
     }
 
+    It 'gives the request of storage-set-minimum-tls the API version its operation''s condition names, and tests the remediation' {
+        $text = $Texts['storage-set-minimum-tls']
+        $text | Should -Match "@\{ apiVersion = '2019-04-01' \}"
+        $text | Should -Match "# The request it is made in\. Its API version is one the policy's\s+conditions accept:"
+        $text | Should -Match 'Should -BeRemediatedBy \$Policy'
+        $text | Should -Not -Match 'Should -ViolatePolicy'
+    }
+
     It 'gives the parameters with no default a value, and the resource group a policy reads' {
         $text = $Texts['tags-inherit-if-missing']
         $text | Should -Match '\$script:Parameters = @\{ tagName = ''example'' \}'
@@ -412,6 +420,21 @@ Describe 'New-BylawTest''s helpers' {
     It 'works out a field made with concat' {
         InModuleScope Bylaw { Resolve-BylawScaffoldField -Field "[concat('tags[', parameters('tagName'), ']')]" -Parameters @{ tagName = 'costCenter' } } | Should -BeExactly 'tags[costCenter]'
         InModuleScope Bylaw { Resolve-BylawScaffoldField -Field "[concat('tags[', field('name'), ']')]" -Parameters @{} } | Should -BeNullOrEmpty
+    }
+
+    It 'derives the API version <Expected> (<Source>) from <Because>' -ForEach @(
+        @{ Rule = @{ then = @{ details = @{ operations = @(@{ condition = "[greaterOrEquals(requestContext().apiVersion, '2019-04-01')]" }) } } }; Expected = '2019-04-01'; Source = 'Policy'; Because = 'greaterOrEquals' }
+        @{ Rule = @{ then = @{ details = @{ operations = @(@{ condition = "[greater(requestContext().apiVersion, '2019-04-01')]" }) } } }; Expected = '2019-04-02'; Source = 'Policy'; Because = 'greater, the day after' }
+        @{ Rule = @{ then = @{ details = @{ operations = @(@{ condition = "[less(requestContext().apiVersion, '2019-04-01')]" }) } } }; Expected = '2019-03-31'; Source = 'Policy'; Because = 'less, the day before' }
+        @{ Rule = @{ then = @{ details = @{ operations = @(@{ condition = "[lessOrEquals('2020-01-01', requestContext().apiVersion)]" }) } } }; Expected = '2020-01-01'; Source = 'Policy'; Because = 'the version on the left' }
+        @{ Rule = @{ then = @{ details = @{ operations = @(@{ condition = "[greaterOrEquals(requestContext().apiVersion, parameters('minimum'))]" }) } } }; Expected = '2021-06-01'; Source = 'Policy'; Because = 'a parameter' }
+        @{ Rule = @{ if = @{ value = '[requestContext().apiVersion]'; greaterOrEquals = '2022-09-01' } }; Expected = '2022-09-01'; Source = 'Policy'; Because = 'a value condition' }
+        @{ Rule = @{ then = @{ details = @{ operations = @(@{ condition = "[less(requestContext().apiVersion, '2019-04-01')]" }, @{ condition = "[greaterOrEquals(requestContext().apiVersion, '2019-04-01')]" }) } } }; Expected = '2019-04-01'; Source = 'Some'; Because = 'conditions no version meets, one named that meets the most' }
+        @{ Rule = @{ then = @{ details = @{ operations = @(@{ value = "[requestContext().apiVersion]" }) } } }; Expected = '2023-05-01'; Source = 'Placeholder'; Because = 'no comparison' }
+    ) {
+        $version = InModuleScope Bylaw -Parameters @{ Rule = $Rule } { param($Rule) Get-BylawScaffoldApiVersion -Rule $Rule -Parameters @{ minimum = '2021-06-01' } }
+        $version.Version | Should -BeExactly $Expected
+        $version.Source | Should -BeExactly $Source
     }
 
     It 'writes a value as PowerShell' {

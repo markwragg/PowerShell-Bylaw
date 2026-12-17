@@ -26,6 +26,9 @@ $script:BylawScaffoldSubscription = [ordered]@{
 # A candidate resource keeps the request it's made in under this key, which no resource has, so
 # the request's claims and address are searched and changed as its fields are (ADR-0044).
 $script:BylawScaffoldRequestKey = ' requestContext'
+# The API version of the request for a policy that reads requestContext().apiVersion but compares
+# it with no version (Get-BylawScaffoldApiVersion): a placeholder, a recent one.
+$script:BylawScaffoldApiVersion = '2023-05-01'
 
 function Get-BylawScaffoldText {
     # The test file's text, for the Build-Bylaw -PassThru results of one .bylaw.ps1 file, with at
@@ -227,7 +230,8 @@ function Get-BylawScaffoldDescribe {
     $type = Get-BylawScaffoldType -Leaves $leaves -Parameters $values
     $knownType = [bool] $type
     if (-not $type) { $type = $script:BylawScaffoldExampleTypes[0] }
-    $main = New-BylawScaffoldSubject -Type $type -Leaves $leaves -Parameters $values -AliasPaths $AliasPaths -WithId:$ifNotExists -WithRequest:($Policy.Json -match 'requestContext\(\)')
+    $apiVersion = if ($Policy.Json -match 'requestContext\(\)\.apiVersion') { Get-BylawScaffoldApiVersion -Rule $rule -Parameters $values } else { $null }
+    $main = New-BylawScaffoldSubject -Type $type -Leaves $leaves -Parameters $values -AliasPaths $AliasPaths -WithId:$ifNotExists -WithRequest:($Policy.Json -match 'requestContext\(\)') -ApiVersion $(if ($apiVersion) { $apiVersion.Version })
 
     $usesGroup = $Policy.Json -match 'resourceGroup\(\)'
     $usesSubscription = $Policy.Json -match 'subscription\(\)'
@@ -302,7 +306,7 @@ function Get-BylawScaffoldDescribe {
         Add-BylawScaffoldFunction -Lines $setup -Name $mainName -Resource $parts.Resource -Comment $(if ($applies) { "$(Get-BylawScaffoldNoun $type -Article -Capital) the policy applies to." } else { "TODO: $(Get-BylawScaffoldNoun $type -Article) the policy applies to. Bylaw couldn't find one." })
         $setup.Add('')
         if ($usesRequest) {
-            Add-BylawScaffoldFunction -Lines $setup -Name 'New-RequestContext' -Resource $parts.Request -Comment (Get-BylawScaffoldRequestComment -Request $parts.Request)
+            Add-BylawScaffoldFunction -Lines $setup -Name 'New-RequestContext' -Resource $parts.Request -Comment (Get-BylawScaffoldRequestComment -Request $parts.Request -ApiVersion $apiVersion)
             $setup.Add('')
         }
         Add-BylawScaffoldFunction -Lines $setup -Name $relatedName -Resource $relatedResource -Comment $(if ($satisfies) { "$(Get-BylawScaffoldNoun $relatedType -Article -Capital) that satisfies the existence condition." } else { "TODO: $(Get-BylawScaffoldNoun $relatedType -Article) that satisfies the existence condition. Bylaw couldn't find one." })
@@ -340,7 +344,7 @@ function Get-BylawScaffoldDescribe {
         Add-BylawScaffoldFunction -Lines $setup -Name $mainName -Resource $parts.Resource -Comment $comment
         if ($usesRequest) {
             $setup.Add('')
-            Add-BylawScaffoldFunction -Lines $setup -Name 'New-RequestContext' -Resource $parts.Request -Comment (Get-BylawScaffoldRequestComment -Request $parts.Request)
+            Add-BylawScaffoldFunction -Lines $setup -Name 'New-RequestContext' -Resource $parts.Request -Comment (Get-BylawScaffoldRequestComment -Request $parts.Request -ApiVersion $apiVersion)
         }
         $violations = 0
         $exempt = 0
@@ -682,14 +686,131 @@ function Split-BylawScaffoldRequest {
 }
 
 function Get-BylawScaffoldRequestComment {
-    # What the request function gives: the request, with the caller's claims, IP address or both.
-    param([AllowNull()] [System.Collections.IDictionary] $Request)
+    # What the request function gives, as comment lines: the request, with its API version, the
+    # caller's claims or IP address, and where the API version came from.
+    param([AllowNull()] [System.Collections.IDictionary] $Request, [hashtable] $ApiVersion)
 
     $what = @(
+        if ($Request -and $Request.Contains('apiVersion') -and -not $ApiVersion) { 'its API version' }
         if ($Request -and $Request.Contains('identity')) { "the caller's claims" }
         if ($Request -and $Request.Contains('clientIpAddress')) { "the caller's IP address" }
     )
-    if ($what.Count) { "The request it is made in, with $($what -join ' and ')." } else { 'The request it is made in.' }
+    $text = if ($what.Count -gt 1) { "The request it is made in, with $(($what | Select-Object -SkipLast 1) -join ', ') and $($what[-1])." }
+    elseif ($what.Count) { "The request it is made in, with $($what[0])." }
+    else { 'The request it is made in.' }
+    if ($Request -and $Request.Contains('apiVersion') -and $ApiVersion) {
+        $text += switch ($ApiVersion.Source) {
+            'Policy' { ' Its API version is one the policy''s conditions accept' }
+            'Some' { ' No API version meets all the policy''s conditions on it, and this one meets the most' }
+            default { ' Its API version is a placeholder, as the policy compares it with none' }
+        }
+        $text += ': change it to the one your deployments use.'
+    }
+    Split-BylawScaffoldComment -Text $text
+}
+
+function Get-BylawScaffoldApiVersion {
+    # The API version the scaffold's request has, for a policy that reads requestContext().apiVersion,
+    # as @{ Version; Source }: one that meets the policy's comparisons of it with a version, written
+    # out or a parameter's value, in an ARM function, such as a Modify operation's condition
+    # [greaterOrEquals(requestContext().apiVersion, '2019-04-01')], or in a value condition. Source is
+    # Policy when it meets them all, Some when no version does and it meets the most, and
+    # Placeholder when the policy compares it with none, for $script:BylawScaffoldApiVersion.
+    param([AllowNull()] [object] $Rule, [System.Collections.IDictionary] $Parameters)
+
+    $values = $Parameters
+    $constraints = [System.Collections.Generic.List[hashtable]]::new()
+    $argument = "'(?:[^']|'')*'|parameters\(\s*'[^']+'\s*\)"
+    $api = 'requestContext\(\)\.apiVersion'
+    # The operator with the API version on its right, as one with it on the left.
+    $flipped = @{ less = 'greater'; lessorequals = 'greaterOrEquals'; greater = 'less'; greaterorequals = 'lessOrEquals'; equals = 'equals' }
+    $resolve = {
+        param([string] $Text)
+        if ($Text -match "^'((?:[^']|'')*)'$") { return $Matches[1].Replace("''", "'") }
+        if ($Text -match "^parameters\(\s*'([^']+)'\s*\)$" -and $values -and $values.Contains($Matches[1]) -and $values[$Matches[1]] -is [string]) {
+            return $values[$Matches[1]]
+        }
+        $null
+    }
+    $add = {
+        param([string] $Operator, [AllowNull()] [object] $Version)
+        if ($Version -is [string] -and $Version) { $constraints.Add(@{ Operator = $Operator; Version = $Version }) }
+    }
+    $visit = {
+        param([AllowNull()] [object] $Node)
+        if ($Node -is [string]) {
+            foreach ($match in [regex]::Matches($Node, "(?i)\b(lessOrEquals|less|greaterOrEquals|greater|equals)\(\s*$api\s*,\s*($argument)\s*\)")) {
+                & $add $match.Groups[1].Value (& $resolve $match.Groups[2].Value)
+            }
+            foreach ($match in [regex]::Matches($Node, "(?i)\b(lessOrEquals|less|greaterOrEquals|greater|equals)\(\s*($argument)\s*,\s*$api\s*\)")) {
+                & $add $flipped[$match.Groups[1].Value.ToLowerInvariant()] (& $resolve $match.Groups[2].Value)
+            }
+        }
+        elseif ($Node -is [System.Collections.IDictionary]) {
+            if ($Node.Contains('value') -and $Node['value'] -is [string] -and $Node['value'] -match "^\[\s*$api\s*\]$") {
+                foreach ($operator in 'equals', 'notEquals', 'less', 'lessOrEquals', 'greater', 'greaterOrEquals') {
+                    if (-not $Node.Contains($operator)) { continue }
+                    $value = $Node[$operator]
+                    if ($value -is [string] -and $value -match "^\[\s*($argument)\s*\]$") { $value = & $resolve $Matches[1] }
+                    elseif ($value -is [string] -and $value.StartsWith('[[')) { $value = $value.Substring(1) }
+                    elseif ($value -is [string] -and $value.StartsWith('[')) { $value = $null }
+                    & $add $operator $value
+                }
+            }
+            foreach ($key in @($Node.PSBase.Keys)) { & $visit $Node[$key] }
+        }
+        elseif ($Node -is [System.Collections.IEnumerable]) {
+            foreach ($item in $Node) { & $visit $item }
+        }
+    }
+    & $visit $Rule
+    if ($constraints.Count -eq 0) { return @{ Version = $script:BylawScaffoldApiVersion; Source = 'Placeholder' } }
+
+    # Each version compared with, and the ones just before and after it: a day either way for a
+    # date, and the date's preview after it otherwise.
+    $candidates = [System.Collections.Generic.List[string]]::new()
+    foreach ($constraint in $constraints) {
+        $version = $constraint.Version
+        $near = @($version)
+        $date = [datetime]::MinValue
+        if ($version -match '^(\d{4}-\d{2}-\d{2})(.*)$' -and [datetime]::TryParseExact($Matches[1], 'yyyy-MM-dd', [cultureinfo]::InvariantCulture, 'None', [ref] $date)) {
+            $near += $date.AddDays(-1).ToString('yyyy-MM-dd', [cultureinfo]::InvariantCulture), $date.AddDays(1).ToString('yyyy-MM-dd', [cultureinfo]::InvariantCulture)
+        }
+        else {
+            $near += "$version-preview"
+        }
+        foreach ($candidate in $near) { if (-not $candidates.Contains($candidate)) { $candidates.Add($candidate) } }
+    }
+    # Compared as ARM's functions compare text, ordinally. Of those that meet the most, one the
+    # policy names, then the newest.
+    $meets = {
+        param([string] $Candidate, [hashtable] $Constraint)
+        $order = [string]::CompareOrdinal($Candidate, $Constraint.Version)
+        switch ($Constraint.Operator) {
+            'equals' { $order -eq 0 }
+            'notEquals' { $order -ne 0 }
+            'less' { $order -lt 0 }
+            'lessOrEquals' { $order -le 0 }
+            'greater' { $order -gt 0 }
+            default { $order -ge 0 }
+        }
+    }
+    $named = @($constraints | ForEach-Object { $_.Version })
+    $best = $null
+    $bestCount = -1
+    $bestNamed = $false
+    foreach ($candidate in $candidates) {
+        $count = @($constraints | Where-Object { & $meets $candidate $_ }).Count
+        $isNamed = $candidate -cin $named
+        $better = $count -gt $bestCount -or ($count -eq $bestCount -and (
+                ($isNamed -and -not $bestNamed) -or ($isNamed -eq $bestNamed -and [string]::CompareOrdinal($candidate, $best) -gt 0)))
+        if ($better) {
+            $best = $candidate
+            $bestCount = $count
+            $bestNamed = $isNamed
+        }
+    }
+    @{ Version = $best; Source = $(if ($bestCount -eq $constraints.Count) { 'Policy' } else { 'Some' }) }
 }
 
 function Get-BylawScaffoldChangeBody {
@@ -864,6 +985,8 @@ function New-BylawScaffoldSubject {
         [switch] $WithId,
         # Whether the policy reads the request it is made in, kept under the request key.
         [switch] $WithRequest,
+        # The request's API version, for a policy that reads it.
+        [string] $ApiVersion,
         [System.Collections.IDictionary] $RelatedTo,
         [string] $Name
     )
@@ -888,7 +1011,10 @@ function New-BylawScaffoldSubject {
         $base['id'] = "$group/providers/$Type/$($base['name'])"
     }
     if ($Type -notmatch '^Microsoft\.(Insights|Authorization|Security)/') { $base['location'] = 'uksouth' }
-    if ($WithRequest) { $base[$script:BylawScaffoldRequestKey] = [ordered]@{} }
+    if ($WithRequest) {
+        $base[$script:BylawScaffoldRequestKey] = [ordered]@{}
+        if ($ApiVersion) { $base[$script:BylawScaffoldRequestKey]['apiVersion'] = $ApiVersion }
+    }
 
     $fields = [System.Collections.Generic.List[hashtable]]::new()
     foreach ($leaf in $Leaves) {
@@ -1199,10 +1325,10 @@ function ConvertTo-BylawScaffoldLiteral {
 }
 
 function Add-BylawScaffoldFunction {
-    param([System.Collections.Generic.List[string]] $Lines, [string] $Name, [System.Collections.IDictionary] $Resource, [string] $Comment)
+    param([System.Collections.Generic.List[string]] $Lines, [string] $Name, [System.Collections.IDictionary] $Resource, [string[]] $Comment)
 
     $Lines.Add("function script:$Name {")
-    $Lines.Add("    # $Comment")
+    foreach ($line in $Comment) { $Lines.Add("    # $line") }
     # The literal's first line is indented here; the rest already are.
     $literal = @((ConvertTo-BylawScaffoldLiteral -Value $Resource -Indent 4) -split "`n")
     $Lines.Add("    $($literal[0])")

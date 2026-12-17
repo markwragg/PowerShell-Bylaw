@@ -54,6 +54,8 @@ Added on 2026-12-09: a policy definition's JSON file, given by its path, gets te
 
 Added on 2026-12-16: for a `Modify` or `Append` policy, a violation is tested by what remediation makes of it (ADR-0069): `Should -BeRemediatedBy` when the operations fix it, a test marked TODO when they don't, and `Should -ViolatePolicy`, with the reason, when Azure would deny the request or the evaluator can't apply an operation.
 
+Added on 2026-12-17: when the policy reads `requestContext().apiVersion`, the request's `apiVersion` is derived from the policy: of the versions it compares the API version with, written out or a parameter's value, in an ARM function or a value condition, and the day either side of each, the one that meets the most comparisons, preferring one the policy names, then the newest. With no comparison, it is a placeholder, `2023-05-01`. The comment on `New-RequestContext` says which, as Azure's API version depends on the client, not the policy.
+
 Only what it checked becomes a test:
 
 * If no change gives a violation, it writes a test marked TODO, which fails until it's filled in.

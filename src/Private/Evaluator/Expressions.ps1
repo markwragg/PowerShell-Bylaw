@@ -3,13 +3,15 @@
 # false(), and resourceGroup(), subscription() and requestContext() from what the caller gives.
 # For the caller (ADR-0044), also contains(), tryGet(), split(), coalesce() and ipRangeContains(),
 # as Azure was measured to evaluate them. indexOf() and lastIndexOf() of text, and string() of text,
-# whole numbers, objects and arrays, as Learn documents them. Anything else throws NotSupportedException, which the
+# whole numbers, objects and arrays, as Learn documents them. less(), lessOrEquals(), greater() and
+# greaterOrEquals() of two numbers or two strings, as Learn documents them. Anything else throws NotSupportedException, which the
 # evaluator reports as an inconclusive result naming the expression, never a guess.
 
 $script:BylawEvaluatorFunctions = @(
     'parameters', 'field', 'current', 'concat', 'length', 'empty', 'equals', 'not', 'and', 'or', 'if',
     'toLower', 'toUpper', 'true', 'false', 'resourceGroup', 'subscription', 'requestContext',
-    'contains', 'tryGet', 'split', 'coalesce', 'ipRangeContains', 'indexOf', 'lastIndexOf', 'string'
+    'contains', 'tryGet', 'split', 'coalesce', 'ipRangeContains', 'indexOf', 'lastIndexOf', 'string',
+    'less', 'lessOrEquals', 'greater', 'greaterOrEquals'
 )
 
 function Test-BylawEvaluatorExpression {
@@ -339,6 +341,29 @@ function Invoke-BylawEvaluatorExpressionNode {
             if (($left -is [decimal] -or $left -is [double]) -and ($right -is [decimal] -or $right -is [double])) { return [double] $left -eq [double] $right }
             if ($left -is [bool] -and $right -is [bool]) { return $left -eq $right }
             throw [System.NotSupportedException]::new("$Expression compares a $(Get-BylawEvaluatorKind $left) with a $(Get-BylawEvaluatorKind $right).")
+        }
+        { $_ -in 'less', 'lessOrEquals', 'greater', 'greaterOrEquals' } {
+            & $need 2
+            # Two numbers, or two strings compared ordinally, as Learn documents: less('A', 'a') is
+            # true. Anything else is an error in ARM.
+            $left = & $argument 0
+            $right = & $argument 1
+            $order = $null
+            if (($left -is [decimal] -or $left -is [double]) -and ($right -is [decimal] -or $right -is [double])) {
+                $order = ([double] $left).CompareTo([double] $right)
+            }
+            elseif ($left -is [string] -and $right -is [string]) {
+                $order = [string]::CompareOrdinal($left, $right)
+            }
+            else {
+                throw [System.NotSupportedException]::new("$Expression compares a $(Get-BylawEvaluatorKind $left) with a $(Get-BylawEvaluatorKind $right), which $function() doesn't take.")
+            }
+            switch ($function) {
+                'less' { return $order -lt 0 }
+                'lessOrEquals' { return $order -le 0 }
+                'greater' { return $order -gt 0 }
+                default { return $order -ge 0 }
+            }
         }
         'not' {
             & $need 1
