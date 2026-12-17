@@ -302,9 +302,11 @@ $account | Should -Not -BeRemediatedBy $brokenPolicy
 Each operation has a state:
 
 - **`Applied`:** the operation changed the copy.
-- **`Skipped`:** its `condition` is false, or the field already has the value, or there is nothing to remove.
-- **`Unknown`:** Learn doesn't document what Azure does, such as `add` on a field that has another value, an operation on a missing array, or a value that reads a field an earlier operation changed. `Remediated` is then `$null`, and the assertion fails with the operation and the reason.
-- **`Denied`:** an `Append` would change a field that already has another value, which Azure denies. `Remediated` is `$null`.
+- **`Skipped`:** its `condition` is false, the field already has the value, there is nothing to remove, or another operation conflicts and the policy's `conflictEffect` is `audit`, so Azure applies none of them.
+- **`Denied`:** Azure rejects the request. An `Append` would change a field that already has another value, or an `add` would, and the policy's `conflictEffect` is `deny`, the default. `Remediated` is `$null`.
+- **`Unknown`:** neither Learn nor a sandbox recording says what Azure does, such as `remove` on an array, or an expression the evaluator doesn't cover. `Remediated` is then `$null`, and the assertion fails with the operation and the reason.
+
+Where Learn is silent, the evaluator does what Azure was measured to do, in a sandbox run recorded in [`modify-results.json`](https://github.com/markwragg/PowerShell-Bylaw/blob/main/tests/Conformance/modify-results.json). Every operation's `value` and `condition` read the resource as it was, not as an earlier operation changed it. `add` and `addOrReplace` on `x[*]` create a missing or empty array with the member, and on `x[*].property` they write nothing when there are no members.
 
 The copy is the request as Azure would send it on, not the resource Azure would store, which can have properties Azure sets itself.
 ### Resource groups and subscriptions
@@ -338,7 +340,7 @@ Azure tests the caller only when a request is made, so a compliance scan never r
 
 - **The evaluator is a second implementation of Azure's rules.** Its answers are tested against answers recorded from Azure in a sandbox, and it says `Inconclusive` rather than guess, but it can still differ from Azure where neither has caught it.
 - **It evaluates a resource, not a request.** A `Deny` policy in Azure sees the request to create or update a resource, which may not have every property the resource will have, such as one Azure sets later. Write example resources as the request would have them when that matters. A `DenyAction` policy is evaluated against the resource, as Azure evaluates it when the delete request is made; the tests can't check `-CascadeBehavior`, which acts on the resource group.
-- **It doesn't deploy anything.** `DeployIfNotExists` reports whether it would deploy, not what the deployment would create. `Modify` and `Append` are applied to a copy of the resource, but an operation Learn doesn't document the outcome of is `Unknown`, not a guess.
+- **It doesn't deploy anything.** `DeployIfNotExists` reports whether it would deploy, not what the deployment would create. `Modify` and `Append` are applied to a copy of the resource, but an operation whose outcome neither Learn nor a sandbox recording gives is `Unknown`, not a guess.
 
 The [examples](https://github.com/markwragg/PowerShell-Bylaw/tree/main/examples) include four behaviour test files to copy from, for `Deny` with arrays, parameters and `-IfPresent`, `DeployIfNotExists` with related resources, and a policy for every type.
 

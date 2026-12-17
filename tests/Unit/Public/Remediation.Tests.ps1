@@ -28,8 +28,11 @@ BeforeAll {
         param(
             [Parameter(Mandatory)] [object[]] $Operations,
             [object] $Violation = @{ field = 'Microsoft.Storage/storageAccounts/minimumTlsVersion'; notEquals = 'TLS1_2' },
-            [string] $Effect = 'Modify'
+            [string] $Effect = 'Modify',
+            [string] $ConflictEffect
         )
+        $details = @{ roleDefinitionIds = @('/providers/Microsoft.Authorization/roleDefinitions/17d1049b-9a84-46fb-8f53-869881c3d3ab'); operations = $Operations }
+        if ($ConflictEffect) { $details.conflictEffect = $ConflictEffect }
         @{
             name       = 'storage-modify'
             properties = @{
@@ -41,7 +44,7 @@ BeforeAll {
                 }
                 policyRule  = @{
                     if   = @{ allOf = @(@{ field = 'type'; equals = $Storage }, $Violation) }
-                    then = @{ effect = "[parameters('effect')]"; details = @{ roleDefinitionIds = @('/providers/Microsoft.Authorization/roleDefinitions/17d1049b-9a84-46fb-8f53-869881c3d3ab'); operations = $Operations } }
+                    then = @{ effect = "[parameters('effect')]"; details = $details }
                 }
             }
         }
@@ -142,11 +145,23 @@ Describe 'Test-BylawCompliance applies Modify' {
             $result.Remediated.tags.env | Should -Be 'PROD'
         }
 
-        It 'is Unknown on a field with another value, which Learn doesn''t document, so there is no copy' {
+        # Measured in a sandbox (build/verify-modify): add on a field with another value conflicts,
+        # and the policy's conflictEffect decides the request.
+        It 'is Denied on a field with another value, as conflictEffect is deny by default' {
             $result = Test-BylawCompliance -Policy (New-ModifyPolicy -Operations @($SetTls, @{ operation = 'add'; field = "tags['env']"; value = 'prod' })) -Resource (New-Account -Tags @{ env = 'dev' }) -AliasCachePath $Cache
-            $result.Operations[1].State | Should -Be 'Unknown'
-            $result.Operations[1].Reason | Should -BeLike "*another value, 'dev'*ADR-0069*"
+            $result.Operations[1].State | Should -Be 'Denied'
+            $result.Operations[1].Reason | Should -BeLike "*another value, 'dev', so add conflicts*conflictEffect is deny*"
+            $result.Operations[0].State | Should -Be 'Skipped'
             $result.Remediated | Should -BeNullOrEmpty
+        }
+
+        It 'applies none of the operations on a field with another value when conflictEffect is audit' {
+            $policy = New-ModifyPolicy -Operations @($SetTls, @{ operation = 'add'; field = "tags['env']"; value = 'prod' }) -ConflictEffect 'audit'
+            $result = Test-BylawCompliance -Policy $policy -Resource (New-Account -Tags @{ env = 'dev' }) -AliasCachePath $Cache
+            $result.Operations.State | Should -Be @('Skipped', 'Skipped')
+            $result.Operations[0].Reason | Should -BeLike '*conflicts, so Azure applies none*'
+            $result.Remediated.properties.minimumTlsVersion | Should -Be 'TLS1_0'
+            $result.Remediated.tags.env | Should -Be 'dev'
         }
     }
 
@@ -177,12 +192,12 @@ Describe 'Test-BylawCompliance applies Modify' {
         }
     }
 
-    It 'is Unknown for a value that reads a field an earlier operation changed' {
+    It 'reads a value from the resource as it was, not as an earlier operation changed it' {
+        # Measured in a sandbox (build/verify-modify).
         $operations = @($SetTls, @{ operation = 'addOrReplace'; field = "tags['tls']"; value = "[field('Microsoft.Storage/storageAccounts/minimumTlsVersion')]" })
         $result = Test-BylawCompliance -Policy (New-ModifyPolicy -Operations $operations) -Resource (New-Account) -AliasCachePath $Cache
-        $result.Operations[1].State | Should -Be 'Unknown'
-        $result.Operations[1].Reason | Should -BeLike '*earlier operation changed*'
-        $result.Remediated | Should -BeNullOrEmpty
+        $result.Operations[1].State | Should -Be 'Applied'
+        $result.Remediated.tags.tls | Should -Be 'TLS1_0'
     }
 
     Context 'arrays' {
@@ -211,14 +226,37 @@ Describe 'Test-BylawCompliance applies Modify' {
             $result.Operations[1].Reason | Should -Be "Written in 2 of the array's 2 member(s)."
         }
 
-        It 'is Unknown for <Operation> on x[*] when the array is <Case>' -ForEach @(
+        # Measured in a sandbox (build/verify-modify).
+        It 'creates the array with the member for <Operation> on x[*] when it is <Case>' -ForEach @(
             @{ Operation = 'add'; Case = 'missing'; NetworkAcls = $null }
+            @{ Operation = 'add'; Case = 'empty'; NetworkAcls = @{ ipRules = @() } }
+            @{ Operation = 'addOrReplace'; Case = 'missing'; NetworkAcls = $null }
             @{ Operation = 'addOrReplace'; Case = 'empty'; NetworkAcls = @{ ipRules = @() } }
         ) {
             $operation = @{ operation = $Operation; field = 'Microsoft.Storage/storageAccounts/networkAcls.ipRules[*]'; value = @{ value = '172.16.0.0/12' } }
             $result = Test-BylawCompliance -Policy (New-ModifyPolicy -Operations @($SetTls, $operation)) -Resource (New-Account -NetworkAcls $NetworkAcls) -AliasCachePath $Cache
+            $result.Operations[1].State | Should -Be 'Applied'
+            $result.Operations[1].Reason | Should -Be "The array was $Case, so it now has the member."
+            @($result.Remediated.properties.networkAcls.ipRules).Count | Should -Be 1
+            $result.Remediated.properties.networkAcls.ipRules[0].value | Should -Be '172.16.0.0/12'
+        }
+
+        It 'writes nothing with x[*].property when the array is <Case>' -ForEach @(
+            @{ Case = 'missing'; NetworkAcls = $null }
+            @{ Case = 'empty'; NetworkAcls = @{ ipRules = @() } }
+        ) {
+            $operation = @{ operation = 'addOrReplace'; field = 'Microsoft.Storage/storageAccounts/networkAcls.ipRules[*].value'; value = '172.16.0.0/12' }
+            $result = Test-BylawCompliance -Policy (New-ModifyPolicy -Operations @($SetTls, $operation)) -Resource (New-Account -NetworkAcls $NetworkAcls) -AliasCachePath $Cache
+            $result.Operations[1].State | Should -Be 'Skipped'
+            $result.Operations[1].Reason | Should -Be "The array is $Case, so there are no members to write to."
+            $result.Remediated | Should -Not -BeNullOrEmpty
+        }
+
+        It 'is Unknown for remove on x[*], which isn''t recorded' {
+            $operation = @{ operation = 'remove'; field = 'Microsoft.Storage/storageAccounts/networkAcls.ipRules[*]' }
+            $result = Test-BylawCompliance -Policy (New-ModifyPolicy -Operations @($SetTls, $operation)) -Resource (New-Account -NetworkAcls $Rules) -AliasCachePath $Cache
             $result.Operations[1].State | Should -Be 'Unknown'
-            $result.Operations[1].Reason | Should -BeLike "The array is $Case*"
+            $result.Remediated | Should -BeNullOrEmpty
         }
     }
 }
@@ -241,6 +279,18 @@ Describe 'Test-BylawCompliance applies Append' {
         $result = Test-BylawCompliance -Policy (New-AppendPolicy -Details $details -Violation $violation) -Resource (New-Account -NetworkAcls @{ defaultAction = 'Allow' }) -AliasCachePath $Cache
         $result.Operations[0].State | Should -Be 'Denied'
         $result.Operations[0].Reason | Should -BeLike "*another value, 'Allow'*denies the request*"
+        $result.Remediated | Should -BeNullOrEmpty
+    }
+
+    It 'is Denied for <Case>, as measured in a sandbox' -ForEach @(
+        @{ Case = 'a list appended to x[*] with members'; Field = 'Microsoft.Storage/storageAccounts/networkAcls.ipRules[*]'; Value = @(@{ value = '172.16.0.0/12' }, @{ value = '172.17.0.0/16' }) }
+        @{ Case = 'x[*].property when a member has another value'; Field = 'Microsoft.Storage/storageAccounts/networkAcls.ipRules[*].value'; Value = '172.16.0.0/12' }
+    ) {
+        $details = @(@{ field = $Field; value = $Value })
+        $violation = @{ field = 'Microsoft.Storage/storageAccounts/minimumTlsVersion'; notEquals = 'TLS1_2' }
+        $acls = @{ defaultAction = 'Deny'; ipRules = @(@{ value = '10.0.0.0/8'; action = 'Allow' }) }
+        $result = Test-BylawCompliance -Policy (New-AppendPolicy -Details $details -Violation $violation) -Resource (New-Account -NetworkAcls $acls) -AliasCachePath $Cache
+        $result.Operations[0].State | Should -Be 'Denied'
         $result.Remediated | Should -BeNullOrEmpty
     }
 }
@@ -269,9 +319,12 @@ Describe 'Should -BeRemediatedBy' {
     }
 
     It 'fails, with the reason, when an operation is Unknown or Denied, with or without -Not' {
-        $policy = New-ModifyPolicy -Operations @($SetTls, @{ operation = 'add'; field = "tags['env']"; value = 'prod' })
-        { New-Account -Tags @{ env = 'dev' } | Should -BeRemediatedBy $policy -AliasCachePath $Cache } | Should -Throw "*couldn't apply then.details.operations[[]1], add tags[[]'env']*"
-        { New-Account -Tags @{ env = 'dev' } | Should -Not -BeRemediatedBy $policy -AliasCachePath $Cache } | Should -Throw "*couldn't apply*"
+        $policy = New-ModifyPolicy -Operations @($SetTls, @{ operation = 'remove'; field = 'Microsoft.Storage/storageAccounts/networkAcls.ipRules[*]' })
+        $acls = @{ ipRules = @(@{ value = '10.0.0.0/8' }) }
+        { New-Account -NetworkAcls $acls | Should -BeRemediatedBy $policy -AliasCachePath $Cache } | Should -Throw "*couldn't apply then.details.operations[[]1], remove Microsoft.Storage/storageAccounts/networkAcls.ipRules[[]*]*"
+        { New-Account -NetworkAcls $acls | Should -Not -BeRemediatedBy $policy -AliasCachePath $Cache } | Should -Throw "*couldn't apply*"
+        $conflict = New-ModifyPolicy -Operations @($SetTls, @{ operation = 'add'; field = "tags['env']"; value = 'prod' })
+        { New-Account -Tags @{ env = 'dev' } | Should -BeRemediatedBy $conflict -AliasCachePath $Cache } | Should -Throw '*Azure would deny the request*'
         $append = New-AppendPolicy -Details @(@{ field = 'Microsoft.Storage/storageAccounts/networkAcls.defaultAction'; value = 'Deny' }) -Violation @{ field = 'Microsoft.Storage/storageAccounts/minimumTlsVersion'; notEquals = 'TLS1_2' }
         { New-Account -NetworkAcls @{ defaultAction = 'Allow' } | Should -BeRemediatedBy $append -AliasCachePath $Cache } | Should -Throw '*Azure would deny the request*'
     }

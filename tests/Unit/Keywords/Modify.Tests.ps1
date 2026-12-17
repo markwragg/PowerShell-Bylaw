@@ -270,6 +270,7 @@ Describe 'Modify (ADR-0024)' {
             @{ Code = 'BYL3067'; Case = 'the same field twice'; Requirements = "Require 'r' { Tag Environment | Must -Be 'x' }"; Operation = "Tag Environment | Add 'x'; Field `"tags['environment']`" | AddOrReplace 'x'" }
             @{ Code = 'BYL3068'; Case = 'a condition that uses field()'; Requirements = "Require 'r' { Tag Environment | Must -Be 'x' }"; Operation = "Tag Environment | AddOrReplace 'x' -Condition (Arm `"[equals(field('location'), 'uksouth')]`")" }
             @{ Code = 'BYL3068'; Case = 'a condition that uses resourceGroup()'; Requirements = "Require 'r' { Tag Environment | Must -Be 'x' }"; Operation = "Tag Environment | AddOrReplace 'x' -Condition (Arm `"[empty(resourceGroup().tags)]`")" }
+            @{ Code = 'BYL3177'; Case = 'a constant condition'; Requirements = "Require 'r' { Tag Environment | Must -Be 'x' }"; Operation = "Tag Environment | AddOrReplace 'x' -Condition (Arm `"[equals(1, 2)]`")" }
             @{ Code = 'BYL3020'; Case = 'an undeclared value parameter'; Requirements = "Require 'r' { Tag Environment | Must -Be 'x' }"; Operation = 'Tag Environment | AddOrReplace (Param Missing)' }
             @{ Code = 'BYL3020'; Case = 'an undeclared tag name parameter'; Requirements = "Require 'r' { Tag Environment | Must -Be 'x' }"; Operation = "Tag (Param Missing) | AddOrReplace 'x'" }
             @{ Code = 'BYL2001'; Case = 'an unknown alias'; Requirements = "Require 'r' { Tag Environment | Must -Be 'x' }"; Operation = "Field minimumTlsVersoin | AddOrReplace 'x'" }

@@ -89,6 +89,15 @@ Each `Unknown` rule above becomes a decided one only when the run records Azure'
 * The behaviour-test guide gains a section on testing remediation, and the "What behaviour tests can't tell you" list is updated.
 * Status on 2026-12-16: the evaluator, `Remediated`, `Operations`, `Should -BeRemediatedBy`, the unit tests and the guide are done. An `Append` conflict is an operation in state `Denied`, with `Remediated` `$null`. Still to do: the sandbox recording behind `modify-results.json`, and `New-BylawTest` writing `Should -BeRemediatedBy` tests.
 * Status on 2026-12-16, later: `New-BylawTest` writes `Should -BeRemediatedBy` for a violation the operations fix, a failing test marked TODO for one they leave non-compliant, and `Should -ViolatePolicy` with the reason when Azure would deny the request or an operation is `Unknown`. A field given by an expression, as the tag inheritance policies write it, is worked out before it is written. Still to do: the sandbox recording.
+* Recorded on 2026-12-16, in a sandbox subscription with `build/verify-modify`, as `tests/Conformance/modify-results.json`, which `tests/Conformance/Modify.Tests.ps1` checks the evaluator against. The cases were create requests for storage accounts, as Modify and Append act on the request. What Azure did:
+  * `add` on a field, a tag or an alias, with the same value: nothing changes, and the other operations apply. With another value, the operation conflicts, and the policy's `conflictEffect` decides it for all of its operations: with `audit`, none are applied and the request goes through; with `deny`, the request is denied (`AppendPoliciesFieldsExist`).
+  * `remove` of a tag that isn't there: nothing changes, and the other operations apply.
+  * A later operation's value that reads `field()` of a field an earlier one changed: it reads the value in the request, not the change.
+  * `add` and `addOrReplace` on `x[*]`, with the array missing or empty: the array is created with the member. `addOrReplace` on `x[*].property`, with the array missing or empty: nothing is written.
+  * Append of a list to `x[*]`: denied when the array has members, and rejected as invalid JSON (`RequestIsNotValidJson`) when it is missing. Append to `x[*].property` when a member has another value: denied. Append with the value a field already has: the request goes through unchanged.
+  * The controls, which Learn documents, agreed with it: `add` on `x[*]` with members appends, `addOrReplace` replaces each member, Append of one object to `x[*]` appends, a false condition skips the operation, and Append on a field with another value is denied.
+  * Azure also refuses a definition whose operation `condition` is constant, such as `[equals(1, 2)]`, with `InvalidModifyOperationCondition`: a condition has to read `parameters()` or `requestContext()`.
+  * Still `Unknown`: `remove` on an array, more than one `[*]`, Append of a list to an empty array, Append to `x[*].property` where a member lacks it, and a `conflictEffect` of `disabled`.
 
 ## Pros and Cons of the Options
 
