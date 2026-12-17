@@ -86,6 +86,7 @@ Errors found when compiling:
 * A field with more than one `[*]` (`BYL3066`). Learn's [Modifying arrays](https://learn.microsoft.com/azure/governance/policy/how-to/author-policies-for-arrays#modifying-arrays) documents `add` and `addOrReplace` on one array level, in preview: `x[*]` adds a member (`addOrReplace` first removes every existing member), and `x[*].property` sets the property in every member. Until 2026-11-28 any `[*]` was rejected, in the belief that Learn didn't document it; it is allowed now, with a warning (`BYL3075`), and `Remove` on it is still `BYL3063`.
 * The same field in more than one operation (`BYL3067`).
 * A `-Condition` that uses `field()`, `resourceGroup()` or `subscription()` (`BYL3068`), which Learn says aren't supported there.
+* Added on 2026-12-17: a `-Condition` that reads neither `parameters()` nor `requestContext()` (`BYL3177`). Learn doesn't say so, but Azure refuses the definition, with `InvalidModifyOperationCondition`, as measured in a sandbox for ADR-0069: the condition would be the same for every request.
 
 Warnings:
 

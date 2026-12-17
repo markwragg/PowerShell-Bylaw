@@ -74,7 +74,7 @@ Describe 'New-BylawTest, for the examples' {
             $tests.Count | Should -BeGreaterThan 0 -Because "$Name's tests should run"
         }
         foreach ($test in $tests) {
-            if ($test.Name -match 'when TODO$') {
+            if ($test.Name -match 'TODO') {
                 $test.Result | Should -Be 'Failed' -Because 'a TODO test fails until it is filled in'
             }
             else {
@@ -128,6 +128,17 @@ Describe 'New-BylawTest, for the examples' {
         $text | Should -Match "\`$request.identity.appid = 'other-value'"
         $text | Should -Match 'Should -ViolatePolicy \$Policy -Parameters \$Parameters -RequestContext \$request'
         $Texts['storage-delete-from-trusted-network'] | Should -Match "clientIpAddress = '203.0.113.1'"
+    }
+
+    It 'tests a Modify or Append policy''s violations by what remediation makes of them (ADR-0069)' {
+        $text = $Texts['tags-inherit-if-missing']
+        $text | Should -Match "It 'is modified when the example tag is missing'"
+        $text | Should -Match '\$resource \| Should -BeRemediatedBy \$Policy -Parameters \$Parameters -ResourceGroup \$ResourceGroup'
+        $Texts['tags-inherit-from-resource-group'] | Should -Match 'Should -BeRemediatedBy \$Policy'
+        # Azure denies an Append that would change a value, so that is tested as a violation.
+        $append = $Texts['storage-append-secure-transfer']
+        $append | Should -Match "# It isn't remediated: then\.details\[0\]"
+        $append | Should -Not -Match 'BeRemediatedBy'
     }
 
     It 'picks each policy from a file with several' {
@@ -229,6 +240,29 @@ Describe 'New-BylawTest' {
         $run = @(Invoke-BylawTestPester -Path $written)
         $run.Count | Should -BeGreaterThan 1
         @($run | Where-Object Result -NE 'Passed') | Should -BeNullOrEmpty
+    }
+
+    It 'marks TODO a Modify policy whose operations leave the resource non-compliant, and that test fails' {
+        $policy = @(
+            "Policy 'wrong-tls' {"
+            "    Properties @{ DisplayName = 'Wrong TLS'; Mode = 'Indexed' }"
+            "    Resource 'Microsoft.Storage/storageAccounts' {"
+            "        Require 'TLS 1.2' { Field minimumTlsVersion | Must -Be 'TLS1_2' }"
+            '    }'
+            "    Modify -Role 'Storage Account Contributor' {"
+            "        Field minimumTlsVersion | AddOrReplace 'TLS1_1'"
+            '    }'
+            '}'
+        ) -join "`n"
+        $root = New-Project @{ 'wrong-tls.bylaw.ps1' = $policy }
+        New-BylawTest -Path (Join-Path $root 'wrong-tls.bylaw.ps1') -ModulePath (Join-Path $PSScriptRoot '../../../src/Bylaw.psd1') 6>$null
+        $written = Join-Path $root 'wrong-tls.Tests.ps1'
+        $text = Get-Content -LiteralPath $written -Raw
+        $text | Should -Match "It 'is modified when minimumTlsVersion is [^']+, TODO: it is still non-compliant once remediated'"
+        $text | Should -Match "# TODO: the policy's operations leave it non-compliant"
+        $run = @(Invoke-BylawTestPester -Path $written)
+        @($run | Where-Object Name -Match 'TODO' | Where-Object Result -EQ 'Failed').Count | Should -BeGreaterThan 0
+        @($run | Where-Object Name -NotMatch 'TODO' | Where-Object Result -NE 'Passed') | Should -BeNullOrEmpty
     }
 
     It 'finds a related resource whose name is a parameter, and whose fields are worked out from the resource''s, and the tests pass' {

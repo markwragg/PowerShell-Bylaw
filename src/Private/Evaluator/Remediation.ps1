@@ -1,8 +1,9 @@
 # Modify and Append applied to a copy of the resource (ADR-0069), so a test can check what
 # remediation leaves, not only that Azure would act. Each operation is traced: Applied, Skipped,
-# Denied (Append on a field with another value) or Unknown, with a reason. What Learn doesn't
-# document is Unknown until a sandbox recording decides it, so the copy is never a guess: when any
-# operation is Unknown or Denied, there is no copy.
+# Denied (Azure rejects the request) or Unknown, with a reason. What Learn doesn't document was
+# measured in a sandbox (build/verify-modify, tests/Conformance/modify-results.json); what neither
+# decides is Unknown, so the copy is never a guess: when any operation is Unknown or Denied, there
+# is no copy.
 
 # Why an undocumented case is Unknown, the same in every message.
 $script:BylawRemediationPending = "Learn doesn't document what Azure does here, so the evaluator doesn't guess until a sandbox run records it (ADR-0069)."
@@ -20,8 +21,6 @@ function Invoke-BylawEvaluatorRemediation {
 
     $copy = Copy-BylawEvaluatorValue -Value $Context.Resource
     $operations = [System.Collections.Generic.List[hashtable]]::new()
-    # The paths changed so far, for a value or condition that reads one.
-    $changed = [System.Collections.Generic.List[string]]::new()
     $details = $Then['details']
     $items = if ($Effect -eq 'Modify') {
         $list = if ($details -is [System.Collections.IDictionary]) { $details['operations'] } else { $null }
@@ -59,14 +58,22 @@ function Invoke-BylawEvaluatorRemediation {
             & $add $text $null 'Unknown' "The operation $(Format-BylawEvaluatorValue $entry['operation']) isn't addOrReplace, add or remove."
             continue
         }
-
-        # A value or condition that reads a field an earlier operation changed: Learn doesn't say
-        # whether it sees the change.
-        $reads = Get-BylawRemediationRead -Value $(if ($entry.ContainsKey('condition')) { @($entry['value'], $entry['condition']) } else { $entry['value'] }) -Context $Context
-        $stale = @($reads | Where-Object { Test-BylawRemediationOverlap -Path $_ -Changed $changed }) | Select-Object -First 1
-        if ($stale) {
-            & $add $text $null 'Unknown' "It reads $stale, which an earlier operation changed, and whether it sees that change isn't recorded yet. $script:BylawRemediationPending"
-            continue
+        # A field given by an expression, such as [concat('tags[', parameters('tagName'), ']')], as
+        # the tag inheritance policies write it.
+        if (Test-BylawEvaluatorExpression -Value $field) {
+            try {
+                $named = Resolve-BylawEvaluatorOperand -Value $field -Context $Context
+            }
+            catch [System.NotSupportedException] {
+                & $add $text $null 'Unknown' "Its field couldn't be worked out: $($_.Exception.Message)"
+                continue
+            }
+            if ($named -isnot [string] -or -not $named) {
+                & $add $text $null 'Unknown' "Its field, $field, gives $(Format-BylawEvaluatorValue $named), not a field name."
+                continue
+            }
+            $field = $named
+            $text = "$kind $field"
         }
 
         if ($entry.ContainsKey('condition')) {
@@ -116,9 +123,42 @@ function Invoke-BylawEvaluatorRemediation {
         }
         $written = Invoke-BylawRemediationWrite -Resource $copy -Tokens ([hashtable[]] $where.Tokens) -Kind $kind -Value $value
         & $add $text $shown $written.State $written.Reason
-        if ($written.State -eq 'Applied') {
-            $changed.Add((Format-BylawRemediationPath -Tokens ([hashtable[]] $where.Tokens)))
+    }
+    $conflict = @($operations | Where-Object { $_.State -eq 'Conflict' }) | Select-Object -First 1
+    if ($conflict) {
+        # Measured (build/verify-modify): an operation that conflicts stops all of the policy's
+        # operations. With conflictEffect audit the request goes through unchanged, and with deny,
+        # the default, Azure denies it.
+        $conflictEffect = if ($details -is [System.Collections.IDictionary] -and $null -ne $details['conflictEffect']) { $details['conflictEffect'] } else { 'deny' }
+        try {
+            $conflictEffect = [string] (Resolve-BylawEvaluatorOperand -Value $conflictEffect -Context $Context)
         }
+        catch [System.NotSupportedException] {
+            $conflictEffect = $null
+        }
+        foreach ($operation in $operations) {
+            if ($operation -eq $conflict) {
+                if ($conflictEffect -ieq 'deny') {
+                    $operation.State = 'Denied'
+                    $operation.Reason = "$($operation.Reason) The policy's conflictEffect is deny, so Azure denies the request."
+                }
+                elseif ($conflictEffect -ieq 'audit') {
+                    $operation.State = 'Skipped'
+                    $operation.Reason = "$($operation.Reason) The policy's conflictEffect is audit, so Azure applies none of its operations, and audits the request."
+                }
+                else {
+                    $operation.State = 'Unknown'
+                    $operation.Reason = "$($operation.Reason) What a conflictEffect of $(Format-BylawEvaluatorValue $conflictEffect) does then isn't recorded. $script:BylawRemediationPending"
+                }
+            }
+            elseif ($operation.State -eq 'Applied') {
+                $operation.State = 'Skipped'
+                $operation.Reason = "Not applied: $($conflict.Path) conflicts, so Azure applies none of the policy's operations."
+            }
+        }
+        $status.Settled = $conflictEffect -ieq 'audit' -and @($operations | Where-Object { $_.State -in 'Unknown', 'Denied' }).Count -eq 0
+        # Nothing was applied, so the copy is the resource as it was.
+        $copy = Copy-BylawEvaluatorValue -Value $Context.Resource
     }
     @{ Remediated = $(if ($status.Settled) { $copy } else { $null }); Operations = [hashtable[]] $operations.ToArray() }
 }
@@ -182,70 +222,6 @@ function Test-BylawEvaluatorSameValue {
     (Test-BylawEvaluatorEqual -Left $Left -Right $Right) -eq 'True'
 }
 
-function Format-BylawRemediationPath {
-    # A path's tokens as text, in lower case, for comparing paths: properties.ipRules[*].value.
-    param([Parameter(Mandatory)] [AllowEmptyCollection()] [hashtable[]] $Tokens)
-
-    $parts = foreach ($token in $Tokens) {
-        switch ($token.Kind) {
-            'Name' { ".$($token.Name.ToLowerInvariant())" }
-            'Index' { "[$($token.Index)]" }
-            'All' { '[*]' }
-        }
-    }
-    (-join $parts).TrimStart('.')
-}
-
-function Test-BylawRemediationOverlap {
-    # Whether a path read is one changed, or inside one, or holds one.
-    [OutputType([bool])]
-    param([Parameter(Mandatory)] [string] $Path, [Parameter(Mandatory)] [AllowEmptyCollection()] [System.Collections.Generic.List[string]] $Changed)
-
-    foreach ($item in $Changed) {
-        $short, $long = if ($item.Length -le $Path.Length) { $item, $Path } else { $Path, $item }
-        if ($long -eq $short -or $long.StartsWith("$short.") -or $long.StartsWith("$short[")) {
-            return $true
-        }
-    }
-    $false
-}
-
-function Get-BylawRemediationRead {
-    # The paths a value or condition reads: each field condition's field, and each field('...') in
-    # an expression, as Format-BylawRemediationPath writes them.
-    param([AllowNull()] [object] $Value, [Parameter(Mandatory)] [hashtable] $Context)
-
-    $fields = [System.Collections.Generic.List[string]]::new()
-    $walk = {
-        param($Node)
-        if ($Node -is [string]) {
-            foreach ($match in [regex]::Matches($Node, "(?i)\bfield\(\s*'((?:[^']|'')*)'\s*\)")) {
-                $fields.Add($match.Groups[1].Value.Replace("''", "'"))
-            }
-        }
-        elseif ($Node -is [System.Collections.IDictionary]) {
-            foreach ($key in @($Node.PSBase.Keys)) {
-                if ([string] $key -ieq 'field' -and $Node[$key] -is [string]) {
-                    $fields.Add([string] $Node[$key])
-                }
-                & $walk $Node[$key]
-            }
-        }
-        elseif ($Node -is [System.Collections.IEnumerable]) {
-            foreach ($item in $Node) {
-                & $walk $item
-            }
-        }
-    }
-    & $walk $Value
-    foreach ($field in $fields) {
-        $where = Resolve-BylawEvaluatorFieldPath -Field $field -Context $Context
-        if ($where.ContainsKey('Tokens')) {
-            Format-BylawRemediationPath -Tokens ([hashtable[]] $where.Tokens)
-        }
-    }
-}
-
 function Invoke-BylawRemediationWrite {
     # One operation written to the copy, at a path's tokens: @{ State; Reason }. Kind is
     # addOrReplace, add, remove, or append for Append's values.
@@ -271,7 +247,8 @@ function Invoke-BylawRemediationWrite {
     if ($arrayTokens.Count -eq 0) {
         return @{ State = 'Unknown'; Reason = 'The field''s [*] has no array before it.' }
     }
-    $parent = Get-BylawRemediationParent -Container $Resource -Tokens $arrayTokens -Create:($Kind -eq 'append')
+    # A missing array is created to hold a whole member, not a member's property.
+    $parent = Get-BylawRemediationParent -Container $Resource -Tokens $arrayTokens -Create:($memberTokens.Count -eq 0 -and $Kind -ne 'remove')
     if ($parent.ContainsKey('Reason')) {
         return @{ State = 'Unknown'; Reason = $parent.Reason }
     }
@@ -283,13 +260,40 @@ function Invoke-BylawRemediationWrite {
 
     if ($Kind -eq 'append') {
         if ($memberTokens.Count -gt 0) {
-            return @{ State = 'Unknown'; Reason = "Append writes to a whole array member, x[*], and this field is a member's property. $script:BylawRemediationPending" }
+            # Measured (build/verify-modify): Append to x[*].property is denied when a member has
+            # another value. Members without the property, or no members, aren't recorded.
+            # Assigned, not from an if, which would unroll an array of one.
+            $members = @()
+            if ($null -ne $array) { $members = @($array) }
+            $same = 0
+            foreach ($member in $members) {
+                $current = if ($member -is [System.Collections.IDictionary]) { Get-BylawRemediationValue -Container $member -Tokens $memberTokens } else { $null }
+                if ($null -eq $current) { continue }
+                if (-not (Test-BylawEvaluatorSameValue -Left $current -Right $Value)) {
+                    return @{ State = 'Denied'; Reason = "A member has another value, $(Format-BylawEvaluatorValue $current), so Azure denies the request rather than appending." }
+                }
+                $same++
+            }
+            if ($members.Count -gt 0 -and $same -eq $members.Count) {
+                return @{ State = 'Skipped'; Reason = 'Every member already has this value.' }
+            }
+            return @{ State = 'Unknown'; Reason = "Append to a member's property, where the array is missing or empty or a member lacks the property, isn't recorded yet. $script:BylawRemediationPending" }
         }
         if ($Value -is [array]) {
-            return @{ State = 'Unknown'; Reason = "Whether Append adds a list value to x[*] as one member or as each of its members isn't recorded yet. $script:BylawRemediationPending" }
+            # Measured (build/verify-modify): Append of a list to x[*] is denied when the array has
+            # members, and fails the request as invalid JSON when it is missing.
+            if ($null -ne $array -and $array.Count -gt 0) {
+                return @{ State = 'Denied'; Reason = 'The array has members, and Azure denies appending a list to it.' }
+            }
+            if ($null -eq $array) {
+                return @{ State = 'Denied'; Reason = 'The array is missing, and appending a list to it makes Azure reject the request as invalid JSON.' }
+            }
+            return @{ State = 'Unknown'; Reason = "What Append of a list to an empty x[*] does isn't recorded yet. $script:BylawRemediationPending" }
         }
         # Learn: Append to x[*] adds the member, and creates the array when it is missing.
-        $members = if ($null -eq $array) { @() } else { @($array) }
+        # Assigned, not from an if, which would unroll an array of one.
+        $members = @()
+        if ($null -ne $array) { $members = @($array) }
         $parent.Container[$name] = [object[]] @($members + , (Copy-BylawEvaluatorValue -Value $Value))
         return @{ State = 'Applied'; Reason = $(if ($null -eq $array) { 'The array was missing, so it was created with the member.' } else { 'The member was added to the end of the array.' }) }
     }
@@ -297,8 +301,14 @@ function Invoke-BylawRemediationWrite {
         return @{ State = 'Unknown'; Reason = "Remove on an array field isn't covered. $script:BylawRemediationPending" }
     }
     if ($null -eq $array -or $array.Count -eq 0) {
+        # Measured (build/verify-modify): add and addOrReplace on x[*] create the array with the
+        # member, and on x[*].property write nothing, as there are no members.
         $what = if ($null -eq $array) { 'missing' } else { 'empty' }
-        return @{ State = 'Unknown'; Reason = "The array is $what, and what $Kind on [*] does then isn't recorded yet. $script:BylawRemediationPending" }
+        if ($memberTokens.Count -gt 0) {
+            return @{ State = 'Skipped'; Reason = "The array is $what, so there are no members to write to." }
+        }
+        $parent.Container[$name] = [object[]] @(, (Copy-BylawEvaluatorValue -Value $Value))
+        return @{ State = 'Applied'; Reason = "The array was $what, so it now has the member." }
     }
     if ($memberTokens.Count -eq 0) {
         if ($Kind -eq 'add') {
@@ -343,6 +353,20 @@ function Get-BylawRemediationMember {
         return , $value
     }
     , $Container[$Name]
+}
+
+function Get-BylawRemediationValue {
+    # The value at a path of names under a container, or $null when any of it is missing.
+    param([Parameter(Mandatory)] [System.Collections.IDictionary] $Container, [Parameter(Mandatory)] [hashtable[]] $Tokens)
+
+    $current = $Container
+    foreach ($token in $Tokens) {
+        if ($token.Kind -ne 'Name' -or $current -isnot [System.Collections.IDictionary]) {
+            return $null
+        }
+        $current = Get-BylawRemediationMember -Container $current -Name $token.Name
+    }
+    , $current
 }
 
 function Get-BylawRemediationParent {
@@ -397,7 +421,7 @@ function Invoke-BylawRemediationWriteValue {
         }
         'remove' {
             if ($null -eq $existing) {
-                return @{ State = 'Skipped'; Reason = "The field isn't there to remove. This is pending a sandbox recording (ADR-0069)." }
+                return @{ State = 'Skipped'; Reason = "The field isn't there to remove." }
             }
             $null = $parent.Container.Remove($name)
             return @{ State = 'Applied'; Reason = $null }
@@ -415,5 +439,7 @@ function Invoke-BylawRemediationWriteValue {
         # Learn: Append on a field that has another value acts as deny and rejects the request.
         return @{ State = 'Denied'; Reason = "The field has another value, $(Format-BylawEvaluatorValue $existing), so Azure denies the request rather than appending." }
     }
-    @{ State = 'Unknown'; Reason = "The field has another value, $(Format-BylawEvaluatorValue $existing), and what add does then isn't recorded yet. $script:BylawRemediationPending" }
+    # Measured (build/verify-modify): add on a field with another value is a conflict, which
+    # decides the whole policy by its conflictEffect.
+    @{ State = 'Conflict'; Reason = "The field has another value, $(Format-BylawEvaluatorValue $existing), so add conflicts." }
 }
