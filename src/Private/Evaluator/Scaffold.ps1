@@ -26,8 +26,9 @@ $script:BylawScaffoldSubscription = [ordered]@{
 # A candidate resource keeps the request it's made in under this key, which no resource has, so
 # the request's claims and address are searched and changed as its fields are (ADR-0044).
 $script:BylawScaffoldRequestKey = ' requestContext'
-# The API version of the request for a policy that reads requestContext().apiVersion but compares
-# it with no version (Get-BylawScaffoldApiVersion): a placeholder, a recent one.
+# The API version of the request for a policy that reads requestContext().apiVersion, when the
+# policy's comparisons of it allow it, or it compares it with none (Get-BylawScaffoldApiVersion): a
+# recent one, as a deployment today would use.
 $script:BylawScaffoldApiVersion = '2023-05-01'
 
 function Get-BylawScaffoldText {
@@ -700,8 +701,9 @@ function Get-BylawScaffoldRequestComment {
     else { 'The request it is made in.' }
     if ($Request -and $Request.Contains('apiVersion') -and $ApiVersion) {
         $text += switch ($ApiVersion.Source) {
-            'Policy' { ' Its API version is one the policy''s conditions accept' }
-            'Some' { ' No API version meets all the policy''s conditions on it, and this one meets the most' }
+            'Recent' { " The policy's conditions take API versions $($ApiVersion.Conditions), and this is a recent one" }
+            'Policy' { " The policy's conditions take API versions $($ApiVersion.Conditions), and this is one" }
+            'Some' { " No API version meets all the policy's conditions on it ($($ApiVersion.Conditions)), and this one meets the most" }
             default { ' Its API version is a placeholder, as the policy compares it with none' }
         }
         $text += ': change it to the one your deployments use.'
@@ -711,11 +713,14 @@ function Get-BylawScaffoldRequestComment {
 
 function Get-BylawScaffoldApiVersion {
     # The API version the scaffold's request has, for a policy that reads requestContext().apiVersion,
-    # as @{ Version; Source }: one that meets the policy's comparisons of it with a version, written
-    # out or a parameter's value, in an ARM function, such as a Modify operation's condition
-    # [greaterOrEquals(requestContext().apiVersion, '2019-04-01')], or in a value condition. Source is
-    # Policy when it meets them all, Some when no version does and it meets the most, and
-    # Placeholder when the policy compares it with none, for $script:BylawScaffoldApiVersion.
+    # as @{ Version; Source; Conditions }. The policy's comparisons of it with a version, written out
+    # or a parameter's value, in an ARM function, such as a Modify operation's condition
+    # [greaterOrEquals(requestContext().apiVersion, '2019-04-01')], or in a value condition, are
+    # cut-offs: Bylaw doesn't know which API versions have which properties, so it takes them at
+    # their word. Source is Recent for $script:BylawScaffoldApiVersion when it meets them all, Policy
+    # for a version near a cut-off when it doesn't but that one does, Some when no version meets them
+    # all and it meets the most, and Placeholder, for $script:BylawScaffoldApiVersion, when the policy
+    # compares it with none. Conditions are the comparisons in words, for the comment.
     param([AllowNull()] [object] $Rule, [System.Collections.IDictionary] $Parameters)
 
     $values = $Parameters
@@ -764,7 +769,41 @@ function Get-BylawScaffoldApiVersion {
         }
     }
     & $visit $Rule
-    if ($constraints.Count -eq 0) { return @{ Version = $script:BylawScaffoldApiVersion; Source = 'Placeholder' } }
+    if ($constraints.Count -eq 0) { return @{ Version = $script:BylawScaffoldApiVersion; Source = 'Placeholder'; Conditions = '' } }
+
+    # Compared as ARM's functions compare text, ordinally.
+    $meets = {
+        param([string] $Candidate, [hashtable] $Constraint)
+        $order = [string]::CompareOrdinal($Candidate, $Constraint.Version)
+        switch ($Constraint.Operator) {
+            'equals' { $order -eq 0 }
+            'notEquals' { $order -ne 0 }
+            'less' { $order -lt 0 }
+            'lessOrEquals' { $order -le 0 }
+            'greater' { $order -gt 0 }
+            default { $order -ge 0 }
+        }
+    }
+    # The comparisons in words, for the comment, such as 'from 2019-04-01 on'.
+    $phrases = [System.Collections.Generic.List[string]]::new()
+    foreach ($constraint in $constraints) {
+        $phrase = switch ($constraint.Operator) {
+            'equals' { $constraint.Version }
+            'notEquals' { "other than $($constraint.Version)" }
+            'less' { "before $($constraint.Version)" }
+            'lessOrEquals' { "up to $($constraint.Version)" }
+            'greater' { "after $($constraint.Version)" }
+            default { "from $($constraint.Version) on" }
+        }
+        if (-not $phrases.Contains($phrase)) { $phrases.Add($phrase) }
+    }
+    $conditions = $phrases -join ' and '
+
+    # A recent version, as a deployment today uses, when it meets them all: the policy's versions are
+    # cut-offs, not ones a deployment uses.
+    if (@($constraints | Where-Object { -not (& $meets $script:BylawScaffoldApiVersion $_) }).Count -eq 0) {
+        return @{ Version = $script:BylawScaffoldApiVersion; Source = 'Recent'; Conditions = $conditions }
+    }
 
     # Each version compared with, and the ones just before and after it: a day either way for a
     # date, and the date's preview after it otherwise.
@@ -781,20 +820,7 @@ function Get-BylawScaffoldApiVersion {
         }
         foreach ($candidate in $near) { if (-not $candidates.Contains($candidate)) { $candidates.Add($candidate) } }
     }
-    # Compared as ARM's functions compare text, ordinally. Of those that meet the most, one the
-    # policy names, then the newest.
-    $meets = {
-        param([string] $Candidate, [hashtable] $Constraint)
-        $order = [string]::CompareOrdinal($Candidate, $Constraint.Version)
-        switch ($Constraint.Operator) {
-            'equals' { $order -eq 0 }
-            'notEquals' { $order -ne 0 }
-            'less' { $order -lt 0 }
-            'lessOrEquals' { $order -le 0 }
-            'greater' { $order -gt 0 }
-            default { $order -ge 0 }
-        }
-    }
+    # Of those that meet the most, one the policy names, then the newest.
     $named = @($constraints | ForEach-Object { $_.Version })
     $best = $null
     $bestCount = -1
@@ -810,7 +836,7 @@ function Get-BylawScaffoldApiVersion {
             $bestNamed = $isNamed
         }
     }
-    @{ Version = $best; Source = $(if ($bestCount -eq $constraints.Count) { 'Policy' } else { 'Some' }) }
+    @{ Version = $best; Source = $(if ($bestCount -eq $constraints.Count) { 'Policy' } else { 'Some' }); Conditions = $conditions }
 }
 
 function Get-BylawScaffoldChangeBody {
