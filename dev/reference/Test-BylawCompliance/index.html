@@ -5835,9 +5835,17 @@ It describes the rule, not the
 $null otherwise, and
   when an operation is Unknown or Denied.</li>
 <li>Operations: each operation of a Modify or Append policy that acts, with where it is in the
-  rule, the value it resolved to, and its state: Applied, Skipped (its condition is false,
-  or the field already has the value), Denied (Append on a field with another value, which
-  Azure rejects) or Unknown, with a reason.</li>
+  rule, the value it resolved to, its state and a reason.
+The state is:</li>
+<li>Applied: it changed the copy.</li>
+<li>Skipped: its condition is false, the field already has the value, there is nothing to
+    remove, or another operation conflicts and the policy's conflictEffect is audit, so
+    Azure applies none of them.</li>
+<li>Denied: Azure rejects the request.
+An Append would change a field that has another
+    value, or an add would and the policy's conflictEffect is deny, the default.</li>
+<li>Unknown: neither Microsoft Learn nor a sandbox recording says what Azure does, or Azure
+    refuses the definition, such as a conflictEffect of disabled.</li>
 </ul>
 <p>Whether a policy applies follows Azure's rules.
 For AuditIfNotExists and DeployIfNotExists,
@@ -5853,10 +5861,13 @@ For Modify and Append,
 Azure would remediate it, and Remediated shows the result: test it against the same policy
 with Should -BeRemediatedBy.
 Values and conditions are read from the resource as it was.
-Cases Microsoft Learn doesn't document, such as add on a field that has another value, are
-Unknown until a sandbox run records what Azure does.
-For DenyAction, Azure
-denies a request to delete the resource, and reports it as protected.</p>
+Where Microsoft Learn is silent, the evaluator does what Azure was measured to do in a
+sandbox: an add on a field that has another value conflicts, and the policy's
+conflictEffect decides the request.
+A case neither Learn nor the recording decides is
+Unknown, and Remediated is then $null.
+For DenyAction, Azure denies a request to delete
+the resource, and reports it as protected.</p>
 <p>Inconclusive means the evaluator can't say what Azure would.
 Some examples:
 - an ARM function it doesn't cover yet;
@@ -5871,10 +5882,9 @@ It never guesses.</p>
 the same, and show the trace when they fail.
 Should -BeRemediatedBy passes when the
 resource violates a Modify or Append policy and its remediated copy complies with it.
-They're added when Bylaw is imported and Pester
-5 or later is already loaded, as it is in a test file.
-An Inconclusive result fails each
-of them.</p>
+They're added when Bylaw is imported and Pester 5 or later is already loaded, as it is in
+a test file.
+An Inconclusive result fails each of them.</p>
 <h2 id="examples">EXAMPLES<a class="headerlink" href="#examples" title="Permanent link">&para;</a></h2>
 <h3 id="example-1">EXAMPLE 1<a class="headerlink" href="#example-1" title="Permanent link">&para;</a></h3>
 <div class="highlight"><pre><span></span><code>$policy = Build-Bylaw ./policies/storage-tls.bylaw.ps1 -PassThru

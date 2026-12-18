@@ -5792,6 +5792,7 @@
 <span class="nv">$resource</span> <span class="p">|</span> <span class="n">Should</span> <span class="n">-BeCompliantWith</span> <span class="nv">$policy</span>
 </code></pre></div>
 <p>Without <code>-ExpandProperties</code>, <code>Get-AzResource</code> returns no properties, and Bylaw warns. The objects from commands such as <code>Get-AzStorageAccount</code> have property names of their own, not ARM's, so Bylaw refuses them, and the error says to use <code>Get-AzResource</code> instead.</p>
+<p>A string that looks like a date, such as a tag's <code>2026-12-31T00:00:00.000Z</code>, is read as it is written from JSON text. <code>ConvertFrom-Json</code> turns it into a date, unless PowerShell 7.5 or later is given <code>-DateKind String</code>, and Bylaw reads that date as <code>2026-12-31T00:00:00Z</code>. So give a resource with such values as JSON text or a hashtable.</p>
 <p>A test usually needs many resources that differ in one property. A function that returns a compliant resource, with some properties changed, keeps each test to the property it is about:</p>
 <div class="highlight"><pre><span></span><code><span class="n">BeforeAll</span> <span class="p">{</span>
     <span class="nb">Import-Module</span> <span class="n">Bylaw</span> <span class="n">-Force</span>
