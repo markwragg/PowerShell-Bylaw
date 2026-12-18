@@ -163,6 +163,28 @@ Describe 'Test-BylawCompliance applies Modify' {
             $result.Remediated.properties.minimumTlsVersion | Should -Be 'TLS1_0'
             $result.Remediated.tags.env | Should -Be 'dev'
         }
+
+        # Every operation that conflicts is decided by conflictEffect, not just the first: Conflict is
+        # internal, and the documented states are Applied, Skipped, Denied and Unknown.
+        It 'decides each of several conflicting operations by conflictEffect <ConflictEffect>' -ForEach @(
+            @{ ConflictEffect = 'deny'; Expected = @('Skipped', 'Denied', 'Denied') }
+            @{ ConflictEffect = 'audit'; Expected = @('Skipped', 'Skipped', 'Skipped') }
+        ) {
+            $operations = @($SetTls, @{ operation = 'add'; field = "tags['env']"; value = 'prod' }, @{ operation = 'add'; field = "tags['team']"; value = 'b' })
+            $policy = New-ModifyPolicy -Operations $operations -ConflictEffect $ConflictEffect
+            $result = Test-BylawCompliance -Policy $policy -Resource (New-Account -Tags @{ env = 'dev'; team = 'a' }) -AliasCachePath $Cache
+            $result.Operations.State | Should -Be $Expected
+            $result.Operations[2].Reason | Should -BeLike "*another value, 'a', so add conflicts*conflictEffect is $ConflictEffect*"
+        }
+
+        It 'leaves several conflicting operations Unknown when conflictEffect can''t be read' {
+            $operations = @($SetTls, @{ operation = 'add'; field = "tags['env']"; value = 'prod' }, @{ operation = 'add'; field = "tags['team']"; value = 'b' })
+            $policy = New-ModifyPolicy -Operations $operations -ConflictEffect "[parameters('conflictMode')]"
+            $policy.properties.parameters.conflictMode = @{ type = 'String' }
+            $result = Test-BylawCompliance -Policy $policy -Resource (New-Account -Tags @{ env = 'dev'; team = 'a' }) -AliasCachePath $Cache
+            $result.Operations.State | Should -Be @('Skipped', 'Unknown', 'Unknown')
+            $result.Remediated | Should -BeNullOrEmpty
+        }
     }
 
     Context 'remove' {

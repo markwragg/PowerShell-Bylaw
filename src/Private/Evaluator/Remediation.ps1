@@ -156,7 +156,9 @@ function Invoke-BylawEvaluatorRemediation {
             $conflictEffect = $null
         }
         foreach ($operation in $operations) {
-            if ($operation -eq $conflict) {
+            # Every operation that conflicts is decided the same way, not only the first: Conflict
+            # is internal, and isn't one of the states the trace documents.
+            if ($operation.State -eq 'Conflict') {
                 if ($conflictEffect -ieq 'deny') {
                     $operation.State = 'Denied'
                     $operation.Reason = "$($operation.Reason) The policy's conflictEffect is deny, so Azure denies the request."
