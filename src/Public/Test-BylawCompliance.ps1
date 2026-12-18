@@ -25,9 +25,15 @@ function Test-BylawCompliance {
           operations applied, as Azure would change the request (ADR-0069). $null otherwise, and
           when an operation is Unknown or Denied.
         - Operations: each operation of a Modify or Append policy that acts, with where it is in the
-          rule, the value it resolved to, and its state: Applied, Skipped (its condition is false,
-          or the field already has the value), Denied (Append on a field with another value, which
-          Azure rejects) or Unknown, with a reason.
+          rule, the value it resolved to, its state and a reason. The state is:
+          - Applied: it changed the copy.
+          - Skipped: its condition is false, the field already has the value, there is nothing to
+            remove, or another operation conflicts and the policy's conflictEffect is audit, so
+            Azure applies none of them.
+          - Denied: Azure rejects the request. An Append would change a field that has another
+            value, or an add would and the policy's conflictEffect is deny, the default.
+          - Unknown: neither Microsoft Learn nor a sandbox recording says what Azure does, or Azure
+            refuses the definition, such as a conflictEffect of disabled.
 
         Whether a policy applies follows Azure's rules. For AuditIfNotExists and DeployIfNotExists,
         the whole if decides. For every other effect, only the if's type, name and kind conditions
@@ -37,9 +43,11 @@ function Test-BylawCompliance {
         that would make the resource so. For Audit, it reports the resource. For Modify and Append,
         Azure would remediate it, and Remediated shows the result: test it against the same policy
         with Should -BeRemediatedBy. Values and conditions are read from the resource as it was.
-        Cases Microsoft Learn doesn't document, such as add on a field that has another value, are
-        Unknown until a sandbox run records what Azure does. For DenyAction, Azure
-        denies a request to delete the resource, and reports it as protected.
+        Where Microsoft Learn is silent, the evaluator does what Azure was measured to do in a
+        sandbox: an add on a field that has another value conflicts, and the policy's
+        conflictEffect decides the request. A case neither Learn nor the recording decides is
+        Unknown, and Remediated is then $null. For DenyAction, Azure denies a request to delete
+        the resource, and reports it as protected.
 
         Inconclusive means the evaluator can't say what Azure would. Some examples:
         - an ARM function it doesn't cover yet;
@@ -52,9 +60,9 @@ function Test-BylawCompliance {
 
         In a Pester test, Should -BeCompliantWith, Should -ViolatePolicy and Should -NotApplyTo do
         the same, and show the trace when they fail. Should -BeRemediatedBy passes when the
-        resource violates a Modify or Append policy and its remediated copy complies with it. They're added when Bylaw is imported and Pester
-        5 or later is already loaded, as it is in a test file. An Inconclusive result fails each
-        of them.
+        resource violates a Modify or Append policy and its remediated copy complies with it.
+        They're added when Bylaw is imported and Pester 5 or later is already loaded, as it is in
+        a test file. An Inconclusive result fails each of them.
 
     .PARAMETER Policy
         The policy: a Build-Bylaw -PassThru result, policy JSON as text, the path of a policy JSON

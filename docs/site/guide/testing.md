@@ -311,6 +311,7 @@ Each operation has a state:
 Where Learn is silent, the evaluator does what Azure was measured to do, in a sandbox run recorded in [`modify-results.json`](https://github.com/markwragg/PowerShell-Bylaw/blob/main/tests/Conformance/modify-results.json). Every operation's `value` and `condition` read the resource as it was, not as an earlier operation changed it. `add` and `addOrReplace` on `x[*]` create a missing or empty array with the member, and on `x[*].property` they write nothing when there are no members.
 
 The copy is the request as Azure would send it on, not the resource Azure would store, which can have properties Azure sets itself.
+
 ### Resource groups and subscriptions
 
 A policy that reads `resourceGroup()` or `subscription()` needs them. Give them with `-ResourceGroup` and `-Subscription`, as hashtables in the same shape:
