@@ -38,7 +38,7 @@ Modify -Role 'Tag Contributor' {
 
 * `Modify` takes the place of `Effect`. A policy has exactly one of them. Both, or neither, is a compile error.
 * `-Role` is required and takes one or more roles (ADR-0022).
-* `-ConflictEffect` is optional and takes `Audit`, `Deny` or `Disabled`. It is emitted in lower case, as Learn documents it, and omitted when it isn't set (Azure's default is `deny`).
+* `-ConflictEffect` is optional and takes `Audit` or `Deny`. (Amended on 2026-12-18: `Disabled` was allowed too, until a sandbox run found that Azure refuses a definition with it, ADR-0069.) It is emitted in lower case, as Learn documents it, and omitted when it isn't set (Azure's default is `deny`).
 * `-Effect (Param Effect)` makes the effect a parameter. Without it, the effect is `Modify`.
 * The block holds one or more operations. An empty block is a compile error.
 
@@ -72,7 +72,7 @@ Errors found while the policy runs:
 * `Effect` and `Modify` in the same policy (`BYL1026`). A second `Modify` is `BYL1004`, an empty or missing block `BYL1013`.
 * `Add` or `AddOrReplace` without a value, or `Remove` with one (`BYL1027`).
 * A `-Condition` that isn't an `Arm` expression (`BYL1028`).
-* A `-ConflictEffect` other than `Audit`, `Deny` or `Disabled` (`BYL1029`).
+* A `-ConflictEffect` other than `Audit` or `Deny` (`BYL1029`).
 * An `-Effect` that isn't a parameter or an `Arm` expression (`BYL1030`).
 * An operation with no field piped to it, or with `Element` or a value piped to it (`BYL1031`).
 * No `-Role` (`BYL1032`).

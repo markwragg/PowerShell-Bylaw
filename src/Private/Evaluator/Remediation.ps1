@@ -75,6 +75,12 @@ function Invoke-BylawEvaluatorRemediation {
             $field = $named
             $text = "$kind $field"
         }
+        if ($kind -eq 'remove' -and $field -notmatch '^(?i)tags(\[|\.|$)') {
+            # Measured on 2026-12-18 (build/verify-modify): "'Remove' operations are only supported
+            # for tags", so the policy never acts. Bylaw reports it as BYL3063.
+            & $add $text $null 'Unknown' "Azure refuses a definition that removes anything but a tag (InvalidPolicyRuleModifyDetails), so it never acts on a request."
+            continue
+        }
 
         if ($entry.ContainsKey('condition')) {
             # An expression that gives true or false, such as [equals(field('location'), 'x')].
@@ -123,6 +129,19 @@ function Invoke-BylawEvaluatorRemediation {
         }
         $written = Invoke-BylawRemediationWrite -Resource $copy -Tokens ([hashtable[]] $where.Tokens) -Kind $kind -Value $value
         & $add $text $shown $written.State $written.Reason
+    }
+    if ($Effect -eq 'Modify' -and $details -is [System.Collections.IDictionary] -and $null -ne $details['conflictEffect']) {
+        # Measured on 2026-12-18 (build/verify-modify): Azure refuses a conflictEffect other than
+        # audit or deny, such as disabled, so the policy never acts.
+        $given = $details['conflictEffect']
+        try { $given = Resolve-BylawEvaluatorOperand -Value $given -Context $Context } catch [System.NotSupportedException] { $given = $null }
+        if ($null -ne $given -and "$given" -notin 'audit', 'deny') {
+            foreach ($operation in $operations) {
+                $operation.State = 'Unknown'
+                $operation.Reason = "Azure refuses a definition whose conflictEffect is $(Format-BylawEvaluatorValue $given): only audit and deny are allowed (InvalidPolicyRuleModifyDetails), so it never acts on a request."
+            }
+            return @{ Remediated = $null; Operations = [hashtable[]] $operations.ToArray() }
+        }
     }
     $conflict = @($operations | Where-Object { $_.State -eq 'Conflict' }) | Select-Object -First 1
     if ($conflict) {
@@ -234,7 +253,7 @@ function Invoke-BylawRemediationWrite {
 
     $all = @(for ($index = 0; $index -lt $Tokens.Count; $index++) { if ($Tokens[$index].Kind -eq 'All') { $index } })
     if ($all.Count -gt 1) {
-        return @{ State = 'Unknown'; Reason = "The field has more than one [*], and writing through nested arrays isn't covered. $script:BylawRemediationPending" }
+        return (Invoke-BylawRemediationWriteNested -Resource $Resource -Tokens $Tokens -At $all[0] -Kind $Kind -Value $Value)
     }
     if ($all.Count -eq 0) {
         return (Invoke-BylawRemediationWriteValue -Container $Resource -Tokens $Tokens -Kind $Kind -Value $Value)
@@ -277,18 +296,33 @@ function Invoke-BylawRemediationWrite {
             if ($members.Count -gt 0 -and $same -eq $members.Count) {
                 return @{ State = 'Skipped'; Reason = 'Every member already has this value.' }
             }
-            return @{ State = 'Unknown'; Reason = "Append to a member's property, where the array is missing or empty or a member lacks the property, isn't recorded yet. $script:BylawRemediationPending" }
+            if ($members.Count -eq 0) {
+                return @{ State = 'Unknown'; Reason = "Append to a member's property, where the array is missing or empty, isn't recorded yet. $script:BylawRemediationPending" }
+            }
+            # Measured on 2026-12-18 (build/verify-modify): a member without the property, beside
+            # ones with the same value, isn't denied, and is stored with the value, as Learn says
+            # Append writes it in each member. The member is written only when every member is an
+            # object, so an Unknown leaves the copy as it was.
+            if (@($members | Where-Object { $_ -isnot [System.Collections.IDictionary] }).Count) {
+                return @{ State = 'Unknown'; Reason = 'A member of the array isn''t an object, so it has no property to write.' }
+            }
+            $written = 0
+            foreach ($member in $members) {
+                if ($null -eq (Get-BylawRemediationValue -Container $member -Tokens $memberTokens)) {
+                    $null = Invoke-BylawRemediationWriteValue -Container $member -Tokens $memberTokens -Kind 'append' -Value $Value
+                    $written++
+                }
+            }
+            return @{ State = 'Applied'; Reason = "Written in the $written member(s) without it; the others already have this value." }
         }
         if ($Value -is [array]) {
             # Measured (build/verify-modify): Append of a list to x[*] is denied when the array has
-            # members, and fails the request as invalid JSON when it is missing.
+            # members, and fails the request as invalid JSON when it is missing or empty.
             if ($null -ne $array -and $array.Count -gt 0) {
                 return @{ State = 'Denied'; Reason = 'The array has members, and Azure denies appending a list to it.' }
             }
-            if ($null -eq $array) {
-                return @{ State = 'Denied'; Reason = 'The array is missing, and appending a list to it makes Azure reject the request as invalid JSON.' }
-            }
-            return @{ State = 'Unknown'; Reason = "What Append of a list to an empty x[*] does isn't recorded yet. $script:BylawRemediationPending" }
+            $what = if ($null -eq $array) { 'missing' } else { 'empty' }
+            return @{ State = 'Denied'; Reason = "The array is $what, and appending a list to it makes Azure reject the request as invalid JSON." }
         }
         # Learn: Append to x[*] adds the member, and creates the array when it is missing.
         # Assigned, not from an if, which would unroll an array of one.
@@ -298,7 +332,8 @@ function Invoke-BylawRemediationWrite {
         return @{ State = 'Applied'; Reason = $(if ($null -eq $array) { 'The array was missing, so it was created with the member.' } else { 'The member was added to the end of the array.' }) }
     }
     if ($Kind -eq 'remove') {
-        return @{ State = 'Unknown'; Reason = "Remove on an array field isn't covered. $script:BylawRemediationPending" }
+        # Unreachable for an alias, which Azure refuses to remove; tags have no [*].
+        return @{ State = 'Unknown'; Reason = 'Azure refuses a definition that removes anything but a tag (InvalidPolicyRuleModifyDetails).' }
     }
     if ($null -eq $array -or $array.Count -eq 0) {
         # Measured (build/verify-modify): add and addOrReplace on x[*] create the array with the
@@ -316,9 +351,10 @@ function Invoke-BylawRemediationWrite {
             $parent.Container[$name] = [object[]] @(@($array) + , (Copy-BylawEvaluatorValue -Value $Value))
             return @{ State = 'Applied'; Reason = 'The member was added to the end of the array.' }
         }
-        # Learn: addOrReplace on x[*] replaces every member with the value.
-        $parent.Container[$name] = [object[]] @(foreach ($member in $array) { , (Copy-BylawEvaluatorValue -Value $Value) })
-        return @{ State = 'Applied'; Reason = "Each of the array's $($array.Count) member(s) was replaced with the value." }
+        # Measured on 2026-12-18 (build/verify-modify): addOrReplace on x[*] makes the array the one
+        # member, whatever it held, not a copy of the value for each member.
+        $parent.Container[$name] = [object[]] @(, (Copy-BylawEvaluatorValue -Value $Value))
+        return @{ State = 'Applied'; Reason = "The array's $($array.Count) member(s) were replaced with the one member." }
     }
     # x[*].property: written in every member, as Learn documents. Every member is checked before
     # any is written, so an Unknown leaves the copy as it was.
@@ -341,6 +377,51 @@ function Invoke-BylawRemediationWrite {
         return @{ State = 'Skipped'; Reason = 'Every member already has this value.' }
     }
     @{ State = 'Applied'; Reason = "Written in $applied of the array's $($array.Count) member(s)." }
+}
+
+function Invoke-BylawRemediationWriteNested {
+    # A field through more than one [*], such as corsRules[*].allowedMethods[*]: @{ State; Reason }.
+    # Measured on 2026-12-18 (build/verify-modify): add and addOrReplace write the rest of the path
+    # in each member of the outer array, as they do in one array, so add appends to each inner array
+    # and addOrReplace replaces each with the value. Recorded only where the outer array has members
+    # and each has the inner array; anything else is Unknown.
+    param(
+        [Parameter(Mandatory)] [System.Collections.IDictionary] $Resource,
+        [Parameter(Mandatory)] [hashtable[]] $Tokens,
+        [Parameter(Mandatory)] [int] $At,
+        [Parameter(Mandatory)] [string] $Kind,
+        [AllowNull()] [object] $Value
+    )
+
+    if ($Kind -notin 'add', 'addOrReplace') {
+        return @{ State = 'Unknown'; Reason = "The field has more than one [*], and only add and addOrReplace through nested arrays are recorded. $script:BylawRemediationPending" }
+    }
+    $arrayTokens = [hashtable[]] @($Tokens | Select-Object -First $At)
+    $memberTokens = [hashtable[]] @($Tokens | Select-Object -Skip ($At + 1))
+    $array = if ($arrayTokens.Count) { Get-BylawRemediationValue -Container $Resource -Tokens $arrayTokens } else { $null }
+    if ($array -isnot [array] -or $array.Count -eq 0) {
+        return @{ State = 'Unknown'; Reason = "The field has more than one [*], and the outer array is missing or empty, which isn't recorded. $script:BylawRemediationPending" }
+    }
+    # The inner array's path in a member: the names before its [*].
+    $next = @(for ($index = 0; $index -lt $memberTokens.Count; $index++) { if ($memberTokens[$index].Kind -eq 'All') { $index } })[0]
+    $innerTokens = [hashtable[]] @($memberTokens | Select-Object -First $next)
+    # Every member is checked before any is written, so an Unknown leaves the copy as it was.
+    foreach ($member in $array) {
+        $inner = if ($member -is [System.Collections.IDictionary] -and $innerTokens.Count) { Get-BylawRemediationValue -Container $member -Tokens $innerTokens } else { $null }
+        if ($inner -isnot [array] -or $inner.Count -eq 0) {
+            return @{ State = 'Unknown'; Reason = "The field has more than one [*], and a member's inner array is missing or empty, which isn't recorded. $script:BylawRemediationPending" }
+        }
+    }
+    $applied = 0
+    foreach ($member in $array) {
+        $written = Invoke-BylawRemediationWrite -Resource $member -Tokens $memberTokens -Kind $Kind -Value $Value
+        if ($written.State -eq 'Applied') { $applied++ }
+        elseif ($written.State -ne 'Skipped') { return $written }
+    }
+    if ($applied -eq 0) {
+        return @{ State = 'Skipped'; Reason = 'Every member already has this value.' }
+    }
+    @{ State = 'Applied'; Reason = "Written in $applied of the outer array's $($array.Count) member(s)." }
 }
 
 function Get-BylawRemediationMember {

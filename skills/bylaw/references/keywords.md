@@ -65,7 +65,7 @@ Every keyword, what it takes, and where it goes. `Policy` and `Initiative` are t
 | `Effect Deny` | `Audit`, `Deny` or `Disabled`, or `(Param Effect)`. |
 | `DenyAction Delete` | Blocks deleting matching resources. `-CascadeBehavior Deny` also blocks deleting their resource group, with `Mode = 'Indexed'`. |
 | `Manual -DefaultState Unknown` | Owners attest compliance: `Unknown`, `Compliant` or `NonCompliant`. |
-| `Modify -Role 'Tag Contributor' { }` | Changes a non-compliant resource. `-Role` takes role names or IDs; `-ConflictEffect` is `Audit`, `Deny` or `Disabled`. Inside: `Field x \| AddOrReplace v`, `Tag x \| Add v` (only when missing), `Tag x \| Remove`; each takes `-Condition (Arm "[...]")`. |
+| `Modify -Role 'Tag Contributor' { }` | Changes a non-compliant resource. `-Role` takes role names or IDs; `-ConflictEffect` is `Audit` or `Deny`. Inside: `Field x \| AddOrReplace v`, `Tag x \| Add v` (only when missing), `Tag x \| Remove`; each takes `-Condition (Arm "[...]")`. |
 | `AddOrReplace v`, `Add v`, `Remove` | The `Modify` operations, piped from `Field` or `Tag`. In `Append`, `Add v` adds the value to the request. |
 | `Append { }` | Adds values to a create or update request: `Field x \| Add v`. |
 | `AuditIfNotExists 'related/type' { }` | Audits a resource with no related resource that meets the `Require` blocks inside, whose fields are the related type's. `-Name`, `-ResourceGroupName`, `-ExistenceScope`, `-EvaluationDelay`. |

@@ -219,7 +219,8 @@ function Invoke-Collect {
     if ($tenantId) { $json = $json -ireplace [regex]::Escape($tenantId), $zero }
     $displayName = $recording.subscription['displayName']
     if ($displayName) { $json = $json.Replace((ConvertTo-Json -InputObject $displayName), '"Sandbox"') }
-    Set-Content -Path $OutputPath -Value $json -Encoding utf8NoBOM
+    # Text is stored with LF (ADR-0009).
+    ($json -replace "`r`n", "`n") + "`n" | Set-Content -Path $OutputPath -Encoding utf8NoBOM -NoNewline
 
     $missing = @($cases.Values | Where-Object { $_.result -eq 'Missing' }).Count
     Write-Information "Wrote $OutputPath."

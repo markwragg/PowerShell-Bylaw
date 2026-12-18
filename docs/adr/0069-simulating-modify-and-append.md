@@ -54,7 +54,7 @@ It 'sets TLS 1.2' {
 
 * **Operations run in the order written, on one copy.** Each operation's `value` and `condition` are resolved by the existing expression evaluator, against the resource as it was before any operation. Learn doesn't say whether a later operation's value sees an earlier one's change, so the sandbox run decides (below). Until it does, a value that reads `field()` of a field an earlier operation changed is `Unknown`.
 * **A field is written through the same alias paths the evaluator reads**, from `aliases.paths.json`, so `Field minimumTlsVersion` writes to `properties.minimumTlsVersion`. Tags are written to `tags`, and `identity.type` to `identity.type`. Missing objects on the way are created. An alias with no path is `Unknown`, as it is when reading.
-* **`addOrReplace`** sets the field. On `x[*]` it replaces every member with the value. On `x[*].property` it sets the property on every member. These are Learn's documented semantics.
+* **`addOrReplace`** sets the field. On `x[*]` it makes the array the one member, the value, whatever it held (measured on 2026-12-18; the evaluator first read Learn as a copy of the value for each member). On `x[*].property` it sets the property on every member, as Learn documents.
 * **`add`** sets a missing field. On `x[*]` it appends the member, and on `x[*].property` it sets the property on every member that lacks it. When the field already has a value, Learn says only that "`Add` behaves similar to the append effect". Until the sandbox run records what Azure does, a different value is `Unknown`, and the same value is `Skipped`.
 * **`remove`** deletes a tag. Removing a tag that isn't there is `Skipped`, pending the sandbox run.
 * **Append** adds each value in order. A `[*]` field appends to the array and creates it if it is missing, as Learn documents. A field that already has a different value makes the result `Denied`: Learn says Append "acts as a deny effect and rejects the request". `Remediated` is then `$null`, and `Should -BeRemediatedBy` fails with that reason.
@@ -95,9 +95,17 @@ Each `Unknown` rule above becomes a decided one only when the run records Azure'
   * A later operation's value that reads `field()` of a field an earlier one changed: it reads the value in the request, not the change.
   * `add` and `addOrReplace` on `x[*]`, with the array missing or empty: the array is created with the member. `addOrReplace` on `x[*].property`, with the array missing or empty: nothing is written.
   * Append of a list to `x[*]`: denied when the array has members, and rejected as invalid JSON (`RequestIsNotValidJson`) when it is missing. Append to `x[*].property` when a member has another value: denied. Append with the value a field already has: the request goes through unchanged.
-  * The controls, which Learn documents, agreed with it: `add` on `x[*]` with members appends, `addOrReplace` replaces each member, Append of one object to `x[*]` appends, a false condition skips the operation, and Append on a field with another value is denied.
+  * The controls, which Learn documents, agreed with it: `add` on `x[*]` with members appends, `addOrReplace` with one member replaces it, Append of one object to `x[*]` appends, a false condition skips the operation, and Append on a field with another value is denied.
   * Azure also refuses a definition whose operation `condition` is constant, such as `[equals(1, 2)]`, with `InvalidModifyOperationCondition`: a condition has to read `parameters()` or `requestContext()`.
-  * Still `Unknown`: `remove` on an array, more than one `[*]`, Append of a list to an empty array, Append to `x[*].property` where a member lacks it, and a `conflictEffect` of `disabled`.
+  * Left `Unknown` then: `remove` on an array, more than one `[*]`, Append of a list to an empty array, Append to `x[*].property` where a member lacks it, and a `conflictEffect` of `disabled`.
+* Recorded on 2026-12-18, with the same script and ten more cases, the first run's again with the same results:
+  * `addOrReplace` on `x[*]` with two members: the array becomes the one member. The evaluator had written a copy for each member; it now makes the array `[value]`.
+  * Through two `[*]`, on a blob service's `cors.corsRules[*].allowedMethods[*]`: `add` appends the value to each inner array, and `addOrReplace` makes each inner array `[value]`, as they do in one array. The evaluator now writes through nested arrays where the outer array has members and each has the inner array; anything else stays `Unknown`.
+  * Append of a list to an empty `x[*]`: rejected as invalid JSON, as for a missing array, so `Denied`.
+  * Append to `x[*].property` where one member lacks it and another has the same value: not denied, and both stored with the value, so the evaluator writes it in the members without it. The storage account sets that property, `action`, to the same value itself when it is missing, so the recording can't tell Append's write from the resource's default.
+  * `remove` on anything but a tag, an array, `x[*]` or a plain alias: Azure refuses the definition, "'Remove' operations are only supported for tags". Bylaw already reports it as BYL3063; the evaluator says Azure refuses it.
+  * A `conflictEffect` of `disabled`: Azure refuses the definition, "Supported conflict effects are: 'Audit,Deny'". Bylaw accepted `-ConflictEffect Disabled`, and now reports it as BYL1029; the evaluator says Azure refuses it.
+  * Still `Unknown`: writing through nested arrays where the outer array is missing or empty or a member lacks the inner array, `remove` or Append through nested arrays, and Append to `x[*].property` where the array is missing or empty.
 
 ## Pros and Cons of the Options
 

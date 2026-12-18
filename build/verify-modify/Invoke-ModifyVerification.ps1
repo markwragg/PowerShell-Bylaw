@@ -67,6 +67,7 @@ Set-StrictMode -Version Latest
 $ErrorActionPreference = 'Stop'
 
 $script:Storage = 'Microsoft.Storage/storageAccounts'
+$script:Blob = 'Microsoft.Storage/storageAccounts/blobServices'
 $script:Contributor = '17d1049b-9a84-46fb-8f53-869881c3d3ab'
 $script:SetName = 'bylaw-verify-modify'
 $script:Marker = @{ operation = 'addOrReplace'; field = "tags['bylawMarker']"; value = 'applied' }
@@ -79,6 +80,11 @@ function Get-VerificationCase {
         $value = @{ defaultAction = 'Allow' }; if ($null -ne $Rules) { $value.ipRules = @($Rules) }; $value }
     $member = @{ value = '198.51.100.1'; action = 'Allow' }
     $added = @{ value = '203.0.113.1'; action = 'Allow' }
+    $second = @{ value = '198.51.100.2'; action = 'Allow' }
+    $rule = {
+        param([string[]] $Origins, [string[]] $Methods)
+        @{ allowedOrigins = @($Origins); allowedMethods = @($Methods); allowedHeaders = @('*'); exposedHeaders = @('*'); maxAgeInSeconds = 60 } }
+    $cors = @((& $rule @('https://a.example') @('GET')), (& $rule @('https://c.example', 'https://d.example') @('GET', 'HEAD')))
     @(
         @{ Name = 'add-tag-same'; Effect = 'Modify'; Operations = @(@{ operation = 'add'; field = "tags['env']"; value = 'prod' }); Tags = @{ env = 'prod' }; Asks = 'add on a tag that already has the same value' }
         @{ Name = 'add-tag-different'; Effect = 'Modify'; Operations = @(@{ operation = 'add'; field = "tags['env']"; value = 'prod' }); Tags = @{ env = 'dev' }; Asks = 'add on a tag that has another value' }
@@ -102,6 +108,17 @@ function Get-VerificationCase {
         @{ Name = 'append-star-prop'; Effect = 'Append'; Details = @(@{ field = "$Storage/networkAcls.ipRules[*].value"; value = '203.0.113.7' }); Properties = @{ networkAcls = & $acls @($member) }; Asks = 'Append to x[*].property' }
         @{ Name = 'append-same'; Effect = 'Append'; Details = @(@{ field = "$Storage/supportsHttpsTrafficOnly"; value = $true }); Properties = @{ supportsHttpsTrafficOnly = $true }; Asks = 'Append on a field that already has the same value' }
         @{ Name = 'append-different'; Effect = 'Append'; Details = @(@{ field = "$Storage/supportsHttpsTrafficOnly"; value = $true }); Properties = @{ supportsHttpsTrafficOnly = $false }; Asks = 'Append on a field with another value (control: denied)'; Control = $true }
+        # Recorded on 2026-12-18: what the first run left Unknown.
+        @{ Name = 'remove-star-members'; Effect = 'Modify'; Operations = @(@{ operation = 'remove'; field = "$Storage/networkAcls.ipRules[*]" }); Properties = @{ networkAcls = & $acls @($member, $second) }; Asks = 'remove on x[*] with members' }
+        @{ Name = 'remove-star-empty'; Effect = 'Modify'; Operations = @(@{ operation = 'remove'; field = "$Storage/networkAcls.ipRules[*]" }); Properties = @{ networkAcls = & $acls @() }; Asks = 'remove on x[*] with the array empty' }
+        @{ Name = 'remove-array'; Effect = 'Modify'; Operations = @(@{ operation = 'remove'; field = "$Storage/networkAcls.ipRules" }); Properties = @{ networkAcls = & $acls @($member, $second) }; Asks = 'remove on the array itself (control: removed)'; Control = $true }
+        @{ Name = 'append-star-list-empty'; Effect = 'Append'; Details = @(@{ field = "$Storage/networkAcls.ipRules[*]"; value = @($added, @{ value = '203.0.113.2'; action = 'Allow' }) }); Properties = @{ networkAcls = & $acls @() }; Asks = 'Append of a list value to x[*] with the array empty' }
+        @{ Name = 'append-star-prop-partial'; Effect = 'Append'; Details = @(@{ field = "$Storage/networkAcls.ipRules[*].action"; value = 'Allow' }); Properties = @{ networkAcls = & $acls @(@{ value = '198.51.100.1' }, @{ value = '198.51.100.2'; action = 'Allow' }) }; Asks = 'Append to x[*].property when a member lacks it and another has the same value' }
+        @{ Name = 'add-tag-different-disabled'; Effect = 'Modify'; ConflictEffect = 'disabled'; Operations = @(@{ operation = 'add'; field = "tags['env']"; value = 'prod' }); Tags = @{ env = 'dev' }; Asks = 'add on a tag that has another value, with conflictEffect disabled' }
+        @{ Name = 'nested-prop-control'; Effect = 'Modify'; Target = 'blobServices'; Operations = @(@{ operation = 'addOrReplace'; field = "$Blob/cors.corsRules[*].maxAgeInSeconds"; value = 99 }); Cors = $cors; Asks = 'addOrReplace on x[*].property of a blob service (control: replaces each)'; Control = $true }
+        @{ Name = 'nested-star-replace'; Effect = 'Modify'; Target = 'blobServices'; Operations = @(@{ operation = 'addOrReplace'; field = "$Blob/cors.corsRules[*].allowedMethods[*]"; value = 'PUT' }); Cors = $cors; Asks = 'addOrReplace through two [*]: x[*].y[*]' }
+        @{ Name = 'replace-star-two-members'; Effect = 'Modify'; Operations = @(@{ operation = 'addOrReplace'; field = "$Storage/networkAcls.ipRules[*]"; value = $added }); Properties = @{ networkAcls = & $acls @($member, $second) }; Asks = 'addOrReplace on x[*] with two members: each replaced, or the array made [value]' }
+        @{ Name = 'nested-star-add'; Effect = 'Modify'; Target = 'blobServices'; Operations = @(@{ operation = 'add'; field = "$Blob/cors.corsRules[*].allowedMethods[*]"; value = 'PUT' }); Cors = $cors; Asks = 'add through two [*]: x[*].y[*]' }
     )
 }
 
@@ -144,9 +161,30 @@ function Get-CaseThen {
 
     if ($Case.Effect -eq 'Modify') {
         $conflictEffect = if ($Case.ContainsKey('ConflictEffect')) { $Case.ConflictEffect } else { 'audit' }
-        return @{ effect = 'modify'; details = @{ roleDefinitionIds = @("/providers/Microsoft.Authorization/roleDefinitions/$Contributor"); conflictEffect = $conflictEffect; operations = @($Case.Operations) + @($Marker) } }
+        # A blob service has no tags, so it has no marker.
+        # Assigned, not from an if, which would unroll a list of one.
+        $operations = @($Case.Operations)
+        if (-not $Case.ContainsKey('Target')) { $operations += $Marker }
+        return @{ effect = 'modify'; details = @{ roleDefinitionIds = @("/providers/Microsoft.Authorization/roleDefinitions/$Contributor"); conflictEffect = $conflictEffect; operations = $operations } }
     }
     @{ effect = 'append'; details = @($Case.Details) }
+}
+
+function Get-CaseDefinition {
+    # A case's definition: an account matched by name, or its blob service by id, in mode All, as
+    # Indexed doesn't evaluate a type without tags and location.
+    param([hashtable] $Case, [int] $Index)
+
+    $account = Get-AccountName -Index $Index
+    if ($Case.ContainsKey('Target')) {
+        $if = @{ allOf = @(@{ field = 'type'; equals = $Blob }, @{ field = 'id'; contains = "/storageAccounts/$account/" }) }
+        $mode = 'All'
+    }
+    else {
+        $if = @{ allOf = @(@{ field = 'type'; equals = $Storage }, @{ field = 'name'; equals = $account }) }
+        $mode = 'Indexed'
+    }
+    @{ properties = @{ displayName = "Bylaw verify modify: $($Case.Name)"; mode = $mode; policyType = 'Custom'; policyRule = @{ if = $if; then = (Get-CaseThen -Case $Case) } } }
 }
 
 function Invoke-Deploy {
@@ -158,14 +196,13 @@ function Invoke-Deploy {
     $null = Assert-Arm -Response (Invoke-Arm -Method PUT -Path "$(Get-GroupScope)?api-version=2021-04-01" -Body @{ location = $Location }) -What 'Creating the resource group'
     $references = for ($index = 0; $index -lt $cases.Count; $index++) {
         $case = $cases[$index]
-        $then = Get-CaseThen -Case $case
-        $definition = @{ properties = @{
-                displayName = "Bylaw verify modify: $($case.Name)"; mode = 'Indexed'; policyType = 'Custom'
-                policyRule  = @{ if = @{ allOf = @(@{ field = 'type'; equals = $Storage }, @{ field = 'name'; equals = (Get-AccountName -Index $index) }) }; then = $then }
-            }
-        }
         $name = "bylaw-verify-modify-$($case.Name)"
-        $null = Assert-Arm -Response (Invoke-Arm -Method PUT -Path (Get-DefinitionPath -Name $name) -Body $definition) -What "Creating $name"
+        $response = Invoke-Arm -Method PUT -Path (Get-DefinitionPath -Name $name) -Body (Get-CaseDefinition -Case $case -Index $index)
+        if ($response.Status -ge 300) {
+            # Collect records why Azure refused it.
+            Write-Warning "Azure refused $name with $($response.Status): $($response.Content.error.code). It is left out of the initiative."
+            continue
+        }
         @{ policyDefinitionId = "/subscriptions/$SubscriptionId/providers/Microsoft.Authorization/policyDefinitions/$name"; policyDefinitionReferenceId = $case.Name }
     }
     $set = @{ properties = @{ displayName = 'Bylaw verify modify'; policyType = 'Custom'; policyDefinitions = @($references) } }
@@ -199,36 +236,69 @@ function Invoke-Collect {
         $response = Invoke-Arm -Method PUT -Path $path -Body $request
         @{ Case = $case; Name = $name; Path = $path; Request = $request; Response = $response }
     }
-    $results = foreach ($item in $pending) {
+    $results = for ($index = 0; $index -lt $pending.Count; $index++) {
+        $item = $pending[$index]
         $case = $item.Case
         $outcome = [ordered]@{ Name = $case.Name; Effect = $case.Effect; Asks = $case.Asks; Control = [bool] $(if ($case.ContainsKey('Control')) { $case.Control }) }
+        if ($case.ContainsKey('Target')) { $outcome.Target = $case.Target }
         $outcome.Then = Get-CaseThen -Case $case
+        # A definition Azure refused, as Deploy left out: its error, made again.
+        $name = "bylaw-verify-modify-$($case.Name)"
+        if ((Invoke-Arm -Method GET -Path (Get-DefinitionPath -Name $name)).Status -eq 404) {
+            $refused = Invoke-Arm -Method PUT -Path (Get-DefinitionPath -Name $name) -Body (Get-CaseDefinition -Case $case -Index $index)
+            $outcome.Rejected = $refused.Content
+            if ($refused.Status -lt 300) { $null = Invoke-Arm -Method DELETE -Path (Get-DefinitionPath -Name $name) }
+            [pscustomobject] $outcome
+            continue
+        }
         $outcome.Request = @{ tags = $item.Request.tags; properties = $item.Request.properties }
         $outcome.Status = $item.Response.Status
         if ($item.Response.Status -ge 300) {
             $outcome.Error = $item.Response.Content
+            [pscustomobject] $outcome
+            continue
         }
-        else {
-            $stored = $null
-            for ($attempt = 1; $attempt -le 60; $attempt++) {
-                $stored = Invoke-Arm -Method GET -Path $item.Path
-                if ($stored.Status -eq 200 -and $stored.Content.properties.provisioningState -eq 'Succeeded') { break }
-                Start-Sleep -Seconds 5
+        $stored = $null
+        for ($attempt = 1; $attempt -le 60; $attempt++) {
+            $stored = Invoke-Arm -Method GET -Path $item.Path
+            if ($stored.Status -eq 200 -and $stored.Content.properties.provisioningState -eq 'Succeeded') { break }
+            Start-Sleep -Seconds 5
+        }
+        if ($case.ContainsKey('Target')) {
+            # The account is only the blob service's parent: the case is the request to the service.
+            $servicePath = "$(Get-GroupScope)/providers/$Storage/$($item.Name)/blobServices/default?api-version=2023-05-01"
+            $serviceRequest = @{ properties = @{ cors = @{ corsRules = @($case.Cors) } } }
+            $outcome.Request = $serviceRequest
+            $service = Invoke-Arm -Method PUT -Path $servicePath -Body $serviceRequest
+            $outcome.Status = $service.Status
+            if ($service.Status -ge 300) {
+                $outcome.Error = $service.Content
             }
-            $outcome.Stored = @{
-                tags                     = $stored.Content.tags
-                minimumTlsVersion        = $stored.Content.properties.minimumTlsVersion
-                supportsHttpsTrafficOnly = $stored.Content.properties.supportsHttpsTrafficOnly
-                ipRules                  = @(if ($stored.Content.properties.networkAcls) { $stored.Content.properties.networkAcls.ipRules })
+            else {
+                $read = Invoke-Arm -Method GET -Path $servicePath
+                $outcome.Stored = @{ corsRules = @($read.Content.properties.cors.corsRules) }
             }
+            [pscustomobject] $outcome
+            continue
+        }
+        $outcome.Stored = @{
+            tags                     = $stored.Content.tags
+            minimumTlsVersion        = $stored.Content.properties.minimumTlsVersion
+            supportsHttpsTrafficOnly = $stored.Content.properties.supportsHttpsTrafficOnly
+            ipRules                  = @(if ($stored.Content.properties.networkAcls) { $stored.Content.properties.networkAcls.ipRules })
         }
         [pscustomobject] $outcome
     }
     $document = [ordered]@{ measured = (Get-Date).ToUniversalTime().ToString('yyyy-MM-dd'); location = $Location; adr = '0069'; cases = @($results) }
     # The subscription is left out of the errors Azure returned, as the results are committed.
-    ($document | ConvertTo-Json -Depth 20).Replace([string] $SubscriptionId, [guid]::Empty.ToString()) | Set-Content -LiteralPath $OutputPath -Encoding utf8NoBOM
+    # Text is stored with LF (ADR-0009).
+    $json = ($document | ConvertTo-Json -Depth 20).Replace([string] $SubscriptionId, [guid]::Empty.ToString()) -replace "`r`n", "`n"
+    $json + "`n" | Set-Content -LiteralPath $OutputPath -Encoding utf8NoBOM -NoNewline
     foreach ($result in $results) {
-        $summary = if ($result.PSObject.Properties['Error']) { "error $($result.Status): $($result.Error.error.code)" } else { "stored tags=$($result.Stored.tags | ConvertTo-Json -Compress) ipRules=$($result.Stored.ipRules | ConvertTo-Json -Compress -Depth 5) tls=$($result.Stored.minimumTlsVersion) https=$($result.Stored.supportsHttpsTrafficOnly)" }
+        $summary = if ($result.PSObject.Properties['Rejected']) { "rejected: $($result.Rejected.error.code)" }
+        elseif ($result.PSObject.Properties['Error']) { "error $($result.Status): $($result.Error.error.code)" }
+        elseif ($result.PSObject.Properties['Target']) { "stored corsRules=$($result.Stored.corsRules | ConvertTo-Json -Compress -Depth 5)" }
+        else { "stored tags=$($result.Stored.tags | ConvertTo-Json -Compress) ipRules=$($result.Stored.ipRules | ConvertTo-Json -Compress -Depth 5) tls=$($result.Stored.minimumTlsVersion) https=$($result.Stored.supportsHttpsTrafficOnly)" }
         Write-Information "$($result.Name): $summary" -InformationAction Continue
     }
     Write-Information "Wrote $OutputPath" -InformationAction Continue

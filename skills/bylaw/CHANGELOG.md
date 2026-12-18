@@ -2,6 +2,10 @@
 
 Bylaw's Agent Skill. It has no version: Claude Code takes it from this repository's `main` branch, so each change is released when it merges, and is listed here under the date it did. The documentation site's `bylaw-skill.zip` is the skill as it was at that site version's module release.
 
+## 2026-12-18
+
+* The keyword cheat sheet gives `Modify -ConflictEffect` as `Audit` or `Deny`: Azure refuses a definition with `Disabled`, and Bylaw now reports it as BYL1029.
+
 ## 2026-12-13
 
 * The keyword cheat sheet lists `-Format Bicep`, in Bylaw 1.2.0.

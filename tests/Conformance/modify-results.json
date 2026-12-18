@@ -1,5 +1,5 @@
 {
-  "measured": "2026-12-16",
+  "measured": "2026-12-18",
   "location": "uksouth",
   "adr": "0069",
   "cases": [
@@ -9,43 +9,43 @@
       "Asks": "add on a tag that already has the same value",
       "Control": false,
       "Then": {
+        "effect": "modify",
         "details": {
-          "operations": [
-            {
-              "operation": "add",
-              "field": "tags['env']",
-              "value": "prod"
-            },
-            {
-              "operation": "addOrReplace",
-              "field": "tags['bylawMarker']",
-              "value": "applied"
-            }
-          ],
+          "conflictEffect": "audit",
           "roleDefinitionIds": [
             "/providers/Microsoft.Authorization/roleDefinitions/17d1049b-9a84-46fb-8f53-869881c3d3ab"
           ],
-          "conflictEffect": "audit"
-        },
-        "effect": "modify"
+          "operations": [
+            {
+              "operation": "add",
+              "value": "prod",
+              "field": "tags['env']"
+            },
+            {
+              "operation": "addOrReplace",
+              "value": "applied",
+              "field": "tags['bylawMarker']"
+            }
+          ]
+        }
       },
       "Request": {
-        "tags": {
-          "env": "prod"
-        },
         "properties": {
           "allowBlobPublicAccess": false
+        },
+        "tags": {
+          "env": "prod"
         }
       },
       "Status": 202,
       "Stored": {
-        "minimumTlsVersion": "TLS1_0",
+        "ipRules": [],
+        "supportsHttpsTrafficOnly": true,
         "tags": {
           "env": "prod",
           "bylawMarker": "applied"
         },
-        "ipRules": [],
-        "supportsHttpsTrafficOnly": true
+        "minimumTlsVersion": "TLS1_0"
       }
     },
     {
@@ -54,42 +54,42 @@
       "Asks": "add on a tag that has another value",
       "Control": false,
       "Then": {
+        "effect": "modify",
         "details": {
-          "operations": [
-            {
-              "operation": "add",
-              "field": "tags['env']",
-              "value": "prod"
-            },
-            {
-              "operation": "addOrReplace",
-              "field": "tags['bylawMarker']",
-              "value": "applied"
-            }
-          ],
+          "conflictEffect": "audit",
           "roleDefinitionIds": [
             "/providers/Microsoft.Authorization/roleDefinitions/17d1049b-9a84-46fb-8f53-869881c3d3ab"
           ],
-          "conflictEffect": "audit"
-        },
-        "effect": "modify"
+          "operations": [
+            {
+              "operation": "add",
+              "value": "prod",
+              "field": "tags['env']"
+            },
+            {
+              "operation": "addOrReplace",
+              "value": "applied",
+              "field": "tags['bylawMarker']"
+            }
+          ]
+        }
       },
       "Request": {
-        "tags": {
-          "env": "dev"
-        },
         "properties": {
           "allowBlobPublicAccess": false
+        },
+        "tags": {
+          "env": "dev"
         }
       },
       "Status": 202,
       "Stored": {
-        "minimumTlsVersion": "TLS1_0",
+        "ipRules": [],
+        "supportsHttpsTrafficOnly": true,
         "tags": {
           "env": "dev"
         },
-        "ipRules": [],
-        "supportsHttpsTrafficOnly": true
+        "minimumTlsVersion": "TLS1_0"
       }
     },
     {
@@ -98,32 +98,32 @@
       "Asks": "add on a tag that has another value, with conflictEffect deny",
       "Control": false,
       "Then": {
+        "effect": "modify",
         "details": {
-          "operations": [
-            {
-              "operation": "add",
-              "field": "tags['env']",
-              "value": "prod"
-            },
-            {
-              "operation": "addOrReplace",
-              "field": "tags['bylawMarker']",
-              "value": "applied"
-            }
-          ],
+          "conflictEffect": "deny",
           "roleDefinitionIds": [
             "/providers/Microsoft.Authorization/roleDefinitions/17d1049b-9a84-46fb-8f53-869881c3d3ab"
           ],
-          "conflictEffect": "deny"
-        },
-        "effect": "modify"
+          "operations": [
+            {
+              "operation": "add",
+              "value": "prod",
+              "field": "tags['env']"
+            },
+            {
+              "operation": "addOrReplace",
+              "value": "applied",
+              "field": "tags['bylawMarker']"
+            }
+          ]
+        }
       },
       "Request": {
-        "tags": {
-          "env": "dev"
-        },
         "properties": {
           "allowBlobPublicAccess": false
+        },
+        "tags": {
+          "env": "dev"
         }
       },
       "Status": 409,
@@ -167,41 +167,41 @@
       "Asks": "add on an alias that already has the same value",
       "Control": false,
       "Then": {
+        "effect": "modify",
         "details": {
-          "operations": [
-            {
-              "operation": "add",
-              "field": "Microsoft.Storage/storageAccounts/minimumTlsVersion",
-              "value": "TLS1_2"
-            },
-            {
-              "operation": "addOrReplace",
-              "field": "tags['bylawMarker']",
-              "value": "applied"
-            }
-          ],
+          "conflictEffect": "audit",
           "roleDefinitionIds": [
             "/providers/Microsoft.Authorization/roleDefinitions/17d1049b-9a84-46fb-8f53-869881c3d3ab"
           ],
-          "conflictEffect": "audit"
-        },
-        "effect": "modify"
+          "operations": [
+            {
+              "operation": "add",
+              "value": "TLS1_2",
+              "field": "Microsoft.Storage/storageAccounts/minimumTlsVersion"
+            },
+            {
+              "operation": "addOrReplace",
+              "value": "applied",
+              "field": "tags['bylawMarker']"
+            }
+          ]
+        }
       },
       "Request": {
-        "tags": {},
         "properties": {
-          "minimumTlsVersion": "TLS1_2",
-          "allowBlobPublicAccess": false
-        }
+          "allowBlobPublicAccess": false,
+          "minimumTlsVersion": "TLS1_2"
+        },
+        "tags": {}
       },
       "Status": 202,
       "Stored": {
-        "minimumTlsVersion": "TLS1_2",
+        "ipRules": [],
+        "supportsHttpsTrafficOnly": true,
         "tags": {
           "bylawMarker": "applied"
         },
-        "ipRules": [],
-        "supportsHttpsTrafficOnly": true
+        "minimumTlsVersion": "TLS1_2"
       }
     },
     {
@@ -210,39 +210,39 @@
       "Asks": "add on an alias that has another value",
       "Control": false,
       "Then": {
+        "effect": "modify",
         "details": {
-          "operations": [
-            {
-              "operation": "add",
-              "field": "Microsoft.Storage/storageAccounts/minimumTlsVersion",
-              "value": "TLS1_2"
-            },
-            {
-              "operation": "addOrReplace",
-              "field": "tags['bylawMarker']",
-              "value": "applied"
-            }
-          ],
+          "conflictEffect": "audit",
           "roleDefinitionIds": [
             "/providers/Microsoft.Authorization/roleDefinitions/17d1049b-9a84-46fb-8f53-869881c3d3ab"
           ],
-          "conflictEffect": "audit"
-        },
-        "effect": "modify"
+          "operations": [
+            {
+              "operation": "add",
+              "value": "TLS1_2",
+              "field": "Microsoft.Storage/storageAccounts/minimumTlsVersion"
+            },
+            {
+              "operation": "addOrReplace",
+              "value": "applied",
+              "field": "tags['bylawMarker']"
+            }
+          ]
+        }
       },
       "Request": {
-        "tags": {},
         "properties": {
-          "minimumTlsVersion": "TLS1_0",
-          "allowBlobPublicAccess": false
-        }
+          "allowBlobPublicAccess": false,
+          "minimumTlsVersion": "TLS1_0"
+        },
+        "tags": {}
       },
       "Status": 202,
       "Stored": {
-        "minimumTlsVersion": "TLS1_0",
-        "tags": {},
         "ipRules": [],
-        "supportsHttpsTrafficOnly": true
+        "supportsHttpsTrafficOnly": true,
+        "tags": {},
+        "minimumTlsVersion": "TLS1_0"
       }
     },
     {
@@ -251,39 +251,39 @@
       "Asks": "remove of a tag that is not there",
       "Control": false,
       "Then": {
+        "effect": "modify",
         "details": {
-          "operations": [
-            {
-              "field": "tags['temp']",
-              "operation": "remove"
-            },
-            {
-              "operation": "addOrReplace",
-              "field": "tags['bylawMarker']",
-              "value": "applied"
-            }
-          ],
+          "conflictEffect": "audit",
           "roleDefinitionIds": [
             "/providers/Microsoft.Authorization/roleDefinitions/17d1049b-9a84-46fb-8f53-869881c3d3ab"
           ],
-          "conflictEffect": "audit"
-        },
-        "effect": "modify"
+          "operations": [
+            {
+              "operation": "remove",
+              "field": "tags['temp']"
+            },
+            {
+              "operation": "addOrReplace",
+              "value": "applied",
+              "field": "tags['bylawMarker']"
+            }
+          ]
+        }
       },
       "Request": {
-        "tags": {},
         "properties": {
           "allowBlobPublicAccess": false
-        }
+        },
+        "tags": {}
       },
       "Status": 202,
       "Stored": {
-        "minimumTlsVersion": "TLS1_0",
+        "ipRules": [],
+        "supportsHttpsTrafficOnly": true,
         "tags": {
           "bylawMarker": "applied"
         },
-        "ipRules": [],
-        "supportsHttpsTrafficOnly": true
+        "minimumTlsVersion": "TLS1_0"
       }
     },
     {
@@ -292,49 +292,49 @@
       "Asks": "whether a later operation's value sees an earlier one's change",
       "Control": false,
       "Then": {
+        "effect": "modify",
         "details": {
-          "operations": [
-            {
-              "operation": "addOrReplace",
-              "field": "tags['first']",
-              "value": "new"
-            },
-            {
-              "operation": "addOrReplace",
-              "field": "tags['second']",
-              "value": "[field('tags[first]')]"
-            },
-            {
-              "operation": "addOrReplace",
-              "field": "tags['bylawMarker']",
-              "value": "applied"
-            }
-          ],
+          "conflictEffect": "audit",
           "roleDefinitionIds": [
             "/providers/Microsoft.Authorization/roleDefinitions/17d1049b-9a84-46fb-8f53-869881c3d3ab"
           ],
-          "conflictEffect": "audit"
-        },
-        "effect": "modify"
+          "operations": [
+            {
+              "operation": "addOrReplace",
+              "value": "new",
+              "field": "tags['first']"
+            },
+            {
+              "operation": "addOrReplace",
+              "value": "[field('tags[first]')]",
+              "field": "tags['second']"
+            },
+            {
+              "operation": "addOrReplace",
+              "value": "applied",
+              "field": "tags['bylawMarker']"
+            }
+          ]
+        }
       },
       "Request": {
-        "tags": {
-          "first": "old"
-        },
         "properties": {
           "allowBlobPublicAccess": false
+        },
+        "tags": {
+          "first": "old"
         }
       },
       "Status": 202,
       "Stored": {
-        "minimumTlsVersion": "TLS1_0",
+        "ipRules": [],
+        "supportsHttpsTrafficOnly": true,
         "tags": {
           "first": "new",
           "bylawMarker": "applied",
           "second": "old"
         },
-        "ipRules": [],
-        "supportsHttpsTrafficOnly": true
+        "minimumTlsVersion": "TLS1_0"
       }
     },
     {
@@ -343,51 +343,51 @@
       "Asks": "add on x[*] with the array missing",
       "Control": false,
       "Then": {
+        "effect": "modify",
         "details": {
-          "operations": [
-            {
-              "operation": "add",
-              "field": "Microsoft.Storage/storageAccounts/networkAcls.ipRules[*]",
-              "value": {
-                "action": "Allow",
-                "value": "203.0.113.1"
-              }
-            },
-            {
-              "operation": "addOrReplace",
-              "field": "tags['bylawMarker']",
-              "value": "applied"
-            }
-          ],
+          "conflictEffect": "audit",
           "roleDefinitionIds": [
             "/providers/Microsoft.Authorization/roleDefinitions/17d1049b-9a84-46fb-8f53-869881c3d3ab"
           ],
-          "conflictEffect": "audit"
-        },
-        "effect": "modify"
+          "operations": [
+            {
+              "operation": "add",
+              "value": {
+                "action": "Allow",
+                "value": "203.0.113.1"
+              },
+              "field": "Microsoft.Storage/storageAccounts/networkAcls.ipRules[*]"
+            },
+            {
+              "operation": "addOrReplace",
+              "value": "applied",
+              "field": "tags['bylawMarker']"
+            }
+          ]
+        }
       },
       "Request": {
-        "tags": {},
         "properties": {
+          "allowBlobPublicAccess": false,
           "networkAcls": {
             "defaultAction": "Allow"
-          },
-          "allowBlobPublicAccess": false
-        }
+          }
+        },
+        "tags": {}
       },
       "Status": 202,
       "Stored": {
-        "minimumTlsVersion": "TLS1_0",
-        "tags": {
-          "bylawMarker": "applied"
-        },
         "ipRules": [
           {
             "value": "203.0.113.1",
             "action": "Allow"
           }
         ],
-        "supportsHttpsTrafficOnly": true
+        "supportsHttpsTrafficOnly": true,
+        "tags": {
+          "bylawMarker": "applied"
+        },
+        "minimumTlsVersion": "TLS1_0"
       }
     },
     {
@@ -396,52 +396,52 @@
       "Asks": "add on x[*] with the array empty",
       "Control": false,
       "Then": {
+        "effect": "modify",
         "details": {
-          "operations": [
-            {
-              "operation": "add",
-              "field": "Microsoft.Storage/storageAccounts/networkAcls.ipRules[*]",
-              "value": {
-                "action": "Allow",
-                "value": "203.0.113.1"
-              }
-            },
-            {
-              "operation": "addOrReplace",
-              "field": "tags['bylawMarker']",
-              "value": "applied"
-            }
-          ],
+          "conflictEffect": "audit",
           "roleDefinitionIds": [
             "/providers/Microsoft.Authorization/roleDefinitions/17d1049b-9a84-46fb-8f53-869881c3d3ab"
           ],
-          "conflictEffect": "audit"
-        },
-        "effect": "modify"
+          "operations": [
+            {
+              "operation": "add",
+              "value": {
+                "action": "Allow",
+                "value": "203.0.113.1"
+              },
+              "field": "Microsoft.Storage/storageAccounts/networkAcls.ipRules[*]"
+            },
+            {
+              "operation": "addOrReplace",
+              "value": "applied",
+              "field": "tags['bylawMarker']"
+            }
+          ]
+        }
       },
       "Request": {
-        "tags": {},
         "properties": {
+          "allowBlobPublicAccess": false,
           "networkAcls": {
             "ipRules": [],
             "defaultAction": "Allow"
-          },
-          "allowBlobPublicAccess": false
-        }
+          }
+        },
+        "tags": {}
       },
       "Status": 202,
       "Stored": {
-        "minimumTlsVersion": "TLS1_0",
-        "tags": {
-          "bylawMarker": "applied"
-        },
         "ipRules": [
           {
             "value": "203.0.113.1",
             "action": "Allow"
           }
         ],
-        "supportsHttpsTrafficOnly": true
+        "supportsHttpsTrafficOnly": true,
+        "tags": {
+          "bylawMarker": "applied"
+        },
+        "minimumTlsVersion": "TLS1_0"
       }
     },
     {
@@ -450,32 +450,32 @@
       "Asks": "add on x[*] with members (control: appends)",
       "Control": true,
       "Then": {
+        "effect": "modify",
         "details": {
-          "operations": [
-            {
-              "operation": "add",
-              "field": "Microsoft.Storage/storageAccounts/networkAcls.ipRules[*]",
-              "value": {
-                "action": "Allow",
-                "value": "203.0.113.1"
-              }
-            },
-            {
-              "operation": "addOrReplace",
-              "field": "tags['bylawMarker']",
-              "value": "applied"
-            }
-          ],
+          "conflictEffect": "audit",
           "roleDefinitionIds": [
             "/providers/Microsoft.Authorization/roleDefinitions/17d1049b-9a84-46fb-8f53-869881c3d3ab"
           ],
-          "conflictEffect": "audit"
-        },
-        "effect": "modify"
+          "operations": [
+            {
+              "operation": "add",
+              "value": {
+                "action": "Allow",
+                "value": "203.0.113.1"
+              },
+              "field": "Microsoft.Storage/storageAccounts/networkAcls.ipRules[*]"
+            },
+            {
+              "operation": "addOrReplace",
+              "value": "applied",
+              "field": "tags['bylawMarker']"
+            }
+          ]
+        }
       },
       "Request": {
-        "tags": {},
         "properties": {
+          "allowBlobPublicAccess": false,
           "networkAcls": {
             "ipRules": [
               {
@@ -484,16 +484,12 @@
               }
             ],
             "defaultAction": "Allow"
-          },
-          "allowBlobPublicAccess": false
-        }
+          }
+        },
+        "tags": {}
       },
       "Status": 202,
       "Stored": {
-        "minimumTlsVersion": "TLS1_0",
-        "tags": {
-          "bylawMarker": "applied"
-        },
         "ipRules": [
           {
             "value": "198.51.100.1",
@@ -504,7 +500,11 @@
             "action": "Allow"
           }
         ],
-        "supportsHttpsTrafficOnly": true
+        "supportsHttpsTrafficOnly": true,
+        "tags": {
+          "bylawMarker": "applied"
+        },
+        "minimumTlsVersion": "TLS1_0"
       }
     },
     {
@@ -513,51 +513,51 @@
       "Asks": "addOrReplace on x[*] with the array missing",
       "Control": false,
       "Then": {
+        "effect": "modify",
         "details": {
-          "operations": [
-            {
-              "operation": "addOrReplace",
-              "field": "Microsoft.Storage/storageAccounts/networkAcls.ipRules[*]",
-              "value": {
-                "action": "Allow",
-                "value": "203.0.113.1"
-              }
-            },
-            {
-              "operation": "addOrReplace",
-              "field": "tags['bylawMarker']",
-              "value": "applied"
-            }
-          ],
+          "conflictEffect": "audit",
           "roleDefinitionIds": [
             "/providers/Microsoft.Authorization/roleDefinitions/17d1049b-9a84-46fb-8f53-869881c3d3ab"
           ],
-          "conflictEffect": "audit"
-        },
-        "effect": "modify"
+          "operations": [
+            {
+              "operation": "addOrReplace",
+              "value": {
+                "action": "Allow",
+                "value": "203.0.113.1"
+              },
+              "field": "Microsoft.Storage/storageAccounts/networkAcls.ipRules[*]"
+            },
+            {
+              "operation": "addOrReplace",
+              "value": "applied",
+              "field": "tags['bylawMarker']"
+            }
+          ]
+        }
       },
       "Request": {
-        "tags": {},
         "properties": {
+          "allowBlobPublicAccess": false,
           "networkAcls": {
             "defaultAction": "Allow"
-          },
-          "allowBlobPublicAccess": false
-        }
+          }
+        },
+        "tags": {}
       },
       "Status": 202,
       "Stored": {
-        "minimumTlsVersion": "TLS1_0",
-        "tags": {
-          "bylawMarker": "applied"
-        },
         "ipRules": [
           {
             "value": "203.0.113.1",
             "action": "Allow"
           }
         ],
-        "supportsHttpsTrafficOnly": true
+        "supportsHttpsTrafficOnly": true,
+        "tags": {
+          "bylawMarker": "applied"
+        },
+        "minimumTlsVersion": "TLS1_0"
       }
     },
     {
@@ -566,52 +566,52 @@
       "Asks": "addOrReplace on x[*] with the array empty",
       "Control": false,
       "Then": {
+        "effect": "modify",
         "details": {
-          "operations": [
-            {
-              "operation": "addOrReplace",
-              "field": "Microsoft.Storage/storageAccounts/networkAcls.ipRules[*]",
-              "value": {
-                "action": "Allow",
-                "value": "203.0.113.1"
-              }
-            },
-            {
-              "operation": "addOrReplace",
-              "field": "tags['bylawMarker']",
-              "value": "applied"
-            }
-          ],
+          "conflictEffect": "audit",
           "roleDefinitionIds": [
             "/providers/Microsoft.Authorization/roleDefinitions/17d1049b-9a84-46fb-8f53-869881c3d3ab"
           ],
-          "conflictEffect": "audit"
-        },
-        "effect": "modify"
+          "operations": [
+            {
+              "operation": "addOrReplace",
+              "value": {
+                "action": "Allow",
+                "value": "203.0.113.1"
+              },
+              "field": "Microsoft.Storage/storageAccounts/networkAcls.ipRules[*]"
+            },
+            {
+              "operation": "addOrReplace",
+              "value": "applied",
+              "field": "tags['bylawMarker']"
+            }
+          ]
+        }
       },
       "Request": {
-        "tags": {},
         "properties": {
+          "allowBlobPublicAccess": false,
           "networkAcls": {
             "ipRules": [],
             "defaultAction": "Allow"
-          },
-          "allowBlobPublicAccess": false
-        }
+          }
+        },
+        "tags": {}
       },
       "Status": 202,
       "Stored": {
-        "minimumTlsVersion": "TLS1_0",
-        "tags": {
-          "bylawMarker": "applied"
-        },
         "ipRules": [
           {
             "value": "203.0.113.1",
             "action": "Allow"
           }
         ],
-        "supportsHttpsTrafficOnly": true
+        "supportsHttpsTrafficOnly": true,
+        "tags": {
+          "bylawMarker": "applied"
+        },
+        "minimumTlsVersion": "TLS1_0"
       }
     },
     {
@@ -620,32 +620,32 @@
       "Asks": "addOrReplace on x[*] with members (control: replaces each)",
       "Control": true,
       "Then": {
+        "effect": "modify",
         "details": {
-          "operations": [
-            {
-              "operation": "addOrReplace",
-              "field": "Microsoft.Storage/storageAccounts/networkAcls.ipRules[*]",
-              "value": {
-                "action": "Allow",
-                "value": "203.0.113.1"
-              }
-            },
-            {
-              "operation": "addOrReplace",
-              "field": "tags['bylawMarker']",
-              "value": "applied"
-            }
-          ],
+          "conflictEffect": "audit",
           "roleDefinitionIds": [
             "/providers/Microsoft.Authorization/roleDefinitions/17d1049b-9a84-46fb-8f53-869881c3d3ab"
           ],
-          "conflictEffect": "audit"
-        },
-        "effect": "modify"
+          "operations": [
+            {
+              "operation": "addOrReplace",
+              "value": {
+                "action": "Allow",
+                "value": "203.0.113.1"
+              },
+              "field": "Microsoft.Storage/storageAccounts/networkAcls.ipRules[*]"
+            },
+            {
+              "operation": "addOrReplace",
+              "value": "applied",
+              "field": "tags['bylawMarker']"
+            }
+          ]
+        }
       },
       "Request": {
-        "tags": {},
         "properties": {
+          "allowBlobPublicAccess": false,
           "networkAcls": {
             "ipRules": [
               {
@@ -654,23 +654,23 @@
               }
             ],
             "defaultAction": "Allow"
-          },
-          "allowBlobPublicAccess": false
-        }
+          }
+        },
+        "tags": {}
       },
       "Status": 202,
       "Stored": {
-        "minimumTlsVersion": "TLS1_0",
-        "tags": {
-          "bylawMarker": "applied"
-        },
         "ipRules": [
           {
             "value": "203.0.113.1",
             "action": "Allow"
           }
         ],
-        "supportsHttpsTrafficOnly": true
+        "supportsHttpsTrafficOnly": true,
+        "tags": {
+          "bylawMarker": "applied"
+        },
+        "minimumTlsVersion": "TLS1_0"
       }
     },
     {
@@ -679,43 +679,43 @@
       "Asks": "addOrReplace on x[*].property with the array missing",
       "Control": false,
       "Then": {
+        "effect": "modify",
         "details": {
-          "operations": [
-            {
-              "operation": "addOrReplace",
-              "field": "Microsoft.Storage/storageAccounts/networkAcls.ipRules[*].value",
-              "value": "203.0.113.9"
-            },
-            {
-              "operation": "addOrReplace",
-              "field": "tags['bylawMarker']",
-              "value": "applied"
-            }
-          ],
+          "conflictEffect": "audit",
           "roleDefinitionIds": [
             "/providers/Microsoft.Authorization/roleDefinitions/17d1049b-9a84-46fb-8f53-869881c3d3ab"
           ],
-          "conflictEffect": "audit"
-        },
-        "effect": "modify"
+          "operations": [
+            {
+              "operation": "addOrReplace",
+              "value": "203.0.113.9",
+              "field": "Microsoft.Storage/storageAccounts/networkAcls.ipRules[*].value"
+            },
+            {
+              "operation": "addOrReplace",
+              "value": "applied",
+              "field": "tags['bylawMarker']"
+            }
+          ]
+        }
       },
       "Request": {
-        "tags": {},
         "properties": {
+          "allowBlobPublicAccess": false,
           "networkAcls": {
             "defaultAction": "Allow"
-          },
-          "allowBlobPublicAccess": false
-        }
+          }
+        },
+        "tags": {}
       },
       "Status": 202,
       "Stored": {
-        "minimumTlsVersion": "TLS1_0",
+        "ipRules": [],
+        "supportsHttpsTrafficOnly": true,
         "tags": {
           "bylawMarker": "applied"
         },
-        "ipRules": [],
-        "supportsHttpsTrafficOnly": true
+        "minimumTlsVersion": "TLS1_0"
       }
     },
     {
@@ -724,44 +724,44 @@
       "Asks": "addOrReplace on x[*].property with the array empty",
       "Control": false,
       "Then": {
+        "effect": "modify",
         "details": {
-          "operations": [
-            {
-              "operation": "addOrReplace",
-              "field": "Microsoft.Storage/storageAccounts/networkAcls.ipRules[*].value",
-              "value": "203.0.113.9"
-            },
-            {
-              "operation": "addOrReplace",
-              "field": "tags['bylawMarker']",
-              "value": "applied"
-            }
-          ],
+          "conflictEffect": "audit",
           "roleDefinitionIds": [
             "/providers/Microsoft.Authorization/roleDefinitions/17d1049b-9a84-46fb-8f53-869881c3d3ab"
           ],
-          "conflictEffect": "audit"
-        },
-        "effect": "modify"
+          "operations": [
+            {
+              "operation": "addOrReplace",
+              "value": "203.0.113.9",
+              "field": "Microsoft.Storage/storageAccounts/networkAcls.ipRules[*].value"
+            },
+            {
+              "operation": "addOrReplace",
+              "value": "applied",
+              "field": "tags['bylawMarker']"
+            }
+          ]
+        }
       },
       "Request": {
-        "tags": {},
         "properties": {
+          "allowBlobPublicAccess": false,
           "networkAcls": {
             "ipRules": [],
             "defaultAction": "Allow"
-          },
-          "allowBlobPublicAccess": false
-        }
+          }
+        },
+        "tags": {}
       },
       "Status": 202,
       "Stored": {
-        "minimumTlsVersion": "TLS1_0",
+        "ipRules": [],
+        "supportsHttpsTrafficOnly": true,
         "tags": {
           "bylawMarker": "applied"
         },
-        "ipRules": [],
-        "supportsHttpsTrafficOnly": true
+        "minimumTlsVersion": "TLS1_0"
       }
     },
     {
@@ -770,41 +770,41 @@
       "Asks": "an operation whose condition is false (control: skipped)",
       "Control": true,
       "Then": {
+        "effect": "modify",
         "details": {
+          "conflictEffect": "audit",
+          "roleDefinitionIds": [
+            "/providers/Microsoft.Authorization/roleDefinitions/17d1049b-9a84-46fb-8f53-869881c3d3ab"
+          ],
           "operations": [
             {
               "operation": "addOrReplace",
-              "field": "tags['skipped']",
               "value": "yes",
+              "field": "tags['skipped']",
               "condition": "[equals(requestContext().apiVersion, 'never')]"
             },
             {
               "operation": "addOrReplace",
-              "field": "tags['bylawMarker']",
-              "value": "applied"
+              "value": "applied",
+              "field": "tags['bylawMarker']"
             }
-          ],
-          "roleDefinitionIds": [
-            "/providers/Microsoft.Authorization/roleDefinitions/17d1049b-9a84-46fb-8f53-869881c3d3ab"
-          ],
-          "conflictEffect": "audit"
-        },
-        "effect": "modify"
+          ]
+        }
       },
       "Request": {
-        "tags": {},
         "properties": {
           "allowBlobPublicAccess": false
-        }
+        },
+        "tags": {}
       },
       "Status": 202,
       "Stored": {
-        "minimumTlsVersion": "TLS1_0",
+        "ipRules": [],
+        "supportsHttpsTrafficOnly": true,
         "tags": {
           "bylawMarker": "applied"
         },
-        "ipRules": [],
-        "supportsHttpsTrafficOnly": true
+        "minimumTlsVersion": "TLS1_0"
       }
     },
     {
@@ -813,6 +813,7 @@
       "Asks": "Append of a list value to x[*]: one member or each",
       "Control": false,
       "Then": {
+        "effect": "append",
         "details": [
           {
             "field": "Microsoft.Storage/storageAccounts/networkAcls.ipRules[*]",
@@ -827,12 +828,11 @@
               }
             ]
           }
-        ],
-        "effect": "append"
+        ]
       },
       "Request": {
-        "tags": {},
         "properties": {
+          "allowBlobPublicAccess": false,
           "networkAcls": {
             "ipRules": [
               {
@@ -841,9 +841,9 @@
               }
             ],
             "defaultAction": "Allow"
-          },
-          "allowBlobPublicAccess": false
-        }
+          }
+        },
+        "tags": {}
       },
       "Status": 409,
       "Error": {
@@ -886,6 +886,7 @@
       "Asks": "Append of an object to x[*] with members (control: appends)",
       "Control": true,
       "Then": {
+        "effect": "append",
         "details": [
           {
             "field": "Microsoft.Storage/storageAccounts/networkAcls.ipRules[*]",
@@ -894,12 +895,11 @@
               "value": "203.0.113.1"
             }
           }
-        ],
-        "effect": "append"
+        ]
       },
       "Request": {
-        "tags": {},
         "properties": {
+          "allowBlobPublicAccess": false,
           "networkAcls": {
             "ipRules": [
               {
@@ -908,14 +908,12 @@
               }
             ],
             "defaultAction": "Allow"
-          },
-          "allowBlobPublicAccess": false
-        }
+          }
+        },
+        "tags": {}
       },
       "Status": 202,
       "Stored": {
-        "minimumTlsVersion": "TLS1_0",
-        "tags": {},
         "ipRules": [
           {
             "value": "198.51.100.1",
@@ -926,7 +924,9 @@
             "action": "Allow"
           }
         ],
-        "supportsHttpsTrafficOnly": true
+        "supportsHttpsTrafficOnly": true,
+        "tags": {},
+        "minimumTlsVersion": "TLS1_0"
       }
     },
     {
@@ -935,6 +935,7 @@
       "Asks": "Append of a list value to x[*] with the array missing",
       "Control": false,
       "Then": {
+        "effect": "append",
         "details": [
           {
             "field": "Microsoft.Storage/storageAccounts/networkAcls.ipRules[*]",
@@ -949,23 +950,22 @@
               }
             ]
           }
-        ],
-        "effect": "append"
+        ]
       },
       "Request": {
-        "tags": {},
         "properties": {
+          "allowBlobPublicAccess": false,
           "networkAcls": {
             "defaultAction": "Allow"
-          },
-          "allowBlobPublicAccess": false
-        }
+          }
+        },
+        "tags": {}
       },
       "Status": 400,
       "Error": {
         "error": {
           "code": "RequestIsNotValidJson",
-          "message": "The request cannot be interpreted as valid Json: {\"sku\":{\"name\":\"Standard_LRS\"},\"properties\":{\"networkAcls\":{\"defaultAction\":\"Allow\",\"ipRules\":[[{\"action\":\"Allow\",\"value\":\"203.0.113.1\"},{\"action\":\"Allow\",\"value\":\"203.0.113.2\"}]]},\"allowBlobPublicAccess\":false},\"location\":\"uksouth\",\"tags\":{},\"kind\":\"StorageV2\"}."
+          "message": "The request cannot be interpreted as valid Json: {\"properties\":{\"allowBlobPublicAccess\":false,\"networkAcls\":{\"defaultAction\":\"Allow\",\"ipRules\":[[{\"value\":\"203.0.113.1\",\"action\":\"Allow\"},{\"value\":\"203.0.113.2\",\"action\":\"Allow\"}]]}},\"location\":\"uksouth\",\"kind\":\"StorageV2\",\"tags\":{},\"sku\":{\"name\":\"Standard_LRS\"}}."
         }
       }
     },
@@ -975,17 +975,17 @@
       "Asks": "Append to x[*].property",
       "Control": false,
       "Then": {
+        "effect": "append",
         "details": [
           {
             "field": "Microsoft.Storage/storageAccounts/networkAcls.ipRules[*].value",
             "value": "203.0.113.7"
           }
-        ],
-        "effect": "append"
+        ]
       },
       "Request": {
-        "tags": {},
         "properties": {
+          "allowBlobPublicAccess": false,
           "networkAcls": {
             "ipRules": [
               {
@@ -994,9 +994,9 @@
               }
             ],
             "defaultAction": "Allow"
-          },
-          "allowBlobPublicAccess": false
-        }
+          }
+        },
+        "tags": {}
       },
       "Status": 409,
       "Error": {
@@ -1039,27 +1039,27 @@
       "Asks": "Append on a field that already has the same value",
       "Control": false,
       "Then": {
+        "effect": "append",
         "details": [
           {
             "field": "Microsoft.Storage/storageAccounts/supportsHttpsTrafficOnly",
             "value": true
           }
-        ],
-        "effect": "append"
+        ]
       },
       "Request": {
-        "tags": {},
         "properties": {
-          "supportsHttpsTrafficOnly": true,
-          "allowBlobPublicAccess": false
-        }
+          "allowBlobPublicAccess": false,
+          "supportsHttpsTrafficOnly": true
+        },
+        "tags": {}
       },
       "Status": 202,
       "Stored": {
-        "minimumTlsVersion": "TLS1_0",
-        "tags": {},
         "ipRules": [],
-        "supportsHttpsTrafficOnly": true
+        "supportsHttpsTrafficOnly": true,
+        "tags": {},
+        "minimumTlsVersion": "TLS1_0"
       }
     },
     {
@@ -1068,20 +1068,20 @@
       "Asks": "Append on a field with another value (control: denied)",
       "Control": true,
       "Then": {
+        "effect": "append",
         "details": [
           {
             "field": "Microsoft.Storage/storageAccounts/supportsHttpsTrafficOnly",
             "value": true
           }
-        ],
-        "effect": "append"
+        ]
       },
       "Request": {
-        "tags": {},
         "properties": {
-          "supportsHttpsTrafficOnly": false,
-          "allowBlobPublicAccess": false
-        }
+          "allowBlobPublicAccess": false,
+          "supportsHttpsTrafficOnly": false
+        },
+        "tags": {}
       },
       "Status": 409,
       "Error": {
@@ -1116,6 +1116,589 @@
             }
           ]
         }
+      }
+    },
+    {
+      "Name": "remove-star-members",
+      "Effect": "Modify",
+      "Asks": "remove on x[*] with members",
+      "Control": false,
+      "Then": {
+        "effect": "modify",
+        "details": {
+          "conflictEffect": "audit",
+          "roleDefinitionIds": [
+            "/providers/Microsoft.Authorization/roleDefinitions/17d1049b-9a84-46fb-8f53-869881c3d3ab"
+          ],
+          "operations": [
+            {
+              "operation": "remove",
+              "field": "Microsoft.Storage/storageAccounts/networkAcls.ipRules[*]"
+            },
+            {
+              "operation": "addOrReplace",
+              "value": "applied",
+              "field": "tags['bylawMarker']"
+            }
+          ]
+        }
+      },
+      "Rejected": {
+        "error": {
+          "code": "InvalidPolicyRuleModifyDetails",
+          "message": "The policy definition 'bylaw-verify-modify-remove-star-members' has invalid 'Remove' operations for the aliases: 'Microsoft.Storage/storageAccounts/networkAcls.ipRules[*]'. 'Remove' operations are only supported for tags."
+        }
+      }
+    },
+    {
+      "Name": "remove-star-empty",
+      "Effect": "Modify",
+      "Asks": "remove on x[*] with the array empty",
+      "Control": false,
+      "Then": {
+        "effect": "modify",
+        "details": {
+          "conflictEffect": "audit",
+          "roleDefinitionIds": [
+            "/providers/Microsoft.Authorization/roleDefinitions/17d1049b-9a84-46fb-8f53-869881c3d3ab"
+          ],
+          "operations": [
+            {
+              "operation": "remove",
+              "field": "Microsoft.Storage/storageAccounts/networkAcls.ipRules[*]"
+            },
+            {
+              "operation": "addOrReplace",
+              "value": "applied",
+              "field": "tags['bylawMarker']"
+            }
+          ]
+        }
+      },
+      "Rejected": {
+        "error": {
+          "code": "InvalidPolicyRuleModifyDetails",
+          "message": "The policy definition 'bylaw-verify-modify-remove-star-empty' has invalid 'Remove' operations for the aliases: 'Microsoft.Storage/storageAccounts/networkAcls.ipRules[*]'. 'Remove' operations are only supported for tags."
+        }
+      }
+    },
+    {
+      "Name": "remove-array",
+      "Effect": "Modify",
+      "Asks": "remove on the array itself (control: removed)",
+      "Control": true,
+      "Then": {
+        "effect": "modify",
+        "details": {
+          "conflictEffect": "audit",
+          "roleDefinitionIds": [
+            "/providers/Microsoft.Authorization/roleDefinitions/17d1049b-9a84-46fb-8f53-869881c3d3ab"
+          ],
+          "operations": [
+            {
+              "operation": "remove",
+              "field": "Microsoft.Storage/storageAccounts/networkAcls.ipRules"
+            },
+            {
+              "operation": "addOrReplace",
+              "value": "applied",
+              "field": "tags['bylawMarker']"
+            }
+          ]
+        }
+      },
+      "Rejected": {
+        "error": {
+          "code": "InvalidPolicyRuleModifyDetails",
+          "message": "The policy definition 'bylaw-verify-modify-remove-array' has invalid 'Remove' operations for the aliases: 'Microsoft.Storage/storageAccounts/networkAcls.ipRules'. 'Remove' operations are only supported for tags."
+        }
+      }
+    },
+    {
+      "Name": "append-star-list-empty",
+      "Effect": "Append",
+      "Asks": "Append of a list value to x[*] with the array empty",
+      "Control": false,
+      "Then": {
+        "effect": "append",
+        "details": [
+          {
+            "field": "Microsoft.Storage/storageAccounts/networkAcls.ipRules[*]",
+            "value": [
+              {
+                "action": "Allow",
+                "value": "203.0.113.1"
+              },
+              {
+                "action": "Allow",
+                "value": "203.0.113.2"
+              }
+            ]
+          }
+        ]
+      },
+      "Request": {
+        "properties": {
+          "allowBlobPublicAccess": false,
+          "networkAcls": {
+            "ipRules": [],
+            "defaultAction": "Allow"
+          }
+        },
+        "tags": {}
+      },
+      "Status": 400,
+      "Error": {
+        "error": {
+          "code": "RequestIsNotValidJson",
+          "message": "The request cannot be interpreted as valid Json: {\"properties\":{\"allowBlobPublicAccess\":false,\"networkAcls\":{\"ipRules\":[[{\"value\":\"203.0.113.1\",\"action\":\"Allow\"},{\"value\":\"203.0.113.2\",\"action\":\"Allow\"}]],\"defaultAction\":\"Allow\"}},\"location\":\"uksouth\",\"kind\":\"StorageV2\",\"tags\":{},\"sku\":{\"name\":\"Standard_LRS\"}}."
+        }
+      }
+    },
+    {
+      "Name": "append-star-prop-partial",
+      "Effect": "Append",
+      "Asks": "Append to x[*].property when a member lacks it and another has the same value",
+      "Control": false,
+      "Then": {
+        "effect": "append",
+        "details": [
+          {
+            "field": "Microsoft.Storage/storageAccounts/networkAcls.ipRules[*].action",
+            "value": "Allow"
+          }
+        ]
+      },
+      "Request": {
+        "properties": {
+          "allowBlobPublicAccess": false,
+          "networkAcls": {
+            "ipRules": [
+              {
+                "value": "198.51.100.1"
+              },
+              {
+                "action": "Allow",
+                "value": "198.51.100.2"
+              }
+            ],
+            "defaultAction": "Allow"
+          }
+        },
+        "tags": {}
+      },
+      "Status": 202,
+      "Stored": {
+        "ipRules": [
+          {
+            "value": "198.51.100.1",
+            "action": "Allow"
+          },
+          {
+            "value": "198.51.100.2",
+            "action": "Allow"
+          }
+        ],
+        "supportsHttpsTrafficOnly": true,
+        "tags": {},
+        "minimumTlsVersion": "TLS1_0"
+      }
+    },
+    {
+      "Name": "add-tag-different-disabled",
+      "Effect": "Modify",
+      "Asks": "add on a tag that has another value, with conflictEffect disabled",
+      "Control": false,
+      "Then": {
+        "effect": "modify",
+        "details": {
+          "conflictEffect": "disabled",
+          "roleDefinitionIds": [
+            "/providers/Microsoft.Authorization/roleDefinitions/17d1049b-9a84-46fb-8f53-869881c3d3ab"
+          ],
+          "operations": [
+            {
+              "operation": "add",
+              "value": "prod",
+              "field": "tags['env']"
+            },
+            {
+              "operation": "addOrReplace",
+              "value": "applied",
+              "field": "tags['bylawMarker']"
+            }
+          ]
+        }
+      },
+      "Rejected": {
+        "error": {
+          "code": "InvalidPolicyRuleModifyDetails",
+          "message": "The policy definition 'bylaw-verify-modify-add-tag-different-disabled' rule is invalid. The modify effect's 'conflictEffect' is invalid. Supported conflict effects are: 'Audit,Deny'."
+        }
+      }
+    },
+    {
+      "Name": "nested-prop-control",
+      "Effect": "Modify",
+      "Asks": "addOrReplace on x[*].property of a blob service (control: replaces each)",
+      "Control": true,
+      "Target": "blobServices",
+      "Then": {
+        "effect": "modify",
+        "details": {
+          "conflictEffect": "audit",
+          "roleDefinitionIds": [
+            "/providers/Microsoft.Authorization/roleDefinitions/17d1049b-9a84-46fb-8f53-869881c3d3ab"
+          ],
+          "operations": [
+            {
+              "operation": "addOrReplace",
+              "value": 99,
+              "field": "Microsoft.Storage/storageAccounts/blobServices/cors.corsRules[*].maxAgeInSeconds"
+            }
+          ]
+        }
+      },
+      "Request": {
+        "properties": {
+          "cors": {
+            "corsRules": [
+              {
+                "allowedOrigins": [
+                  "https://a.example"
+                ],
+                "allowedMethods": [
+                  "GET"
+                ],
+                "allowedHeaders": [
+                  "*"
+                ],
+                "exposedHeaders": [
+                  "*"
+                ],
+                "maxAgeInSeconds": 60
+              },
+              {
+                "allowedOrigins": [
+                  "https://c.example",
+                  "https://d.example"
+                ],
+                "allowedMethods": [
+                  "GET",
+                  "HEAD"
+                ],
+                "allowedHeaders": [
+                  "*"
+                ],
+                "exposedHeaders": [
+                  "*"
+                ],
+                "maxAgeInSeconds": 60
+              }
+            ]
+          }
+        }
+      },
+      "Status": 200,
+      "Stored": {
+        "corsRules": [
+          {
+            "allowedOrigins": [
+              "https://a.example"
+            ],
+            "allowedMethods": [
+              "GET"
+            ],
+            "maxAgeInSeconds": 99,
+            "exposedHeaders": [
+              "*"
+            ],
+            "allowedHeaders": [
+              "*"
+            ]
+          },
+          {
+            "allowedOrigins": [
+              "https://c.example",
+              "https://d.example"
+            ],
+            "allowedMethods": [
+              "GET",
+              "HEAD"
+            ],
+            "maxAgeInSeconds": 99,
+            "exposedHeaders": [
+              "*"
+            ],
+            "allowedHeaders": [
+              "*"
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "Name": "nested-star-replace",
+      "Effect": "Modify",
+      "Asks": "addOrReplace through two [*]: x[*].y[*]",
+      "Control": false,
+      "Target": "blobServices",
+      "Then": {
+        "effect": "modify",
+        "details": {
+          "conflictEffect": "audit",
+          "roleDefinitionIds": [
+            "/providers/Microsoft.Authorization/roleDefinitions/17d1049b-9a84-46fb-8f53-869881c3d3ab"
+          ],
+          "operations": [
+            {
+              "operation": "addOrReplace",
+              "value": "PUT",
+              "field": "Microsoft.Storage/storageAccounts/blobServices/cors.corsRules[*].allowedMethods[*]"
+            }
+          ]
+        }
+      },
+      "Request": {
+        "properties": {
+          "cors": {
+            "corsRules": [
+              {
+                "allowedOrigins": [
+                  "https://a.example"
+                ],
+                "allowedMethods": [
+                  "GET"
+                ],
+                "allowedHeaders": [
+                  "*"
+                ],
+                "exposedHeaders": [
+                  "*"
+                ],
+                "maxAgeInSeconds": 60
+              },
+              {
+                "allowedOrigins": [
+                  "https://c.example",
+                  "https://d.example"
+                ],
+                "allowedMethods": [
+                  "GET",
+                  "HEAD"
+                ],
+                "allowedHeaders": [
+                  "*"
+                ],
+                "exposedHeaders": [
+                  "*"
+                ],
+                "maxAgeInSeconds": 60
+              }
+            ]
+          }
+        }
+      },
+      "Status": 200,
+      "Stored": {
+        "corsRules": [
+          {
+            "allowedOrigins": [
+              "https://a.example"
+            ],
+            "allowedMethods": [
+              "PUT"
+            ],
+            "maxAgeInSeconds": 60,
+            "exposedHeaders": [
+              "*"
+            ],
+            "allowedHeaders": [
+              "*"
+            ]
+          },
+          {
+            "allowedOrigins": [
+              "https://c.example",
+              "https://d.example"
+            ],
+            "allowedMethods": [
+              "PUT"
+            ],
+            "maxAgeInSeconds": 60,
+            "exposedHeaders": [
+              "*"
+            ],
+            "allowedHeaders": [
+              "*"
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "Name": "replace-star-two-members",
+      "Effect": "Modify",
+      "Asks": "addOrReplace on x[*] with two members: each replaced, or the array made [value]",
+      "Control": false,
+      "Then": {
+        "effect": "modify",
+        "details": {
+          "conflictEffect": "audit",
+          "roleDefinitionIds": [
+            "/providers/Microsoft.Authorization/roleDefinitions/17d1049b-9a84-46fb-8f53-869881c3d3ab"
+          ],
+          "operations": [
+            {
+              "operation": "addOrReplace",
+              "value": {
+                "action": "Allow",
+                "value": "203.0.113.1"
+              },
+              "field": "Microsoft.Storage/storageAccounts/networkAcls.ipRules[*]"
+            },
+            {
+              "operation": "addOrReplace",
+              "value": "applied",
+              "field": "tags['bylawMarker']"
+            }
+          ]
+        }
+      },
+      "Request": {
+        "properties": {
+          "allowBlobPublicAccess": false,
+          "networkAcls": {
+            "ipRules": [
+              {
+                "action": "Allow",
+                "value": "198.51.100.1"
+              },
+              {
+                "action": "Allow",
+                "value": "198.51.100.2"
+              }
+            ],
+            "defaultAction": "Allow"
+          }
+        },
+        "tags": {}
+      },
+      "Status": 202,
+      "Stored": {
+        "ipRules": [
+          {
+            "value": "203.0.113.1",
+            "action": "Allow"
+          }
+        ],
+        "supportsHttpsTrafficOnly": true,
+        "tags": {
+          "bylawMarker": "applied"
+        },
+        "minimumTlsVersion": "TLS1_0"
+      }
+    },
+    {
+      "Name": "nested-star-add",
+      "Effect": "Modify",
+      "Asks": "add through two [*]: x[*].y[*]",
+      "Control": false,
+      "Target": "blobServices",
+      "Then": {
+        "effect": "modify",
+        "details": {
+          "conflictEffect": "audit",
+          "roleDefinitionIds": [
+            "/providers/Microsoft.Authorization/roleDefinitions/17d1049b-9a84-46fb-8f53-869881c3d3ab"
+          ],
+          "operations": [
+            {
+              "operation": "add",
+              "value": "PUT",
+              "field": "Microsoft.Storage/storageAccounts/blobServices/cors.corsRules[*].allowedMethods[*]"
+            }
+          ]
+        }
+      },
+      "Request": {
+        "properties": {
+          "cors": {
+            "corsRules": [
+              {
+                "allowedOrigins": [
+                  "https://a.example"
+                ],
+                "allowedMethods": [
+                  "GET"
+                ],
+                "allowedHeaders": [
+                  "*"
+                ],
+                "exposedHeaders": [
+                  "*"
+                ],
+                "maxAgeInSeconds": 60
+              },
+              {
+                "allowedOrigins": [
+                  "https://c.example",
+                  "https://d.example"
+                ],
+                "allowedMethods": [
+                  "GET",
+                  "HEAD"
+                ],
+                "allowedHeaders": [
+                  "*"
+                ],
+                "exposedHeaders": [
+                  "*"
+                ],
+                "maxAgeInSeconds": 60
+              }
+            ]
+          }
+        }
+      },
+      "Status": 200,
+      "Stored": {
+        "corsRules": [
+          {
+            "allowedOrigins": [
+              "https://a.example"
+            ],
+            "allowedMethods": [
+              "GET",
+              "PUT"
+            ],
+            "maxAgeInSeconds": 60,
+            "exposedHeaders": [
+              "*"
+            ],
+            "allowedHeaders": [
+              "*"
+            ]
+          },
+          {
+            "allowedOrigins": [
+              "https://c.example",
+              "https://d.example"
+            ],
+            "allowedMethods": [
+              "GET",
+              "HEAD",
+              "PUT"
+            ],
+            "maxAgeInSeconds": 60,
+            "exposedHeaders": [
+              "*"
+            ],
+            "allowedHeaders": [
+              "*"
+            ]
+          }
+        ]
       }
     }
   ]

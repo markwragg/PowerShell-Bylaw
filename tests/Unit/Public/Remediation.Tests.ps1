@@ -213,10 +213,11 @@ Describe 'Test-BylawCompliance applies Modify' {
             $result.Remediated.properties.networkAcls.ipRules[2].value | Should -Be '172.16.0.0/12'
         }
 
-        It 'replaces every member with addOrReplace on x[*]' {
+        It 'makes the array the one member with addOrReplace on x[*]' {
+            # Measured on 2026-12-18 (build/verify-modify): not a copy for each member.
             $operation = @{ operation = 'addOrReplace'; field = 'Microsoft.Storage/storageAccounts/networkAcls.ipRules[*]'; value = $Rule }
             $result = Test-BylawCompliance -Policy (New-ModifyPolicy -Operations @($SetTls, $operation)) -Resource (New-Account -NetworkAcls $Rules) -AliasCachePath $Cache
-            @($result.Remediated.properties.networkAcls.ipRules | ForEach-Object { $_.value }) | Should -Be @('172.16.0.0/12', '172.16.0.0/12')
+            @($result.Remediated.properties.networkAcls.ipRules | ForEach-Object { $_.value }) | Should -Be @('172.16.0.0/12')
         }
 
         It 'sets a property on every member with addOrReplace on x[*].property' {
@@ -252,12 +253,75 @@ Describe 'Test-BylawCompliance applies Modify' {
             $result.Remediated | Should -Not -BeNullOrEmpty
         }
 
-        It 'is Unknown for remove on x[*], which isn''t recorded' {
-            $operation = @{ operation = 'remove'; field = 'Microsoft.Storage/storageAccounts/networkAcls.ipRules[*]' }
+        It 'says Azure refuses remove on <Field>, which isn''t a tag' -ForEach @(
+            @{ Field = 'Microsoft.Storage/storageAccounts/networkAcls.ipRules[*]' }
+            @{ Field = 'Microsoft.Storage/storageAccounts/minimumTlsVersion' }
+        ) {
+            # Measured on 2026-12-18 (build/verify-modify): the definition is refused.
+            $operation = @{ operation = 'remove'; field = $Field }
             $result = Test-BylawCompliance -Policy (New-ModifyPolicy -Operations @($SetTls, $operation)) -Resource (New-Account -NetworkAcls $Rules) -AliasCachePath $Cache
             $result.Operations[1].State | Should -Be 'Unknown'
+            $result.Operations[1].Reason | Should -BeLike 'Azure refuses a definition that removes anything but a tag*'
             $result.Remediated | Should -BeNullOrEmpty
         }
+    }
+
+    Context 'nested arrays' {
+        BeforeAll {
+            # Alias paths through two [*], as a blob service's CORS rules have.
+            $script:NestedCache = Join-Path $TestDrive 'nested.json'
+            @{
+                schemaVersion = 1
+                generatedAt   = '2026-12-18T00:00:00Z'
+                types         = @{
+                    'Microsoft.Storage/storageAccounts/blobServices' = @{
+                        'Microsoft.Storage/storageAccounts/blobServices/cors.corsRules[*]'                   = 'properties.cors.corsRules[*]'
+                        'Microsoft.Storage/storageAccounts/blobServices/cors.corsRules[*].allowedMethods'    = 'properties.cors.corsRules[*].allowedMethods'
+                        'Microsoft.Storage/storageAccounts/blobServices/cors.corsRules[*].allowedMethods[*]' = 'properties.cors.corsRules[*].allowedMethods[*]'
+                    }
+                }
+            } | ConvertTo-Json -Depth 5 | Set-Content -LiteralPath (Join-Path $TestDrive 'nested.paths.json') -Encoding utf8NoBOM
+            $script:Methods = 'Microsoft.Storage/storageAccounts/blobServices/cors.corsRules[*].allowedMethods[*]'
+
+            function script:Invoke-Nested([string] $Operation, [object[]] $Rules) {
+                $policy = @{ properties = @{ mode = 'All'; policyRule = @{
+                            if   = @{ field = 'type'; equals = 'Microsoft.Storage/storageAccounts/blobServices' }
+                            then = @{ effect = 'modify'; details = @{ roleDefinitionIds = @('/providers/Microsoft.Authorization/roleDefinitions/17d1049b-9a84-46fb-8f53-869881c3d3ab'); operations = @(@{ operation = $Operation; field = $Methods; value = 'PUT' }) } }
+                        }
+                    }
+                }
+                $service = @{ type = 'Microsoft.Storage/storageAccounts/blobServices'; name = 'st1/default'; properties = @{ cors = @{ corsRules = $Rules } } }
+                Test-BylawCompliance -Policy $policy -Resource $service -AliasCachePath $NestedCache
+            }
+        }
+
+        # Measured on 2026-12-18 (build/verify-modify).
+        It '<Operation> through two [*] gives each inner array <Expected>' -ForEach @(
+            @{ Operation = 'add'; Expected = 'its members and the value'; First = @('GET', 'PUT'); Second = @('GET', 'HEAD', 'PUT') }
+            @{ Operation = 'addOrReplace'; Expected = 'the value alone'; First = @('PUT'); Second = @('PUT') }
+        ) {
+            $result = Invoke-Nested -Operation $Operation -Rules @(@{ allowedMethods = @('GET') }, @{ allowedMethods = @('GET', 'HEAD') })
+            $result.Operations[0].State | Should -Be 'Applied'
+            @($result.Remediated.properties.cors.corsRules[0].allowedMethods) | Should -Be $First
+            @($result.Remediated.properties.cors.corsRules[1].allowedMethods) | Should -Be $Second
+        }
+
+        It 'is Unknown through two [*] when <Case>, which isn''t recorded' -ForEach @(
+            @{ Case = 'the outer array is empty'; Rules = @() }
+            @{ Case = 'a member has no inner array'; Rules = @(@{ allowedMethods = @('GET') }, @{ maxAgeInSeconds = 60 }) }
+        ) {
+            $result = Invoke-Nested -Operation 'add' -Rules $Rules
+            $result.Operations[0].State | Should -Be 'Unknown'
+            $result.Remediated | Should -BeNullOrEmpty
+        }
+    }
+
+    It 'says Azure refuses a conflictEffect of disabled' {
+        # Measured on 2026-12-18 (build/verify-modify): only audit and deny are allowed.
+        $result = Test-BylawCompliance -Policy (New-ModifyPolicy -Operations @($SetTls) -ConflictEffect 'disabled') -Resource (New-Account) -AliasCachePath $Cache
+        $result.Operations[0].State | Should -Be 'Unknown'
+        $result.Operations[0].Reason | Should -BeLike "Azure refuses a definition whose conflictEffect is 'disabled'*"
+        $result.Remediated | Should -BeNullOrEmpty
     }
 }
 
@@ -292,6 +356,25 @@ Describe 'Test-BylawCompliance applies Append' {
         $result = Test-BylawCompliance -Policy (New-AppendPolicy -Details $details -Violation $violation) -Resource (New-Account -NetworkAcls $acls) -AliasCachePath $Cache
         $result.Operations[0].State | Should -Be 'Denied'
         $result.Remediated | Should -BeNullOrEmpty
+    }
+
+    It 'is Denied for a list appended to an empty x[*], as Azure rejects it as invalid JSON' {
+        # Measured on 2026-12-18 (build/verify-modify).
+        $details = @(@{ field = 'Microsoft.Storage/storageAccounts/networkAcls.ipRules[*]'; value = @(@{ value = '172.16.0.0/12' }, @{ value = '172.17.0.0/16' }) })
+        $violation = @{ field = 'Microsoft.Storage/storageAccounts/minimumTlsVersion'; notEquals = 'TLS1_2' }
+        $result = Test-BylawCompliance -Policy (New-AppendPolicy -Details $details -Violation $violation) -Resource (New-Account -NetworkAcls @{ ipRules = @() }) -AliasCachePath $Cache
+        $result.Operations[0].State | Should -Be 'Denied'
+        $result.Operations[0].Reason | Should -BeLike '*empty*invalid JSON*'
+    }
+
+    It 'writes x[*].property in the members without it, beside ones with the same value' {
+        # Measured on 2026-12-18 (build/verify-modify): not denied.
+        $details = @(@{ field = 'Microsoft.Storage/storageAccounts/networkAcls.ipRules[*].action'; value = 'Allow' })
+        $violation = @{ field = 'Microsoft.Storage/storageAccounts/minimumTlsVersion'; notEquals = 'TLS1_2' }
+        $acls = @{ ipRules = @(@{ value = '10.0.0.0/8' }, @{ value = '192.168.0.0/16'; action = 'Allow' }) }
+        $result = Test-BylawCompliance -Policy (New-AppendPolicy -Details $details -Violation $violation) -Resource (New-Account -NetworkAcls $acls) -AliasCachePath $Cache
+        $result.Operations[0].State | Should -Be 'Applied'
+        @($result.Remediated.properties.networkAcls.ipRules | ForEach-Object { $_.action }) | Should -Be @('Allow', 'Allow')
     }
 }
 

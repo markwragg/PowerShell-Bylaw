@@ -43,7 +43,7 @@ Policy 'golden-modify-parameters' {
         }
     }
 
-    Modify -Role 'Tag Contributor' -ConflictEffect Disabled -Effect (Param Effect) {
+    Modify -Role 'Tag Contributor' -ConflictEffect Audit -Effect (Param Effect) {
         Tag (Param TagName) | AddOrReplace (Param TagValue) -Condition (Arm "[parameters('enforce')]")
     }
 }
