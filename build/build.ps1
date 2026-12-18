@@ -32,6 +32,7 @@
                  Test -Coverage.
       Publish    If CHANGELOG.md has a '## !Deploy' line: set the version, package, publish to the
                  PowerShell Gallery with $env:NUGET_API_KEY, and date the changelog (ADR-0036).
+                 A line with nothing under it fails before anything is changed.
       UpdateGolden  Regenerate the expected JSON in the golden folders listed in
                  tests/Golden/GoldenRoots.psd1 after an intentional output change. Review the
                  diff before committing.
@@ -340,15 +341,19 @@ function Invoke-Publish {
     $version = Get-ReleaseVersion -Requested $request.Version -Published $latest -ManifestVersion $manifest.ModuleVersion -ManifestPrerelease ([string] $manifest.PrivateData.PSData['Prerelease'])
     Write-Information "Releasing Bylaw $version (newest on the Gallery: $(if ($latest) { $latest } else { 'none' }))." -InformationAction Continue
 
+    # What the changelog has to give is worked out before anything is changed or published, since
+    # a release can't be taken back from the Gallery: nothing under the heading stops it here.
+    $released = Get-ReleasedChangeLog -ChangeLog $changeLog -Index $request.Index -Version $version -Date ([datetime]::UtcNow)
+    $notes = Get-ChangeLogSection -ChangeLog $released -Version $version
+
     $utf8NoBom = [System.Text.UTF8Encoding]::new($false)
     $manifestText = Get-VersionedManifest -Manifest ([System.IO.File]::ReadAllText($manifestPath)) -Version $version
     [System.IO.File]::WriteAllText($manifestPath, $manifestText, $utf8NoBom)
     Invoke-Package
     Publish-PSResource -Path (Join-Path $outRoot 'Bylaw') -Repository 'PSGallery' -ApiKey $env:NUGET_API_KEY -ErrorAction Stop
 
-    $released = Get-ReleasedChangeLog -ChangeLog $changeLog -Index $request.Index -Version $version -Date ([datetime]::UtcNow)
     [System.IO.File]::WriteAllText($changeLogPath, (($released -join "`n") + "`n"), $utf8NoBom)
-    [System.IO.File]::WriteAllText((Join-Path $outRoot 'release-notes.md'), (Get-ChangeLogSection -ChangeLog $released -Version $version) + "`n", $utf8NoBom)
+    [System.IO.File]::WriteAllText((Join-Path $outRoot 'release-notes.md'), $notes + "`n", $utf8NoBom)
     Write-GitHubOutput -Name 'published' -Value 'true'
     Write-GitHubOutput -Name 'version' -Value "$version"
     Write-Information "Published Bylaw $version to the PowerShell Gallery." -InformationAction Continue

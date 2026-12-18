@@ -38,9 +38,10 @@ Chosen option: "The changelog convention, as tasks in `build/build.ps1`".
 `./build/build.ps1 -Task Publish` reads the heading and:
 
 1. Fails if `NUGET_API_KEY` isn't set, so a requested release is never skipped silently.
-2. Sets `ModuleVersion` and `Prerelease` in `src/Bylaw.psd1`. A stable version comments out the `Prerelease` line.
-3. Runs `Package`, including its smoke test, and publishes `out/Bylaw` with `Publish-PSResource`.
-4. Replaces the heading with `## [version] - yyyy-MM-dd`, and writes that section to `out/release-notes.md`.
+2. Works out the changelog with the heading replaced by `## [version] - yyyy-MM-dd`, and the release notes, the section under that heading. A heading with nothing under it fails here, before anything is changed. Amended 2026-12-18: this was the last step, after the publish, where a heading with nothing under it gave notes of the wrong lines, or failed once the module was on the Gallery, and a release can't be taken back from it.
+3. Sets `ModuleVersion` and `Prerelease` in `src/Bylaw.psd1`. A stable version comments out the `Prerelease` line.
+4. Runs `Package`, including its smoke test, and publishes `out/Bylaw` with `Publish-PSResource`.
+5. Writes the dated changelog, and the notes to `out/release-notes.md`.
 
 The text changes are functions in `build/Release.ps1`, tested by `tests/Build/Release.Tests.ps1`.
 
@@ -58,13 +59,13 @@ A `release` job runs after the test matrix, on pushes to `main` only. A run star
 
 * Good, because releasing is the same as in the maintainer's other modules: edit the changelog.
 * Good, because the published module is the one `Package` built and smoke-tested.
-* Good, because the version check makes a stale or mistyped version fail before anything is published.
+* Good, because the version check makes a stale or mistyped version fail before anything is published, and so does a heading with nothing under it.
 * Bad, because the job pushes to `main`. If `main` becomes protected, the job needs a token that may bypass the protection.
 * Bad, because if the push fails after a publish, the changelog still has its Deploy heading, and the next build fails the version check until the heading is dated by hand.
 
 ### Confirmation
 
-`tests/Build/Release.Tests.ps1` covers the Deploy heading, the version rules, the manifest and changelog edits and the badge, including against the real manifest and README. The first release, `0.1.0-alpha`, confirms the pipeline end to end.
+`tests/Build/Release.Tests.ps1` covers the Deploy heading, the version rules, the manifest and changelog edits and the badge, including against the real manifest and README. It also runs the real `Invoke-Publish`, with the Gallery and the package stood in for, to check that a heading with nothing under it stops before the manifest is changed or anything is published. The first release, `0.1.0-alpha`, confirms the pipeline end to end.
 
 ## Pros and Cons of the Options
 

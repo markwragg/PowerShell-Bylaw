@@ -103,7 +103,10 @@ function Get-ReleasedChangeLog {
 }
 
 function Get-ChangeLogSection {
-    # The notes under a released version's heading, up to the next version heading.
+    # The notes under a released version's heading, up to the next version heading. A heading with
+    # nothing under it, or only blank lines, is an error: a release needs notes, and Publish asks
+    # for them before it publishes anything, so a changelog that can't give them stops the release
+    # instead of failing it once it is on the Gallery (ADR-0036).
     param([Parameter(Mandatory)] [AllowEmptyString()] [string[]] $ChangeLog, [Parameter(Mandatory)] [System.Management.Automation.SemanticVersion] $Version)
 
     $heading = "## [$Version] - "
@@ -115,7 +118,13 @@ function Get-ChangeLogSection {
     while ($end -lt $ChangeLog.Count -and -not $ChangeLog[$end].StartsWith('## ', [StringComparison]::Ordinal)) {
         $end++
     }
-    (($ChangeLog[($start + 1)..($end - 1)] | Where-Object { $null -ne $_ }) -join "`n").Trim()
+    # With no lines at all, the range would count backwards, over the heading and the next one, or
+    # at the end of the file past it.
+    $notes = if ($end -eq $start + 1) { '' } else { (($ChangeLog[($start + 1)..($end - 1)] | Where-Object { $null -ne $_ }) -join "`n").Trim() }
+    if (-not $notes) {
+        throw "CHANGELOG.md asks to release $Version, but has nothing under its '## !Deploy' heading. Put the changes it releases under it, above the next '## ' heading."
+    }
+    $notes
 }
 
 function Get-CoveragePercent {
