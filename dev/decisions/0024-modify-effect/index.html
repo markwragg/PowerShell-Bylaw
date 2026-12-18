@@ -5672,7 +5672,7 @@
 <ul>
 <li><code>Modify</code> takes the place of <code>Effect</code>. A policy has exactly one of them. Both, or neither, is a compile error.</li>
 <li><code>-Role</code> is required and takes one or more roles (ADR-0022).</li>
-<li><code>-ConflictEffect</code> is optional and takes <code>Audit</code>, <code>Deny</code> or <code>Disabled</code>. It is emitted in lower case, as Learn documents it, and omitted when it isn't set (Azure's default is <code>deny</code>).</li>
+<li><code>-ConflictEffect</code> is optional and takes <code>Audit</code> or <code>Deny</code>. (Amended on 2026-12-18: <code>Disabled</code> was allowed too, until a sandbox run found that Azure refuses a definition with it, ADR-0069.) It is emitted in lower case, as Learn documents it, and omitted when it isn't set (Azure's default is <code>deny</code>).</li>
 <li><code>-Effect (Param Effect)</code> makes the effect a parameter. Without it, the effect is <code>Modify</code>.</li>
 <li>The block holds one or more operations. An empty block is a compile error.</li>
 </ul>
@@ -5725,7 +5725,7 @@
 <li><code>Effect</code> and <code>Modify</code> in the same policy (<code>BYL1026</code>). A second <code>Modify</code> is <code>BYL1004</code>, an empty or missing block <code>BYL1013</code>.</li>
 <li><code>Add</code> or <code>AddOrReplace</code> without a value, or <code>Remove</code> with one (<code>BYL1027</code>).</li>
 <li>A <code>-Condition</code> that isn't an <code>Arm</code> expression (<code>BYL1028</code>).</li>
-<li>A <code>-ConflictEffect</code> other than <code>Audit</code>, <code>Deny</code> or <code>Disabled</code> (<code>BYL1029</code>).</li>
+<li>A <code>-ConflictEffect</code> other than <code>Audit</code> or <code>Deny</code> (<code>BYL1029</code>).</li>
 <li>An <code>-Effect</code> that isn't a parameter or an <code>Arm</code> expression (<code>BYL1030</code>).</li>
 <li>An operation with no field piped to it, or with <code>Element</code> or a value piped to it (<code>BYL1031</code>).</li>
 <li>No <code>-Role</code> (<code>BYL1032</code>).</li>
