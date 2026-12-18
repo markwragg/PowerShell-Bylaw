@@ -1,5 +1,6 @@
 # The release helpers in build/Release.ps1 (ADR-0036): the changelog's Deploy line, the version to
-# release, and the text changes to the manifest, changelog and README badge.
+# release, and the text changes to the manifest, changelog and README badge. And the order in which
+# Invoke-Publish, in build/build.ps1, uses them.
 
 BeforeAll {
     # build.ps1 runs in strict mode, so the helpers are tested in it too.
@@ -136,6 +137,101 @@ Describe 'Get-ReleasedChangeLog and Get-ChangeLogSection' {
 
     It 'refuses a version with no section' {
         { Get-ChangeLogSection -ChangeLog $Released -Version (ConvertTo-TestVersion '0.3.0') } | Should -Throw '*no section for 0.3.0*'
+    }
+
+    It 'keeps a sub-heading in the notes' {
+        $lines = @('## [0.2.0] - 2026-11-27', '', '### Fixed', '', '* A thing.', '', '## [0.1.0] - 2026-01-01')
+        Get-ChangeLogSection -ChangeLog $lines -Version (ConvertTo-TestVersion '0.2.0') | Should -BeExactly "### Fixed`n`n* A thing."
+    }
+
+    # The notes are asked for before anything is published (see Invoke-Publish below), so a release
+    # with none stops there. Without the check, the first gave the older release's heading and the
+    # Deploy heading as its notes, and the third failed with an index out of range.
+    It 'refuses a Deploy heading with nothing under it, <Case>' -ForEach @(
+        @{ Case = 'above an older release'; Lines = @('# Change Log', '', '## !Deploy 0.2.0', '## [0.1.0] - 2026-01-01', '', '* First release.') }
+        @{ Case = 'above an Unreleased heading'; Lines = @('# Change Log', '', '## !Deploy 0.2.0', '', '## Unreleased', '', '* Added a thing.') }
+        @{ Case = 'at the end of the changelog'; Lines = @('# Change Log', '', '## !Deploy 0.2.0') }
+        @{ Case = 'with only blank lines, above an older release'; Lines = @('# Change Log', '', '## !Deploy 0.2.0', '', '', '## [0.1.0] - 2026-01-01', '', '* First release.') }
+        @{ Case = 'with only blank lines, at the end of the changelog'; Lines = @('# Change Log', '', '## !Deploy 0.2.0', '', '') }
+    ) {
+        $request = Get-DeployRequest -ChangeLog $Lines
+        $version = ConvertTo-TestVersion '0.2.0'
+        $released = Get-ReleasedChangeLog -ChangeLog $Lines -Index $request.Index -Version $version -Date ([datetime]::new(2026, 11, 27))
+        { Get-ChangeLogSection -ChangeLog $released -Version $version } | Should -Throw "*asks to release 0.2.0, but has nothing under its '## !Deploy' heading*"
+    }
+}
+
+Describe 'Invoke-Publish' {
+    # Publishing can't be taken back, so what matters is the order: the manifest is changed and the
+    # module published only once the changelog is known to give the release its notes. The function
+    # is the real one, read from build/build.ps1's syntax tree, since that script runs its tasks as
+    # it is read. The Gallery, the package and the Gallery's version lookup are stand-ins that note
+    # the call.
+    BeforeAll {
+        $tree = [System.Management.Automation.Language.Parser]::ParseFile((Join-Path $PSScriptRoot '../../build/build.ps1'), [ref] $null, [ref] $null)
+        foreach ($name in 'Write-GitHubOutput', 'Invoke-Publish') {
+            $function = $tree.Find({ param($node) $node -is [System.Management.Automation.Language.FunctionDefinitionAst] -and $node.Name -eq $name }, $true)
+            $function | Should -Not -BeNullOrEmpty -Because "build.ps1 should define $name"
+            . ([scriptblock]::Create($function.Extent.Text))
+        }
+
+        function Find-PSResource { $script:Calls.Add('Find') }
+        function Invoke-Package { $script:Calls.Add('Package') }
+        function Publish-PSResource { $script:Calls.Add('Publish') }
+
+        $script:Root = Join-Path ([System.IO.Path]::GetTempPath()) "bylaw-publish-$([guid]::NewGuid().ToString('N'))"
+        $script:repoRoot = $Root
+        $script:sourceRoot = Join-Path $Root 'src'
+        $script:outRoot = Join-Path $Root 'out'
+        $script:Manifest = "@{`n    ModuleVersion        = '0.1.0'`n    PrivateData          = @{`n        PSData = @{`n            Prerelease = 'alpha'`n        }`n    }`n}`n"
+        $script:SavedKey = $env:NUGET_API_KEY
+        $script:SavedOutput = $env:GITHUB_OUTPUT
+        $env:NUGET_API_KEY = 'a-key'
+    }
+
+    BeforeEach {
+        $script:Calls = [System.Collections.Generic.List[string]]::new()
+        Remove-Item -LiteralPath $Root -Recurse -Force -ErrorAction SilentlyContinue
+        $null = New-Item -ItemType Directory -Path $sourceRoot, $outRoot
+        [System.IO.File]::WriteAllText((Join-Path $sourceRoot 'Bylaw.psd1'), $Manifest)
+        $env:GITHUB_OUTPUT = Join-Path $Root 'github-output.txt'
+    }
+
+    AfterAll {
+        $env:NUGET_API_KEY = $SavedKey
+        $env:GITHUB_OUTPUT = $SavedOutput
+        Remove-Item -LiteralPath $Root -Recurse -Force -ErrorAction SilentlyContinue
+    }
+
+    It 'publishes a release, then dates the changelog and writes its notes' {
+        [System.IO.File]::WriteAllText((Join-Path $Root 'CHANGELOG.md'), "# Change Log`n`n## !Deploy 0.2.0`n`n* Added a thing.`n`n## [0.1.0] - 2026-01-01`n`n* First release.`n")
+
+        Invoke-Publish 6>$null
+
+        $Calls | Should -Be @('Find', 'Package', 'Publish')
+        [System.IO.File]::ReadAllText((Join-Path $sourceRoot 'Bylaw.psd1')) | Should -Match "ModuleVersion\s+= '0\.2\.0'"
+        $changeLog = [System.IO.File]::ReadAllText((Join-Path $Root 'CHANGELOG.md'))
+        $changeLog | Should -Not -Match '!Deploy'
+        $changeLog | Should -Match "(?m)^## \[0\.2\.0\] - \d{4}-\d{2}-\d{2}$"
+        [System.IO.File]::ReadAllText((Join-Path $outRoot 'release-notes.md')) | Should -BeExactly "* Added a thing.`n"
+        [System.IO.File]::ReadAllLines($env:GITHUB_OUTPUT) | Should -Be @('published=true', 'version=0.2.0')
+    }
+
+    It 'stops before changing or publishing anything when nothing is under the heading, <Case>' -ForEach @(
+        @{ Case = 'above an older release'; Text = "# Change Log`n`n## !Deploy 0.2.0`n## [0.1.0] - 2026-01-01`n`n* First release.`n" }
+        @{ Case = 'above an Unreleased heading'; Text = "# Change Log`n`n## !Deploy 0.2.0`n`n## Unreleased`n`n* Added a thing.`n" }
+        @{ Case = 'at the end of the changelog'; Text = "# Change Log`n`n## !Deploy 0.2.0`n" }
+    ) {
+        [System.IO.File]::WriteAllText((Join-Path $Root 'CHANGELOG.md'), $Text)
+
+        { Invoke-Publish 6>$null } | Should -Throw "*has nothing under its '## !Deploy' heading*"
+
+        $Calls | Should -Not -Contain 'Package'
+        $Calls | Should -Not -Contain 'Publish'
+        [System.IO.File]::ReadAllText((Join-Path $sourceRoot 'Bylaw.psd1')) | Should -BeExactly $Manifest -Because 'the manifest keeps its version'
+        [System.IO.File]::ReadAllText((Join-Path $Root 'CHANGELOG.md')) | Should -BeExactly $Text -Because 'the changelog keeps its Deploy heading'
+        Join-Path $outRoot 'release-notes.md' | Should -Not -Exist
+        $env:GITHUB_OUTPUT | Should -Not -Exist
     }
 }
 
