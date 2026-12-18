@@ -19,6 +19,7 @@ A `## !Deploy` heading publishes the changes under it to the PowerShell Gallery 
   * `New-BylawTest` writes `Should -BeRemediatedBy` for each violation of a `Modify` or `Append` policy that its operations fix. When they leave the resource non-compliant, the test is marked TODO and fails, as that is usually a mistake in the operations. When Azure would deny the request, or an operation is `Unknown`, it writes `Should -ViolatePolicy` with a comment that says why.
   * An operation whose field is an expression, such as `[concat('tags[', parameters('tagName'), ']')]` in the tag inheritance policies, is applied to the field it gives. Before, it was `Unknown`.
 * A new error, BYL3177, reports a `Modify` operation's `-Condition` that reads neither `parameters()` nor `requestContext()`, such as `[equals(1, 2)]`. Azure refuses such a definition, with `InvalidModifyOperationCondition`, which Learn doesn't document: it was found by the ADR-0069 sandbox run.
+* `New-BylawTest` writes tests for a file whose plain JSON initiative has members from the build, when no `definitionScope` is set. Before, it failed with BYL4012, as the initiative needs a scope to build, and `New-BylawTest` has no `-DefinitionScope`. The tests read only the policies, so it builds with a placeholder scope, `/providers/Microsoft.Management/managementGroups/bylaw-tests`, and the `Build-Bylaw` line in the tests it writes passes it too.
 
 ## [1.3.1] - 2026-12-15
 

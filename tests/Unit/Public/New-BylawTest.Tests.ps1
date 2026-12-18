@@ -225,6 +225,27 @@ Describe 'New-BylawTest' {
         $text | Should -Match "Where-Object Name -EQ 'second'"
     }
 
+    It 'gives a plain JSON initiative''s members a scope when nothing sets one, and the tests pass' {
+        $root = New-Project @{
+            'set.bylaw.ps1' = $Clean + "`nInitiative 'set' {`n    Properties @{ DisplayName = 'Set' }`n    PolicyDefinition 'clean'`n}"
+            'bylaw.json'    = '{ "languageVersion": "1.0", "format": "PlainJson" }'
+        }
+        New-BylawTest -Path (Join-Path $root 'set.bylaw.ps1') -ModulePath (Join-Path $PSScriptRoot '../../../src/Bylaw.psd1') -ErrorAction Stop 6>$null
+        $written = Join-Path $root 'set.Tests.ps1'
+        Get-Content -LiteralPath $written -Raw | Should -Match "-PassThru -DefinitionScope '/providers/Microsoft\.Management/managementGroups/bylaw-tests'"
+        $run = @(Invoke-BylawTestPester -Path $written)
+        $run.Count | Should -BeGreaterThan 1
+        @($run | Where-Object Result -NE 'Passed') | Should -BeNullOrEmpty
+    }
+
+    It 'gives no scope when bylaw.json sets one' {
+        $root = New-Project @{
+            'set.bylaw.ps1' = $Clean + "`nInitiative 'set' {`n    Properties @{ DisplayName = 'Set' }`n    PolicyDefinition 'clean'`n}"
+            'bylaw.json'    = '{ "languageVersion": "1.0", "format": "PlainJson", "definitionScope": "/providers/Microsoft.Management/managementGroups/contoso" }'
+        }
+        (New-BylawTest -Path (Join-Path $root 'set.bylaw.ps1') -PassThru).Text | Should -Not -Match '-DefinitionScope'
+    }
+
     It 'refuses a file with only an initiative' {
         $root = New-Project @{ 'set.bylaw.ps1' = "Initiative 'set' {`n    Properties @{ DisplayName = 'Set' }`n    PolicyDefinition -Id '/providers/Microsoft.Authorization/policyDefinitions/404c3081-a854-4457-ae30-26a93ef643f9' -ReferenceId 'secure-transfer'`n}" }
         { New-BylawTest -Path (Join-Path $root 'set.bylaw.ps1') -PassThru -ErrorAction Stop } | Should -Throw '*has no policies to test*'

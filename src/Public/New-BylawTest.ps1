@@ -124,9 +124,16 @@ function New-BylawTest {
             }
             $isFile = Test-Path -LiteralPath $full -PathType Leaf
             $isJson = $isFile -and $full.EndsWith('.json', [System.StringComparison]::OrdinalIgnoreCase)
+            $scope = $null
             try {
-                $results = if ($isJson) { @(Get-BylawScaffoldJsonResult -Path $full) }
-                else { @(Get-BylawScaffoldBuildResult -Path $full -IsFile $isFile -Restricted $Restricted.IsPresent) }
+                if ($isJson) {
+                    $results = @(Get-BylawScaffoldJsonResult -Path $full)
+                }
+                else {
+                    $built = Get-BylawScaffoldBuildResult -Path $full -IsFile $isFile -Restricted $Restricted.IsPresent
+                    $results = @($built.Results)
+                    $scope = $built.DefinitionScope
+                }
             }
             catch {
                 $PSCmdlet.WriteError($_)
@@ -153,7 +160,7 @@ function New-BylawTest {
                     continue
                 }
                 $import = Get-BylawScaffoldImportLine -ModulePath $ModulePath -TestFolder ([System.IO.Path]::GetDirectoryName($testFile)) -Cmdlet $PSCmdlet
-                $text = Get-BylawScaffoldText -Results @($source.Group) -SourceFile $file -ImportLine $import -Json:$isJson
+                $text = Get-BylawScaffoldText -Results @($source.Group) -SourceFile $file -ImportLine $import -Json:$isJson -DefinitionScope $scope
                 if ($PassThru) {
                     [pscustomobject]@{ PSTypeName = 'Bylaw.TestFile'; SourceFile = $file; Path = $testFile; Text = $text }
                     continue
