@@ -124,7 +124,7 @@ function New-BylawTest {
             }
             $isFile = Test-Path -LiteralPath $full -PathType Leaf
             $isJson = $isFile -and $full.EndsWith('.json', [System.StringComparison]::OrdinalIgnoreCase)
-            $scope = $null
+            $built = $null
             try {
                 if ($isJson) {
                     $results = @(Get-BylawScaffoldJsonResult -Path $full)
@@ -132,7 +132,6 @@ function New-BylawTest {
                 else {
                     $built = Get-BylawScaffoldBuildResult -Path $full -IsFile $isFile -Restricted $Restricted.IsPresent
                     $results = @($built.Results)
-                    $scope = $built.DefinitionScope
                 }
             }
             catch {
@@ -159,8 +158,26 @@ function New-BylawTest {
                     $skipped++
                     continue
                 }
+                # How the tests build a file with an initiative: alone, or in its project, and with a
+                # scope for its members. A file from a folder is built alone to find out.
+                $scope = $null
+                $project = $null
+                if ($built -and @($source.Group | Where-Object Kind -EQ 'Initiative')) {
+                    $how = $built
+                    if (-not $isFile) {
+                        try {
+                            $how = Get-BylawScaffoldBuildResult -Path $file -IsFile $true -Restricted $Restricted.IsPresent
+                        }
+                        catch {
+                            $PSCmdlet.WriteError($_)
+                            continue
+                        }
+                    }
+                    $scope = $how.DefinitionScope
+                    $project = $how.ProjectPath
+                }
                 $import = Get-BylawScaffoldImportLine -ModulePath $ModulePath -TestFolder ([System.IO.Path]::GetDirectoryName($testFile)) -Cmdlet $PSCmdlet
-                $text = Get-BylawScaffoldText -Results @($source.Group) -SourceFile $file -ImportLine $import -Json:$isJson -DefinitionScope $scope
+                $text = Get-BylawScaffoldText -Results @($source.Group) -SourceFile $file -ImportLine $import -Json:$isJson -DefinitionScope $scope -ProjectPath $project
                 if ($PassThru) {
                     [pscustomobject]@{ PSTypeName = 'Bylaw.TestFile'; SourceFile = $file; Path = $testFile; Text = $text }
                     continue

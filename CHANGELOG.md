@@ -20,6 +20,7 @@ A `## !Deploy` heading publishes the changes under it to the PowerShell Gallery 
   * An operation whose field is an expression, such as `[concat('tags[', parameters('tagName'), ']')]` in the tag inheritance policies, is applied to the field it gives. Before, it was `Unknown`.
 * A new error, BYL3177, reports a `Modify` operation's `-Condition` that reads neither `parameters()` nor `requestContext()`, such as `[equals(1, 2)]`. Azure refuses such a definition, with `InvalidModifyOperationCondition`, which Learn doesn't document: it was found by the ADR-0069 sandbox run.
 * `New-BylawTest` writes tests for a file whose plain JSON initiative has members from the build, when no `definitionScope` is set. Before, it failed with BYL4012, as the initiative needs a scope to build, and `New-BylawTest` has no `-DefinitionScope`. The tests read only the policies, so it builds with a placeholder scope, `/providers/Microsoft.Management/managementGroups/bylaw-tests`, and the `Build-Bylaw` line in the tests it writes passes it too.
+* The tests `New-BylawTest` writes for a file whose initiative's members are in other files now pass. `New-BylawTest` built the file's project to write them, but the tests built the file alone, so they failed with BYL3120. Now they build the project, the folder of the `bylaw.json` above the file or the file's own, and keep the file's results. This applies to a file in a folder `New-BylawTest` is given too.
 
 ## [1.3.1] - 2026-12-15
 

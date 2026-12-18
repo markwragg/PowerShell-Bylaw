@@ -39,7 +39,9 @@ function Get-BylawScaffoldText {
         # The source is a policy definition's JSON file, which the tests read as it is.
         [switch] $Json,
         # The scope the build needed for its initiatives' members, which nothing else sets.
-        [string] $DefinitionScope
+        [string] $DefinitionScope,
+        # The project the file is built in, as its initiative's members are in other files.
+        [string] $ProjectPath
     )
 
     $policies = @($Results | Where-Object Kind -EQ 'Policy')
@@ -56,10 +58,21 @@ function Get-BylawScaffoldText {
     $lines.Add('BeforeAll {')
     $lines.Add("    $ImportLine")
     $lines.Add('')
-    $build = "Build-Bylaw (Join-Path `$PSScriptRoot '$(ConvertTo-BylawQuotedContent $file)') -PassThru"
+    $quotedFile = ConvertTo-BylawQuotedContent $file
+    $build = "Build-Bylaw (Join-Path `$PSScriptRoot '$quotedFile') -PassThru"
+    if ($ProjectPath) {
+        # The file doesn't build alone, so the tests build its project and keep its results.
+        $relative = [System.IO.Path]::GetRelativePath([System.IO.Path]::GetDirectoryName($SourceFile), $ProjectPath)
+        $project = if ($relative -eq '.') { '$PSScriptRoot' } else { "(Join-Path `$PSScriptRoot '$(ConvertTo-BylawQuotedContent $relative)')" }
+        $lines.Add("    # The initiative's members are in other files, so its project is built, for this file's results.")
+        $build = "Build-Bylaw $project -PassThru"
+    }
     if ($DefinitionScope -and @($Results | Where-Object Kind -EQ 'Initiative')) {
         $lines.Add("    # The initiative's members need a scope to build, and these tests read only its policies.")
         $build += " -DefinitionScope '$(ConvertTo-BylawQuotedContent $DefinitionScope)'"
+    }
+    if ($ProjectPath) {
+        $build += " | Where-Object { [System.IO.Path]::GetFullPath(`$_.SourceFile) -eq (Join-Path `$PSScriptRoot '$quotedFile') }"
     }
     if ($Json) {
         # Test-BylawCompliance and the assertions read a policy definition's JSON file by its path.
@@ -106,9 +119,9 @@ $script:BylawScaffoldDefinitionScope = '/providers/Microsoft.Management/manageme
 
 function Get-BylawScaffoldBuildResult {
     # The Build-Bylaw -PassThru results for a file or folder, built in memory, as { Results;
-    # DefinitionScope }. A file builds alone, except one whose initiative's members are in other
-    # files (BYL3120): then its project is built, the folder of the bylaw.json above it or its own,
-    # and its results are kept. A plain JSON initiative with no scope to give its members (BYL4012)
+    # DefinitionScope; ProjectPath }. A file builds alone, except one whose initiative's members are
+    # in other files (BYL3120): then its project is built, the folder of the bylaw.json above it or
+    # its own, which ProjectPath returns, and its results are kept. A plain JSON initiative with no scope to give its members (BYL4012)
     # is built with $script:BylawScaffoldDefinitionScope, which DefinitionScope then returns. A
     # build that fails throws its errors, one a line. Its blocks and summary on the console are
     # dropped.
@@ -124,7 +137,8 @@ function Get-BylawScaffoldBuildResult {
                 $comparison = if ($IsWindows) { [System.StringComparison]::OrdinalIgnoreCase } else { [System.StringComparison]::Ordinal }
                 $results = @($results | Where-Object { [string]::Equals([System.IO.Path]::GetFullPath($_.SourceFile), $Path, $comparison) })
             }
-            return [pscustomobject]@{ Results = $results; DefinitionScope = $scope }
+            $project = if ($target -ne $Path) { $target } else { $null }
+            return [pscustomobject]@{ Results = $results; DefinitionScope = $scope; ProjectPath = $project }
         }
         catch {
             $failure = $_
