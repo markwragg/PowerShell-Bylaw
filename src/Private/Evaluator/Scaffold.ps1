@@ -183,7 +183,7 @@ function Get-BylawScaffoldJsonResult {
         throw (New-BylawErrorRecord -Message $Message -Id $Id -Category InvalidData)
     }
     try {
-        $definition = ConvertFrom-Json -InputObject ([System.IO.File]::ReadAllText($Path)) -AsHashtable -Depth 100
+        $definition = ConvertFrom-BylawEvaluatorJson -Text ([System.IO.File]::ReadAllText($Path))
     }
     catch {
         & $fail "$name isn't JSON: $($_.Exception.Message)" 'BylawTestInvalidJson'
@@ -220,7 +220,7 @@ function Get-BylawScaffoldImportLine {
 function Get-BylawScaffoldDescribe {
     param([Parameter(Mandatory)] [object] $Policy, [AllowNull()] [object] $AliasPaths, [switch] $Single)
 
-    $json = $Policy.Json | ConvertFrom-Json -AsHashtable
+    $json = ConvertFrom-BylawEvaluatorJson -Text $Policy.Json
     $properties = $json['properties']
     $rule = $properties['policyRule']
     $title = if ($properties['displayName']) { $properties['displayName'] } else { $Policy.Name }
@@ -238,7 +238,7 @@ function Get-BylawScaffoldDescribe {
     foreach ($name in @($definitions.PSBase.Keys)) {
         $definition = $definitions[$name]
         $allowed = @(if ($definition['allowedValues']) { $definition['allowedValues'] })
-        if ($definition.ContainsKey('defaultValue')) {
+        if ($definition.Contains('defaultValue')) {
             $values[$name] = $definition['defaultValue']
             # A Disabled effect applies to nothing, so the tests take the first other one.
             if ("$($definition['defaultValue'])" -eq 'Disabled' -and $rule['then']['effect'] -match "parameters\('$([regex]::Escape($name))'\)") {

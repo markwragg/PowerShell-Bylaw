@@ -143,6 +143,8 @@ $resource | Should -BeCompliantWith $policy
 
 Without `-ExpandProperties`, `Get-AzResource` returns no properties, and Bylaw warns. The objects from commands such as `Get-AzStorageAccount` have property names of their own, not ARM's, so Bylaw refuses them, and the error says to use `Get-AzResource` instead.
 
+A string that looks like a date, such as a tag's `2026-12-31T00:00:00.000Z`, is read as it is written from JSON text. `ConvertFrom-Json` turns it into a date, unless PowerShell 7.5 or later is given `-DateKind String`, and Bylaw reads that date as `2026-12-31T00:00:00Z`. So give a resource with such values as JSON text or a hashtable.
+
 A test usually needs many resources that differ in one property. A function that returns a compliant resource, with some properties changed, keeps each test to the property it is about:
 
 ```powershell

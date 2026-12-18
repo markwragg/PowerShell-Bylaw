@@ -52,6 +52,25 @@ BeforeAll {
         param([string] $Tls = 'TLS1_2', [string] $Type = 'Microsoft.Storage/storageAccounts', [string] $Kind = 'StorageV2')
         @{ type = $Type; name = 'st1'; kind = $Kind; location = 'westeurope'; properties = @{ minimumTlsVersion = $Tls } }
     }
+
+    function script:New-ExpiryPolicy {
+        # A policy that audits a storage account whose expires tag is the literal.
+        param([string] $Literal)
+        @{
+            name       = 'expiry'
+            properties = @{
+                mode       = 'Indexed'
+                policyRule = @{
+                    if   = @{ allOf = @(
+                            @{ field = 'type'; equals = 'Microsoft.Storage/storageAccounts' }
+                            @{ field = "tags['expires']"; equals = $Literal }
+                        )
+                    }
+                    then = @{ effect = 'audit' }
+                }
+            }
+        }
+    }
 }
 
 AfterAll {
@@ -285,6 +304,79 @@ Describe 'The policy Test-BylawCompliance takes' {
         @{ Because = 'a definition with no rule'; Policy = @{ properties = @{ displayName = 'x' } }; Message = '*has no policyRule*' }
     ) {
         { Test-BylawCompliance -Policy $Policy -Resource (New-TestAccount) -AliasCachePath $Cache } | Should -Throw $Message
+    }
+}
+
+Describe 'JSON text that looks like a date' {
+    # ConvertFrom-Json reads a string such as '2026-01-01T00:00:00.000Z' as a DateTime, until
+    # PowerShell 7.5 lets it be told not to, and the evaluator then wrote that as another string,
+    # '2026-01-01T00:00:00Z'. A policy or resource given as JSON text compared a value other than
+    # the one written in it: an equal pair of tags was told apart, and two spellings of one instant
+    # were taken to be the same.
+    It 'reads <Literal> in a policy from <Form> as written, so a tag of <Tag> is <Expected>' -ForEach @(
+        foreach ($form in 'JSON text', 'a JSON file', 'a Build-Bylaw -PassThru result') {
+            @{ Form = $form; Literal = '2026-01-01T00:00:00.000Z'; Tag = '2026-01-01T00:00:00.000Z'; Expected = 'NonCompliant' }
+            @{ Form = $form; Literal = '2026-01-01T00:00:00.000Z'; Tag = '2026-01-01T00:00:00Z'; Expected = 'Compliant' }
+            @{ Form = $form; Literal = '2026-01-01T00:00:00Z'; Tag = '2026-01-01T00:00:00.000Z'; Expected = 'Compliant' }
+            @{ Form = $form; Literal = '2026-06-01T10:30:00+01:00'; Tag = '2026-06-01T10:30:00+01:00'; Expected = 'NonCompliant' }
+            @{ Form = $form; Literal = '2026-06-01T10:30:00+01:00'; Tag = '2026-06-01T09:30:00Z'; Expected = 'Compliant' }
+            @{ Form = $form; Literal = '2026-06-01T10:30:00'; Tag = '2026-06-01T10:30:00'; Expected = 'NonCompliant' }
+            @{ Form = $form; Literal = '2026-06-01T10:30:00.1234567Z'; Tag = '2026-06-01T10:30:00.1234567Z'; Expected = 'NonCompliant' }
+        }
+    ) {
+        $definition = New-ExpiryPolicy -Literal $Literal
+        $json = $definition | ConvertTo-Json -Depth 20
+        $policy = switch ($Form) {
+            'JSON text' { $json }
+            'a JSON file' {
+                $path = Join-Path $TestDrive "expiry-$([guid]::NewGuid().ToString('n')).json"
+                Set-Content -LiteralPath $path -Value $json -Encoding utf8NoBOM
+                $path
+            }
+            'a Build-Bylaw -PassThru result' { [pscustomobject]@{ PSTypeName = 'Bylaw.BuildResult'; Kind = 'Policy'; Name = 'expiry'; Json = $json; SourceFile = (Join-Path $TestDrive 'expiry.bylaw.ps1') } }
+        }
+        $account = @{ type = 'Microsoft.Storage/storageAccounts'; name = 'st1'; tags = @{ expires = $Tag } }
+
+        $asHashtable = Test-BylawCompliance -Policy $definition -Resource $account -AliasCachePath $Cache
+        $asHashtable.Result | Should -Be $Expected -Because 'a hashtable is the policy as it was written'
+        (Test-BylawCompliance -Policy $policy -Resource $account -AliasCachePath $Cache).Result | Should -Be $asHashtable.Result
+    }
+
+    It 'reads a tag of <Tag> in a resource from JSON text as written, so it is <Expected> against <Literal>' -ForEach @(
+        @{ Literal = '2026-01-01T00:00:00.000Z'; Tag = '2026-01-01T00:00:00.000Z'; Expected = 'NonCompliant' }
+        @{ Literal = '2026-01-01T00:00:00.000Z'; Tag = '2026-01-01T00:00:00Z'; Expected = 'Compliant' }
+        @{ Literal = '2026-06-01T10:30:00+01:00'; Tag = '2026-06-01T10:30:00+01:00'; Expected = 'NonCompliant' }
+        @{ Literal = '2026-06-01T10:30:00+01:00'; Tag = '2026-06-01T09:30:00Z'; Expected = 'Compliant' }
+    ) {
+        $account = @{ type = 'Microsoft.Storage/storageAccounts'; name = 'st1'; tags = @{ expires = $Tag } }
+        $policy = New-ExpiryPolicy -Literal $Literal
+        (Test-BylawCompliance -Policy $policy -Resource $account -AliasCachePath $Cache).Result | Should -Be $Expected
+        (Test-BylawCompliance -Policy $policy -Resource ($account | ConvertTo-Json -Depth 20) -AliasCachePath $Cache).Result | Should -Be $Expected
+    }
+
+    It 'still reads policy JSON with comments, as ConvertFrom-Json did' {
+        $json = (New-TestPolicy | ConvertTo-Json -Depth 20).Insert(1, " /* a comment */ // and another`n")
+        (Test-BylawCompliance -Policy $json -Resource (New-TestAccount -Tls 'TLS1_0') -AliasCachePath $Cache).Result | Should -Be 'NonCompliant'
+    }
+
+    It 'says what is wrong with JSON that isn''t valid, as the parser does, in a <Parameter>' -ForEach @(
+        @{ Parameter = 'policy'; Message = "-Policy isn't valid JSON: *" }
+        @{ Parameter = 'resource'; Message = "-Resource isn't valid JSON: *" }
+    ) {
+        $thrown = try {
+            if ($Parameter -eq 'policy') { Test-BylawCompliance -Policy '{ "properties": ' -Resource (New-TestAccount) -AliasCachePath $Cache -ErrorAction Stop }
+            else { Test-BylawCompliance -Policy (New-TestPolicy) -Resource '{ "type": ' -AliasCachePath $Cache -ErrorAction Stop }
+        }
+        catch { $_ }
+        $thrown.Exception.Message | Should -BeLike $Message
+        $thrown.Exception.Message | Should -Not -BeLike '*Exception calling*' -Because 'it is the parser''s message, not the wrapper PowerShell puts around it'
+    }
+
+    It 'says blank text isn''t a resource or a policy, as it did' {
+        { Test-BylawCompliance -Policy (New-TestPolicy) -Resource '  ' -AliasCachePath $Cache -ErrorAction Stop } | Should -Throw '*must be a resource*'
+        $path = Join-Path $TestDrive 'blank.json'
+        Set-Content -LiteralPath $path -Value '   '
+        { Test-BylawCompliance -Policy $path -Resource (New-TestAccount) -AliasCachePath $Cache -ErrorAction Stop } | Should -Throw '*must be a policy definition*'
     }
 }
 
