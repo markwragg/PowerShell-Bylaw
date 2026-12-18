@@ -359,6 +359,15 @@ Describe 'An ARM expression' {
         @{ Expression = "[length(concat(parameters('list'), parameters('list')))]"; Expected = 6 }
         @{ Expression = "[if(true(), 'yes', parameters('missing'))]"; Expected = 'yes' }
         @{ Expression = "[equals('A', 'a')]"; Expected = $false }
+        @{ Expression = "[greaterOrEquals('2023-05-01', '2019-04-01')]"; Expected = $true }
+        @{ Expression = "[greaterOrEquals('2019-04-01', '2019-04-01')]"; Expected = $true }
+        @{ Expression = "[greaterOrEquals('2018-11-01', '2019-04-01')]"; Expected = $false }
+        @{ Expression = "[greater(2, 1)]"; Expected = $true }
+        @{ Expression = "[greater(1, 1)]"; Expected = $false }
+        @{ Expression = "[less(length(parameters('list')), 4)]"; Expected = $true }
+        @{ Expression = "[lessOrEquals(3, length(parameters('list')))]"; Expected = $true }
+        @{ Expression = "[less('A', 'a')]"; Expected = $true }
+        @{ Expression = "[greaterOrEquals('A', 'a')]"; Expected = $false }
     ) {
         $result = InModuleScope Bylaw -Parameters @{ Expression = $Expression } {
             param($Expression)
@@ -379,6 +388,9 @@ Describe 'An ARM expression' {
         @{ Expression = "[indexOf(parameters('list'), 'a')]"; Because = 'it covers indexOf() of text only' }
         @{ Expression = "[indexOf('abc', '')]"; Because = 'it doesn''t decide a search for empty text' }
         @{ Expression = "[concat('a', -)]"; Because = 'a minus sign with no digits isn''t a number' }
+        @{ Expression = "[less('1', 2)]"; Because = 'ARM doesn''t compare text with a number' }
+        @{ Expression = "[greater(true(), false())]"; Because = 'ARM doesn''t compare booleans' }
+        @{ Expression = "[greaterOrEquals(requestContext().apiVersion, '2019-04-01')]"; Because = 'there''s no -RequestContext' }
     ) {
         $request = if ($Expression -like '*tryGet*') { @{ identity = @{ idtyp = 'app' } } }
         {

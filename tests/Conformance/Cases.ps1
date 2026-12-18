@@ -154,6 +154,11 @@ function Get-BylawConformanceCase {
     & $case 'expr-lastindexof' rt '{ "value": "[lastIndexOf(field(''name''), ''-'')]", "equals": 8 }'
     & $case 'expr-string-object' rt '{ "value": "[string(field(''tags''))]", "equals": "{\"bylawPresent\":\"abc\",\"bylawEmpty\":\"\",\"Env\":\"Prod\"}" }' -Note 'string() of an object: compact JSON, in the order Azure keeps the keys.' -Inconclusive 'The order Azure keeps tags in may differ from the order they were written.'
     & $case 'expr-string-indexof' rt '{ "value": "[indexOf(toLower(string(field(''tags''))), ''\"env\":\"prod\"'')]", "greater": 0 }' -Note 'The form Deny-APIM-TLS uses.'
+
+    # less(), lessOrEquals(), greater() and greaterOrEquals(), which compare strings ordinally, Learn says.
+    & $case 'expr-less-case' rt '{ "value": "[less(field(''name''), ''RT'')]", "equals": false }' -Note 'Whether less compares case ordinally, so rt- is after RT, as Learn says.'
+    & $case 'expr-greaterorequals-string' rt '{ "value": "[greaterOrEquals(field(''name''), ''rt-bylaw-conf'')]", "equals": true }'
+    & $case 'expr-greater-number' rt '{ "value": "[greater(length(field(''name'')), 5)]", "equals": true }'
 }
 
 function Get-BylawConformanceRule {
