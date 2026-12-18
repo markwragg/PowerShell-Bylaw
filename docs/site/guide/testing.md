@@ -306,7 +306,7 @@ Each operation has a state:
 - **`Applied`:** the operation changed the copy.
 - **`Skipped`:** its `condition` is false, the field already has the value, there is nothing to remove, or another operation conflicts and the policy's `conflictEffect` is `audit`, so Azure applies none of them.
 - **`Denied`:** Azure rejects the request. An `Append` would change a field that already has another value, or an `add` would, and the policy's `conflictEffect` is `deny`, the default. `Remediated` is `$null`.
-- **`Unknown`:** neither Learn nor a sandbox recording says what Azure does, such as `remove` on an array, or an expression the evaluator doesn't cover. `Remediated` is then `$null`, and the assertion fails with the operation and the reason.
+- **`Unknown`:** neither Learn nor a sandbox recording says what Azure does, such as `add` through nested arrays where a member lacks the inner array, or an expression the evaluator doesn't cover. It is also how the evaluator reports a definition Azure refuses, such as `remove` on anything but a tag or a `conflictEffect` of `disabled`, with a reason that says so. `Remediated` is then `$null`, and the assertion fails with the operation and the reason.
 
 Where Learn is silent, the evaluator does what Azure was measured to do, in a sandbox run recorded in [`modify-results.json`](https://github.com/markwragg/PowerShell-Bylaw/blob/main/tests/Conformance/modify-results.json). Every operation's `value` and `condition` read the resource as it was, not as an earlier operation changed it. `add` and `addOrReplace` on `x[*]` create a missing or empty array with the member, and on `x[*].property` they write nothing when there are no members.
 

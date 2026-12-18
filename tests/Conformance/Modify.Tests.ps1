@@ -15,8 +15,17 @@ BeforeAll {
 
     function script:Invoke-RecordedCase([hashtable] $Case) {
         # The recorded request as the resource, and the case's then under an if that always holds.
-        $policy = @{ properties = @{ mode = 'Indexed'; policyRule = @{ if = @{ field = 'type'; equals = $Storage }; then = $Case.Then } } }
-        $resource = @{ type = $Storage; name = 'st1'; location = 'uksouth'; tags = $Case.Request.tags; properties = $Case.Request.properties }
+        # A case on a blob service is the request to the service; a refused one has no request.
+        if ($Case['Target'] -eq 'blobServices') {
+            $type = "$Storage/blobServices"
+            $resource = @{ type = $type; name = 'st1/default'; properties = $Case.Request.properties }
+        }
+        else {
+            $type = $Storage
+            $request = if ($Case.ContainsKey('Request')) { $Case.Request } else { @{ tags = @{}; properties = @{} } }
+            $resource = @{ type = $Storage; name = 'st1'; location = 'uksouth'; tags = $request.tags; properties = $request.properties }
+        }
+        $policy = @{ properties = @{ mode = 'All'; policyRule = @{ if = @{ field = 'type'; equals = $type }; then = $Case.Then } } }
         # The request's API version, which an operation condition can read, as the requests were sent.
         Test-BylawCompliance -Policy $policy -Resource $resource -RequestContext @{ apiVersion = '2023-05-01' }
     }
@@ -42,11 +51,26 @@ Describe 'Modify and Append, as recorded in Azure' {
     It '<Case.Name>: <Case.Asks>' -ForEach $Recorded {
         $result = Invoke-RecordedCase -Case $Case
         $result.Result | Should -Be 'NonCompliant'
+        if ($Case.ContainsKey('Rejected')) {
+            # Azure refused the definition, so it never acts: the evaluator says so, and leaves no copy.
+            $result.Remediated | Should -BeNullOrEmpty
+            @($result.Operations | Where-Object { $_.Reason -match 'Azure refuses a definition' }).Count | Should -BeGreaterThan 0 -Because "Azure refused it: $($Case.Rejected.error.message)"
+            return
+        }
         $states = @($result.Operations | ForEach-Object { $_.State })
         $states | Should -Not -Contain 'Unknown' -Because (($result.Operations | ForEach-Object { "$_" }) -join '; ')
         if ($Case.Status -ge 300) {
             $states | Should -Contain 'Denied' -Because "Azure denied the request: $($Case.Error.error.code)"
             $result.Remediated | Should -BeNullOrEmpty
+        }
+        elseif ($Case['Target'] -eq 'blobServices') {
+            $states | Should -Not -Contain 'Denied'
+            # The rules' fields that the cases write, in one shape.
+            $shape = {
+                param($Rules)
+                @(foreach ($rule in @($Rules)) { [ordered]@{ allowedMethods = @($rule['allowedMethods']); allowedOrigins = @($rule['allowedOrigins']); maxAgeInSeconds = [int] $rule['maxAgeInSeconds'] } }) | ConvertTo-Json -Depth 5 -Compress
+            }
+            (& $shape $result.Remediated['properties']['cors']['corsRules']) | Should -Be (& $shape $Case.Stored.corsRules)
         }
         else {
             $states | Should -Not -Contain 'Denied'

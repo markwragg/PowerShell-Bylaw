@@ -1,7 +1,8 @@
 # Modify block and its operations (ADR-0024). Modify takes the place of Effect; its operations take
 # the field to change from the pipeline, as Must does.
 
-$script:BylawConflictEffects = @('audit', 'deny', 'disabled')
+# Azure refuses a definition with any other, such as disabled (measured on 2026-12-18, ADR-0069).
+$script:BylawConflictEffects = @('audit', 'deny')
 
 function Modify {
     <#
@@ -27,7 +28,7 @@ function Modify {
         [string[]] $Role,
 
         # What happens when another policy modifies the same field, or the field can't be
-        # modified: Audit, Deny (Azure's default) or Disabled.
+        # modified: Audit or Deny (Azure's default). Azure refuses Disabled.
         [string] $ConflictEffect,
 
         # The effect as a parameter, (Param Effect). Without it, the effect is Modify.
@@ -69,7 +70,7 @@ function Modify {
         $conflict = $script:BylawConflictEffects | Where-Object { $_ -eq $ConflictEffect } | Select-Object -First 1
         if (-not $conflict) {
             Add-BylawDiagnostic -Severity Error -Code 'BYL1029' -Location $location -Message (
-                "-ConflictEffect '$ConflictEffect' is not valid. Use Audit, Deny or Disabled."
+                $(if ($ConflictEffect -eq 'Disabled') { "-ConflictEffect Disabled is not valid: Azure refuses a definition with it, as it takes only Audit or Deny (ADR-0069). Use Audit to let a conflicting request through unchanged." } else { "-ConflictEffect '$ConflictEffect' is not valid. Use Audit or Deny." })
             )
             $valid = $false
         }

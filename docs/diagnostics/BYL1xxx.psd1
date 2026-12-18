@@ -267,7 +267,7 @@ Tag Environment | AddOrReplace 'Production' -Condition (Arm "[equals(parameters(
             Severity    = 'Error'
             Title       = 'Invalid -ConflictEffect'
             Explanation = 'Modify''s -ConflictEffect says what happens when two Modify policies change the same field. Azure accepts Audit, Deny and Disabled.'
-            Fix         = 'Use -ConflictEffect Audit, Deny or Disabled.'
+            Fix         = 'Use -ConflictEffect Audit or Deny. Azure refuses a definition with Disabled.'
             Adr         = '0024'
         }
         @{

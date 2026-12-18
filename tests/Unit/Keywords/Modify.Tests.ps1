@@ -114,7 +114,7 @@ Describe 'Modify (ADR-0024)' {
         It 'emits -ConflictEffect <Written> as <Emitted>, before the operations' -ForEach @(
             @{ Written = 'Audit'; Emitted = 'audit' }
             @{ Written = 'deny'; Emitted = 'deny' }
-            @{ Written = 'DISABLED'; Emitted = 'disabled' }
+            @{ Written = 'AUDIT'; Emitted = 'audit' }
         ) {
             $details = Get-ModifyDetail (Invoke-ModifyCompile -Modify "Modify -Role 'Tag Contributor' -ConflictEffect $Written { Tag Environment | AddOrReplace 'Production' }")
             @($details.Keys) | Should -Be @('roleDefinitionIds', 'conflictEffect', 'operations')
@@ -184,6 +184,7 @@ Describe 'Modify (ADR-0024)' {
             @{ Code = 'BYL1027'; Case = 'Remove with a value'; Modify = "Modify -Role 'Tag Contributor' { Tag Environment | Remove 'x' }" }
             @{ Code = 'BYL1028'; Case = 'a -Condition that is not Arm'; Modify = "Modify -Role 'Tag Contributor' { Tag Environment | AddOrReplace 'x' -Condition '[true()]' }" }
             @{ Code = 'BYL1029'; Case = 'an invalid -ConflictEffect'; Modify = "Modify -Role 'Tag Contributor' -ConflictEffect Modify { Tag Environment | AddOrReplace 'x' }" }
+            @{ Code = 'BYL1029'; Case = '-ConflictEffect Disabled, which Azure refuses'; Modify = "Modify -Role 'Tag Contributor' -ConflictEffect Disabled { Tag Environment | AddOrReplace 'x' }" }
             @{ Code = 'BYL1030'; Case = 'a literal -Effect'; Modify = "Modify -Role 'Tag Contributor' -Effect Disabled { Tag Environment | AddOrReplace 'x' }" }
             @{ Code = 'BYL1031'; Case = 'an operation with no field'; Modify = "Modify -Role 'Tag Contributor' { AddOrReplace 'x' }" }
             @{ Code = 'BYL1031'; Case = 'a value piped to an operation'; Modify = "Modify -Role 'Tag Contributor' { ResourceGroupTag Environment | AddOrReplace 'x' }" }
