@@ -41,7 +41,11 @@ function Get-BylawScaffoldText {
         # How the test imports Bylaw.
         [string] $ImportLine = 'Import-Module Bylaw -Force',
         # The source is a policy definition's JSON file, which the tests read as it is.
-        [switch] $Json
+        [switch] $Json,
+        # The scope the build needed for its initiatives' members, which nothing else sets.
+        [string] $DefinitionScope,
+        # The project the file is built in, as its initiative's members are in other files.
+        [string] $ProjectPath
     )
 
     $policies = @($Results | Where-Object Kind -EQ 'Policy')
@@ -58,7 +62,22 @@ function Get-BylawScaffoldText {
     $lines.Add('BeforeAll {')
     $lines.Add("    $ImportLine")
     $lines.Add('')
-    $build = "Build-Bylaw (Join-Path `$PSScriptRoot '$(ConvertTo-BylawQuotedContent $file)') -PassThru"
+    $quotedFile = ConvertTo-BylawQuotedContent $file
+    $build = "Build-Bylaw (Join-Path `$PSScriptRoot '$quotedFile') -PassThru"
+    if ($ProjectPath) {
+        # The file doesn't build alone, so the tests build its project and keep its results.
+        $relative = [System.IO.Path]::GetRelativePath([System.IO.Path]::GetDirectoryName($SourceFile), $ProjectPath)
+        $project = if ($relative -eq '.') { '$PSScriptRoot' } else { "(Join-Path `$PSScriptRoot '$(ConvertTo-BylawQuotedContent $relative)')" }
+        $lines.Add("    # The initiative's members are in other files, so its project is built, for this file's results.")
+        $build = "Build-Bylaw $project -PassThru"
+    }
+    if ($DefinitionScope -and @($Results | Where-Object Kind -EQ 'Initiative')) {
+        $lines.Add("    # The initiative's members need a scope to build, and these tests read only its policies.")
+        $build += " -DefinitionScope '$(ConvertTo-BylawQuotedContent $DefinitionScope)'"
+    }
+    if ($ProjectPath) {
+        $build += " | Where-Object { [System.IO.Path]::GetFullPath(`$_.SourceFile) -eq (Join-Path `$PSScriptRoot '$quotedFile') }"
+    }
     if ($Json) {
         # Test-BylawCompliance and the assertions read a policy definition's JSON file by its path.
         $lines.Add("    `$script:Policy = Join-Path `$PSScriptRoot '$(ConvertTo-BylawQuotedContent $file)'")
@@ -97,31 +116,56 @@ function Get-BylawScaffoldAliasPath {
     }
 }
 
+# The scope an initiative's members are given when nothing sets one, for the scaffold's build and
+# the tests it writes. Only plain JSON initiatives read the scope, and the tests read only policies,
+# so any scope will do.
+$script:BylawScaffoldDefinitionScope = '/providers/Microsoft.Management/managementGroups/bylaw-tests'
+
 function Get-BylawScaffoldBuildResult {
-    # The Build-Bylaw -PassThru results for a file or folder, built in memory. A file builds alone,
-    # except one whose initiative's members are in other files (BYL3120): then its project is
-    # built, the folder of the bylaw.json above it or its own, and its results are kept. A build
-    # that fails throws its errors, one a line. Its blocks and summary on the console are dropped.
+    # The Build-Bylaw -PassThru results for a file or folder, built in memory, as { Results;
+    # DefinitionScope; ProjectPath }. A file builds alone, except one whose initiative's members are
+    # in other files (BYL3120): then its project is built, the folder of the bylaw.json above it or
+    # its own, which ProjectPath returns, and its results are kept. A plain JSON initiative with no scope to give its members (BYL4012)
+    # is built with $script:BylawScaffoldDefinitionScope, which DefinitionScope then returns. A
+    # build that fails throws its errors, one a line. Its blocks and summary on the console are
+    # dropped.
     param([Parameter(Mandatory)] [string] $Path, [bool] $IsFile, [bool] $Restricted)
 
     $build = @{ PassThru = $true; Restricted = $Restricted; ErrorAction = 'Stop'; WarningAction = 'SilentlyContinue'; InformationAction = 'Ignore'; WhatIf = $false; Confirm = $false }
-    try {
-        return @(Build-Bylaw -Path $Path @build 6>$null)
-    }
-    catch {
-        $failure = $_
-    }
-    $codes = @(if ($failure.Exception -is [BylawCompileException]) { $failure.Exception.Diagnostics | ForEach-Object { $_.Code } | Select-Object -Unique })
-    if ($IsFile -and $codes.Count -gt 0 -and @($codes | Where-Object { $_ -ne 'BYL3120' }).Count -eq 0) {
-        $folder = [System.IO.Path]::GetDirectoryName($Path)
-        $settings = Find-BylawSettingsFile -StartPath $folder
-        $project = if ($settings) { [System.IO.Path]::GetDirectoryName($settings) } else { $folder }
-        $comparison = if ($IsWindows) { [System.StringComparison]::OrdinalIgnoreCase } else { [System.StringComparison]::Ordinal }
+    $target = $Path
+    $scope = $null
+    while ($true) {
         try {
-            return @(Build-Bylaw -Path $project @build 6>$null | Where-Object { [string]::Equals([System.IO.Path]::GetFullPath($_.SourceFile), $Path, $comparison) })
+            $results = @(Build-Bylaw -Path $target @build 6>$null)
+            if ($target -ne $Path) {
+                $comparison = if ($IsWindows) { [System.StringComparison]::OrdinalIgnoreCase } else { [System.StringComparison]::Ordinal }
+                $results = @($results | Where-Object { [string]::Equals([System.IO.Path]::GetFullPath($_.SourceFile), $Path, $comparison) })
+            }
+            $project = if ($target -ne $Path) { $target } else { $null }
+            return [pscustomobject]@{ Results = $results; DefinitionScope = $scope; ProjectPath = $project }
         }
         catch {
             $failure = $_
+        }
+        # Build again only when every error is one of these, and each is fixed once.
+        $codes = @(if ($failure.Exception -is [BylawCompileException]) { $failure.Exception.Diagnostics | Where-Object Severity -EQ ([BylawSeverity]::Error) | ForEach-Object { $_.Code } | Select-Object -Unique })
+        $again = $codes.Count -gt 0
+        foreach ($code in $codes) {
+            if ($code -eq 'BYL3120' -and $IsFile -and $target -eq $Path) {
+                $folder = [System.IO.Path]::GetDirectoryName($Path)
+                $settings = Find-BylawSettingsFile -StartPath $folder
+                $target = if ($settings) { [System.IO.Path]::GetDirectoryName($settings) } else { $folder }
+            }
+            elseif ($code -eq 'BYL4012' -and -not $scope) {
+                $scope = $script:BylawScaffoldDefinitionScope
+                $build['DefinitionScope'] = $scope
+            }
+            else {
+                $again = $false
+            }
+        }
+        if (-not $again) {
+            break
         }
     }
     throw (New-BylawErrorRecord -Message "$Path doesn't build, so there are no tests to write:`n$($failure.Exception.Message)" -Id 'BylawTestBuildFailed' -Category InvalidData)

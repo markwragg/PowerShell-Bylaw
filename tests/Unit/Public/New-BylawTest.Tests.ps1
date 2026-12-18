@@ -228,9 +228,49 @@ Describe 'New-BylawTest' {
             'set.bylaw.ps1'   = $Clean.Replace("'clean'", "'second'") + "`nInitiative 'set' {`n    Properties @{ DisplayName = 'Set' }`n    PolicyDefinition 'clean'`n}"
             'bylaw.json'      = '{ "languageVersion": "1.0", "definitionScope": "/providers/Microsoft.Management/managementGroups/contoso" }'
         }
-        $text = (New-BylawTest -Path (Join-Path $root 'set.bylaw.ps1') -PassThru).Text
-        $text | Should -Match '\$script:Results = Build-Bylaw'
+        New-BylawTest -Path (Join-Path $root 'set.bylaw.ps1') -ModulePath (Join-Path $PSScriptRoot '../../../src/Bylaw.psd1') -ErrorAction Stop 6>$null
+        $written = Join-Path $root 'set.Tests.ps1'
+        $text = Get-Content -LiteralPath $written -Raw
+        $text | Should -Match ([regex]::Escape("`$script:Results = Build-Bylaw `$PSScriptRoot -PassThru | Where-Object { [System.IO.Path]::GetFullPath(`$_.SourceFile) -eq (Join-Path `$PSScriptRoot 'set.bylaw.ps1') }"))
         $text | Should -Match "Where-Object Name -EQ 'second'"
+        $run = @(Invoke-BylawTestPester -Path $written)
+        $run.Count | Should -BeGreaterThan 1
+        @($run | Where-Object Result -NE 'Passed') | Should -BeNullOrEmpty -Because 'the tests build the project, as the file doesn''t build alone'
+    }
+
+    It 'builds the project, with a scope, in the tests for a folder''s file whose initiative''s members are in other files' {
+        $root = New-Project @{ 'bylaw.json' = '{ "languageVersion": "1.0", "format": "PlainJson" }' }
+        $folder = New-Item -ItemType Directory -Path (Join-Path $root 'policies')
+        Set-Content -LiteralPath (Join-Path $folder 'clean.bylaw.ps1') -Value $Clean -Encoding utf8NoBOM
+        Set-Content -LiteralPath (Join-Path $folder 'set.bylaw.ps1') -Value ($Clean.Replace("'clean'", "'second'") + "`nInitiative 'set' {`n    Properties @{ DisplayName = 'Set' }`n    PolicyDefinition 'clean'`n}") -Encoding utf8NoBOM
+        New-BylawTest -Path $folder -ModulePath (Join-Path $PSScriptRoot '../../../src/Bylaw.psd1') -ErrorAction Stop 6>$null
+        Get-Content -LiteralPath (Join-Path $folder 'clean.Tests.ps1') -Raw | Should -Match ([regex]::Escape("Build-Bylaw (Join-Path `$PSScriptRoot 'clean.bylaw.ps1') -PassThru`n")) -Because 'a file with no initiative builds alone'
+        $written = Join-Path $folder 'set.Tests.ps1'
+        Get-Content -LiteralPath $written -Raw | Should -Match ([regex]::Escape("Build-Bylaw (Join-Path `$PSScriptRoot '..') -PassThru -DefinitionScope '/providers/Microsoft.Management/managementGroups/bylaw-tests' | Where-Object"))
+        $run = @(Invoke-BylawTestPester -Path $written)
+        $run.Count | Should -BeGreaterThan 1
+        @($run | Where-Object Result -NE 'Passed') | Should -BeNullOrEmpty
+    }
+
+    It 'gives a plain JSON initiative''s members a scope when nothing sets one, and the tests pass' {
+        $root = New-Project @{
+            'set.bylaw.ps1' = $Clean + "`nInitiative 'set' {`n    Properties @{ DisplayName = 'Set' }`n    PolicyDefinition 'clean'`n}"
+            'bylaw.json'    = '{ "languageVersion": "1.0", "format": "PlainJson" }'
+        }
+        New-BylawTest -Path (Join-Path $root 'set.bylaw.ps1') -ModulePath (Join-Path $PSScriptRoot '../../../src/Bylaw.psd1') -ErrorAction Stop 6>$null
+        $written = Join-Path $root 'set.Tests.ps1'
+        Get-Content -LiteralPath $written -Raw | Should -Match "-PassThru -DefinitionScope '/providers/Microsoft\.Management/managementGroups/bylaw-tests'"
+        $run = @(Invoke-BylawTestPester -Path $written)
+        $run.Count | Should -BeGreaterThan 1
+        @($run | Where-Object Result -NE 'Passed') | Should -BeNullOrEmpty
+    }
+
+    It 'gives no scope when bylaw.json sets one' {
+        $root = New-Project @{
+            'set.bylaw.ps1' = $Clean + "`nInitiative 'set' {`n    Properties @{ DisplayName = 'Set' }`n    PolicyDefinition 'clean'`n}"
+            'bylaw.json'    = '{ "languageVersion": "1.0", "format": "PlainJson", "definitionScope": "/providers/Microsoft.Management/managementGroups/contoso" }'
+        }
+        (New-BylawTest -Path (Join-Path $root 'set.bylaw.ps1') -PassThru).Text | Should -Not -Match '-DefinitionScope'
     }
 
     It 'refuses a file with only an initiative' {
