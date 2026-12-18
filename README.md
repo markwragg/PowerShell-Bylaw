@@ -5,7 +5,7 @@
 [![CI](https://github.com/markwragg/PowerShell-Bylaw/actions/workflows/ci.yml/badge.svg)](https://github.com/markwragg/PowerShell-Bylaw/actions/workflows/ci.yml)
 ![coverage](https://img.shields.io/badge/coverage-90%25-brightgreen.svg)
 [![PowerShell Gallery Version](https://img.shields.io/powershellgallery/v/bylaw?label=PS%20Gallery)](https://www.powershellgallery.com/packages/bylaw)
-[![PowerShell Gallery Downloads](https://img.shields.io/powershellgallery/dt/bylaw?color=D3D3D3)](https://www.powershellgallery.com/packages/bylaw)
+[![PowerShell Gallery Downloads](https://img.shields.io/badge/dynamic/xml?url=https%3A%2F%2Fwww.powershellgallery.com%2Fapi%2Fv2%2FFindPackagesById()%3Fid%3D%27Bylaw%27&query=sum(%2F%2F*%5Blocal-name()%3D%27VersionDownloadCount%27%5D)&label=downloads&color=D3D3D3)](https://www.powershellgallery.com/packages/bylaw)
 
 Bylaw is a PowerShell module for writing Azure Policy in a Pester-style language. You describe what a *compliant* resource looks like, and Bylaw compiles that into Azure Policy definition JSON, for any tool that deploys policy definitions, including [Enterprise Policy as Code (EPAC)](https://github.com/Azure/enterprise-azure-policy-as-code).
 
