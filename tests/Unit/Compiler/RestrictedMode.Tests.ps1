@@ -385,3 +385,116 @@ Policy 'deploy' {
         { Build-Bylaw -Path (Join-Path $root 'policies') -PassThru -Restricted -WarningAction SilentlyContinue } | Should -Throw '*BYL1045*'
     }
 }
+
+Describe 'Build-Bylaw -Restricted: where it writes' {
+    BeforeAll {
+        # A policy and an initiative that holds it, so the build writes to both output folders.
+        $script:Source = @"
+Policy 'tls' {
+    Properties @{ DisplayName = 'TLS'; Category = 'Storage'; Version = '1.0.0'; Mode = 'Indexed' }
+    Resource 'Microsoft.Storage/storageAccounts' {
+        Require 'TLS 1.2' { Field minimumTlsVersion | Must -Be 'TLS1_2' }
+    }
+    Effect Audit
+}
+
+Initiative 'baseline' {
+    Properties @{ DisplayName = 'Baseline'; Category = 'Storage'; Version = '1.0.0' }
+    PolicyDefinition 'tls'
+}
+"@
+
+        function script:Write-ProjectSetting {
+            # The project's bylaw.json: initiativeOutputPath, and "restricted" when asked.
+            param([Parameter(Mandatory)] [object] $Project, [string] $InitiativeOutputPath, [switch] $Restricted)
+            $settings = [ordered]@{ definitionScope = '/providers/Microsoft.Management/managementGroups/probe' }
+            if ($InitiativeOutputPath) { $settings.initiativeOutputPath = $InitiativeOutputPath }
+            if ($Restricted) { $settings.restricted = $true }
+            [System.IO.File]::WriteAllText((Join-Path $Project.Root 'bylaw.json'), ($settings | ConvertTo-Json))
+        }
+
+        function script:New-Project {
+            # A project, its bylaw.json, the folder for its policies, and a folder beside it, outside
+            # the project, for what must not be written there.
+            param([string] $InitiativeOutputPath, [switch] $RestrictedSetting)
+            $root = New-TestFolder @{ 'test.bylaw.ps1' = $Source }
+            $project = [pscustomobject]@{
+                Root    = $root
+                Out     = Join-Path $root 'out'
+                Outside = Join-Path (Split-Path $root) "outside-$([guid]::NewGuid().ToString('n').Substring(0, 8))"
+            }
+            Write-ProjectSetting -Project $project -InitiativeOutputPath $InitiativeOutputPath -Restricted:$RestrictedSetting
+            $project
+        }
+    }
+
+    It 'refuses initiativeOutputPath <Case>, with restricted mode from <Restriction>, as BYL5041, and writes nothing' -ForEach @(
+        @{ Case = 'through ..'; Restriction = 'the parameter' }
+        @{ Case = 'through ..'; Restriction = 'bylaw.json' }
+        @{ Case = 'as an absolute path'; Restriction = 'the parameter' }
+        @{ Case = 'through a link in the project'; Restriction = 'the parameter' }
+    ) {
+        $project = New-Project
+        $value = switch -Wildcard ($Case) {
+            '*..' { "../$(Split-Path $project.Outside -Leaf)" }
+            '*absolute*' { $project.Outside }
+            '*link*' {
+                $null = New-Item -ItemType Directory -Path $project.Outside
+                $type = if ($IsWindows) { 'Junction' } else { 'SymbolicLink' }
+                $null = New-Item -ItemType $type -Path (Join-Path $project.Root 'linked') -Target $project.Outside
+                'linked/initiatives'
+            }
+        }
+        Write-ProjectSetting -Project $project -InitiativeOutputPath $value -Restricted:($Restriction -eq 'bylaw.json')
+        $restrict = if ($Restriction -eq 'bylaw.json') { @{} } else { @{ Restricted = $true } }
+
+        { Build-Bylaw -Path $project.Root -OutputPath $project.Out @restrict } | Should -Throw "*BYL5041*initiativeOutputPath*Restricted mode writes only under the project root*"
+        Test-Path -LiteralPath (Join-Path $project.Outside '*') | Should -BeFalse
+        Test-Path -LiteralPath $project.Out | Should -BeFalse -Because 'nothing is written when the build fails'
+    }
+
+    It 'writes initiatives to initiativeOutputPath <Value>, under the project' -ForEach @(
+        @{ Value = 'initiatives'; Expected = 'initiatives/baseline.json' }
+        @{ Value = '.'; Expected = 'baseline.json' }
+        @{ Value = './a/../initiatives'; Expected = 'initiatives/baseline.json' }
+    ) {
+        $project = New-Project -InitiativeOutputPath $Value
+        Build-Bylaw -Path $project.Root -OutputPath $project.Out -Restricted -WarningAction SilentlyContinue
+        Test-Path -LiteralPath (Join-Path $project.Root $Expected) | Should -BeTrue
+        Test-Path -LiteralPath (Join-Path $project.Out 'tls.json') | Should -BeTrue
+    }
+
+    It 'leaves what the pipeline chose alone: -OutputPath and -InitiativeOutputPath outside the project' {
+        $project = New-Project -InitiativeOutputPath '../not-used'
+        $initiatives = Join-Path $project.Outside 'initiatives'
+        Build-Bylaw -Path $project.Root -OutputPath (Join-Path $project.Outside 'out') -InitiativeOutputPath $initiatives -Restricted -WarningAction SilentlyContinue
+        Test-Path -LiteralPath (Join-Path $initiatives 'baseline.json') | Should -BeTrue
+        Test-Path -LiteralPath (Join-Path $project.Outside 'out/tls.json') | Should -BeTrue
+        Test-Path -LiteralPath (Join-Path (Split-Path $project.Root) 'not-used') | Should -BeFalse -Because '-InitiativeOutputPath wins over the setting'
+    }
+
+    It 'still writes to initiativeOutputPath outside the project without restricted mode' {
+        $project = New-Project -InitiativeOutputPath '../unrestricted-out'
+        Build-Bylaw -Path $project.Root -OutputPath $project.Out -WarningAction SilentlyContinue
+        Test-Path -LiteralPath (Join-Path (Split-Path $project.Root) 'unrestricted-out/baseline.json') | Should -BeTrue
+    }
+}
+
+Describe 'Restricted mode: Test-BylawProjectPath for a folder the build writes' {
+    It 'tells <Case>' -ForEach @(
+        @{ Case = 'a folder under the root is fine'; Path = 'proj/initiatives'; Write = $true; Refused = $false }
+        @{ Case = 'the root itself is fine to write to'; Path = 'proj'; Write = $true; Refused = $false }
+        @{ Case = 'the root itself is not a file to read'; Path = 'proj'; Write = $false; Refused = $true }
+        @{ Case = 'a sibling that starts with the root''s name is outside'; Path = 'proj-other/x'; Write = $true; Refused = $true }
+        @{ Case = 'the root''s parent is outside'; Path = '.'; Write = $true; Refused = $true }
+        @{ Case = '.. out of the root is outside'; Path = 'proj/../escaped'; Write = $true; Refused = $true }
+    ) {
+        $base = Join-Path $TestDrive 'check'
+        $null = New-Item -ItemType Directory -Force -Path (Join-Path $base 'proj')
+        $answer = InModuleScope Bylaw -Parameters @{ Base = $base; Path = $Path; Write = $Write } {
+            param($Base, $Path, $Write)
+            Test-BylawProjectPath -FullPath ([System.IO.Path]::GetFullPath((Join-Path $Base $Path))) -ProjectRoot (Join-Path $Base 'proj') -Write:$Write
+        }
+        if ($Refused) { $answer | Should -BeLike 'Restricted mode *only*under the project root*' } else { $answer | Should -BeNullOrEmpty }
+    }
+}

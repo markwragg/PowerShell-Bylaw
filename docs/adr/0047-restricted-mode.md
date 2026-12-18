@@ -106,9 +106,13 @@ The allowlist decides what a file may say. Three limits decide what Bylaw does w
 * **The runspace, as a second layer.** In restricted mode, the compile runspace makes every command that isn't a keyword private, turns off module autoloading, and loads no profile. This adds to the allowlist rather than replacing it: hiding commands alone doesn't stop a script from calling them (see the options below), but a keyword bug that let a string reach the command line would find nothing to run. PowerShell's own modules are loaded when the runspace is made, since autoloading is off, and the script that imports Bylaw and runs the file is itself a script block, since a private command can be called from a script but not by the host.
 * **Nesting.** A maximum nesting depth for hashtables, arrays and script blocks, so a hostile file fails with a diagnostic rather than exhausting the stack.
 
+A fourth limit, added on 2026-12-18, covers where the build writes, which the three above don't:
+
+* **File writes.** `bylaw.json` comes with the project, so a pull request can change it, and its `initiativeOutputPath` is a folder the build writes initiatives to. Through `..` or an absolute path it could be anywhere the pipeline can write, which a reviewer reading the policy files wouldn't see. In restricted mode, `initiativeOutputPath` has to be the project root or a folder under it, after resolving links. Anything else fails the build with BYL5041, before any file is compiled, so nothing is written. `-OutputPath` and `-InitiativeOutputPath` aren't limited: the pipeline chooses them, and the pipeline decides (see "Who chooses"). A policy or initiative name can't hold `.`, `/` or `\` (BYL3001), so a name can't take its file out of the output folder either.
+
 ### Errors
 
-A new front-end error, the next free BYL1xxx code after BYL1067, is "not allowed in restricted mode". It names the construct and points at its line. All of them are reported before anything in the file runs. The file isn't run, and the build fails. A file nested deeper than the limit gets an error of its own, the code after it. A file read outside the project root is the reading keyword's own error, as above.
+A new front-end error, the next free BYL1xxx code after BYL1067, is "not allowed in restricted mode". It names the construct and points at its line. All of them are reported before anything in the file runs. The file isn't run, and the build fails. A file nested deeper than the limit gets an error of its own, the code after it. A file read outside the project root is the reading keyword's own error, as above, and an `initiativeOutputPath` outside it is BYL5041, the output folder's own error.
 
 ### Guidance in the README
 
@@ -138,6 +142,7 @@ The section is linked from the README's install and quick start sections, and `B
 * A test checks that no keyword evaluates a string as code: no `Invoke-Expression`, `[scriptblock]::Create`, `ExpandString` or `NewScriptBlock` under `src/Private/Keywords`.
 * Tests check that, in restricted mode, each keyword that reads a file refuses one outside the project root, including through `..`, an absolute path and a link; that a file nested past the limit fails with its error; and that a command other than a keyword can't be called from the compile runspace.
 * A test checks that a build without `-Restricted` is unchanged: the 4 examples that use PowerShell still build.
+* Tests check that, in restricted mode, an `initiativeOutputPath` through `..`, as an absolute path or through a link is refused with BYL5041 before anything is written, whether restricted mode comes from `-Restricted` or from `bylaw.json`. They also check that one under the project, or the project folder itself, is written to, and that `-OutputPath` and `-InitiativeOutputPath` outside the project are.
 
 ## Pros and Cons of the Options
 

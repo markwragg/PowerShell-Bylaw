@@ -187,8 +187,8 @@ Build-Bylaw ./policies -OutputPath ./out/policies -InitiativeOutputPath ./out/in
             Code        = 'BYL5041'
             Severity    = 'Error'
             Title       = 'Output folder can''t be used'
-            Explanation = 'An output folder given to Build-Bylaw or ConvertTo-Bylaw, with -OutputPath, -InitiativeOutputPath or the settings file''s initiativeOutputPath, is an existing file, is on a drive that doesn''t exist, or isn''t a valid path. It is checked before anything is compiled or converted, so nothing is written. A folder that doesn''t exist yet is fine: it is created.'
-            Fix         = 'Give a folder, or the path of one to create, on a drive that exists. A relative path is relative to the current location.'
+            Explanation = 'An output folder given to Build-Bylaw or ConvertTo-Bylaw, with -OutputPath, -InitiativeOutputPath or the settings file''s initiativeOutputPath, is an existing file, is on a drive that doesn''t exist, or isn''t a valid path. It is checked before anything is compiled or converted, so nothing is written. A folder that doesn''t exist yet is fine: it is created. In restricted mode, an initiativeOutputPath in the settings file that isn''t under the project root, the folder holding bylaw.json, is refused the same way, since a pull request can change the file (ADR-0047). -OutputPath and -InitiativeOutputPath aren''t limited.'
+            Fix         = 'Give a folder, or the path of one to create, on a drive that exists. A relative path is relative to the current location. In restricted mode, keep initiativeOutputPath under the folder holding bylaw.json, or give -InitiativeOutputPath.'
             Adr         = '0013'
         }
         @{
