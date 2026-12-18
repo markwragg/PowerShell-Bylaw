@@ -47,7 +47,8 @@ function Build-Bylaw {
 
     .PARAMETER InitiativeOutputPath
         Folder for initiatives. Defaults to initiativeOutputPath in bylaw.json, then to -OutputPath.
-        For EPAC, use its policySetDefinitions folder (ADR-0035).
+        For EPAC, use its policySetDefinitions folder (ADR-0035). With -Restricted, the setting has
+        to be under the project root; this parameter can be anywhere.
 
     .PARAMETER DefinitionScope
         The scope the build's policies are deployed at, such as
@@ -95,8 +96,9 @@ function Build-Bylaw {
         checked before any of it runs, and one that uses anything else, such as a loop, a function or
         another command, fails with BYL1068 at its line and doesn't run. Keywords read template files
         only from under the project root: the folder holding bylaw.json, or the folder being built.
-        "restricted": true in bylaw.json does the same for every build, and nothing in a file or in
-        bylaw.json turns it off.
+        An initiativeOutputPath in bylaw.json has to be under it too (BYL5041), where -OutputPath
+        and -InitiativeOutputPath are yours to choose. "restricted": true in bylaw.json does the
+        same for every build, and nothing in a file or in bylaw.json turns it off.
 
     .EXAMPLE
         Build-Bylaw -Path ./policies -OutputPath ./Definitions/policyDefinitions
@@ -197,7 +199,7 @@ function Build-Bylaw {
 
         # 2. The output folders, then what the whole build reads once: the alias snapshot, the role
         # map and the definition scope.
-        $folders = Resolve-BylawBuildOutputFolder -Cmdlet $PSCmdlet -OutputPath $OutputPath -InitiativeOutputPath $InitiativeOutputPath -Settings $settings
+        $folders = Resolve-BylawBuildOutputFolder -Cmdlet $PSCmdlet -OutputPath $OutputPath -InitiativeOutputPath $InitiativeOutputPath -Settings $settings -Restricted ($Restricted.IsPresent -or [bool] $settings.Restricted)
         if ($folders.Diagnostics.Count -gt 0) {
             Write-BylawDiagnosticBlock -Diagnostics $folders.Diagnostics
             $PSCmdlet.ThrowTerminatingError((New-BylawBuildErrorRecord -Diagnostics $folders.Diagnostics))

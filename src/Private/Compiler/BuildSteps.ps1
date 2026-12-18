@@ -5,12 +5,15 @@ function Resolve-BylawBuildOutputFolder {
     # The output folders, resolved as PowerShell resolves paths and checked before any compiling,
     # so one that can't be used fails fast (BYL5041). One that doesn't exist yet is created later.
     # Initiatives go to -InitiativeOutputPath, then initiativeOutputPath in bylaw.json, then the
-    # policies' folder (ADR-0035). Returns OutputRoot, InitiativeRoot and Diagnostics.
+    # policies' folder (ADR-0035). In restricted mode, a folder from bylaw.json has to be under
+    # the project root, since the file comes with the project, where the parameters are the
+    # pipeline's choice (ADR-0047, BYL5041). Returns OutputRoot, InitiativeRoot and Diagnostics.
     param(
         [Parameter(Mandatory)] [System.Management.Automation.PSCmdlet] $Cmdlet,
         [string] $OutputPath,
         [string] $InitiativeOutputPath,
-        [Parameter(Mandatory)] [object] $Settings
+        [Parameter(Mandatory)] [object] $Settings,
+        [bool] $Restricted
     )
 
     $result = [pscustomobject]@{ OutputRoot = $null; InitiativeRoot = $null; Diagnostics = [System.Collections.Generic.List[object]]::new() }
@@ -25,6 +28,13 @@ function Resolve-BylawBuildOutputFolder {
         $resolved = Resolve-BylawOutputPath -Cmdlet $Cmdlet -Path $initiativePath -Parameter $initiativeSource
         $result.InitiativeRoot = $resolved.Path
         if ($resolved.Diagnostic) { $result.Diagnostics.Add($resolved.Diagnostic) }
+        elseif ($Restricted -and -not $InitiativeOutputPath -and $Settings.Path) {
+            $outside = Test-BylawProjectPath -FullPath $resolved.Path -ProjectRoot ([System.IO.Path]::GetDirectoryName($Settings.Path)) -Write
+            if ($outside) {
+                $message = "initiativeOutputPath in bylaw.json points outside the project. $outside Use a folder under the project root, or give -InitiativeOutputPath, which the pipeline chooses."
+                $result.Diagnostics.Add([BylawDiagnostic]::new([BylawSeverity]::Error, 'BYL5041', $message, [BylawSourceLocation]::new($Settings.Path, 0, 0, $null)))
+            }
+        }
     }
     $result
 }
