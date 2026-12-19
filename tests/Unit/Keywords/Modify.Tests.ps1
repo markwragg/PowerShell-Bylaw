@@ -280,6 +280,14 @@ Describe 'Modify (ADR-0024)' {
             $result.Errors | Should -Contain $Code
         }
 
+        It 'takes a condition that reads <Function>, as Azure needs only an assignment-time or evaluation-time expression' -ForEach @(
+            @{ Function = 'policy()'; Condition = "[contains(policy().assignmentId, 'prod')]" }
+            @{ Function = 'utcNow()'; Condition = "[greater(utcNow(), '2027-01-01')]" }
+        ) {
+            $result = Invoke-ModifyCompile -Requirements "Require 'r' { Tag Environment | Must -Be 'x' }" -Modify "Modify -Role 'Storage Account Contributor' -ConflictEffect Audit { Tag Environment | AddOrReplace 'x' -Condition (Arm `"$Condition`") }"
+            $result.Codes | Should -Not -Contain 'BYL3177'
+        }
+
         It 'changes array elements with <Operation>, warning (BYL3075) that Azure has this in preview' -ForEach @(
             @{ Operation = "Field 'networkAcls.ipRules[*]' | Add @{ value = '10.0.0.0/8'; action = 'Allow' }"; Field = 'Microsoft.Storage/storageAccounts/networkAcls.ipRules[*]'; Replaces = $false }
             @{ Operation = "Field 'networkAcls.ipRules[*]' | AddOrReplace @{ value = '10.0.0.0/8'; action = 'Allow' }"; Field = 'Microsoft.Storage/storageAccounts/networkAcls.ipRules[*]'; Replaces = $true }

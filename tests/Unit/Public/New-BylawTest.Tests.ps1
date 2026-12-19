@@ -303,10 +303,11 @@ Describe 'New-BylawTest' {
             '}'
         ) -join "`n"
         $root = New-Project @{ 'wrong-tls.bylaw.ps1' = $policy }
-        New-BylawTest -Path (Join-Path $root 'wrong-tls.bylaw.ps1') -ModulePath (Join-Path $PSScriptRoot '../../../src/Bylaw.psd1') 6>$null
+        $summary = (New-BylawTest -Path (Join-Path $root 'wrong-tls.bylaw.ps1') -ModulePath (Join-Path $PSScriptRoot '../../../src/Bylaw.psd1') 6>&1 | Out-String)
         $written = Join-Path $root 'wrong-tls.Tests.ps1'
         $text = Get-Content -LiteralPath $written -Raw
         $text | Should -Match "It 'is modified when minimumTlsVersion is [^']+, TODO: it is still non-compliant once remediated'"
+        $summary | Should -Match '\(\d+ marked TODO\)'
         $text | Should -Match "# TODO: the policy's operations leave it non-compliant"
         $run = @(Invoke-BylawTestPester -Path $written)
         @($run | Where-Object Name -Match 'TODO' | Where-Object Result -EQ 'Failed').Count | Should -BeGreaterThan 0

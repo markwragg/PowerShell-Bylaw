@@ -492,6 +492,7 @@ function Write-BylawConversionTemplate {
 # do: BYL1015 also reports declarations the conversion writes itself.
 $script:BylawSourceChecks = @{
     BYL1015 = '^Parameter ''[^'']*'' has unknown type '  # a type Azure doesn't have, such as 'int'
+    BYL1029 = $null  # a conflictEffect Azure refuses, such as disabled
     BYL1060 = '^Condition isn''t a valid policy condition: '  # a condition copied as raw JSON that isn't one, such as {"source": "action"}
     BYL3002 = $null  # a display name over 128 characters
     BYL3003 = $null  # a description over 512 characters
@@ -502,9 +503,11 @@ $script:BylawSourceChecks = @{
     BYL3060 = $null  # a role definition ID that doesn't end in a GUID; a role name the conversion writes is always in the map
     BYL3062 = $null  # an effect parameter that allows an effect the policy can't have
     BYL3064 = $null  # Modify on a field Azure doesn't mark as modifiable
+    BYL3068 = $null  # a Modify operation's condition that reads field(), resourceGroup() or subscription()
     BYL3072 = $null  # an effect parameter that allows an effect the policy can't have
     BYL3093 = $null  # a deployment passing a parameter its template doesn't have
     BYL3094 = $null  # a template parameter without a default that the deployment doesn't pass
+    BYL3177 = $null  # a Modify operation's condition that is the same for every request
     BYL3111 = $null  # an initiative member's policyDefinitionId that isn't one, such as one with a deployment token
 }
 

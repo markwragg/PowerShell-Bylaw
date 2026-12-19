@@ -44,7 +44,7 @@ Test-Bylaw [[-Path] <string[]>] [-IncludeJson] ...
 ### What is reported
 
 * **A diagnostic about a converted file is given back to its JSON.** `File` is the JSON. `Line` and `Column` are 0, which ADR-0061 says means not known: they were the converted file's. Mapping each one to the JSON's line was considered, but the converter only knows the JSON path for checks on values it copies (BYL6013), and a wrong line is worse than none. A message that names the converted file, such as BYL5020's, names the JSON instead. `Keyword` is kept, as it says which part of the definition is meant.
-* **A definition that can't be converted** is reported with its BYL6xxx error, as `ConvertTo-Bylaw` reports it, and isn't checked further. A conversion error counts as an error for `-Quiet`. The conversion's warnings that say something about the JSON are kept, such as BYL6012, a definition without a mode. Those that stand for something the check reports itself are dropped: BYL6005, conditions written with `Condition`, which isn't a problem with the JSON; BYL6007, an unknown alias; and BYL6009, a warning the converted file compiles with.
+* **A definition that can't be converted** is reported with its BYL6xxx error, as `ConvertTo-Bylaw` reports it, and isn't checked further. A conversion error counts as an error for `-Quiet`. It doesn't stop the checks across the build, as a file that fails to compile does: the definition isn't in the build, so one stray JSON file in a folder doesn't hide the other files' problems. An initiative with a member in that file reports the member as missing from the build. The conversion's warnings that say something about the JSON are kept, such as BYL6012, a definition without a mode. Those that stand for something the check reports itself are dropped: BYL6005, conditions written with `Condition`, which isn't a problem with the JSON; BYL6007, an unknown alias; and BYL6009, a warning the converted file compiles with.
 * **An unknown alias is BYL2001,** as in any file. `ConvertTo-Bylaw` writes `-AllowUnknownAlias` on each field the snapshot doesn't have, so the file it writes builds; the check removes it, so `-AllowUnknownAlias` on `Test-Bylaw` decides, as it does for `.bylaw.ps1` files.
 * **A policy rule on its own** is checked inside the stand-in definition its proof uses, and the warnings only the stand-ins could cause (BYL3040) are left out, as `ConvertTo-Bylaw` leaves them out.
 * **`bylaw.json`'s `suppress`** applies to the JSON's diagnostics, conversion errors included. A `bylaw-suppress` comment can't be written in JSON.
@@ -52,7 +52,7 @@ Test-Bylaw [[-Path] <string[]>] [-IncludeJson] ...
 ### Format and definition scope
 
 * With neither `-Format` nor `format` in `bylaw.json`, the check is in the EPAC format when every JSON definition is EPAC, so EPAC's own checks (BYL4xxx) are made, and in plain JSON otherwise, as before.
-* With neither `-DefinitionScope` nor `definitionScope` in `bylaw.json`, an initiative whose members are scoped by a token the deployment replaces is checked with the token as its scope, as `ConvertTo-Bylaw`'s BYL6017 says to build it.
+* With neither `-DefinitionScope` nor `definitionScope` in `bylaw.json`, an initiative whose members are scoped by a token the deployment replaces is checked with the token as its scope, as `ConvertTo-Bylaw`'s BYL6017 says to build it. With more than one token, the first is used: the check writes no member IDs, so any of them does. The scope is only the JSON's: a `.bylaw.ps1` initiative with members from the build still needs one of its own, and is BYL4012 without it, as `Build-Bylaw` reports it.
 * Restricted mode, from `-Restricted` or `bylaw.json`, applies to the converted files too, which pass it (ADR-0047). Each is checked with its own folder as its project root, so its templates are inside it.
 
 ### Consequences
@@ -60,13 +60,13 @@ Test-Bylaw [[-Path] <string[]>] [-IncludeJson] ...
 * Good, because a JSON repository gets every check Bylaw makes, and the result is the same as building its converted files.
 * Good, because the converter's proof means each check reads a file that compiles to the same definition as the JSON.
 * Good, because a project can move to Bylaw one definition at a time, with JSON and `.bylaw.ps1` files checked together.
-* Bad, because a problem in JSON has no line, and names fields and parameters as Bylaw writes them, such as `Spare` for `spare` and a short alias for a full one. An editor can only underline the file.
+* Bad, because a problem in JSON has no line, and names fields as Bylaw writes them, such as a short alias for a full one. Parameters, and a deployment's template, are named as the JSON has them, as `ConvertTo-Bylaw` names them. An editor can only underline the file.
 * Bad, because each definition is compiled twice, once for the proof and once for the check: checking JSON takes about as long as `ConvertTo-Bylaw` and a build together.
 * Bad, because a converter bug that fails a proof (BYL6003, BYL6004) is reported as an error in the JSON, though the JSON may be fine. Its message says it is a bug.
 
 ### Confirmation
 
-`tests/Unit/Public/Test-Bylaw.Tests.ps1` checks a JSON file named, a folder with `-IncludeJson`, JSON and `.bylaw.ps1` files together, an initiative's member in JSON, EPAC, suppression, unknown aliases, a rule on its own, and that no converted files are left behind.
+`tests/Unit/Public/Test-Bylaw.Tests.ps1` checks a JSON file named, a folder with `-IncludeJson`, JSON and `.bylaw.ps1` files together, an initiative's member in JSON, a scope token beside a `.bylaw.ps1` initiative, a JSON file that isn't a definition beside an initiative, a template named as the JSON has it, EPAC, suppression, unknown aliases, a rule on its own, and that no converted files are left behind.
 
 ## Pros and Cons of the Options
 

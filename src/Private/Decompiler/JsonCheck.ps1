@@ -89,37 +89,46 @@ function ConvertTo-BylawCheckSource {
     $map = [System.Collections.Generic.Dictionary[string, object]]::new([System.StringComparer]::Ordinal)
     $folder = $null
     $index = 0
-    foreach ($result in $results) {
-        foreach ($diagnostic in $result.Diagnostics) {
-            if ($diagnostic.Code -notin $script:BylawJsonCheckDroppedCodes) {
-                $diagnostics.Add($diagnostic)
+    # The folder is removed if writing to it fails, as the caller never gets it to remove.
+    try {
+        foreach ($result in $results) {
+            foreach ($diagnostic in $result.Diagnostics) {
+                if ($diagnostic.Code -notin $script:BylawJsonCheckDroppedCodes) {
+                    $diagnostics.Add($diagnostic)
+                }
             }
+            if ($result.Status -eq 'Failed') {
+                continue
+            }
+            if (-not $folder) {
+                $folder = Join-Path ([System.IO.Path]::GetTempPath()) "bylaw-check-$([guid]::NewGuid().ToString('n'))"
+                $null = New-Item -ItemType Directory -Path $folder -Force -WhatIf:$false
+            }
+            # A folder each, so each file finds its own templates beside it, as in the proof.
+            $scriptFolder = Join-Path $folder ($index++)
+            $null = New-Item -ItemType Directory -Path $scriptFolder -Force -WhatIf:$false
+            $file = Join-Path $scriptFolder "$($result.Name).bylaw.ps1"
+            # ConvertTo-Bylaw marks each alias the snapshot doesn't have with -AllowUnknownAlias, so the
+            # file builds; the check reports them as it does in any file, as errors unless -AllowUnknownAlias.
+            $script = if ($result.UnknownType) { [regex]::Replace($result.Script, "(?m)(\bField\s+(?:'(?:[^']|'')*'|[^\s'|]+))\s+-AllowUnknownAlias\b", '$1') } else { $result.Script }
+            [System.IO.File]::WriteAllText($file, $script, [System.Text.UTF8Encoding]::new($false))
+            Write-BylawConversionTemplate -Result $result -Folder $scriptFolder
+            $relative = if ($result.Relative) { Join-Path $result.Relative ([System.IO.Path]::GetFileName($result.Source)) } else { [System.IO.Path]::GetFileName($result.Source) }
+            $sources.Add([pscustomobject]@{
+                    File        = $file
+                    Root        = $scriptFolder
+                    Relative    = $relative
+                    SortKey     = $relative.Replace('\', '/')
+                    ProjectRoot = $scriptFolder
+                })
+            $map[$file] = [pscustomobject]@{ Source = $result.Source; Partial = $result.Partial; Definition = $result.Definition; DefinitionScope = $result.DefinitionScope }
         }
-        if ($result.Status -eq 'Failed') {
-            continue
+    }
+    catch {
+        if ($folder) {
+            Remove-Item -LiteralPath $folder -Recurse -Force -ErrorAction SilentlyContinue -WhatIf:$false
         }
-        if (-not $folder) {
-            $folder = Join-Path ([System.IO.Path]::GetTempPath()) "bylaw-check-$([guid]::NewGuid().ToString('n'))"
-            $null = New-Item -ItemType Directory -Path $folder -Force -WhatIf:$false
-        }
-        # A folder each, so each file finds its own templates beside it, as in the proof.
-        $scriptFolder = Join-Path $folder ($index++)
-        $null = New-Item -ItemType Directory -Path $scriptFolder -Force -WhatIf:$false
-        $file = Join-Path $scriptFolder "$($result.Name).bylaw.ps1"
-        # ConvertTo-Bylaw marks each alias the snapshot doesn't have with -AllowUnknownAlias, so the
-        # file builds; the check reports them as it does in any file, as errors unless -AllowUnknownAlias.
-        $script = if ($result.UnknownType) { [regex]::Replace($result.Script, "(?m)(\bField\s+(?:'(?:[^']|'')*'|[^\s'|]+))\s+-AllowUnknownAlias\b", '$1') } else { $result.Script }
-        [System.IO.File]::WriteAllText($file, $script, [System.Text.UTF8Encoding]::new($false))
-        Write-BylawConversionTemplate -Result $result -Folder $scriptFolder
-        $relative = if ($result.Relative) { Join-Path $result.Relative ([System.IO.Path]::GetFileName($result.Source)) } else { [System.IO.Path]::GetFileName($result.Source) }
-        $sources.Add([pscustomobject]@{
-                File        = $file
-                Root        = $scriptFolder
-                Relative    = $relative
-                SortKey     = $relative.Replace('\', '/')
-                ProjectRoot = $scriptFolder
-            })
-        $map[$file] = [pscustomobject]@{ Source = $result.Source; Partial = $result.Partial }
+        throw
     }
     [pscustomobject]@{
         Sources          = $sources.ToArray()
@@ -138,14 +147,16 @@ function Restore-BylawCheckSource {
     # warning that a rule on its own gets only from its stand-ins (ADR-0039) returns nothing.
     param([Parameter(Mandatory)] [object] $Diagnostic, [Parameter(Mandatory)] [object] $Map)
 
-    $message = [string] $Diagnostic.Message
+    $location = $Diagnostic.Location
+    $from = if ($location -and $location.File -and $Map.ContainsKey($location.File)) { $Map[$location.File] } else { $null }
+    # In the JSON's terms, as ConvertTo-Bylaw words it: the deployment's template is the one in the
+    # JSON, not the file the conversion wrote it to, and each parameter is named as the JSON spells it.
+    $message = if ($from) { [string] (Restore-BylawSourceMessage -Definition $from.Definition -Diagnostic $Diagnostic) } else { [string] $Diagnostic.Message }
     foreach ($file in $Map.Keys) {
         if ($message.Contains($file)) {
             $message = [regex]::Replace($message, [regex]::Escape($file) + '(:\d+)?', $Map[$file].Source.Replace('$', '$$'))
         }
     }
-    $location = $Diagnostic.Location
-    $from = if ($location -and $location.File -and $Map.ContainsKey($location.File)) { $Map[$location.File] } else { $null }
     if ($from -and $from.Partial -and $Diagnostic.Code -in $script:BylawStandInWarnings) {
         return
     }

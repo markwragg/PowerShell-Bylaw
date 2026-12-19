@@ -171,12 +171,12 @@ function Invoke-BylawBuildCheck {
     $compile = Invoke-BylawBuildCompile -Sources $Sources -SnapshotData $Data.SnapshotData -RoleData $Data.RoleData -AllowUnknownAlias $AllowUnknownAlias -Format $Emitter.Name -DefinitionScope $Data.DefinitionScope -ThrottleLimit $throttle -Workers $workers -Restricted $isRestricted -SettingsPath $Settings.Path -Provenance $Settings.Provenance
     $compiled = $compile.Compiled
     $diagnostics = $compile.Diagnostics
-    foreach ($diagnostic in $Found) {
-        $diagnostics.Add($diagnostic)
-    }
 
     # The checks across the build: unique names, then, when every file compiled cleanly,
-    # initiative members and resource checks against the build's policies.
+    # initiative members and resource checks against the build's policies. A JSON file that failed
+    # to convert (Found) doesn't stop them: it isn't in the build, and it is reported on its own, so
+    # one stray JSON file in a folder Test-Bylaw -IncludeJson searched doesn't hide the other
+    # files' problems.
     foreach ($diagnostic in Test-BylawBuildNameSet -Compiled @($compiled)) {
         $diagnostics.Add($diagnostic)
     }
@@ -190,6 +190,9 @@ function Invoke-BylawBuildCheck {
     # suppressed nothing is reported only when every file compiled cleanly.
     $comments = @(foreach ($source in $Sources) { Get-BylawSuppressionComment -File $source.File })
     $clean = @($diagnostics | Where-Object Severity -EQ ([BylawSeverity]::Error)).Count -eq 0
+    foreach ($diagnostic in $Found) {
+        $diagnostics.Add($diagnostic)
+    }
     $suppression = Invoke-BylawSuppression -Diagnostics $diagnostics.ToArray() -Comments $comments -Project $Settings.Suppress -ProjectPath $Settings.Path -Report:$clean
     $suppressedSet = [System.Collections.Generic.HashSet[object]]::new([System.Collections.Generic.ReferenceEqualityComparer]::Instance)
     foreach ($item in $suppression.Suppressed) {

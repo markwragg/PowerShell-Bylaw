@@ -79,8 +79,16 @@ function Test-BylawPlainJsonInitiative {
     }
     $member = $Initiative.Members | Where-Object PolicyName | Select-Object -First 1
     if ($member) {
-        [BylawDiagnostic]::new([BylawSeverity]::Error, 'BYL4012', "Plain JSON needs a full ID for member '$($member.ReferenceId)', which is a policy in this build. Set the scope the build's policies are deployed at: Build-Bylaw -DefinitionScope '/providers/Microsoft.Management/managementGroups/<id>', or definitionScope in bylaw.json (ADR-0035).", $member.Location)
+        Get-BylawDefinitionScopeDiagnostic -ReferenceId $member.ReferenceId -Location $member.Location
     }
+}
+
+function Get-BylawDefinitionScopeDiagnostic {
+    # BYL4012, for a plain JSON initiative's member from the build when the build has no scope.
+    [OutputType([BylawDiagnostic])]
+    param([string] $ReferenceId, [AllowNull()] [BylawSourceLocation] $Location)
+
+    [BylawDiagnostic]::new([BylawSeverity]::Error, 'BYL4012', "Plain JSON needs a full ID for member '$ReferenceId', which is a policy in this build. Set the scope the build's policies are deployed at: Build-Bylaw -DefinitionScope '/providers/Microsoft.Management/managementGroups/<id>', or definitionScope in bylaw.json (ADR-0035).", $Location)
 }
 
 function ConvertTo-BylawEpacInitiativeDocument {
