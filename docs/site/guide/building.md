@@ -106,13 +106,13 @@ Test-Bylaw ./storage-tls.json, ./policies
 Severity Code    Line Message
 -------- ----    ---- -------
 Error    BYL2001    0 Alias 'Microsoft.Storage/storageAccounts/publicNetworkAccez' is not in the alias snapshot. …
-Warning  BYL3029    0 Parameter 'Spare' is declared but never used.
+Warning  BYL3029    0 Parameter 'spare' is declared but never used.
 ```
 
 - **Each definition is converted** as [ConvertTo-Bylaw](converting.md) converts it, proved to compile back to the same definition, and checked. Nothing is written beside it.
-- **A problem's `File` is the JSON.** `Line` and `Column` are 0, since the checks read the converted file, and the message names fields and parameters as Bylaw writes them, such as `Spare` for `spare`.
+- **A problem's `File` is the JSON.** `Line` and `Column` are 0, since the checks read the converted file, and the message names fields as Bylaw writes them, such as a short alias for a full one. Parameters, and a deployment's template, are named as the JSON has them.
 - **JSON and `.bylaw.ps1` files are one build,** so an initiative's members can be policies in either, and names must be unique across both (BYL5020).
-- **A definition that can't be converted** is reported with its BYL6xxx code, as `ConvertTo-Bylaw` reports it, and isn't checked further. With `-IncludeJson`, a file that is only part of a definition, such as Community-Policy's `azurepolicy.rules.json`, is skipped, and so is `bylaw.json`; any other JSON that isn't a definition is BYL6001, so point it at folders of definitions, not a build's output.
+- **A definition that can't be converted** is reported with its BYL6xxx code, as `ConvertTo-Bylaw` reports it, and isn't checked further. It doesn't stop the checks across the build, so the other files' problems are still reported. With `-IncludeJson`, a file that is only part of a definition, such as Community-Policy's `azurepolicy.rules.json`, is skipped, and so is `bylaw.json`; any other JSON that isn't a definition is BYL6001 or BYL6002, so point it at folders of definitions, not a build's output.
 - **EPAC definitions are checked as EPAC,** with its checks (BYL4xxx), unless `-Format` or `format` in `bylaw.json` says otherwise.
 - **An alias the snapshot doesn't have** is an error, BYL2001, as it is in a `.bylaw.ps1` file, unless `-AllowUnknownAlias`.
 

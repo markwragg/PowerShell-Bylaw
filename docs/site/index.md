@@ -63,7 +63,7 @@ For other agents that read [Agent Skills](https://agentskills.io), download [byl
 
 ## Already have policies?
 
-`ConvertTo-Bylaw` turns existing policy definition JSON into Bylaw files, and proves each one compiles back to the same rule. See [Converting existing policies](guide/converting.md).
+`ConvertTo-Bylaw` turns existing policy definition JSON into Bylaw files, and proves each one compiles back to the same rule. See [Converting existing policies](guide/converting.md). To keep them as JSON, `Test-Bylaw -IncludeJson` makes the same checks on them as on Bylaw files: see [Checking policy JSON](guide/building.md#checking-policy-json).
 
 ## Next steps
 
