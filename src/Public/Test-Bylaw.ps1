@@ -227,6 +227,7 @@ function Test-Bylaw {
         $sources = @($source.Sources)
         $emitter = $source.Emitter
         $converted = $null
+        $borrowedScope = $false
         if ($json.Count -gt 0) {
             $snapshotPath = Resolve-BylawAliasSnapshotPath -AliasCachePath $AliasCachePath -SettingsAliasCache $settings.AliasCache
             $converted = ConvertTo-BylawCheckSource -Entries $json -SnapshotPath $snapshotPath
@@ -236,8 +237,12 @@ function Test-Bylaw {
                 $emitter = Get-BylawEmitter -Format 'Epac'
             }
             # Members scoped by a token the deployment replaces are built with it as the scope (BYL6017).
-            if (-not $data.DefinitionScope -and $converted.DefinitionScopes.Count -eq 1) {
+            # The check writes no member IDs, so with more than one token any of them does. The scope
+            # is only the converted files': a .bylaw.ps1 file's initiative still needs one of its own,
+            # which is checked after the build.
+            if (-not $data.DefinitionScope -and $converted.DefinitionScopes.Count -gt 0) {
                 $data.DefinitionScope = $converted.DefinitionScopes[0]
+                $borrowedScope = $true
             }
         }
         try {
@@ -246,6 +251,17 @@ function Test-Bylaw {
                 $check = Invoke-BylawBuildCheck -Sources $sources -Settings $settings -Emitter $emitter -Data $data -AllowUnknownAlias $AllowUnknownAlias.IsPresent -ThrottleLimit $ThrottleLimit -Restricted $Restricted.IsPresent -Found $conversionDiagnostics
                 $found = @($check.Reported)
                 $hidden = @($check.Suppression.Suppressed)
+                if ($borrowedScope -and $emitter.Name -eq 'PlainJson') {
+                    # Built with a converted file's scope, so a .bylaw.ps1 initiative's members from the
+                    # build weren't checked for one: they are here, as Build-Bylaw would (BYL4012).
+                    $own = @($check.Compiled | Where-Object { $_.Kind -eq 'Initiative' -and -not $converted.Map.ContainsKey([string] $_.Source.File) })
+                    $found += @(foreach ($entry in $own) {
+                            $member = @($entry.Policy.Members) | Where-Object { $_.PolicyName } | Select-Object -First 1
+                            if ($member) {
+                                Get-BylawDefinitionScopeDiagnostic -ReferenceId $member.ReferenceId -Location ([BylawSourceLocation]::new([string] $entry.Source.File, [int] $member.Line, 0, 'PolicyDefinition'))
+                            }
+                        })
+                }
             }
             else {
                 # Every JSON definition failed to convert: their diagnostics, less what bylaw.json suppresses.

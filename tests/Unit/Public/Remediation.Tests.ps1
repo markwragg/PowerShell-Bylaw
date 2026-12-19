@@ -394,6 +394,12 @@ Describe 'Should -BeRemediatedBy' {
         New-Account | Should -Not -BeRemediatedBy $policy -AliasCachePath $Cache
     }
 
+    It 'fails with its message when a policy without operations leaves the resource non-compliant' {
+        $policy = New-ModifyPolicy -Operations @($SetTls)
+        $policy.properties.policyRule.then.details.operations = @()
+        { New-Account | Should -BeRemediatedBy $policy -AliasCachePath $Cache } | Should -Throw "*Expected 'st1' to be fixed by remediating it with 'Storage accounts are remediated', but the remediated copy is NonCompliant*"
+    }
+
     It 'fails for <Case>' -ForEach @(
         @{ Case = 'a compliant resource'; Tls = 'TLS1_2'; Effect = 'Modify'; Message = '*it is Compliant, so there is nothing to remediate*' }
         @{ Case = 'an effect that doesn''t change the resource'; Tls = 'TLS1_0'; Effect = 'Audit'; Message = '*its effect is Audit, which doesn''t change the resource*' }

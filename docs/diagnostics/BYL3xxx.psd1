@@ -1113,7 +1113,7 @@ Each networkAcls.ipRules[*] {
             Code        = 'BYL3177'
             Severity    = 'Error'
             Title       = 'Constant -Condition'
-            Explanation = 'A Modify operation''s -Condition reads neither parameters() nor requestContext(), so its value is the same for every request. Azure refuses such a definition, with InvalidModifyOperationCondition: "Modify operation conditions require at least one assignment-time or evaluation-time expressions". Learn doesn''t say so; it was measured in a sandbox for ADR-0069. A condition that uses field(), resourceGroup() or subscription() is BYL3068 instead.'
+            Explanation = 'A Modify operation''s -Condition reads none of parameters(), requestContext(), policy() or utcNow(), so its value is the same for every request. Azure refuses such a definition, with InvalidModifyOperationCondition: "Modify operation conditions require at least one assignment-time or evaluation-time expressions". Learn doesn''t say so; it was measured in a sandbox for ADR-0069. A condition that uses field(), resourceGroup() or subscription() is BYL3068 instead.'
             Fix         = 'Read a parameter, or the request, in the condition, as a condition on the API version does. If the operation should always apply, remove the condition. If it should never apply, remove the operation.'
             Example     = @'
 Field minimumTlsVersion | AddOrReplace 'TLS1_2' -Condition (Arm "[greaterOrEquals(requestContext().apiVersion, '2019-04-01')]")

@@ -183,7 +183,7 @@ function New-BylawTest {
                     continue
                 }
                 $tests += [regex]::Matches($text, "(?m)^\s*It '").Count
-                $todo += [regex]::Matches($text, "(?m)^\s*It '.* when TODO'").Count
+                $todo += [regex]::Matches($text, "(?m)^\s*It '.*( when TODO|, TODO: it is still non-compliant once remediated)'").Count
                 $written++
                 if ($PSCmdlet.ShouldProcess($testFile, 'Write behaviour tests')) {
                     [System.IO.File]::WriteAllText($testFile, $text, [System.Text.UTF8Encoding]::new($false))

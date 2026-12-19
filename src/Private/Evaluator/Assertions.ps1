@@ -162,7 +162,8 @@ function Test-BylawShouldRemediation {
             $state = if ($after.Result -eq 'Inconclusive') { "the evaluator couldn't decide whether the remediated copy complies: $($after.Reason)" } else { "the remediated copy is $($after.Result). $($after.Reason)" }
             $lines = [System.Collections.Generic.List[string]]::new()
             $lines.Add("Expected $resource $phrase '$($result.Policy)'$because, but $state")
-            $lines.Add((& $listOperations $result).TrimStart())
+            $operations = & $listOperations $result
+            if ($operations) { $lines.Add($operations.TrimStart()) }
             if (@($after.Trace).Count) {
                 $lines.Add('Trace of the remediated copy:')
                 foreach ($entry in $after.Trace) { $lines.Add("  $entry") }

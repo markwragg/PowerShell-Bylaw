@@ -35,10 +35,11 @@ function Test-BylawModify {
         if ($operation.Condition -and $operation.Condition.Text -match '(?i)\b(field|resourceGroup|subscription)\s*\(') {
             & $Add 'BYL3068' "-Condition uses $($Matches[1])(), which Azure doesn't support in a Modify operation's condition. Use other policy functions, such as parameters() or requestContext()." $location
         }
-        elseif ($operation.Condition -and $operation.Condition.Text -notmatch '(?i)\b(parameters|requestContext)\s*\(') {
+        elseif ($operation.Condition -and $operation.Condition.Text -notmatch '(?i)\b(parameters|requestContext|policy|utcNow)\s*\(') {
             # Measured in a sandbox (ADR-0069): Azure refuses the definition, with
-            # InvalidModifyOperationCondition.
-            & $Add 'BYL3177' "-Condition $($operation.Condition.Text) reads neither parameters() nor requestContext(), so it is the same for every request, and Azure refuses the definition. Read a parameter or the request in it, or remove the condition or the operation." $location
+            # InvalidModifyOperationCondition, as it needs "at least one assignment-time or
+            # evaluation-time" expression. policy() and utcNow() are such functions.
+            & $Add 'BYL3177' "-Condition $($operation.Condition.Text) reads none of parameters(), requestContext(), policy() or utcNow(), so it is the same for every request, and Azure refuses the definition. Read a parameter or the request in it, or remove the condition or the operation." $location
         }
 
         $levels = if ($field.Kind -eq [BylawFieldKind]::Field) { ([regex]::Matches($field.Name, '\[\*\]')).Count } else { 0 }

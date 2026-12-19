@@ -352,6 +352,42 @@ Describe 'Test-Bylaw on JSON' {
         @(Test-Bylaw -Path $project).Code | Should -Contain 'BYL3120' -Because 'without the JSON, the member isn''t in the build'
     }
 
+    It 'builds JSON members scoped by a token with it, but still needs a scope for a .bylaw.ps1 initiative (BYL4012)' {
+        $set = { param($Name, $Token) "{ ""name"": ""$Name"", ""properties"": { ""displayName"": ""$Name"", ""policyType"": ""Custom"", ""policyDefinitions"": [ { ""policyDefinitionReferenceId"": ""m"", ""policyDefinitionId"": ""$Token/providers/Microsoft.Authorization/policyDefinitions/member"" } ] } }" }
+        $own = "Initiative 'own' {`n    Properties @{ DisplayName = 'Own' }`n    PolicyDefinition 'member'`n}`n"
+        $jsonOnly = New-TestProject @{ 'member.json' = Get-TestJsonPolicy -Name 'member'; 'set.json' = (& $set 'set' '{policyLocationResourceId}') }
+        Test-Bylaw -Path $jsonOnly -IncludeJson -WarningAction SilentlyContinue | Where-Object Severity -EQ 'Error' | Should -BeNullOrEmpty
+        $mixed = New-TestProject @{ 'member.json' = Get-TestJsonPolicy -Name 'member'; 'set.json' = (& $set 'set' '{policyLocationResourceId}'); 'own.bylaw.ps1' = $own }
+        $scopes = @(Test-Bylaw -Path $mixed -IncludeJson -WarningAction SilentlyContinue | Where-Object Code -EQ 'BYL4012')
+        @($scopes | ForEach-Object { [System.IO.Path]::GetFileName($_.File) }) | Should -Be @('own.bylaw.ps1') -Because 'the JSON initiative has its token, and the .bylaw.ps1 one has no scope'
+        # Two tokens: either does for the check, so neither JSON initiative needs a scope.
+        $two = New-TestProject @{ 'member.json' = Get-TestJsonPolicy -Name 'member'; 'a.json' = (& $set 'a' '{policyLocationResourceId}'); 'b.json' = (& $set 'b' '{policyScope}') }
+        Test-Bylaw -Path $two -IncludeJson -WarningAction SilentlyContinue | Where-Object Code -EQ 'BYL4012' | Should -BeNullOrEmpty
+    }
+
+    It 'checks the other files'' initiatives when a JSON file in the folder isn''t a definition' {
+        $initiative = "Initiative 'set' {`n    Properties @{ DisplayName = 'Set' }`n    PolicyDefinition 'missing'`n}`n"
+        $project = New-TestProject @{
+            'stray.json'    = '{ "x": 1 }'
+            'set.bylaw.ps1' = $initiative
+            'bylaw.json'    = '{ "languageVersion": "1.0", "definitionScope": "/providers/Microsoft.Management/managementGroups/contoso" }'
+        }
+        $codes = @(Test-Bylaw -Path $project -IncludeJson | ForEach-Object Code)
+        $codes | Should -Contain 'BYL6002'
+        $codes | Should -Contain 'BYL3120' -Because 'the stray JSON doesn''t stop the checks across the build'
+    }
+
+    It 'names a JSON definition''s own template, not the file the conversion wrote it to' {
+        $diagnostic = InModuleScope Bylaw {
+            $file = Join-Path ([System.IO.Path]::GetTempPath()) 'bylaw-check-x/0/dine.bylaw.ps1'
+            $map = @{ $file = [pscustomobject]@{ Source = 'C:/defs/dine.json'; Partial = $false; Definition = @{ properties = @{} } } }
+            $found = [BylawDiagnostic]::new([BylawSeverity]::Error, 'BYL3093', "Deployment passes 'x', which is not a parameter of the template file 'dine.json'.", [BylawSourceLocation]::new($file, 3, 5, 'DeployIfNotExists'))
+            Restore-BylawCheckSource -Diagnostic $found -Map $map
+        }
+        $diagnostic.Message | Should -BeExactly "Deployment passes 'x', which is not a parameter of its template."
+        $diagnostic.Location.File | Should -BeExactly 'C:/defs/dine.json'
+    }
+
     It 'checks EPAC JSON as EPAC, unless -Format says otherwise' {
         # An EPAC definition Bylaw built, which passes EPAC's checks (BYL4xxx).
         $epac = [System.IO.File]::ReadAllText((Join-Path $RepositoryRoot 'tests/Golden/effects/golden-denyaction-parameter.json'))

@@ -932,6 +932,19 @@ Describe 'ConvertTo-Bylaw' {
             ($result.Diagnostics | Where-Object Code -EQ 'BYL6013').Message | Should -BeLike "The definition breaks a Bylaw check, so ConvertTo-Bylaw can't convert it as it is: $Code at $([WildcardPattern]::Escape($Path))*"
         }
 
+        It 'reports a Modify definition Azure refuses as BYL6013, not a ConvertTo-Bylaw bug: <Case>' -ForEach @(
+            @{ Case = 'conflictEffect disabled'; Details = '"conflictEffect": "disabled", "operations": [ { "operation": "addOrReplace", "field": "tags[''env'']", "value": "prod" } ]'; Code = 'BYL1029' }
+            @{ Case = 'a condition that reads the resource'; Details = '"operations": [ { "operation": "addOrReplace", "field": "tags[''env'']", "value": "prod", "condition": "[equals(field(''location''), ''uksouth'')]" } ]'; Code = 'BYL3068' }
+            @{ Case = 'a condition that is the same for every request'; Details = '"operations": [ { "operation": "addOrReplace", "field": "tags[''env'']", "value": "prod", "condition": "[equals(1, 2)]" } ]'; Code = 'BYL3177' }
+        ) {
+            $json = "{ ""name"": ""refused-modify"", ""properties"": { ""displayName"": ""refused-modify"", ""policyType"": ""Custom"", ""mode"": ""Indexed"", ""policyRule"": { ""if"": { ""field"": ""type"", ""equals"": ""Microsoft.Storage/storageAccounts"" }, ""then"": { ""effect"": ""Modify"", ""details"": { ""roleDefinitionIds"": [ ""/providers/Microsoft.Authorization/roleDefinitions/b24988ac-6180-42a0-ab88-20f7382dd24c"" ], $Details } } } } }"
+            $result = $json | ConvertTo-Bylaw -ErrorAction SilentlyContinue -WarningAction SilentlyContinue
+            $result.Status | Should -Be 'Failed'
+            $result.Diagnostics.Code | Should -Contain 'BYL6013'
+            $result.Diagnostics.Code | Should -Not -Contain 'BYL6003'
+            ($result.Diagnostics | Where-Object Code -EQ 'BYL6013').Message | Should -BeLike "*can't convert it as it is: $Code*"
+        }
+
         It 'converts members scoped by a token as members from the build, and proves them with the token as the definition scope (BYL6017)' {
             # AzPolicyFactory's initiatives, whose pipeline replaces {policyLocationResourceId}.
             $scoped = '{policyLocationResourceId}/providers/Microsoft.Authorization/policyDefinitions'
