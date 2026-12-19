@@ -38,7 +38,8 @@ What Bylaw gives you over writing Azure Policy JSON by hand:
 - **Checks across the whole definition.** Arrays, remediation, related resources and initiatives are checked against the rule and the policies they use.
 - **The same input always gives the same files**, so a diff shows only real changes.
 - **Rules on who makes a request.** `Caller` tests the identity or IP address a request comes from, with the behaviour Azure doesn't document handled for you: a missing claim, the effects Azure accepts, and mixed IP families.
-- **Existing policies convert.** `ConvertTo-Bylaw` turns your current JSON into Bylaw files, and proves each one matches.
+- **Behaviour tests, without Azure.** `Test-BylawCompliance` and Pester assertions check what a policy does with an example resource, including what `Modify` and `Append` would change, and `New-BylawTest` writes the tests for you. The answers are checked against Azure's, recorded in a sandbox.
+- **Existing policies convert.** `ConvertTo-Bylaw` turns your current JSON into Bylaw files, and proves each one matches. Or keep them as JSON: `Test-Bylaw -IncludeJson` makes the same checks on them.
 
 Bylaw only compiles. Deploy the output with EPAC, or any other tool that takes policy definition files.
 
@@ -47,7 +48,7 @@ Bylaw only compiles. Deploy the output with EPAC, or any other tool that takes p
 
 ## Status
 
-Bylaw 1.0 was released on 9 December 2026. Its keywords, commands and settings are stable, and [Compatibility](https://bylaw.cloud/latest/compatibility/) says what 1.x promises not to break. It covers every Azure Policy effect, field and value counts, and initiatives.
+Bylaw 1.0 was released on 9 December 2026. Its keywords, commands and settings are stable, and [Compatibility](https://bylaw.cloud/latest/compatibility/) says what 1.x promises not to break. It covers every Azure Policy effect, field and value counts, initiatives, and behaviour tests of what a policy does.
 
 ## Install
 
@@ -150,7 +151,7 @@ If something is wrong, the build writes nothing and reports each problem with it
 ```text
 policies/storage-tls.bylaw.ps1:12 [Field] BYL2001
   Field 'minimumTlsVersoin' of 'Microsoft.Storage/storageAccounts' is not in the alias snapshot. Did you mean 'minimumTlsVersion'? Use Field <name> -AllowUnknownAlias if the alias is newer than the snapshot, or refresh it with Update-BylawAliasCache.
-  See https://bylaw.cloud/0.8/reference/Diagnostics-BYL2xxx/#byl2001
+  See https://bylaw.cloud/1.4/reference/Diagnostics-BYL2xxx/#byl2001
 
 Build-Bylaw: Build failed with 1 error, shown above.
 ```
@@ -247,8 +248,9 @@ Files `ConvertTo-Bylaw` writes always pass. [Building](https://bylaw.cloud/lates
 
 - **See a bigger example:** [Before and after](#before-and-after) shows a policy with several requirements, and what Bylaw turns it into.
 - **Write your own:** [Writing policies](https://bylaw.cloud/latest/guide/writing-policies/) lists the keywords, and [Operators](https://bylaw.cloud/latest/guide/operators/#operators) what `Must` can check.
-- **Bring your existing policies:** [Converting existing policies](https://bylaw.cloud/latest/guide/converting/).
-- **Browse more:** [examples/](examples/README.md) has policies for every effect, counts and initiatives, each with the JSON it compiles to.
+- **Test them:** [Testing policies](https://bylaw.cloud/latest/guide/testing/) shows how to check what a policy does with example resources, and how `New-BylawTest` writes the tests.
+- **Bring your existing policies:** [Converting existing policies](https://bylaw.cloud/latest/guide/converting/), or check them as they are with [Test-Bylaw](https://bylaw.cloud/latest/guide/building/#checking-policy-json).
+- **Browse more:** [examples/](examples/README.md) has policies for every effect, counts and initiatives, each with the JSON it compiles to, and most with behaviour tests.
 - **Look something up:** the [documentation site](https://bylaw.cloud/latest/) has the [guide](#guide), help for every command and keyword, and a page for every diagnostic code, for each version of Bylaw.
 
 ## Before and after
@@ -367,7 +369,7 @@ What the compiler did:
 - Short field names became full aliases. `kind` and `type` are standard fields, so they stay as written.
 - `When` narrows the resources the policy applies to. It is not inverted.
 
-[examples/](examples/README.md) has twenty-eight more policies and three initiatives, each with the JSON it compiles to: tag inheritance with `Modify`, every other effect, counts, initiatives built from those policies, and files that use PowerShell to generate requirements and whole policies (see [PowerShell in policy files](https://bylaw.cloud/latest/guide/writing-policies/#powershell-in-policy-files)).
+[examples/](examples/README.md) has thirty-four policies and three initiatives, each with the JSON it compiles to, and behaviour tests beside most of them: tag inheritance with `Modify`, every other effect, counts, initiatives built from those policies, and files that use PowerShell to generate requirements and whole policies (see [PowerShell in policy files](https://bylaw.cloud/latest/guide/writing-policies/#powershell-in-policy-files)).
 
 ## Guide
 
