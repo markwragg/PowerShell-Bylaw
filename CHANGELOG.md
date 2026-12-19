@@ -2,7 +2,7 @@
 
 A `## !Deploy` heading publishes the changes under it to the PowerShell Gallery when they reach `main`, and the build replaces it with the version and date. `## !Deploy 0.2.0` or `## !Deploy 0.2.0-beta` sets the version; without one, the build takes the next patch after the newest published version. See [ADR-0036](docs/adr/0036-release-process.md).
 
-## !Deploy 1.4.0
+## [1.4.0] - 2026-12-19
 
 * **Behaviour tests for `Modify` and `Append`, and `Test-Bylaw` for policy JSON.** No output changes: a policy that built with 1.3.1 builds to the same files. What may fail a build that passed:
   * Two new errors, for `Modify` definitions Azure refuses, found in a sandbox (ADR-0069): `-ConflictEffect Disabled` (BYL1029), as Azure takes only `Audit` or `Deny`, and an operation `-Condition` that reads none of `parameters()`, `requestContext()`, `policy()` or `utcNow()` (BYL3177).
