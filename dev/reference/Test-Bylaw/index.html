@@ -1149,6 +1149,17 @@
   
 </li>
         
+          <li class="md-nav__item">
+  <a href="#example-7" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        EXAMPLE 7
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
       </ul>
     </nav>
   
@@ -5747,6 +5758,17 @@
   
 </li>
         
+          <li class="md-nav__item">
+  <a href="#example-7" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        EXAMPLE 7
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
       </ul>
     </nav>
   
@@ -6064,8 +6086,10 @@ Line and Column start at 1, and are 0
 when not known; Column is where the keyword's call starts.
 File is empty for a problem with
 the command's input, such as -DefinitionScope.
-Each prints as the line the console shows
-for it.</p>
+At the console they print as a table for each
+file, under its path from the current folder, and ToString() gives the line the console
+shows for each.
+Format-List shows every property.</p>
 <h2 id="examples">EXAMPLES<a class="headerlink" href="#examples" title="Permanent link">&para;</a></h2>
 <h3 id="example-1">EXAMPLE 1<a class="headerlink" href="#example-1" title="Permanent link">&para;</a></h3>
 <div class="highlight"><pre><span></span><code>Test-Bylaw -Path ./policies
@@ -6085,10 +6109,15 @@ members and partner policies it can't see.</p>
 </code></pre></div>
 <p>Checks an EPAC repository's policy definitions, in JSON, by the checks Bylaw makes.</p>
 <h3 id="example-5">EXAMPLE 5<a class="headerlink" href="#example-5" title="Permanent link">&para;</a></h3>
+<div class="highlight"><pre><span></span><code>Get-ChildItem ./policies -Filter *.json | Test-Bylaw
+</code></pre></div>
+<p>Checks the JSON definitions in a folder, given by the pipeline, and prints the problems under
+each file's name.</p>
+<h3 id="example-6">EXAMPLE 6<a class="headerlink" href="#example-6" title="Permanent link">&para;</a></h3>
 <div class="highlight"><pre><span></span><code>Test-Bylaw -Path ./storage-tls.json, ./policies
 </code></pre></div>
 <p>Checks a JSON definition together with a folder of .bylaw.ps1 files.</p>
-<h3 id="example-6">EXAMPLE 6<a class="headerlink" href="#example-6" title="Permanent link">&para;</a></h3>
+<h3 id="example-7">EXAMPLE 7<a class="headerlink" href="#example-7" title="Permanent link">&para;</a></h3>
 <div class="highlight"><pre><span></span><code>Test-Bylaw ./policies | ForEach-Object {
     $level = @{ Error = 'error'; Warning = 'warning'; Information = 'notice' }[$_.Severity]
     "::$level file=$($_.File),line=$($_.Line),col=$($_.Column)::$($_.Code) $($_.Message)"
