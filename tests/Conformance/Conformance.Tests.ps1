@@ -60,7 +60,11 @@ Describe 'The conformance cases' {
 
 Describe 'Test-BylawCompliance against Azure' {
     BeforeAll {
-        $recording = Get-Content (Join-Path $PSScriptRoot 'azure-results.json') -Raw -ErrorAction SilentlyContinue | ConvertFrom-Json -AsHashtable
+        # Read as the module reads JSON: in the file's key order, which string() of an object shows,
+        # and with Azure's dates as strings. ConvertFrom-Json -AsHashtable on PowerShell 7.2 gives a
+        # Hashtable, whose key order changes from one process to the next.
+        $text = Get-Content (Join-Path $PSScriptRoot 'azure-results.json') -Raw -ErrorAction SilentlyContinue
+        $recording = if ($text) { & (Get-Module Bylaw) { param($Json) ConvertFrom-BylawJson -Json $Json } $text }
         $script:World = if ($recording) {
             @{ Resources = $recording.resources; Related = @($recording.related); ResourceGroup = $recording.resourceGroup; Subscription = $recording.subscription }
         }
