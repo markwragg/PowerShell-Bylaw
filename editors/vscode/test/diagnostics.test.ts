@@ -26,6 +26,16 @@ const lines: Record<string, string[]> = {
         '    }',
         '}',
     ],
+    '/p/deny.json': [
+        '{',
+        '  "properties": {',
+        '    "policyRule": {',
+        '      "if": { "field": "Microsoft.Storage/storageAccounts/publicNetworkAccez", "equals": "Enabled" },',
+        '      "then": { "effect": "deny" }',
+        '    }',
+        '  }',
+        '}',
+    ],
 };
 const readLine = (file: string, line: number) => lines[file]?.[line];
 
@@ -63,6 +73,30 @@ describe('placeDiagnostic', () => {
         assert.strictEqual(placed.severity, 'Warning');
         assert.strictEqual(placed.code, 'BYL3029');
         assert.ok(placed.helpUri.endsWith('#byl2001'));
+    });
+});
+
+describe('placeDiagnostic, in a JSON file', () => {
+    const alias = 'Microsoft.Storage/storageAccounts/publicNetworkAccez';
+
+    it('goes on the first string the message quotes, as the file spells it, ignoring case', () => {
+        const placed = placeDiagnostic(diagnostic({ file: '/p/deny.json', line: 0, column: 0, message: `Alias '${alias.toLowerCase()}' is not in the alias snapshot. Did you mean 'x'?` }), readLine, '/p/deny.json');
+        assert.deepStrictEqual([placed.startLine, placed.startCharacter, placed.endLine, placed.endCharacter], [3, 24, 3, 24 + alias.length]);
+    });
+
+    it('tries each quoted string in turn', () => {
+        const placed = placeDiagnostic(diagnostic({ file: '/p/deny.json', line: 0, column: 0, message: "Not 'here', but 'deny'." }), readLine, '/p/deny.json');
+        assert.strictEqual(placed.startLine, 4);
+    });
+
+    it('goes on the first line when the file has none of them', () => {
+        const placed = placeDiagnostic(diagnostic({ file: '/p/deny.json', line: 0, column: 0, message: "Parameter 'spare' isn't used." }), readLine, '/p/deny.json');
+        assert.deepStrictEqual([placed.startLine, placed.startCharacter, placed.endCharacter], [0, 0, 1]);
+    });
+
+    it('keeps a line Test-Bylaw gives', () => {
+        const placed = placeDiagnostic(diagnostic({ file: '/p/deny.json', line: 5, column: 0, message: `Alias '${alias}'.` }), readLine, '/p/deny.json');
+        assert.strictEqual(placed.startLine, 4);
     });
 });
 

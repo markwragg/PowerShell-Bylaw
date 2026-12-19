@@ -2,6 +2,12 @@
 
 The Bylaw extension for VS Code. A `vscode-v<version>` tag publishes it to the Marketplace (ADR-0060); the version is the one in `package.json`, which the release checks matches the tag.
 
+## 0.4.0 - 2026-12-19
+
+* **Policy JSON is checked as you save.** Opening or saving a policy or initiative definition's JSON file checks it with `Test-Bylaw`, as a `.bylaw.ps1` file is checked, and shows its problems in the Problems panel. Each goes on the first name its message quotes that the file has, such as an alias, as Bylaw checks the Bylaw it converts the file to and has no line for it. Only JSON with a `policyRule` or `policyDefinitions` is checked, so other files, such as `package.json`, never are. `bylaw.checkJson` turns it off. Needs Bylaw 1.4.0 or later; with an older one, the output says so, once.
+* **Bylaw: Create Behaviour Test** checks that a Modify or Append policy fixes each violation, with `Should -BeRemediatedBy`, with Bylaw 1.4.0 or later. The README says so.
+* A snippet, `bylaw-test-remediated`: a test that a Modify or Append policy fixes a resource that violates it, which passes against the policy `bylaw-policy-modify` inserts.
+
 ## 0.3.0 - 2026-12-14
 
 * **Bylaw: Show Compiled Bicep** opens the Bicep a `.bylaw.ps1` file compiles to beside it, as `Build-Bylaw -Format Bicep` would write it, whatever format `bylaw.json` sets, and compiles it again on save, as the JSON preview does. It's in the editor's **...** menu, the explorer's **Bylaw** menu and the command palette. An initiative compiled with its project deploys its members from the project as modules. It's coloured as Bicep when Microsoft's Bicep extension is installed. Needs Bylaw 1.2.0 or later; an older Bylaw says to update it.

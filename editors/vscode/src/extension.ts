@@ -1,5 +1,5 @@
 // The Bylaw extension (ADR-0060): BYL diagnostics in the Problems panel, from Test-Bylaw
-// (ADR-0061), a preview of a file's compiled JSON or Bicep, and a file of behaviour tests for a file's
+// (ADR-0061), for .bylaw.ps1 files and policy definitions' JSON files (ADR-0067), a preview of a file's compiled JSON or Bicep, and a file of behaviour tests for a file's
 // policies. Snippets and keyword highlighting are contributed in package.json.
 
 import * as fs from 'fs';
@@ -8,6 +8,7 @@ import * as vscode from 'vscode';
 import { jsonWithoutPolicy, testableFile, testFileFor } from './behaviourTest';
 import { convertibleFile, jsonWithoutDefinition, Outcome, summarise } from './conversion';
 import { BylawDiagnostic, groupByFile, PlacedDiagnostic, placeDiagnostic } from './diagnostics';
+import { checkableJson, checksJson, jsonCheckVersion, jsonFile } from './jsonCheck';
 import { PreviewFormat, previewFormat, PreviewState, previewText, projectFolder, projectFormat } from './preview';
 import { BylawSession } from './session';
 
@@ -25,7 +26,7 @@ export function activate(context: vscode.ExtensionContext): void {
 
     context.subscriptions.push(
         vscode.workspace.onDidSaveTextDocument((document) => {
-            if (setting<boolean>('checkOnSave') && isBylawFile(document)) {
+            if (setting<boolean>('checkOnSave') && isCheckable(document)) {
                 void checkFile(context, document);
             }
             // Saving a file, or bylaw.json, can change any file's JSON, such as an initiative's
@@ -35,14 +36,14 @@ export function activate(context: vscode.ExtensionContext): void {
             }
         }),
         vscode.workspace.onDidOpenTextDocument((document) => {
-            if (setting<boolean>('checkOnOpen') && isBylawFile(document)) {
+            if (setting<boolean>('checkOnOpen') && isCheckable(document)) {
                 void checkFile(context, document);
             }
         }),
         vscode.workspace.onDidCloseTextDocument((document) => {
             // A file's problems from checking it alone go when it closes; Check Workspace's stay
             // until the next check.
-            if (isBylawFile(document) && !checkedWorkspace) {
+            if ((isBylawFile(document) || isJsonFile(document)) && !checkedWorkspace) {
                 collection.delete(document.uri);
             }
             if (document.uri.scheme === previewScheme) {
@@ -71,7 +72,7 @@ export function activate(context: vscode.ExtensionContext): void {
 
     if (setting<boolean>('checkOnOpen')) {
         for (const document of vscode.workspace.textDocuments) {
-            if (isBylawFile(document)) {
+            if (isCheckable(document)) {
                 void checkFile(context, document);
             }
         }
@@ -89,6 +90,21 @@ function isBylawFile(document: vscode.TextDocument): boolean {
     return document.uri.scheme === 'file' && bylawFile.test(document.fileName);
 }
 
+function isJsonFile(document: vscode.TextDocument): boolean {
+    return document.uri.scheme === 'file' && jsonFile.test(document.fileName);
+}
+
+/**
+ * Whether opening or saving the document checks it: a .bylaw.ps1 file, or, with bylaw.checkJson, a
+ * policy or initiative definition's JSON file. Other JSON, such as package.json, is never checked.
+ */
+function isCheckable(document: vscode.TextDocument): boolean {
+    if (isBylawFile(document)) {
+        return true;
+    }
+    return setting<boolean>('checkJson') !== false && isJsonFile(document) && checkableJson(path.basename(document.fileName), document.getText());
+}
+
 function setting<T>(name: string): T | undefined {
     return vscode.workspace.getConfiguration('bylaw').get<T>(name);
 }
@@ -96,6 +112,7 @@ function setting<T>(name: string): T | undefined {
 function restartSession(): void {
     session?.dispose();
     session = undefined;
+    toldJsonVersion = false;
     refreshPreviews();
 }
 
@@ -394,12 +411,27 @@ function reportSessionError(error: Error): void {
     });
 }
 
-/** Checks one file, as part of its project (Test-Bylaw -Partial), and shows its problems. */
+let toldJsonVersion = false;
+
+/**
+ * Checks one file, as part of its project (Test-Bylaw -Partial), and shows its problems. A JSON file
+ * needs a Bylaw that checks JSON; with an older one, the output says so once, and it isn't checked.
+ */
 async function checkFile(context: vscode.ExtensionContext, document: vscode.TextDocument): Promise<void> {
     checkedWorkspace = false;
     const file = document.fileName;
     let found: BylawDiagnostic[];
     try {
+        if (isJsonFile(document)) {
+            const version = await getSession(context).start();
+            if (!checksJson(version)) {
+                if (!toldJsonVersion) {
+                    toldJsonVersion = true;
+                    output.appendLine(`Bylaw ${version} doesn't check policy JSON files, so ${path.basename(file)} isn't checked. Update it to ${jsonCheckVersion} or later with Update-PSResource Bylaw.`);
+                }
+                return;
+            }
+        }
         found = await getSession(context).check({ paths: [file], partial: true, restricted: !vscode.workspace.isTrusted });
     } catch (error) {
         reportSessionError(error as Error);
