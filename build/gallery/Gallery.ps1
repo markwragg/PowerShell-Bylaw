@@ -358,11 +358,12 @@ function Invoke-GalleryBicep {
 
 function Get-GalleryTestCase {
     # The tests in a file New-BylawTest wrote, in order: each one's name, the result it expects
-    # (Compliant, NonCompliant or NotApplicable, from its Should assertion), and whether it is a
+    # (Compliant, NonCompliant, NotApplicable, or for a Modify or Append policy Remediated or
+    # NotRemediated, from its Should assertion), and whether it is a
     # TODO, a case New-BylawTest couldn't find.
     param([Parameter(Mandatory)] [AllowEmptyString()] [string] $Text)
 
-    $expects = @{ BeCompliantWith = 'Compliant'; ViolatePolicy = 'NonCompliant'; NotApplyTo = 'NotApplicable' }
+    $expects = @{ BeCompliantWith = 'Compliant'; ViolatePolicy = 'NonCompliant'; NotApplyTo = 'NotApplicable'; BeRemediatedBy = 'Remediated' }
     $lines = @($Text -split "`r?`n")
     # The functions that make a resource New-BylawTest couldn't find, which say TODO in their
     # comment: a test that uses one is a case to fill in too.
@@ -387,8 +388,11 @@ function Get-GalleryTestCase {
             foreach ($name in $todoFunctions) {
                 if ($line -match "(^|[\s(])$([regex]::Escape($name))\b") { $current.Todo = $true }
             }
-            if (-not $current.Expects -and $line -match 'Should -(BeCompliantWith|ViolatePolicy|NotApplyTo)\b') {
+            if (-not $current.Expects -and $line -match 'Should -(BeCompliantWith|ViolatePolicy|NotApplyTo|BeRemediatedBy)\b') {
                 $current.Expects = $expects[$Matches[1]]
+            }
+            elseif (-not $current.Expects -and $line -match 'Should -Not -BeRemediatedBy\b') {
+                $current.Expects = 'NotRemediated'
             }
         }
     }
@@ -610,7 +614,7 @@ function Get-GalleryTestSection {
         [Parameter(Mandatory)] [string] $SourceName
     )
 
-    $expectsText = @{ Compliant = 'Compliant'; NonCompliant = 'Non-compliant'; NotApplicable = 'Not applicable' }
+    $expectsText = @{ Compliant = 'Compliant'; NonCompliant = 'Non-compliant'; NotApplicable = 'Not applicable'; Remediated = 'Non-compliant, fixed by remediation'; NotRemediated = 'Non-compliant, not fixed by remediation' }
     $html = [System.Text.StringBuilder]::new()
     $null = $html.AppendLine('<section class="tests">')
     $null = $html.AppendLine('<h2>What it does</h2>')
