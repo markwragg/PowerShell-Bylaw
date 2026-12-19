@@ -5556,13 +5556,13 @@ Warning  BYL3029    3 Parameter 'Spare' is declared but never used.
 <div class="highlight"><pre><span></span><code>Severity Code    Line Message
 -------- ----    ---- -------
 Error    BYL2001    0 Alias 'Microsoft.Storage/storageAccounts/publicNetworkAccez' is not in the alias snapshot. …
-Warning  BYL3029    0 Parameter 'Spare' is declared but never used.
+Warning  BYL3029    0 Parameter 'spare' is declared but never used.
 </code></pre></div>
 <ul>
 <li><strong>Each definition is converted</strong> as <a href="../converting/">ConvertTo-Bylaw</a> converts it, proved to compile back to the same definition, and checked. Nothing is written beside it.</li>
-<li><strong>A problem's <code>File</code> is the JSON.</strong> <code>Line</code> and <code>Column</code> are 0, since the checks read the converted file, and the message names fields and parameters as Bylaw writes them, such as <code>Spare</code> for <code>spare</code>.</li>
+<li><strong>A problem's <code>File</code> is the JSON.</strong> <code>Line</code> and <code>Column</code> are 0, since the checks read the converted file, and the message names fields as Bylaw writes them, such as a short alias for a full one. Parameters, and a deployment's template, are named as the JSON has them.</li>
 <li><strong>JSON and <code>.bylaw.ps1</code> files are one build,</strong> so an initiative's members can be policies in either, and names must be unique across both (BYL5020).</li>
-<li><strong>A definition that can't be converted</strong> is reported with its BYL6xxx code, as <code>ConvertTo-Bylaw</code> reports it, and isn't checked further. With <code>-IncludeJson</code>, a file that is only part of a definition, such as Community-Policy's <code>azurepolicy.rules.json</code>, is skipped, and so is <code>bylaw.json</code>; any other JSON that isn't a definition is BYL6001, so point it at folders of definitions, not a build's output.</li>
+<li><strong>A definition that can't be converted</strong> is reported with its BYL6xxx code, as <code>ConvertTo-Bylaw</code> reports it, and isn't checked further. It doesn't stop the checks across the build, so the other files' problems are still reported. With <code>-IncludeJson</code>, a file that is only part of a definition, such as Community-Policy's <code>azurepolicy.rules.json</code>, is skipped, and so is <code>bylaw.json</code>; any other JSON that isn't a definition is BYL6001 or BYL6002, so point it at folders of definitions, not a build's output.</li>
 <li><strong>EPAC definitions are checked as EPAC,</strong> with its checks (BYL4xxx), unless <code>-Format</code> or <code>format</code> in <code>bylaw.json</code> says otherwise.</li>
 <li><strong>An alias the snapshot doesn't have</strong> is an error, BYL2001, as it is in a <code>.bylaw.ps1</code> file, unless <code>-AllowUnknownAlias</code>.</li>
 </ul>
