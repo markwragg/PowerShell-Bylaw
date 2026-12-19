@@ -23,7 +23,7 @@
 <main class="wrap">
 <p class="crumbs"><a href="../../">Gallery</a> &rsaquo; <a href="../../categories/managed-identity/">Managed Identity</a> &rsaquo; Azure Landing Zones Library</p>
 <h1>[Deprecated]: Deploy User Assigned Managed Identity for VM Insights</h1>
-<p class="badges"><span class="badge status-converted">Converted</span> <span class="badge">Policy</span> <span class="badge">AuditIfNotExists</span> <span class="badge">DeployIfNotExists</span> <span class="badge">Disabled</span> <span class="badge">Mode Indexed</span> <span class="badge">Version 1.0.0-deprecated</span> <span class="badge flag">Deprecated</span> <span class="badge">No behaviour tests</span></p>
+<p class="badges"><span class="badge status-converted">Converted</span> <span class="badge">Policy</span> <span class="badge">AuditIfNotExists</span> <span class="badge">DeployIfNotExists</span> <span class="badge">Disabled</span> <span class="badge">Mode Indexed</span> <span class="badge">Version 1.0.0-deprecated</span> <span class="badge flag">Deprecated</span> <span class="badge status-converted">&#10003; 1 behaviour test passes</span></p>
 <p class="badges goals"><span class="muted">Protects:</span> <a class="badge goal" href="../../?goal=identity">Entra ID and managed identity</a></p>
 <div class="description"><p>Policy is deprecated as it&#39;s no longer required. User-Assigned Management Identity is now centralized and deployed by Azure Landing Zones to the Management Subscription.</p></div>
 <section class="outcome">
@@ -926,13 +926,13 @@
 </div>
 <section class="tests">
 <h2>What it does</h2>
-<p><code>New-BylawTest</code> wrote these behaviour tests from the JSON, but couldn't find an example for any of them.</p>
+<p><code>New-BylawTest</code> wrote these behaviour tests from the JSON, and they pass: each evaluates an example resource with <code>Test-BylawCompliance</code>, offline, and checks the result.</p>
 <table class="cases"><thead><tr><th>Test</th><th>Expects</th><th>Result</th></tr></thead><tbody>
 <tr><td>complies with a virtual machine</td><td>Compliant</td><td><span class="todo">To fill in: no example found</span></td></tr>
-<tr><td>needs a deployment without a virtual machine</td><td>Non-compliant</td><td><span class="todo">To fill in: no example found</span></td></tr>
+<tr><td>needs a deployment without a virtual machine</td><td>Non-compliant</td><td><span class="pass">&#10003; Passes</span></td></tr>
 </tbody></table>
 <p class="muted">A test to fill in is a case <code>New-BylawTest</code> couldn't find an example for. It fails until someone writes one.</p>
-<details><summary>The Pester file <code>New-BylawTest</code> wrote &middot; Deploy-UserAssignedManagedIdentity-VMInsights.alz_policy_definition.Tests.ps1 &middot; 63 lines</summary>
+<details><summary>The Pester file <code>New-BylawTest</code> wrote &middot; Deploy-UserAssignedManagedIdentity-VMInsights.alz_policy_definition.Tests.ps1 &middot; 64 lines</summary>
 <div class="panel"><pre><code># Behaviour tests for Deploy-UserAssignedManagedIdentity-VMInsights.alz_policy_definition.json, written by New-BylawTest.
 # Each resource is one Test-BylawCompliance gave the result its test expects. Rename the
 # tests for what they mean, change the values to ones that matter to you, and add the
@@ -962,7 +962,7 @@
         }
 
         function script:New-VirtualMachine {
-            # TODO: a virtual machine the policy applies to. Bylaw couldn&#39;t find one.
+            # A virtual machine the policy applies to.
             @{
                 type     = <span class="s">&#39;Microsoft.Compute/virtualMachines&#39;</span>
                 name     = <span class="s">&#39;example&#39;</span>
@@ -972,8 +972,9 @@
         }
 
         function script:New-RequestContext {
-            # The request it is made in.
-            @{}
+            # The request it is made in. The policy&#39;s conditions take API versions from 2018-10-01 on,
+            # and this is a recent one: change it to the one your deployments use.
+            @{ apiVersion = <span class="s">&#39;2023-05-01&#39;</span> }
         }
 
         function script:New-RelatedVirtualMachine {
@@ -1005,7 +1006,7 @@
 </main>
 <footer>
   <div class="wrap">
-    <span>Converted by Bylaw 1.3.1 from Azure Landing Zones Library at <a href="https://github.com/Azure/Azure-Landing-Zones-Library/tree/b5161097c792e5c863a421b182df39219a93faf3">b516109</a>.</span>
+    <span>Converted by Bylaw 1.4.0 from Azure Landing Zones Library at <a href="https://github.com/Azure/Azure-Landing-Zones-Library/tree/b5161097c792e5c863a421b182df39219a93faf3">b516109</a>.</span>
     <span><a href="../../notices/">Notices</a> · Bylaw is free and open source under the MIT licence.</span>
   </div>
 </footer>

@@ -28,7 +28,7 @@
 <div class="description"><p>Blob soft delete protects an individual blob, snapshot, or version from accidental deletes or overwrites by maintaining the deleted data in the system for a specified period of time. During the retention period, you can restore a soft-deleted object to its state at the time it was deleted. After the retention period has expired, the object is permanently deleted. https://learn.microsoft.com/en-us/azure/storage/blobs/soft-delete-blob-overview</p></div>
 <section class="outcome">
 <p>Azure rejects this policy as it is, so <code>ConvertTo-Bylaw</code> doesn't convert it:</p><ul class="reasons">
-<li><a href="https://bylaw.cloud/1.3/reference/Diagnostics-BYL6xxx/#byl6014">BYL6014</a> Parameter &#39;retentionInDays&#39; has minValue and maxValue, which a policy parameter doesn&#39;t have, so Azure rejects the definition. A parameter takes type, metadata, defaultValue, allowedValues, schema. Remove the others; nothing was written.</li>
+<li><a href="https://bylaw.cloud/1.4/reference/Diagnostics-BYL6xxx/#byl6014">BYL6014</a> Parameter &#39;retentionInDays&#39; has minValue and maxValue, which a policy parameter doesn&#39;t have, so Azure rejects the definition. A parameter takes type, metadata, defaultValue, allowedValues, schema. Remove the others; nothing was written.</li>
 </ul>
 </section>
 <div class="panels">
@@ -128,10 +128,10 @@
 <p><code>New-BylawTest</code> wrote these behaviour tests from the JSON, and they pass: each evaluates an example resource with <code>Test-BylawCompliance</code>, offline, and checks the result.</p>
 <table class="cases"><thead><tr><th>Test</th><th>Expects</th><th>Result</th></tr></thead><tbody>
 <tr><td>complies</td><td>Compliant</td><td><span class="pass">&#10003; Passes</span></td></tr>
-<tr><td>is modified when deleteRetentionPolicy.enabled is false</td><td>Non-compliant</td><td><span class="pass">&#10003; Passes</span></td></tr>
+<tr><td>is modified when deleteRetentionPolicy.enabled is false</td><td></td><td><span class="pass">&#10003; Passes</span></td></tr>
 <tr><td>doesn&#39;t apply to a storage account</td><td>Not applicable</td><td><span class="pass">&#10003; Passes</span></td></tr>
 </tbody></table>
-<details><summary>The Pester file <code>New-BylawTest</code> wrote &middot; azurepolicy.Tests.ps1 &middot; 43 lines</summary>
+<details><summary>The Pester file <code>New-BylawTest</code> wrote &middot; azurepolicy.Tests.ps1 &middot; 44 lines</summary>
 <div class="panel"><pre><code># Behaviour tests for azurepolicy.json, written by New-BylawTest.
 # Each resource is one Test-BylawCompliance gave the result its test expects. Rename the
 # tests for what they mean, change the values to ones that matter to you, and add the
@@ -156,8 +156,9 @@
         }
 
         function script:New-RequestContext {
-            # The request it is made in.
-            @{}
+            # The request it is made in. The policy&#39;s conditions take API versions before 2022-05-01,
+            # and this is one: change it to the one your deployments use.
+            @{ apiVersion = <span class="s">&#39;2022-04-30&#39;</span> }
         }
     }
 
@@ -168,7 +169,7 @@
     <span class="k">It</span> <span class="s">&#39;is modified when deleteRetentionPolicy.enabled is false&#39;</span> {
         $resource = <span class="k">New-BlobService</span>
         $resource.properties.deleteRetentionPolicy.enabled = $false
-        $resource | <span class="k">Should</span> <span class="p">-ViolatePolicy</span> $Policy <span class="p">-RequestContext</span> (<span class="k">New-RequestContext</span>)
+        $resource | <span class="k">Should</span> <span class="p">-BeRemediatedBy</span> $Policy <span class="p">-RequestContext</span> (<span class="k">New-RequestContext</span>)
     }
 
     <span class="k">It</span> <span class="s">&#39;doesn&#39;&#39;t apply to a storage account&#39;</span> {
@@ -183,7 +184,7 @@
 </main>
 <footer>
   <div class="wrap">
-    <span>Converted by Bylaw 1.3.1 from Azure Community Policy at <a href="https://github.com/Azure/Community-Policy/tree/ca750913f24f33a50e285a2a294e682ca4e1c679">ca75091</a>.</span>
+    <span>Converted by Bylaw 1.4.0 from Azure Community Policy at <a href="https://github.com/Azure/Community-Policy/tree/ca750913f24f33a50e285a2a294e682ca4e1c679">ca75091</a>.</span>
     <span><a href="../../notices/">Notices</a> · Bylaw is free and open source under the MIT licence.</span>
   </div>
 </footer>

@@ -23,7 +23,7 @@
 <main class="wrap">
 <p class="crumbs"><a href="../../">Gallery</a> &rsaquo; <a href="../../categories/security-center/">Security Center</a> &rsaquo; Azure built-in policies</p>
 <h1>Secure Boot should be enabled on supported Windows virtual machines</h1>
-<p class="badges"><span class="badge status-converted">Converted</span> <span class="badge">Policy</span> <span class="badge">Audit</span> <span class="badge">Disabled</span> <span class="badge">Mode Indexed</span> <span class="badge">Version 4.0.1</span> <span class="badge status-converted">&#10003; 4 behaviour tests pass</span></p>
+<p class="badges"><span class="badge status-converted">Converted</span> <span class="badge">Policy</span> <span class="badge">Audit</span> <span class="badge">Disabled</span> <span class="badge">Mode Indexed</span> <span class="badge">Version 4.0.1</span> <span class="badge status-converted">&#10003; 3 behaviour tests pass</span></p>
 <div class="description"><p>Enable Secure Boot on supported Windows virtual machines to mitigate against malicious and unauthorized changes to the boot chain. Once enabled, only trusted bootloaders, kernel and kernel drivers will be allowed to run. This assessment applies to Trusted Launch and Confidential Windows virtual machines.</p></div>
 <section class="outcome">
 <p><code>ConvertTo-Bylaw</code> converted this policy, and proved that the file compiles back to the same definition.</p>
@@ -222,11 +222,10 @@
 <p><code>New-BylawTest</code> wrote these behaviour tests from the JSON, and they pass: each evaluates an example resource with <code>Test-BylawCompliance</code>, offline, and checks the result.</p>
 <table class="cases"><thead><tr><th>Test</th><th>Expects</th><th>Result</th></tr></thead><tbody>
 <tr><td>complies</td><td>Compliant</td><td><span class="pass">&#10003; Passes</span></td></tr>
-<tr><td>is audited when storageProfile.imageReference.offer is windowsexample</td><td>Non-compliant</td><td><span class="pass">&#10003; Passes</span></td></tr>
-<tr><td>is audited when storageProfile.osDisk.osType is Windowsexample</td><td>Non-compliant</td><td><span class="pass">&#10003; Passes</span></td></tr>
+<tr><td>is audited when securityProfile.uefiSettings.secureBootEnabled is False</td><td>Non-compliant</td><td><span class="pass">&#10003; Passes</span></td></tr>
 <tr><td>doesn&#39;t apply to a storage account</td><td>Not applicable</td><td><span class="pass">&#10003; Passes</span></td></tr>
 </tbody></table>
-<details><summary>The Pester file <code>New-BylawTest</code> wrote &middot; ASC_EnableWindowsSB_Audit.Tests.ps1 &middot; 47 lines</summary>
+<details><summary>The Pester file <code>New-BylawTest</code> wrote &middot; ASC_EnableWindowsSB_Audit.Tests.ps1 &middot; 44 lines</summary>
 <div class="panel"><pre><code># Behaviour tests for ASC_EnableWindowsSB_Audit.json, written by New-BylawTest.
 # Each resource is one Test-BylawCompliance gave the result its test expects. Rename the
 # tests for what they mean, change the values to ones that matter to you, and add the
@@ -247,8 +246,11 @@
                 name       = <span class="s">&#39;example&#39;</span>
                 location   = <span class="s">&#39;uksouth&#39;</span>
                 properties = @{
-                    storageProfile  = @{ imageReference = @{ offer = <span class="s">&#39;other-value&#39;</span> }; osDisk = @{ osType = <span class="s">&#39;other-value&#39;</span> } }
-                    securityProfile = @{ securityType = <span class="s">&#39;TrustedLaunch&#39;</span>; uefiSettings = <span class="s">&#39;example&#39;</span> }
+                    storageProfile  = @{
+                        imageReference = @{ offer = <span class="s">&#39;windowsexample&#39;</span> }
+                        osDisk         = @{ osType = <span class="s">&#39;Windowsexample&#39;</span> }
+                    }
+                    securityProfile = @{ securityType = <span class="s">&#39;TrustedLaunch&#39;</span>; uefiSettings = @{ secureBootEnabled = <span class="s">&#39;true&#39;</span> } }
                 }
             }
         }
@@ -258,15 +260,9 @@
         <span class="k">New-VirtualMachine</span> | <span class="k">Should</span> <span class="p">-BeCompliantWith</span> $Policy
     }
 
-    <span class="k">It</span> <span class="s">&#39;is audited when storageProfile.imageReference.offer is windowsexample&#39;</span> {
+    <span class="k">It</span> <span class="s">&#39;is audited when securityProfile.uefiSettings.secureBootEnabled is False&#39;</span> {
         $resource = <span class="k">New-VirtualMachine</span>
-        $resource.properties.storageProfile.imageReference.offer = <span class="s">&#39;windowsexample&#39;</span>
-        $resource | <span class="k">Should</span> <span class="p">-ViolatePolicy</span> $Policy
-    }
-
-    <span class="k">It</span> <span class="s">&#39;is audited when storageProfile.osDisk.osType is Windowsexample&#39;</span> {
-        $resource = <span class="k">New-VirtualMachine</span>
-        $resource.properties.storageProfile.osDisk.osType = <span class="s">&#39;Windowsexample&#39;</span>
+        $resource.properties.securityProfile.uefiSettings.secureBootEnabled = <span class="s">&#39;False&#39;</span>
         $resource | <span class="k">Should</span> <span class="p">-ViolatePolicy</span> $Policy
     }
 
@@ -282,7 +278,7 @@
 </main>
 <footer>
   <div class="wrap">
-    <span>Converted by Bylaw 1.3.1 from Azure built-in policies at <a href="https://github.com/Azure/azure-policy/tree/f00a11fea9d0ed9db48f9eed7d1fa04ff7a9810e">f00a11f</a>.</span>
+    <span>Converted by Bylaw 1.4.0 from Azure built-in policies at <a href="https://github.com/Azure/azure-policy/tree/f00a11fea9d0ed9db48f9eed7d1fa04ff7a9810e">f00a11f</a>.</span>
     <span><a href="../../notices/">Notices</a> · Bylaw is free and open source under the MIT licence.</span>
   </div>
 </footer>

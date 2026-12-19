@@ -23,7 +23,7 @@
 <main class="wrap">
 <p class="crumbs"><a href="../../">Gallery</a> &rsaquo; <a href="../../categories/sovereignty/">Sovereignty</a> &rsaquo; Azure built-in policies</p>
 <h1>[Preview]: SQL Managed Instance databases should use failover groups with partner regions in allowed locations</h1>
-<p class="badges"><span class="badge status-converted">Converted</span> <span class="badge">Policy</span> <span class="badge">AuditIfNotExists</span> <span class="badge">Disabled</span> <span class="badge">Mode Indexed</span> <span class="badge">Version 1.0.0-preview</span> <span class="badge flag">Preview</span> <span class="badge">No behaviour tests</span></p>
+<p class="badges"><span class="badge status-converted">Converted</span> <span class="badge">Policy</span> <span class="badge">AuditIfNotExists</span> <span class="badge">Disabled</span> <span class="badge">Mode Indexed</span> <span class="badge">Version 1.0.0-preview</span> <span class="badge flag">Preview</span> <span class="badge status-converted">&#10003; 1 behaviour test passes</span></p>
 <p class="badges goals"><span class="muted">Protects:</span> <a class="badge goal" href="../../?goal=allowed-values">Allowed locations, types and SKUs</a></p>
 <div class="description"><p>Restrict the partner regions of failover groups referenced by Azure SQL Managed Instance databases to meet data residency and sovereignty requirements. Databases without a failover-group reference are not evaluated. A referenced failover group that cannot be found is non-compliant. The database and local region are not restricted.</p></div>
 <section class="outcome">
@@ -254,10 +254,10 @@
 </div>
 <section class="tests">
 <h2>What it does</h2>
-<p><code>New-BylawTest</code> wrote these behaviour tests from the JSON, but couldn't find an example for any of them.</p>
+<p><code>New-BylawTest</code> wrote these behaviour tests from the JSON, and they pass: each evaluates an example resource with <code>Test-BylawCompliance</code>, offline, and checks the result.</p>
 <table class="cases"><thead><tr><th>Test</th><th>Expects</th><th>Result</th></tr></thead><tbody>
 <tr><td>complies with an instance failover group</td><td>Compliant</td><td><span class="todo">To fill in: no example found</span></td></tr>
-<tr><td>is audited without an instance failover group</td><td>Non-compliant</td><td><span class="todo">To fill in: no example found</span></td></tr>
+<tr><td>is audited without an instance failover group</td><td>Non-compliant</td><td><span class="pass">&#10003; Passes</span></td></tr>
 </tbody></table>
 <p class="muted">A test to fill in is a case <code>New-BylawTest</code> couldn't find an example for. It fails until someone writes one.</p>
 <details><summary>The Pester file <code>New-BylawTest</code> wrote &middot; SqlManagedDatabaseFailoverGroupPartnerLocations_AINE.Tests.ps1 &middot; 52 lines</summary>
@@ -284,7 +284,7 @@
         }
 
         function script:New-Database {
-            # TODO: a database the policy applies to. Bylaw couldn&#39;t find one.
+            # A database the policy applies to.
             @{
                 type       = <span class="s">&#39;Microsoft.Sql/managedInstances/databases&#39;</span>
                 name       = <span class="s">&#39;example&#39;</span>
@@ -321,7 +321,7 @@
 </main>
 <footer>
   <div class="wrap">
-    <span>Converted by Bylaw 1.3.1 from Azure built-in policies at <a href="https://github.com/Azure/azure-policy/tree/f00a11fea9d0ed9db48f9eed7d1fa04ff7a9810e">f00a11f</a>.</span>
+    <span>Converted by Bylaw 1.4.0 from Azure built-in policies at <a href="https://github.com/Azure/azure-policy/tree/f00a11fea9d0ed9db48f9eed7d1fa04ff7a9810e">f00a11f</a>.</span>
     <span><a href="../../notices/">Notices</a> · Bylaw is free and open source under the MIT licence.</span>
   </div>
 </footer>

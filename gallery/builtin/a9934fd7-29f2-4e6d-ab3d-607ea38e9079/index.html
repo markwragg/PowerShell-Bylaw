@@ -23,7 +23,7 @@
 <main class="wrap">
 <p class="crumbs"><a href="../../">Gallery</a> &rsaquo; <a href="../../categories/sql/">SQL</a> &rsaquo; Azure built-in policies</p>
 <h1>SQL Managed Instances should avoid using GRS backup redundancy</h1>
-<p class="badges"><span class="badge status-converted">Converted</span> <span class="badge">Policy</span> <span class="badge">Deny</span> <span class="badge">Disabled</span> <span class="badge">Mode Indexed</span> <span class="badge">Version 2.0.0</span> <span class="badge status-converted">&#10003; 1 behaviour test passes</span></p>
+<p class="badges"><span class="badge status-converted">Converted</span> <span class="badge">Policy</span> <span class="badge">Deny</span> <span class="badge">Disabled</span> <span class="badge">Mode Indexed</span> <span class="badge">Version 2.0.0</span> <span class="badge status-converted">&#10003; 3 behaviour tests pass</span></p>
 <p class="badges goals"><span class="muted">Protects:</span> <a class="badge goal" href="../../?goal=resilience">Backup and resilience</a></p>
 <div class="description"><p>Managed Instances should avoid using the default geo-redundant storage for backups, if data residency rules require data to stay within a specific region. Note: Azure Policy is not enforced when creating a database using T-SQL. If not explicitly specified, database with geo-redundant backup storage is created via T-SQL.</p></div>
 <section class="outcome">
@@ -257,9 +257,11 @@
 <h2>What it does</h2>
 <p><code>New-BylawTest</code> wrote these behaviour tests from the JSON, and they pass: each evaluates an example resource with <code>Test-BylawCompliance</code>, offline, and checks the result.</p>
 <table class="cases"><thead><tr><th>Test</th><th>Expects</th><th>Result</th></tr></thead><tbody>
+<tr><td>complies</td><td>Compliant</td><td><span class="pass">&#10003; Passes</span></td></tr>
+<tr><td>is denied when storageAccountType is other-value</td><td>Non-compliant</td><td><span class="pass">&#10003; Passes</span></td></tr>
 <tr><td>doesn&#39;t apply to a storage account</td><td>Not applicable</td><td><span class="pass">&#10003; Passes</span></td></tr>
 </tbody></table>
-<details><summary>The Pester file <code>New-BylawTest</code> wrote &middot; SqlManagedInstance_BlockGrsBackupRedundancy_Deny.Tests.ps1 &middot; 38 lines</summary>
+<details><summary>The Pester file <code>New-BylawTest</code> wrote &middot; SqlManagedInstance_BlockGrsBackupRedundancy_Deny.Tests.ps1 &middot; 45 lines</summary>
 <div class="panel"><pre><code># Behaviour tests for SqlManagedInstance_BlockGrsBackupRedundancy_Deny.json, written by New-BylawTest.
 # Each resource is one Test-BylawCompliance gave the result its test expects. Rename the
 # tests for what they mean, change the values to ones that matter to you, and add the
@@ -274,7 +276,7 @@
 <span class="k">Describe</span> <span class="s">&#39;SQL Managed Instances should avoid using GRS backup redundancy&#39;</span> {
     <span class="k">BeforeAll</span> {
         function script:New-ManagedInstance {
-            # A managed instance, for the tests to change.
+            # A managed instance that complies.
             @{
                 type       = <span class="s">&#39;Microsoft.Sql/managedInstances&#39;</span>
                 name       = <span class="s">&#39;example&#39;</span>
@@ -284,15 +286,22 @@
         }
 
         function script:New-RequestContext {
-            # The request it is made in.
-            @{}
+            # The request it is made in. No API version meets all the policy&#39;s conditions on it (up to
+            # 2021-02-01-preview and after 2021-02-01-preview), and this one meets the most: change it
+            # to the one your deployments use.
+            @{ apiVersion = <span class="s">&#39;2021-02-01-preview&#39;</span> }
         }
     }
 
-    # Test-BylawCompliance can&#39;t say whether a managed instance complies with this policy:
-    # if.allOf[1].anyOf[0].allOf[0], value &#39;[requestContext().apiVersion]&#39; lessOrEquals
-    # &#39;2021-02-01-preview&#39;: [requestContext().apiVersion] reads &#39;apiVersion&#39;, which isn&#39;t there,
-    # and ARM reports that as an error.
+    <span class="k">It</span> <span class="s">&#39;complies&#39;</span> {
+        <span class="k">New-ManagedInstance</span> | <span class="k">Should</span> <span class="p">-BeCompliantWith</span> $Policy <span class="p">-RequestContext</span> (<span class="k">New-RequestContext</span>)
+    }
+
+    <span class="k">It</span> <span class="s">&#39;is denied when storageAccountType is other-value&#39;</span> {
+        $resource = <span class="k">New-ManagedInstance</span>
+        $resource.properties.requestedBackupStorageRedundancy = <span class="s">&#39;other-value&#39;</span>
+        $resource | <span class="k">Should</span> <span class="p">-ViolatePolicy</span> $Policy <span class="p">-RequestContext</span> (<span class="k">New-RequestContext</span>)
+    }
 
     <span class="k">It</span> <span class="s">&#39;doesn&#39;&#39;t apply to a storage account&#39;</span> {
         @{ type = <span class="s">&#39;Microsoft.Storage/storageAccounts&#39;</span>; name = <span class="s">&#39;example&#39;</span> } | <span class="k">Should</span> <span class="p">-NotApplyTo</span> $Policy <span class="p">-RequestContext</span> (<span class="k">New-RequestContext</span>)
@@ -306,7 +315,7 @@
 </main>
 <footer>
   <div class="wrap">
-    <span>Converted by Bylaw 1.3.1 from Azure built-in policies at <a href="https://github.com/Azure/azure-policy/tree/f00a11fea9d0ed9db48f9eed7d1fa04ff7a9810e">f00a11f</a>.</span>
+    <span>Converted by Bylaw 1.4.0 from Azure built-in policies at <a href="https://github.com/Azure/azure-policy/tree/f00a11fea9d0ed9db48f9eed7d1fa04ff7a9810e">f00a11f</a>.</span>
     <span><a href="../../notices/">Notices</a> · Bylaw is free and open source under the MIT licence.</span>
   </div>
 </footer>

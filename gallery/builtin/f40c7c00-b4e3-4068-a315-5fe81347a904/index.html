@@ -23,7 +23,7 @@
 <main class="wrap">
 <p class="crumbs"><a href="../../">Gallery</a> &rsaquo; <a href="../../categories/guest-configuration/">Guest Configuration</a> &rsaquo; Azure built-in policies</p>
 <h1>[Preview]: Add user-assigned managed identity to enable Guest Configuration assignments on virtual machines</h1>
-<p class="badges"><span class="badge status-converted">Converted</span> <span class="badge">Policy</span> <span class="badge">AuditIfNotExists</span> <span class="badge">DeployIfNotExists</span> <span class="badge">Disabled</span> <span class="badge">Mode Indexed</span> <span class="badge">Version 2.1.0-preview</span> <span class="badge flag">Preview</span> <span class="badge">No behaviour tests</span></p>
+<p class="badges"><span class="badge status-converted">Converted</span> <span class="badge">Policy</span> <span class="badge">AuditIfNotExists</span> <span class="badge">DeployIfNotExists</span> <span class="badge">Disabled</span> <span class="badge">Mode Indexed</span> <span class="badge">Version 2.1.0-preview</span> <span class="badge flag">Preview</span> <span class="badge status-converted">&#10003; 5 behaviour tests pass</span></p>
 <p class="badges goals"><span class="muted">Protects:</span> <a class="badge goal" href="../../?goal=identity">Entra ID and managed identity</a></p>
 <div class="description"><p>This policy adds a user-assigned managed identity to virtual machines hosted in Azure that are supported by Guest Configuration. A user-assigned managed identity is a prerequisite for all Guest Configuration assignments and must be added to machines before using any Guest Configuration policy definitions. For more information on Guest Configuration, visit https://aka.ms/gcpol.</p></div>
 <section class="outcome">
@@ -1501,13 +1501,15 @@
 </div>
 <section class="tests">
 <h2>What it does</h2>
-<p><code>New-BylawTest</code> wrote these behaviour tests from the JSON, but couldn't find an example for any of them.</p>
+<p><code>New-BylawTest</code> wrote these behaviour tests from the JSON, and they pass: each evaluates an example resource with <code>Test-BylawCompliance</code>, offline, and checks the result.</p>
 <table class="cases"><thead><tr><th>Test</th><th>Expects</th><th>Result</th></tr></thead><tbody>
-<tr><td>complies with a virtual machine</td><td>Compliant</td><td><span class="todo">To fill in: no example found</span></td></tr>
-<tr><td>needs a deployment without a virtual machine</td><td>Non-compliant</td><td><span class="todo">To fill in: no example found</span></td></tr>
+<tr><td>complies with a virtual machine</td><td>Compliant</td><td><span class="pass">&#10003; Passes</span></td></tr>
+<tr><td>needs a deployment without a virtual machine</td><td>Non-compliant</td><td><span class="pass">&#10003; Passes</span></td></tr>
+<tr><td>needs a deployment when its virtual machine&#39;s identity.type is other-value</td><td>Non-compliant</td><td><span class="pass">&#10003; Passes</span></td></tr>
+<tr><td>needs a deployment when its virtual machine&#39;s identity.userAssignedIdentities is changed</td><td>Non-compliant</td><td><span class="pass">&#10003; Passes</span></td></tr>
+<tr><td>isn&#39;t checked when imagePublisher is microsoft-ads</td><td>Not applicable</td><td><span class="pass">&#10003; Passes</span></td></tr>
 </tbody></table>
-<p class="muted">A test to fill in is a case <code>New-BylawTest</code> couldn't find an example for. It fails until someone writes one.</p>
-<details><summary>The Pester file <code>New-BylawTest</code> wrote &middot; AddUserIdentity_Prerequisite.Tests.ps1 &middot; 68 lines</summary>
+<details><summary>The Pester file <code>New-BylawTest</code> wrote &middot; AddUserIdentity_Prerequisite.Tests.ps1 &middot; 92 lines</summary>
 <div class="panel"><pre><code># Behaviour tests for AddUserIdentity_Prerequisite.json, written by New-BylawTest.
 # Each resource is one Test-BylawCompliance gave the result its test expects. Rename the
 # tests for what they mean, change the values to ones that matter to you, and add the
@@ -1535,7 +1537,7 @@
         }
 
         function script:New-VirtualMachine {
-            # TODO: a virtual machine the policy applies to. Bylaw couldn&#39;t find one.
+            # A virtual machine the policy applies to.
             @{
                 type       = <span class="s">&#39;Microsoft.Compute/virtualMachines&#39;</span>
                 name       = <span class="s">&#39;example&#39;</span>
@@ -1552,18 +1554,24 @@
         }
 
         function script:New-RequestContext {
-            # The request it is made in.
-            @{}
+            # The request it is made in. The policy&#39;s conditions take API versions from 2018-10-01 on,
+            # and this is a recent one: change it to the one your deployments use.
+            @{ apiVersion = <span class="s">&#39;2023-05-01&#39;</span> }
         }
 
         function script:New-RelatedVirtualMachine {
-            # TODO: a virtual machine that satisfies the existence condition. Bylaw couldn&#39;t find one.
+            # A virtual machine that satisfies the existence condition.
             @{
                 type     = <span class="s">&#39;Microsoft.Compute/virtualMachines&#39;</span>
                 name     = <span class="s">&#39;example&#39;</span>
                 id       = <span class="s">&#39;/subscriptions/00000000-0000-0000-0000-000000000000/resourceGroups/rg-example/providers/Microsoft.Compute/virtualMachines/example&#39;</span>
                 location = <span class="s">&#39;uksouth&#39;</span>
-                identity = @{ type = <span class="s">&#39;example-UserAssigned&#39;</span>; userAssignedIdentities = <span class="s">&#39;example&#39;</span> }
+                identity = @{
+                    type                   = <span class="s">&#39;example-UserAssigned&#39;</span>
+                    userAssignedIdentities = @{
+                        <span class="s">&#39;/subscriptions/00000000-0000-0000-0000-000000000000/resourceGroups/Built-In-Identity-RG/providers/Microsoft.ManagedIdentity/userAssignedIdentities/Built-In-Identity-uksouth&#39;</span> = <span class="s">&#39;example&#39;</span>
+                    }
+                }
             }
         }
     }
@@ -1575,6 +1583,24 @@
     <span class="k">It</span> <span class="s">&#39;needs a deployment without a virtual machine&#39;</span> {
         <span class="k">New-VirtualMachine</span> | <span class="k">Should</span> <span class="p">-ViolatePolicy</span> $Policy <span class="p">-Related</span> @() <span class="p">-ResourceGroup</span> $ResourceGroup <span class="p">-Subscription</span> $Subscription <span class="p">-RequestContext</span> (<span class="k">New-RequestContext</span>)
     }
+
+    <span class="k">It</span> <span class="s">&#39;needs a deployment when its virtual machine&#39;&#39;s identity.type is other-value&#39;</span> {
+        $related = <span class="k">New-RelatedVirtualMachine</span>
+        $related.identity.type = <span class="s">&#39;other-value&#39;</span>
+        <span class="k">New-VirtualMachine</span> | <span class="k">Should</span> <span class="p">-ViolatePolicy</span> $Policy <span class="p">-Related</span> $related <span class="p">-ResourceGroup</span> $ResourceGroup <span class="p">-Subscription</span> $Subscription <span class="p">-RequestContext</span> (<span class="k">New-RequestContext</span>)
+    }
+
+    <span class="k">It</span> <span class="s">&#39;needs a deployment when its virtual machine&#39;&#39;s identity.userAssignedIdentities is changed&#39;</span> {
+        $related = <span class="k">New-RelatedVirtualMachine</span>
+        $related.identity.userAssignedIdentities = @{}
+        <span class="k">New-VirtualMachine</span> | <span class="k">Should</span> <span class="p">-ViolatePolicy</span> $Policy <span class="p">-Related</span> $related <span class="p">-ResourceGroup</span> $ResourceGroup <span class="p">-Subscription</span> $Subscription <span class="p">-RequestContext</span> (<span class="k">New-RequestContext</span>)
+    }
+
+    <span class="k">It</span> <span class="s">&#39;isn&#39;&#39;t checked when imagePublisher is microsoft-ads&#39;</span> {
+        $resource = <span class="k">New-VirtualMachine</span>
+        $resource.properties.storageProfile.imageReference.publisher = <span class="s">&#39;microsoft-ads&#39;</span>
+        $resource | <span class="k">Should</span> <span class="p">-NotApplyTo</span> $Policy <span class="p">-Related</span> @() <span class="p">-ResourceGroup</span> $ResourceGroup <span class="p">-Subscription</span> $Subscription <span class="p">-RequestContext</span> (<span class="k">New-RequestContext</span>)
+    }
 }</code></pre></div>
 <p class="muted">To write and run them yourself, beside the JSON: <code>New-BylawTest ./AddUserIdentity_Prerequisite.json; Invoke-Pester</code>. They need Bylaw 1.1.0 or later and Pester 5 or later.</p>
 </details>
@@ -1585,7 +1611,7 @@
 </main>
 <footer>
   <div class="wrap">
-    <span>Converted by Bylaw 1.3.1 from Azure built-in policies at <a href="https://github.com/Azure/azure-policy/tree/f00a11fea9d0ed9db48f9eed7d1fa04ff7a9810e">f00a11f</a>.</span>
+    <span>Converted by Bylaw 1.4.0 from Azure built-in policies at <a href="https://github.com/Azure/azure-policy/tree/f00a11fea9d0ed9db48f9eed7d1fa04ff7a9810e">f00a11f</a>.</span>
     <span><a href="../../notices/">Notices</a> · Bylaw is free and open source under the MIT licence.</span>
   </div>
 </footer>

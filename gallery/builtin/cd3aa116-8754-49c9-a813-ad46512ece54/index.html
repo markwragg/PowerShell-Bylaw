@@ -185,7 +185,7 @@
 <p><code>New-BylawTest</code> wrote these behaviour tests from the JSON, and they pass: each evaluates an example resource with <code>Test-BylawCompliance</code>, offline, and checks the result.</p>
 <table class="cases"><thead><tr><th>Test</th><th>Expects</th><th>Result</th></tr></thead><tbody>
 <tr><td>complies</td><td>Compliant</td><td><span class="pass">&#10003; Passes</span></td></tr>
-<tr><td>is modified when the example tag is other-value</td><td>Non-compliant</td><td><span class="pass">&#10003; Passes</span></td></tr>
+<tr><td>is modified when the example tag is other-value</td><td></td><td><span class="pass">&#10003; Passes</span></td></tr>
 </tbody></table>
 <details><summary>The Pester file <code>New-BylawTest</code> wrote &middot; InheritTag_AddOrReplace_Modify.Tests.ps1 &middot; 43 lines</summary>
 <div class="panel"><pre><code># Behaviour tests for InheritTag_AddOrReplace_Modify.json, written by New-BylawTest.
@@ -228,7 +228,7 @@
     <span class="k">It</span> <span class="s">&#39;is modified when the example tag is other-value&#39;</span> {
         $resource = <span class="k">New-StorageAccount</span>
         $resource.tags.example = <span class="s">&#39;other-value&#39;</span>
-        $resource | <span class="k">Should</span> <span class="p">-ViolatePolicy</span> $Policy <span class="p">-Parameters</span> $Parameters <span class="p">-ResourceGroup</span> $ResourceGroup
+        $resource | <span class="k">Should</span> <span class="p">-BeRemediatedBy</span> $Policy <span class="p">-Parameters</span> $Parameters <span class="p">-ResourceGroup</span> $ResourceGroup
     }
 }</code></pre></div>
 <p class="muted">To write and run them yourself, beside the JSON: <code>New-BylawTest ./InheritTag_AddOrReplace_Modify.json; Invoke-Pester</code>. They need Bylaw 1.1.0 or later and Pester 5 or later.</p>
@@ -239,7 +239,7 @@
 </main>
 <footer>
   <div class="wrap">
-    <span>Converted by Bylaw 1.3.1 from Azure built-in policies at <a href="https://github.com/Azure/azure-policy/tree/f00a11fea9d0ed9db48f9eed7d1fa04ff7a9810e">f00a11f</a>.</span>
+    <span>Converted by Bylaw 1.4.0 from Azure built-in policies at <a href="https://github.com/Azure/azure-policy/tree/f00a11fea9d0ed9db48f9eed7d1fa04ff7a9810e">f00a11f</a>.</span>
     <span><a href="../../notices/">Notices</a> · Bylaw is free and open source under the MIT licence.</span>
   </div>
 </footer>

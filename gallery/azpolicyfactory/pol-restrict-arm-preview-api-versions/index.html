@@ -207,7 +207,7 @@
 <tr><td>doesn&#39;t apply to a virtual network</td><td>Not applicable</td><td><span class="pass">&#10003; Passes</span></td></tr>
 </tbody></table>
 <p class="muted">A test to fill in is a case <code>New-BylawTest</code> couldn't find an example for. It fails until someone writes one.</p>
-<details><summary>The Pester file <code>New-BylawTest</code> wrote &middot; pol-restrict-arm-preview-api-versions.Tests.ps1 &middot; 41 lines</summary>
+<details><summary>The Pester file <code>New-BylawTest</code> wrote &middot; pol-restrict-arm-preview-api-versions.Tests.ps1 &middot; 42 lines</summary>
 <div class="panel"><pre><code># Behaviour tests for pol-restrict-arm-preview-api-versions.json, written by New-BylawTest.
 # Each resource is one Test-BylawCompliance gave the result its test expects. Rename the
 # tests for what they mean, change the values to ones that matter to you, and add the
@@ -230,8 +230,9 @@
         }
 
         function script:New-RequestContext {
-            # The request it is made in, with the caller&#39;s claims.
-            @{ identity = @{ idtyp = <span class="s">&#39;other-value&#39;</span> } }
+            # The request it is made in, with the caller&#39;s claims. Its API version is a placeholder, as
+            # the policy compares it with none: change it to the one your deployments use.
+            @{ apiVersion = <span class="s">&#39;2023-05-01&#39;</span>; identity = @{ idtyp = <span class="s">&#39;user&#39;</span> } }
         }
     }
 
@@ -257,7 +258,7 @@
 </main>
 <footer>
   <div class="wrap">
-    <span>Converted by Bylaw 1.3.1 from AzPolicyFactory at <a href="https://github.com/Azure/AzPolicyFactory/tree/0e7e5445743767dde7bf13f34f7783cb5dcb2595">0e7e544</a>.</span>
+    <span>Converted by Bylaw 1.4.0 from AzPolicyFactory at <a href="https://github.com/Azure/AzPolicyFactory/tree/0e7e5445743767dde7bf13f34f7783cb5dcb2595">0e7e544</a>.</span>
     <span><a href="../../notices/">Notices</a> · Bylaw is free and open source under the MIT licence.</span>
   </div>
 </footer>

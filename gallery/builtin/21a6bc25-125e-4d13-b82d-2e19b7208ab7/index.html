@@ -23,7 +23,7 @@
 <main class="wrap">
 <p class="crumbs"><a href="../../">Gallery</a> &rsaquo; <a href="../../categories/network/">Network</a> &rsaquo; Azure built-in policies</p>
 <h1>VPN gateways should use only Azure Active Directory (Azure AD) authentication for point-to-site users</h1>
-<p class="badges"><span class="badge status-converted">Converted</span> <span class="badge">Policy</span> <span class="badge">Audit</span> <span class="badge">Deny</span> <span class="badge">Disabled</span> <span class="badge">Mode Indexed</span> <span class="badge">Version 1.0.0</span> <span class="badge status-converted">&#10003; 2 behaviour tests pass</span></p>
+<p class="badges"><span class="badge status-converted">Converted</span> <span class="badge">Policy</span> <span class="badge">Audit</span> <span class="badge">Deny</span> <span class="badge">Disabled</span> <span class="badge">Mode Indexed</span> <span class="badge">Version 1.0.0</span> <span class="badge status-converted">&#10003; 3 behaviour tests pass</span></p>
 <p class="badges goals"><span class="muted">Protects:</span> <a class="badge goal" href="../../?goal=identity">Entra ID and managed identity</a></p>
 <div class="description"><p>Disabling local authentication methods improves security by ensuring that VPN Gateways use only Azure Active Directory identities for authentication. Learn more about Azure AD authentication at https://docs.microsoft.com/azure/vpn-gateway/openvpn-azure-ad-tenant</p></div>
 <section class="outcome">
@@ -194,11 +194,10 @@
 <p><code>New-BylawTest</code> wrote these behaviour tests from the JSON, and they pass: each evaluates an example resource with <code>Test-BylawCompliance</code>, offline, and checks the result.</p>
 <table class="cases"><thead><tr><th>Test</th><th>Expects</th><th>Result</th></tr></thead><tbody>
 <tr><td>complies</td><td>Compliant</td><td><span class="pass">&#10003; Passes</span></td></tr>
-<tr><td>is audited when TODO</td><td>Non-compliant</td><td><span class="todo">To fill in: no example found</span></td></tr>
+<tr><td>is audited when vpnClientConfiguration.vpnAuthenticationTypes[*] is other-value</td><td>Non-compliant</td><td><span class="pass">&#10003; Passes</span></td></tr>
 <tr><td>doesn&#39;t apply to a storage account</td><td>Not applicable</td><td><span class="pass">&#10003; Passes</span></td></tr>
 </tbody></table>
-<p class="muted">A test to fill in is a case <code>New-BylawTest</code> couldn't find an example for. It fails until someone writes one.</p>
-<details><summary>The Pester file <code>New-BylawTest</code> wrote &middot; VPN-AzureAD-audit-deny-disable-policy.Tests.ps1 &middot; 38 lines</summary>
+<details><summary>The Pester file <code>New-BylawTest</code> wrote &middot; VPN-AzureAD-audit-deny-disable-policy.Tests.ps1 &middot; 43 lines</summary>
 <div class="panel"><pre><code># Behaviour tests for VPN-AzureAD-audit-deny-disable-policy.json, written by New-BylawTest.
 # Each resource is one Test-BylawCompliance gave the result its test expects. Rename the
 # tests for what they mean, change the values to ones that matter to you, and add the
@@ -218,7 +217,12 @@
                 type       = <span class="s">&#39;Microsoft.Network/virtualNetworkGateways&#39;</span>
                 name       = <span class="s">&#39;example&#39;</span>
                 location   = <span class="s">&#39;uksouth&#39;</span>
-                properties = @{ vpnClientConfiguration = @{ vpnClientAddressPool = @{ addressPrefixes = <span class="s">&#39;example&#39;</span> } } }
+                properties = @{
+                    vpnClientConfiguration = @{
+                        vpnClientAddressPool   = @{ addressPrefixes = <span class="s">&#39;example&#39;</span> }
+                        vpnAuthenticationTypes = @(<span class="s">&#39;example-AAD&#39;</span>)
+                    }
+                }
             }
         }
     }
@@ -227,9 +231,9 @@
         <span class="k">New-VirtualNetworkGateway</span> | <span class="k">Should</span> <span class="p">-BeCompliantWith</span> $Policy
     }
 
-    <span class="k">It</span> <span class="s">&#39;is audited when TODO&#39;</span> {
-        # TODO: change what makes the virtual network gateway break the policy. Bylaw couldn&#39;t find a change that does.
+    <span class="k">It</span> <span class="s">&#39;is audited when vpnClientConfiguration.vpnAuthenticationTypes[*] is other-value&#39;</span> {
         $resource = <span class="k">New-VirtualNetworkGateway</span>
+        $resource.properties.vpnClientConfiguration.vpnAuthenticationTypes = @(<span class="s">&#39;other-value&#39;</span>)
         $resource | <span class="k">Should</span> <span class="p">-ViolatePolicy</span> $Policy
     }
 
@@ -245,7 +249,7 @@
 </main>
 <footer>
   <div class="wrap">
-    <span>Converted by Bylaw 1.3.1 from Azure built-in policies at <a href="https://github.com/Azure/azure-policy/tree/f00a11fea9d0ed9db48f9eed7d1fa04ff7a9810e">f00a11f</a>.</span>
+    <span>Converted by Bylaw 1.4.0 from Azure built-in policies at <a href="https://github.com/Azure/azure-policy/tree/f00a11fea9d0ed9db48f9eed7d1fa04ff7a9810e">f00a11f</a>.</span>
     <span><a href="../../notices/">Notices</a> · Bylaw is free and open source under the MIT licence.</span>
   </div>
 </footer>

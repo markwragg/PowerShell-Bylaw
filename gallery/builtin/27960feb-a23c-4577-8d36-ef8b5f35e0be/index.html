@@ -23,7 +23,7 @@
 <main class="wrap">
 <p class="crumbs"><a href="../../">Gallery</a> &rsaquo; <a href="../../categories/network/">Network</a> &rsaquo; Azure built-in policies</p>
 <h1>All flow log resources should be in enabled state</h1>
-<p class="badges"><span class="badge status-converted">Converted</span> <span class="badge">Policy</span> <span class="badge">Audit</span> <span class="badge">Disabled</span> <span class="badge">Mode Indexed</span> <span class="badge">Version 1.0.1</span> <span class="badge">No behaviour tests</span></p>
+<p class="badges"><span class="badge status-converted">Converted</span> <span class="badge">Policy</span> <span class="badge">Audit</span> <span class="badge">Disabled</span> <span class="badge">Mode Indexed</span> <span class="badge">Version 1.0.1</span> <span class="badge status-converted">&#10003; 3 behaviour tests pass</span></p>
 <p class="badges goals"><span class="muted">Protects:</span> <a class="badge goal" href="../../?goal=logging">Logging and diagnostics</a></p>
 <div class="description"><p>Audit for flow log resources to verify if flow log status is enabled. Enabling flow logs allows to log information about IP traffic flowing. It can be used for optimizing network flows, monitoring throughput, verifying compliance, detecting intrusions and more.</p></div>
 <section class="outcome">
@@ -164,8 +164,13 @@
 </div>
 <section class="tests">
 <h2>What it does</h2>
-<p><code>New-BylawTest</code> wrote no behaviour tests for this policy. Test-BylawCompliance can&#39;t say whether a storage account complies with this policy:</p>
-<details><summary>The Pester file <code>New-BylawTest</code> wrote &middot; NetworkWatcherFlowLog_Enabled_Audit.Tests.ps1 &middot; 22 lines</summary>
+<p><code>New-BylawTest</code> wrote these behaviour tests from the JSON, and they pass: each evaluates an example resource with <code>Test-BylawCompliance</code>, offline, and checks the result.</p>
+<table class="cases"><thead><tr><th>Test</th><th>Expects</th><th>Result</th></tr></thead><tbody>
+<tr><td>complies</td><td>Compliant</td><td><span class="pass">&#10003; Passes</span></td></tr>
+<tr><td>is audited when enabled is false</td><td>Non-compliant</td><td><span class="pass">&#10003; Passes</span></td></tr>
+<tr><td>doesn&#39;t apply to a storage account</td><td>Not applicable</td><td><span class="pass">&#10003; Passes</span></td></tr>
+</tbody></table>
+<details><summary>The Pester file <code>New-BylawTest</code> wrote &middot; NetworkWatcherFlowLog_Enabled_Audit.Tests.ps1 &middot; 38 lines</summary>
 <div class="panel"><pre><code># Behaviour tests for NetworkWatcherFlowLog_Enabled_Audit.json, written by New-BylawTest.
 # Each resource is one Test-BylawCompliance gave the result its test expects. Rename the
 # tests for what they mean, change the values to ones that matter to you, and add the
@@ -179,14 +184,30 @@
 
 <span class="k">Describe</span> <span class="s">&#39;All flow log resources should be in enabled state&#39;</span> {
     <span class="k">BeforeAll</span> {
-        function script:New-StorageAccount {
-            # A storage account, for the tests to change.
-            @{ type = <span class="s">&#39;Microsoft.Storage/storageAccounts&#39;</span>; name = <span class="s">&#39;example&#39;</span>; location = <span class="s">&#39;uksouth&#39;</span> }
+        function script:New-FlowLog {
+            # A flow log that complies.
+            @{
+                type       = <span class="s">&#39;Microsoft.Network/networkWatchers/flowLogs&#39;</span>
+                name       = <span class="s">&#39;example&#39;</span>
+                location   = <span class="s">&#39;uksouth&#39;</span>
+                properties = @{ enabled = $true }
+            }
         }
     }
 
-    # Test-BylawCompliance can&#39;t say whether a storage account complies with this policy:
-    # The policy&#39;s type, name or kind conditions don&#39;t match the resource, so it doesn&#39;t apply.
+    <span class="k">It</span> <span class="s">&#39;complies&#39;</span> {
+        <span class="k">New-FlowLog</span> | <span class="k">Should</span> <span class="p">-BeCompliantWith</span> $Policy
+    }
+
+    <span class="k">It</span> <span class="s">&#39;is audited when enabled is false&#39;</span> {
+        $resource = <span class="k">New-FlowLog</span>
+        $resource.properties.enabled = $false
+        $resource | <span class="k">Should</span> <span class="p">-ViolatePolicy</span> $Policy
+    }
+
+    <span class="k">It</span> <span class="s">&#39;doesn&#39;&#39;t apply to a storage account&#39;</span> {
+        @{ type = <span class="s">&#39;Microsoft.Storage/storageAccounts&#39;</span>; name = <span class="s">&#39;example&#39;</span> } | <span class="k">Should</span> <span class="p">-NotApplyTo</span> $Policy
+    }
 }</code></pre></div>
 <p class="muted">To write and run them yourself, beside the JSON: <code>New-BylawTest ./NetworkWatcherFlowLog_Enabled_Audit.json; Invoke-Pester</code>. They need Bylaw 1.1.0 or later and Pester 5 or later.</p>
 </details>
@@ -196,7 +217,7 @@
 </main>
 <footer>
   <div class="wrap">
-    <span>Converted by Bylaw 1.3.1 from Azure built-in policies at <a href="https://github.com/Azure/azure-policy/tree/f00a11fea9d0ed9db48f9eed7d1fa04ff7a9810e">f00a11f</a>.</span>
+    <span>Converted by Bylaw 1.4.0 from Azure built-in policies at <a href="https://github.com/Azure/azure-policy/tree/f00a11fea9d0ed9db48f9eed7d1fa04ff7a9810e">f00a11f</a>.</span>
     <span><a href="../../notices/">Notices</a> · Bylaw is free and open source under the MIT licence.</span>
   </div>
 </footer>

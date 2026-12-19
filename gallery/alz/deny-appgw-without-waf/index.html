@@ -23,7 +23,7 @@
 <main class="wrap">
 <p class="crumbs"><a href="../../">Gallery</a> &rsaquo; <a href="../../categories/network/">Network</a> &rsaquo; Azure Landing Zones Library</p>
 <h1>Application Gateway should be deployed with WAF enabled</h1>
-<p class="badges"><span class="badge status-converted">Converted</span> <span class="badge">Policy</span> <span class="badge">Audit</span> <span class="badge">Deny</span> <span class="badge">Disabled</span> <span class="badge">Mode Indexed</span> <span class="badge">Version 1.0.0</span> <span class="badge status-converted">&#10003; 2 behaviour tests pass</span></p>
+<p class="badges"><span class="badge status-converted">Converted</span> <span class="badge">Policy</span> <span class="badge">Audit</span> <span class="badge">Deny</span> <span class="badge">Disabled</span> <span class="badge">Mode Indexed</span> <span class="badge">Version 1.0.0</span> <span class="badge status-converted">&#10003; 3 behaviour tests pass</span></p>
 <div class="description"><p>This policy enables you to restrict that Application Gateways is always deployed with WAF enabled</p></div>
 <section class="outcome">
 <p><code>ConvertTo-Bylaw</code> converted this policy, and proved that the file compiles back to the same definition.</p>
@@ -173,10 +173,11 @@
 <h2>What it does</h2>
 <p><code>New-BylawTest</code> wrote these behaviour tests from the JSON, and they pass: each evaluates an example resource with <code>Test-BylawCompliance</code>, offline, and checks the result.</p>
 <table class="cases"><thead><tr><th>Test</th><th>Expects</th><th>Result</th></tr></thead><tbody>
-<tr><td>is denied</td><td>Non-compliant</td><td><span class="pass">&#10003; Passes</span></td></tr>
+<tr><td>complies</td><td>Compliant</td><td><span class="pass">&#10003; Passes</span></td></tr>
+<tr><td>is denied when sku.name is other-value</td><td>Non-compliant</td><td><span class="pass">&#10003; Passes</span></td></tr>
 <tr><td>doesn&#39;t apply to a storage account</td><td>Not applicable</td><td><span class="pass">&#10003; Passes</span></td></tr>
 </tbody></table>
-<details><summary>The Pester file <code>New-BylawTest</code> wrote &middot; Deny-AppGW-Without-WAF.alz_policy_definition.Tests.ps1 &middot; 27 lines</summary>
+<details><summary>The Pester file <code>New-BylawTest</code> wrote &middot; Deny-AppGW-Without-WAF.alz_policy_definition.Tests.ps1 &middot; 38 lines</summary>
 <div class="panel"><pre><code># Behaviour tests for Deny-AppGW-Without-WAF.alz_policy_definition.json, written by New-BylawTest.
 # Each resource is one Test-BylawCompliance gave the result its test expects. Rename the
 # tests for what they mean, change the values to ones that matter to you, and add the
@@ -191,13 +192,24 @@
 <span class="k">Describe</span> <span class="s">&#39;Application Gateway should be deployed with WAF enabled&#39;</span> {
     <span class="k">BeforeAll</span> {
         function script:New-ApplicationGateway {
-            # An application gateway the policy finds non-compliant. Bylaw couldn&#39;t find one that complies.
-            @{ type = <span class="s">&#39;Microsoft.Network/applicationGateways&#39;</span>; name = <span class="s">&#39;example&#39;</span>; location = <span class="s">&#39;uksouth&#39;</span> }
+            # An application gateway that complies.
+            @{
+                type       = <span class="s">&#39;Microsoft.Network/applicationGateways&#39;</span>
+                name       = <span class="s">&#39;example&#39;</span>
+                location   = <span class="s">&#39;uksouth&#39;</span>
+                properties = @{ sku = @{ name = <span class="s">&#39;WAF_v2&#39;</span> } }
+            }
         }
     }
 
-    <span class="k">It</span> <span class="s">&#39;is denied&#39;</span> {
-        <span class="k">New-ApplicationGateway</span> | <span class="k">Should</span> <span class="p">-ViolatePolicy</span> $Policy
+    <span class="k">It</span> <span class="s">&#39;complies&#39;</span> {
+        <span class="k">New-ApplicationGateway</span> | <span class="k">Should</span> <span class="p">-BeCompliantWith</span> $Policy
+    }
+
+    <span class="k">It</span> <span class="s">&#39;is denied when sku.name is other-value&#39;</span> {
+        $resource = <span class="k">New-ApplicationGateway</span>
+        $resource.properties.sku.name = <span class="s">&#39;other-value&#39;</span>
+        $resource | <span class="k">Should</span> <span class="p">-ViolatePolicy</span> $Policy
     }
 
     <span class="k">It</span> <span class="s">&#39;doesn&#39;&#39;t apply to a storage account&#39;</span> {
@@ -212,7 +224,7 @@
 </main>
 <footer>
   <div class="wrap">
-    <span>Converted by Bylaw 1.3.1 from Azure Landing Zones Library at <a href="https://github.com/Azure/Azure-Landing-Zones-Library/tree/b5161097c792e5c863a421b182df39219a93faf3">b516109</a>.</span>
+    <span>Converted by Bylaw 1.4.0 from Azure Landing Zones Library at <a href="https://github.com/Azure/Azure-Landing-Zones-Library/tree/b5161097c792e5c863a421b182df39219a93faf3">b516109</a>.</span>
     <span><a href="../../notices/">Notices</a> · Bylaw is free and open source under the MIT licence.</span>
   </div>
 </footer>

@@ -243,7 +243,7 @@
 <tr><td>is appended to when apiServerAccessProfile.authorizedIPRanges[*] is other-value</td><td>Non-compliant</td><td><span class="pass">&#10003; Passes</span></td></tr>
 <tr><td>doesn&#39;t apply to a storage account</td><td>Not applicable</td><td><span class="pass">&#10003; Passes</span></td></tr>
 </tbody></table>
-<details><summary>The Pester file <code>New-BylawTest</code> wrote &middot; azurepolicy.Tests.ps1 &middot; 41 lines</summary>
+<details><summary>The Pester file <code>New-BylawTest</code> wrote &middot; azurepolicy.Tests.ps1 &middot; 45 lines</summary>
 <div class="panel"><pre><code># Behaviour tests for azurepolicy.json, written by New-BylawTest.
 # Each resource is one Test-BylawCompliance gave the result its test expects. Rename the
 # tests for what they mean, change the values to ones that matter to you, and add the
@@ -276,6 +276,10 @@
     }
 
     <span class="k">It</span> <span class="s">&#39;is appended to when apiServerAccessProfile.authorizedIPRanges[*] is other-value&#39;</span> {
+        # It isn&#39;t remediated: then.details[0], append
+        # Microsoft.ContainerService/managedClusters/apiServerAccessProfile.authorizedIPRanges: The
+        # field has another value, [&quot;other-value&quot;], so Azure denies the request rather than
+        # appending.
         $resource = <span class="k">New-ManagedCluster</span>
         $resource.properties.apiServerAccessProfile.authorizedIPRanges = @(<span class="s">&#39;other-value&#39;</span>)
         $resource | <span class="k">Should</span> <span class="p">-ViolatePolicy</span> $Policy <span class="p">-Parameters</span> $Parameters
@@ -293,7 +297,7 @@
 </main>
 <footer>
   <div class="wrap">
-    <span>Converted by Bylaw 1.3.1 from Azure Community Policy at <a href="https://github.com/Azure/Community-Policy/tree/ca750913f24f33a50e285a2a294e682ca4e1c679">ca75091</a>.</span>
+    <span>Converted by Bylaw 1.4.0 from Azure Community Policy at <a href="https://github.com/Azure/Community-Policy/tree/ca750913f24f33a50e285a2a294e682ca4e1c679">ca75091</a>.</span>
     <span><a href="../../notices/">Notices</a> · Bylaw is free and open source under the MIT licence.</span>
   </div>
 </footer>
