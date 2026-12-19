@@ -34,6 +34,26 @@ function Get-BylawEvaluatorPolicyFolder {
     (Get-Location -PSProvider FileSystem).ProviderPath
 }
 
+function ConvertFrom-BylawEvaluatorJson {
+    # JSON text as dictionaries and arrays, with its strings as they are written, or $null for blank
+    # text, as ConvertFrom-Json gives. Not ConvertFrom-Json, which reads a string that looks like a
+    # date, such as the '2026-12-31T00:00:00.000Z' a tag is compared with, as a DateTime, and so as
+    # another string, '2026-12-31T00:00:00Z' (see ConvertFrom-BylawJson). Comments and trailing
+    # commas are allowed, as ConvertFrom-Json allows them. Invalid JSON throws what the parser says,
+    # not the 'Exception calling "Parse"' that PowerShell wraps it in.
+    param([AllowEmptyString()] [string] $Text)
+
+    if (-not $Text.Trim()) {
+        return $null
+    }
+    try {
+        ConvertFrom-BylawJson -Json $Text -AllowComments
+    }
+    catch {
+        throw ($_.Exception.InnerException ?? $_.Exception)
+    }
+}
+
 function ConvertTo-BylawEvaluatorPolicy {
     # The policy to evaluate, from a Build-Bylaw -PassThru result, policy JSON as text or a file, or
     # a hashtable or object: @{ Name; Mode; Parameters (definitions); Rule }. Throws
@@ -73,7 +93,7 @@ function ConvertTo-BylawEvaluatorPolicy {
             $text = [System.IO.File]::ReadAllText((Resolve-Path -LiteralPath $text).ProviderPath)
         }
         try {
-            $source = ConvertFrom-Json -InputObject $text -AsHashtable -Depth 100
+            $source = ConvertFrom-BylawEvaluatorJson -Text $text
         }
         catch {
             throw [System.ArgumentException]::new("-Policy isn't valid JSON: $($_.Exception.Message)")
@@ -339,7 +359,7 @@ function ConvertTo-BylawEvaluatorResource {
     $item = $InputObject
     if ($item -is [string]) {
         try {
-            $item = ConvertFrom-Json -InputObject $item -AsHashtable -Depth 100
+            $item = ConvertFrom-BylawEvaluatorJson -Text $item
         }
         catch {
             throw [System.ArgumentException]::new("$Parameter isn't valid JSON: $($_.Exception.Message)")

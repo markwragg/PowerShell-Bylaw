@@ -439,25 +439,37 @@ function Resolve-BylawRealPath {
 }
 
 function Test-BylawProjectPath {
-    # In restricted mode, whether a file a keyword reads is under the project root, after links are
-    # resolved (ADR-0047). Returns $null when it may be read, or the reason it may not. Outside
-    # restricted mode, every path may be read.
+    # In restricted mode, whether a path is under the project root, after links are resolved
+    # (ADR-0047). Returns $null when it may be used, or the reason it may not. Outside restricted
+    # mode, every path may be used. A keyword that reads a file asks about the root its runspace
+    # was given. The build isn't in one, so for a folder it writes, it gives -ProjectRoot and
+    # -Write: the project root itself may be written to, but isn't a file to read.
     [OutputType([string])]
-    param([Parameter(Mandatory)] [string] $FullPath)
+    param(
+        [Parameter(Mandatory)] [string] $FullPath,
+        [string] $ProjectRoot = $script:BylawProjectRoot,
+        [switch] $Write
+    )
 
-    if (-not $script:BylawProjectRoot) {
+    if (-not $ProjectRoot) {
         return $null
     }
     $comparison = if ($IsLinux) { [System.StringComparison]::Ordinal } else { [System.StringComparison]::OrdinalIgnoreCase }
     try {
         $real = Resolve-BylawRealPath -Path $FullPath
-        $root = (Resolve-BylawRealPath -Path $script:BylawProjectRoot).TrimEnd([System.IO.Path]::DirectorySeparatorChar, [System.IO.Path]::AltDirectorySeparatorChar)
+        $root = (Resolve-BylawRealPath -Path $ProjectRoot).TrimEnd([System.IO.Path]::DirectorySeparatorChar, [System.IO.Path]::AltDirectorySeparatorChar)
     }
     catch {
         return "Restricted mode couldn't resolve '$FullPath': $($_.Exception.Message)"
     }
     if ($real.StartsWith($root + [System.IO.Path]::DirectorySeparatorChar, $comparison)) {
         return $null
+    }
+    if ($Write) {
+        if ($real.TrimEnd([System.IO.Path]::DirectorySeparatorChar, [System.IO.Path]::AltDirectorySeparatorChar).Equals($root, $comparison)) {
+            return $null
+        }
+        return "Restricted mode writes only under the project root, $root, and this is $real."
     }
     "Restricted mode reads only files under the project root, $root, and this is $real."
 }

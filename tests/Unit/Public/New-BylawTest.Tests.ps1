@@ -415,6 +415,40 @@ Describe 'New-BylawTest' {
         $result.Text | Should -Match "Describe 'bare'"
     }
 
+    # ConvertFrom-Json reads '2026-12-31T00:00:00.000Z' as a DateTime, and the tests then had
+    # tags = @{ expires = 12/31/2026 00:00:00 }, which isn't PowerShell.
+    It 'writes tests that parse, and pass, for a policy that compares text that looks like a date, in <File>' -ForEach @(
+        @{
+            File   = 'expiry.bylaw.ps1'
+            Source = @(
+                "Policy 'expiry' {"
+                "    Properties @{ DisplayName = 'The expires tag is the agreed date'; Mode = 'Indexed' }"
+                "    Resource 'Microsoft.Storage/storageAccounts' {"
+                "        Require 'r' { Tag expires | Must -Be '2026-12-31T00:00:00.000Z' }"
+                '    }'
+                '    Effect Audit'
+                '}'
+            ) -join "`n"
+        }
+        @{
+            File   = 'expiry.json'
+            Source = '{ "properties": { "displayName": "The expires tag is the agreed date", "mode": "Indexed", "policyRule": { "if": { "allOf": [ { "field": "type", "equals": "Microsoft.Storage/storageAccounts" }, { "field": "tags[''expires'']", "notEquals": "2026-12-31T00:00:00.000Z" } ] }, "then": { "effect": "audit" } } } }'
+        }
+    ) {
+        $root = New-Project @{ $File = $Source }
+        $source = Join-Path $root $File
+        $text = (New-BylawTest -Path $source -PassThru -ModulePath $ModulePath).Text
+        $errors = $null
+        $null = [System.Management.Automation.Language.Parser]::ParseInput($text, [ref] $null, [ref] $errors)
+        @($errors).Count | Should -Be 0 -Because (@($errors) -join '; ')
+        $text | Should -Match "expires\s+= '2026-12-31T00:00:00\.000Z'" -Because 'the text is written as it is in the policy'
+
+        New-BylawTest -Path $source -ModulePath $ModulePath 6>$null
+        $run = @(Invoke-BylawTestPester -Path (Join-Path $root 'expiry.Tests.ps1'))
+        $run.Count | Should -BeGreaterThan 1
+        @($run | Where-Object Result -NE 'Passed') | Should -BeNullOrEmpty
+    }
+
     It 'refuses <Because>' -ForEach @(
         @{ Json = '{ "properties": { "policyDefinitions": [] } }'; Message = '*is an initiative (a policy set definition), so it has no policies to test*'; Because = 'a policy set definition''s JSON file' }
         @{ Json = '{ "properties": { "displayName": "x" } }'; Message = "*isn't a policy definition: it has no policyRule.*"; Because = 'JSON that isn''t a policy definition' }
