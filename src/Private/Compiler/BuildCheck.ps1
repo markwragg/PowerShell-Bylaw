@@ -31,8 +31,8 @@ $script:BylawBuildWideDiagnostics = @{
 
 function ConvertTo-BylawDiagnosticRecord {
     # Test-Bylaw's object for a diagnostic (ADR-0061): flat, so ConvertTo-Json and CI annotations
-    # need no knowledge of Bylaw's classes. It prints as the line the console shows for it, and as a
-    # table of its severity, code, line and message.
+    # need no knowledge of Bylaw's classes. ToString() gives the line the console shows for it, and
+    # Bylaw.Format.ps1xml prints a table of severity, code, line and message for each file.
     [OutputType('Bylaw.Diagnostic')]
     param(
         [Parameter(Mandatory)] [BylawDiagnostic] $Diagnostic,
@@ -56,8 +56,6 @@ function ConvertTo-BylawDiagnosticRecord {
     }
     $text = $Diagnostic.ToString()
     $record | Add-Member -MemberType ScriptMethod -Name ToString -Value { $text }.GetNewClosure() -Force
-    $display = [System.Management.Automation.PSPropertySet]::new('DefaultDisplayPropertySet', [string[]] @('Severity', 'Code', 'Line', 'Message'))
-    $record | Add-Member -MemberType MemberSet -Name PSStandardMembers -Value ([System.Management.Automation.PSMemberInfo[]] @($display)) -Force
     $record
 }
 

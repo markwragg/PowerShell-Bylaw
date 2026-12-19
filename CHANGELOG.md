@@ -2,6 +2,10 @@
 
 A `## !Deploy` heading publishes the changes under it to the PowerShell Gallery when they reach `main`, and the build replaces it with the version and date. `## !Deploy 0.2.0` or `## !Deploy 0.2.0-beta` sets the version; without one, the build takes the next patch after the newest published version. See [ADR-0036](docs/adr/0036-release-process.md).
 
+## Unreleased
+
+* `Test-Bylaw` prints its diagnostics as a table for each file, under the file's path, so with several files, such as `Get-ChildItem *.json | Test-Bylaw`, you can tell which problem is in which file. Before, one table had no file at all. A line that isn't known, such as for a JSON definition, is blank rather than 0, and `Format-List` shows every property without `*`. The objects are unchanged.
+
 ## [1.4.0] - 2026-12-19
 
 * **Behaviour tests for `Modify` and `Append`, and `Test-Bylaw` for policy JSON.** No output changes: a policy that built with 1.3.1 builds to the same files. What may fail a build that passed:

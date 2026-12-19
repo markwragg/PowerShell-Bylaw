@@ -226,6 +226,7 @@ function Invoke-Package {
     $null = New-Item -ItemType Directory -Path $packageRoot -Force
 
     Copy-Item -Path (Join-Path $sourceRoot 'Bylaw.psd1') -Destination $packageRoot
+    Copy-Item -Path (Join-Path $sourceRoot 'Bylaw.Format.ps1xml') -Destination $packageRoot
     $dataPath = Join-Path $sourceRoot 'Data'
     if (Test-Path $dataPath) {
         Copy-Item -Path $dataPath -Destination $packageRoot -Recurse

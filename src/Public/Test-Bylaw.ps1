@@ -29,8 +29,9 @@ function Test-Bylaw {
         Each object has Severity (Error, Warning or Information), Code, Message, File, Line, Column,
         Keyword, HelpUri, Suppressed and SuppressionReason. Line and Column start at 1, and are 0
         when not known; Column is where the keyword's call starts. File is empty for a problem with
-        the command's input, such as -DefinitionScope. Each prints as the line the console shows
-        for it.
+        the command's input, such as -DefinitionScope. At the console they print as a table for each
+        file, under its path from the current folder, and ToString() gives the line the console
+        shows for each. Format-List shows every property.
 
     .PARAMETER Path
         Source files or folders. Defaults to the current folder. Folders are searched for
@@ -120,6 +121,12 @@ function Test-Bylaw {
         Test-Bylaw -Path ./Definitions/policyDefinitions -IncludeJson
 
         Checks an EPAC repository's policy definitions, in JSON, by the checks Bylaw makes.
+
+    .EXAMPLE
+        Get-ChildItem ./policies -Filter *.json | Test-Bylaw
+
+        Checks the JSON definitions in a folder, given by the pipeline, and prints the problems under
+        each file's name.
 
     .EXAMPLE
         Test-Bylaw -Path ./storage-tls.json, ./policies
