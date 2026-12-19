@@ -288,6 +288,23 @@ Describe 'x' {
         $cases.Todo | Should -Be @($true, $false, $false, $true) -Because 'a test that uses a resource New-BylawTest couldn''t find is one to fill in too'
     }
 
+    It 'reads a remediation test of a Modify or Append policy, and one that remediation doesn''t fix' {
+        $text = @'
+Describe 'x' {
+    It 'is fixed when minimumTlsVersion is TLS1_0' {
+        $r | Should -BeRemediatedBy $Policy
+    }
+
+    It 'is not fixed when kind is Storage' {
+        $r | Should -Not -BeRemediatedBy $Policy
+    }
+}
+'@
+        $cases = @(Get-GalleryTestCase -Text $text)
+        $cases.Expects | Should -Be @('Remediated', 'NotRemediated')
+        $cases.Todo | Should -Be @($false, $false)
+    }
+
     It 'reads a name as Pester shows it, with its quotes undoubled and its angle brackets unescaped' {
         $curly = [char] 0x2019
         $text = "Describe 'x' {`n    It 'is denied when it isn$curly$curly" + 't ''''public'''' and uses `<base />' + "' {`n        `$r | Should -ViolatePolicy `$Policy`n    }`n}"
