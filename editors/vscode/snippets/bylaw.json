@@ -361,6 +361,17 @@
       "}"
     ]
   },
+  "Behaviour test: remediated": {
+    "prefix": "bylaw-test-remediated",
+    "description": "A behaviour test for Modify or Append: a resource that violates the policy complies once its operations are applied. Needs Bylaw 1.4.0 or later.",
+    "body": [
+      "It '${1:gets the tag from its resource group when it is missing}' {",
+      "\t\\$resourceGroup = @{ name = '${2:rg-example}'; tags = @{ ${3:CostCentre} = '${4:CC-1234}' } }",
+      "\t@{ type = '${5:Microsoft.Storage/storageAccounts}'; name = 'example'; tags = @{} } |",
+      "\t\tShould -BeRemediatedBy \\$Policy -Parameters @{ ${6:tagName} = '$3' } -ResourceGroup \\$resourceGroup$0",
+      "}"
+    ]
+  },
   "Test-BylawCompliance": {
     "prefix": "bylaw-test-compliance",
     "description": "Test-BylawCompliance: a policy's result for a resource, with its effect, its reason, and the trace of each condition.",

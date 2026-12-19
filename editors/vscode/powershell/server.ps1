@@ -8,6 +8,7 @@
 #   BYLAW:{"ready":true,"version":"0.12.0"}          or {"ready":false,"error":"..."}, then it exits
 #   request:  {"id":1,"paths":["C:/p/a.bylaw.ps1"],"partial":true,"restricted":false}
 #   answer:   BYLAW:{"id":1,"diagnostics":[...]}     or {"id":1,"error":"..."}
+#             A path may be a policy or initiative definition's JSON file (Bylaw 1.4.0 or later).
 #
 #   request:  {"id":2,"command":"compile","path":"C:/p/a.bylaw.ps1","project":"C:/p","restricted":false}
 #   answer:   BYLAW:{"id":2,"results":[{"kind":"Policy","name":"a","json":"{...}","text":"{...}"}]}   or {"id":2,"error":"..."}
@@ -143,7 +144,11 @@ while ($null -ne ($line = [Console]::In.ReadLine())) {
             Write-Answer @{ id = $id; results = @(Get-CompiledJson -Path $request['path'] -Project $request['project'] -Restricted ([bool] $request['restricted']) -Format $request['format']) }
             continue
         }
-        $found = @(Test-Bylaw -Path ([string[]] $request['paths']) -Partial:([bool] $request['partial']) -Restricted:([bool] $request['restricted']))
+        $paths = [string[]] $request['paths']
+        if (@($paths | Where-Object { $_ -match '\.jsonc?$' }).Count -gt 0 -and -not (Get-Command -Name Test-Bylaw -Module $module.Name).Parameters.ContainsKey('IncludeJson')) {
+            throw "Bylaw $($module.Version) doesn't check policy JSON. Update it to 1.4.0 or later with Update-PSResource Bylaw."
+        }
+        $found = @(Test-Bylaw -Path $paths -Partial:([bool] $request['partial']) -Restricted:([bool] $request['restricted']))
         $diagnostics = @($found | ForEach-Object {
                 [ordered]@{
                     severity = $_.Severity

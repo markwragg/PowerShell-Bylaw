@@ -102,6 +102,28 @@ describe('BylawSession, with this commit\'s module', function () {
         assert.deepStrictEqual(full.map((diagnostic) => diagnostic.code), ['BYL3120']);
     });
 
+    it('checks a policy definition\'s JSON file, by the same checks', async () => {
+        const definition = JSON.stringify({
+            name: 'deny-storage',
+            properties: {
+                displayName: 'No public storage',
+                mode: 'All',
+                policyRule: {
+                    if: { allOf: [{ field: 'type', equals: 'Microsoft.Storage/storageAccounts' }, { field: 'Microsoft.Storage/storageAccounts/publicNetworkAccez', equals: 'Enabled' }] },
+                    then: { effect: 'deny' },
+                },
+            },
+        }, null, 2);
+        const root = project({ 'deny-storage.json': definition });
+        const file = path.join(root, 'deny-storage.json');
+        const found = await session.check({ paths: [file], partial: true, restricted: false });
+        assert.deepStrictEqual(found.map((diagnostic) => diagnostic.code), ['BYL2001'], JSON.stringify(found));
+        assert.strictEqual(path.resolve(found[0].file).toLowerCase(), path.resolve(file).toLowerCase());
+        assert.match(found[0].message, /'Microsoft\.Storage\/storageAccounts\/publicNetworkAccez'/);
+        fs.writeFileSync(file, definition.replace('publicNetworkAccez', 'publicNetworkAccess'));
+        assert.deepStrictEqual(await session.check({ paths: [file], partial: true, restricted: true }), []);
+    });
+
     it('checks in restricted mode when asked, running only Bylaw\'s keywords', async () => {
         const root = project({ 'c.bylaw.ps1': '$names = Get-ChildItem\n' + clean });
         const found = await session.check({ paths: [path.join(root, 'c.bylaw.ps1')], partial: true, restricted: true });

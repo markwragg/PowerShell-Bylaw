@@ -1,12 +1,12 @@
 # Bylaw for VS Code
 
-Write Azure Policy in PowerShell with [Bylaw](https://bylaw.cloud). This extension shows errors and warnings in your Bylaw files as you save them, previews the Azure Policy JSON each one compiles to, converts your existing policy JSON to Bylaw, writes behaviour tests for your policies, and adds snippets and keyword highlighting.
+Write Azure Policy in PowerShell with [Bylaw](https://bylaw.cloud). This extension shows errors and warnings in your Bylaw files, and in policy definitions' JSON files, as you save them, previews the Azure Policy JSON each one compiles to, converts your existing policy JSON to Bylaw, writes behaviour tests for your policies, and adds snippets and keyword highlighting.
 
 Bylaw files are `.bylaw.ps1`, so the [PowerShell extension](https://marketplace.visualstudio.com/items?itemName=ms-vscode.PowerShell) still handles them, with completion, its session and the debugger. This extension adds what it doesn't have.
 
 ## Getting started
 
-Checking files and the JSON preview need [PowerShell 7.2 or later](https://learn.microsoft.com/powershell/scripting/install/installing-powershell), as `pwsh` on your path or set in `bylaw.powerShellPath`, and the Bylaw PowerShell module, 0.12.0-beta or later. Windows PowerShell 5.1 can't run Bylaw. Install the module from the PowerShell Gallery:
+Checking files and the JSON preview need [PowerShell 7.2 or later](https://learn.microsoft.com/powershell/scripting/install/installing-powershell), as `pwsh` on your path or set in `bylaw.powerShellPath`, and the Bylaw PowerShell module, 0.12.0-beta or later; checking policy JSON needs 1.4.0 or later. Windows PowerShell 5.1 can't run Bylaw. Install the module from the PowerShell Gallery:
 
 ```powershell
 Install-PSResource Bylaw
@@ -22,11 +22,13 @@ When you open or save a `.bylaw.ps1` file, the extension checks it with Bylaw's 
 
 - **A saved file is checked as part of its project**, with `Test-Bylaw -Partial`. Checks that need the rest of the project are left out: an initiative's member defined in another file, and a policy whose partner checking the other way is in another file. **Bylaw: Check Workspace**, from the command palette, checks every file with every check, as a build does.
 - **Checking a file runs it,** as building it does, since a `.bylaw.ps1` file is a PowerShell script. In a workspace you haven't trusted, files are checked in restricted mode, which runs only Bylaw's keywords. A file that uses anything else reports BYL1068 and doesn't run. The workspace's settings for which PowerShell and module to use are ignored there.
+- **Policy JSON is checked too.** Opening or saving a policy or initiative definition's JSON file, such as one from the portal, the Azure Landing Zones Library or an EPAC repository, checks it as `Test-Bylaw` does, by the same checks as a `.bylaw.ps1` file, without converting it. As Bylaw checks the Bylaw it converts the file to, each problem goes on the first name its message quotes that the file has, such as an alias, or the first line, and names fields as Bylaw writes them. A definition Bylaw can't convert is reported with its BYL6xxx code. Only JSON with a `policyRule` or `policyDefinitions` is checked, so other files, such as `package.json`, never are. It needs Bylaw 1.4.0 or later; with an older Bylaw, the **Bylaw** output channel says so, once. **Check Workspace** checks only `.bylaw.ps1` files: to check a folder of definitions, run `Test-Bylaw -Path ./policies -IncludeJson`.
 - **One PowerShell session** checks every file, so Bylaw is imported once. A check takes about a second. **Bylaw: Restart Session** starts it again, such as after updating Bylaw.
 
 | Setting | |
 |---|---|
 | `bylaw.checkOnSave`, `bylaw.checkOnOpen` | When to check a file. Both on by default. |
+| `bylaw.checkJson` | Check policy and initiative definitions' JSON files too. On by default. |
 | `bylaw.powerShellPath` | PowerShell 7.2 or later to check with: `pwsh` by default, or a path to it. |
 | `bylaw.modulePath` | A Bylaw module to use instead of the installed one, such as a clone's `src/Bylaw.psd1`. |
 
@@ -61,7 +63,8 @@ For each policy, `New-BylawTest` works out from the compiled JSON which fields i
 
 - a resource that complies;
 - for each field, a change that makes it violate the policy, or puts it out of the policy's reach;
-- for AuditIfNotExists and DeployIfNotExists, a related resource that satisfies the existence condition, and the changes that make it stop.
+- for AuditIfNotExists and DeployIfNotExists, a related resource that satisfies the existence condition, and the changes that make it stop;
+- for Modify and Append, with Bylaw 1.4.0 or later, that the policy's operations fix each violation, with `Should -BeRemediatedBy`. Where they leave the resource non-compliant, it writes a TODO test that fails, as that's usually a mistake in the operations.
 
 Every test it writes has been checked to give the result it expects, so the file passes as it is. Rename the tests for what they mean, change the values to ones that matter to you, and add the cases it couldn't find. Where it can't find one, such as a violation that needs more items in an array, it leaves a test marked TODO, which fails until you fill it in. For a policy `Test-BylawCompliance` can't decide, such as one with a Manual effect, a comment says why.
 
@@ -91,11 +94,12 @@ Type `bylaw` in a PowerShell file to list them. Tab moves between the parts to f
 | `bylaw-test` | A behaviour test file for the policy beside it, with a compliant and a violating resource |
 | `bylaw-test-compliant`, `bylaw-test-violates`, `bylaw-test-notapply` | A test that a resource complies, violates the policy, or isn't checked |
 | `bylaw-test-related` | A test with the related resource an AuditIfNotExists or DeployIfNotExists policy looks for |
+| `bylaw-test-remediated` | A test that a Modify or Append policy fixes a resource that violates it, with Bylaw 1.4.0 or later |
 | `bylaw-test-compliance` | `Test-BylawCompliance`, with its result and effect |
 
 VS Code offers snippets by language, and Bylaw files are PowerShell, so they are offered in every PowerShell file. Each starts with `bylaw-` so they stay out of the way elsewhere.
 
-Every snippet is tested with the version of Bylaw it ships beside: with its placeholders as they are, it compiles in restricted mode with no errors or warnings, and every keyword in it is highlighted. Each behaviour test snippet passes with Pester against the policy `bylaw-policy` or `bylaw-policy-auditifnotexists` inserts.
+Every snippet is tested with the version of Bylaw it ships beside: with its placeholders as they are, it compiles in restricted mode with no errors or warnings, and every keyword in it is highlighted. Each behaviour test snippet passes with Pester against the policy `bylaw-policy`, `bylaw-policy-auditifnotexists` or `bylaw-policy-modify` inserts.
 
 ## Also useful
 

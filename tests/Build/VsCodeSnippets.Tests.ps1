@@ -131,6 +131,7 @@ Describe 'The VS Code extension''s behaviour test snippets' {
             'Behaviour test: violates'         = @{ Policy = 'Policy'; Text = "$before`nDescribe 'snippet' {`n{{SNIPPET}}`n}" }
             'Behaviour test: doesn''t apply'   = @{ Policy = 'Policy'; Text = "$before`nDescribe 'snippet' {`n{{SNIPPET}}`n}" }
             'Behaviour test: related resource' = @{ Policy = 'Policy with AuditIfNotExists'; Text = "$before`nDescribe 'snippet' {`n{{SNIPPET}}`n}" }
+            'Behaviour test: remediated'       = @{ Policy = 'Policy with Modify'; Text = "$before`nDescribe 'snippet' {`n{{SNIPPET}}`n}" }
             'Test-BylawCompliance'             = @{ Policy = 'Policy'; Text = "$before`nDescribe 'snippet' {`nIt 'gives the result' {`n{{SNIPPET}}`n}`n}" }
         }
 

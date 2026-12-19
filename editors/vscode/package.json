@@ -1,8 +1,8 @@
 {
   "name": "bylaw",
   "displayName": "Bylaw",
-  "description": "Write Azure Policy in PowerShell with Bylaw: see errors and warnings as you save, preview the compiled JSON or Bicep, convert policy JSON to Bylaw, write behaviour tests, and use snippets and keyword highlighting.",
-  "version": "0.3.0",
+  "description": "Write Azure Policy in PowerShell with Bylaw: see errors and warnings as you save, in Bylaw files and policy JSON, preview the compiled JSON or Bicep, convert policy JSON to Bylaw, write behaviour tests, and use snippets and keyword highlighting.",
+  "version": "0.4.0",
   "publisher": "Bylaw",
   "license": "MIT",
   "icon": "images/icon.png",
@@ -32,7 +32,9 @@
   "main": "./out/src/extension.js",
   "activationEvents": [
     "workspaceContains:**/*.bylaw.ps1",
-    "onLanguage:powershell"
+    "onLanguage:powershell",
+    "onLanguage:json",
+    "onLanguage:jsonc"
   ],
   "capabilities": {
     "untrustedWorkspaces": {
@@ -183,6 +185,11 @@
           "type": "boolean",
           "default": true,
           "description": "Check a .bylaw.ps1 file when it is opened."
+        },
+        "bylaw.checkJson": {
+          "type": "boolean",
+          "default": true,
+          "description": "Check a policy or initiative definition's JSON file when it is opened or saved, as Test-Bylaw checks it. Needs Bylaw 1.4.0 or later. Other JSON files are never checked."
         },
         "bylaw.powerShellPath": {
           "type": "string",
