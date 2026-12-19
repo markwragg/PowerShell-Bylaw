@@ -78,6 +78,7 @@ One object per diagnostic, `Bylaw.Diagnostic`, flat so that `ConvertTo-Json` and
 * Suppressed diagnostics are left out, as a build leaves them out, unless `-IncludeSuppressed`.
 * The order is fixed: by file, line, column and code, so the same input gives the same output (ADR-0009).
 * `ToString()` gives the line the console's error message has, `file:line [Keyword] CODE: message`.
+* At the console, they print as a table of severity, code, line and message for each file, under the file's path from the current folder, or its full path when it is outside it, as `Get-ChildItem` prints a table for each folder (`Bylaw.Format.ps1xml`). A line that isn't known, such as for a JSON definition, is left blank, and diagnostics about the command's input are under `(none)`. Added 2026-12-19: a single table, with no file, gave no way to tell which file a problem was in when several were checked.
 * A folder with no `.bylaw.ps1` files returns nothing, and writes the PowerShell warning `Build-Bylaw` writes, so a caller can tell "nothing found" from "nothing checked" by `-WarningVariable`.
 
 ### Checking part of a project

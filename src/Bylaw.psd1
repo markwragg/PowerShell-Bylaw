@@ -15,6 +15,9 @@
     VariablesToExport    = @()
     AliasesToExport      = @()
 
+    # How Test-Bylaw's diagnostics print: a table for each file (ADR-0061).
+    FormatsToProcess     = @('Bylaw.Format.ps1xml')
+
     PrivateData          = @{
         PSData = @{
             Tags       = @('Azure', 'AzurePolicy', 'Policy', 'DSL', 'EPAC', 'Governance', 'PSEdition_Core', 'Windows', 'Linux', 'MacOS')

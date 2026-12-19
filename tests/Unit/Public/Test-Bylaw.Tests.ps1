@@ -102,6 +102,47 @@ Describe 'Test-Bylaw' {
         @($found | ForEach-Object { "$($_.File):$($_.Line):$($_.Column):$($_.Code)" }) | Should -Be @($sorted | ForEach-Object { "$($_.File):$($_.Line):$($_.Column):$($_.Code)" })
     }
 
+    It 'prints a table for each file, under its path from the current folder' {
+        Push-Location -LiteralPath $Broken
+        try {
+            $text = Test-Bylaw | Out-String -Width 200
+        }
+        finally {
+            Pop-Location
+        }
+        $text | Should -Match '(?m)^\s+File: a\.bylaw\.ps1\s*$'
+        $text | Should -Match '(?m)^\s+File: b\.bylaw\.ps1\s*$'
+        $text | Should -Match '(?m)^Error\s+BYL2001\s+5 Field ''publicNetworkAccez'''
+        $text.IndexOf('File: a.bylaw.ps1') | Should -BeLessThan $text.IndexOf('File: b.bylaw.ps1')
+    }
+
+    It 'prints the full path of a file outside the current folder, and (none) for the command''s input' {
+        Push-Location -LiteralPath $Clean
+        try {
+            $outside = Test-Bylaw -Path $Broken | Out-String -Width 400
+            $commandInput = Test-Bylaw -DefinitionScope 'nonsense' | Out-String -Width 200
+        }
+        finally {
+            Pop-Location
+        }
+        $outside | Should -Match ('(?m)^\s+File: ' + [regex]::Escape((Join-Path $Broken 'a.bylaw.ps1')) + '\s*$')
+        $commandInput | Should -Match '(?m)^\s+File: \(none\)\s*$'
+        $commandInput | Should -Match '(?m)^Error\s+BYL5006\s+-DefinitionScope'
+    }
+
+    It 'leaves Line blank when it is not known' {
+        $project = New-TestProject @{ 'c.json' = '{ "hello": 1 }' }
+        $text = Test-Bylaw -Path (Join-Path $project 'c.json') | Out-String -Width 200
+        $text | Should -Match '(?m)^Error\s+BYL6002 {2,}It has no policyRule'
+    }
+
+    It 'lists every property with Format-List' {
+        $text = @(Test-Bylaw -Path $Broken)[0] | Format-List | Out-String
+        foreach ($name in 'File', 'Column', 'Keyword', 'HelpUri') {
+            $text | Should -Match "(?m)^$name\s+:"
+        }
+    }
+
     It 'converts to flat JSON' {
         $json = @(Test-Bylaw -Path $Broken)[0] | ConvertTo-Json -Compress
         $parsed = $json | ConvertFrom-Json -AsHashtable

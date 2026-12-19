@@ -1,0 +1,66 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  How Test-Bylaw's diagnostics print (ADR-0061): a table for each file, under its name, as
+  Get-ChildItem prints a table for each folder. Test-Bylaw sorts by file first, so each file's
+  diagnostics come together under one heading.
+-->
+<Configuration>
+  <ViewDefinitions>
+    <View>
+      <Name>Bylaw.Diagnostic</Name>
+      <ViewSelectedBy>
+        <TypeName>Bylaw.Diagnostic</TypeName>
+      </ViewSelectedBy>
+      <GroupBy>
+        <!-- Relative to the current folder when the file is in it; (none) for the command's input. -->
+        <ScriptBlock>
+          if (-not $_.File) { return '(none)' }
+          $here = (Get-Location -PSProvider FileSystem).ProviderPath
+          $relative = [System.IO.Path]::GetRelativePath($here, $_.File)
+          if ($relative.StartsWith('..') -or [System.IO.Path]::IsPathRooted($relative)) { $_.File } else { $relative }
+        </ScriptBlock>
+        <Label>File</Label>
+      </GroupBy>
+      <TableControl>
+        <TableHeaders>
+          <TableColumnHeader>
+            <Label>Severity</Label>
+            <Width>11</Width>
+          </TableColumnHeader>
+          <TableColumnHeader>
+            <Label>Code</Label>
+            <Width>7</Width>
+          </TableColumnHeader>
+          <TableColumnHeader>
+            <Label>Line</Label>
+            <Width>5</Width>
+            <Alignment>Right</Alignment>
+          </TableColumnHeader>
+          <TableColumnHeader>
+            <Label>Message</Label>
+          </TableColumnHeader>
+        </TableHeaders>
+        <TableRowEntries>
+          <TableRowEntry>
+            <Wrap />
+            <TableColumnItems>
+              <TableColumnItem>
+                <PropertyName>Severity</PropertyName>
+              </TableColumnItem>
+              <TableColumnItem>
+                <PropertyName>Code</PropertyName>
+              </TableColumnItem>
+              <TableColumnItem>
+                <!-- Blank when not known, such as for a JSON definition, rather than 0. -->
+                <ScriptBlock>if ($_.Line) { $_.Line }</ScriptBlock>
+              </TableColumnItem>
+              <TableColumnItem>
+                <PropertyName>Message</PropertyName>
+              </TableColumnItem>
+            </TableColumnItems>
+          </TableRowEntry>
+        </TableRowEntries>
+      </TableControl>
+    </View>
+  </ViewDefinitions>
+</Configuration>
