@@ -12,7 +12,7 @@
       
       
       
-        <link rel="canonical" href="https://bylaw.cloud/1.3/decisions/0030-if-not-exists-effects/">
+        <link rel="canonical" href="https://bylaw.cloud/1.4/decisions/0030-if-not-exists-effects/">
       
       
       
@@ -2568,6 +2568,12 @@
   
     
     
+      
+        
+      
+        
+      
+        
       
         
       
@@ -5294,6 +5300,111 @@
 
                 
               
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../0067-checking-policy-json/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  0067: Test-Bylaw checks Azure Policy JSON by converting it, and reports each problem at the JSON
+
+    
+  </span>
+  
+  
+    
+  
+  
+    <span class="md-status md-status--accepted" title="Accepted">
+    </span>
+  
+
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../0068-splitting-related-type-expressions/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  0068: ConvertTo-Bylaw splits a policy whose related type depends on the resource's type into a policy for each type and an initiative
+
+    
+  </span>
+  
+  
+    
+  
+  
+    <span class="md-status md-status--accepted" title="Accepted">
+    </span>
+  
+
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../0069-simulating-modify-and-append/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  0069: Test-BylawCompliance applies Modify and Append operations, and checks the result against the same rule
+
+    
+  </span>
+  
+  
+    
+  
+  
+    <span class="md-status md-status--accepted" title="Accepted">
+    </span>
+  
+
+  
+
+      </a>
+    </li>
+  
+
+                
+              
             </ul>
           </nav>
         
@@ -5593,7 +5704,7 @@
 </ul>
 <h3 id="the-related-resource">The related resource<a class="headerlink" href="#the-related-resource" title="Permanent link">&para;</a></h3>
 <ul>
-<li><code>-Type</code> is required and emitted as <code>details.type</code>. It's checked against the alias snapshot like a <code>Resource</code> type. Like <code>Resource</code>'s type, it's the first positional parameter, so the name can be left out: <code>AuditIfNotExists 'Microsoft.Compute/virtualMachines/extensions' { ... }</code>. A block with no type is still BYL1038.</li>
+<li><code>-Type</code> is required and emitted as <code>details.type</code>. It's checked against the alias snapshot like a <code>Resource</code> type. Like <code>Resource</code>'s type, it's the first positional parameter, so the name can be left out: <code>AuditIfNotExists 'Microsoft.Compute/virtualMachines/extensions' { ... }</code>. A block with no type is still BYL1038. Amended 2026-12-16: the type is still written out, never an expression. <code>ConvertTo-Bylaw</code> converts a definition that picks its related type with an expression of the resource's type, such as Community Policy's DSC policies, by splitting it into a policy for each type, each with its related type written out, and an initiative that assigns them (ADR-0068).</li>
 <li><code>-Name</code>, a literal or an <code>Arm</code> or <code>Param</code> expression, emits <code>details.name</code>. Learn: when <code>-Type</code> is the same as the <code>Resource</code> type, <code>name</code> is required and must be <code>[field('name')]</code>, or <code>[field('fullName')]</code> for a child resource. Anything else is a compile error. For <code>AuditIfNotExists</code>, Bylaw also warns that Learn suggests the <code>audit</code> effect instead.</li>
 <li><code>-ResourceGroupName</code> emits <code>details.resourceGroupName</code>.</li>
 <li><code>-ExistenceScope ResourceGroup</code> or <code>Subscription</code> emits <code>details.existenceScope</code>, omitted when not set (Azure's default is <code>ResourceGroup</code>). Learn: <code>resourceGroupName</code> and <code>existenceScope</code> don't apply when the related type is a child of the <code>Resource</code> type, so setting either then is a warning.</li>
@@ -5651,7 +5762,7 @@
 <h2 id="more-information">More Information<a class="headerlink" href="#more-information" title="Permanent link">&para;</a></h2>
 <ul>
 <li><a href="https://learn.microsoft.com/azure/governance/policy/concepts/effect-audit-if-not-exists">AuditIfNotExists effect</a>, <a href="https://learn.microsoft.com/azure/governance/policy/concepts/effect-deploy-if-not-exists">DeployIfNotExists effect</a></li>
-<li>Related: <a href="../0002-desired-state-semantics/">ADR-0002</a>, <a href="../0004-strict-missing-field-behaviour/">ADR-0004</a>, <a href="../0022-modify-role-resolution/">ADR-0022</a>, <a href="../0031-deployment-templates/">ADR-0031</a>, <a href="../0032-count-expressions/">ADR-0032</a></li>
+<li>Related: <a href="../0002-desired-state-semantics/">ADR-0002</a>, <a href="../0004-strict-missing-field-behaviour/">ADR-0004</a>, <a href="../0022-modify-role-resolution/">ADR-0022</a>, <a href="../0031-deployment-templates/">ADR-0031</a>, <a href="../0032-count-expressions/">ADR-0032</a>, <a href="../0068-splitting-related-type-expressions/">ADR-0068</a></li>
 </ul>
 
 

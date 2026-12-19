@@ -12,7 +12,7 @@
       
       
       
-        <link rel="canonical" href="https://bylaw.cloud/1.3/decisions/0023-epac-schema-conformance/">
+        <link rel="canonical" href="https://bylaw.cloud/1.4/decisions/0023-epac-schema-conformance/">
       
       
       
@@ -2701,6 +2701,12 @@
       
         
       
+        
+      
+        
+      
+        
+      
     
     
     
@@ -5239,6 +5245,111 @@
 
                 
               
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../0067-checking-policy-json/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  0067: Test-Bylaw checks Azure Policy JSON by converting it, and reports each problem at the JSON
+
+    
+  </span>
+  
+  
+    
+  
+  
+    <span class="md-status md-status--accepted" title="Accepted">
+    </span>
+  
+
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../0068-splitting-related-type-expressions/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  0068: ConvertTo-Bylaw splits a policy whose related type depends on the resource's type into a policy for each type and an initiative
+
+    
+  </span>
+  
+  
+    
+  
+  
+    <span class="md-status md-status--accepted" title="Accepted">
+    </span>
+  
+
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../0069-simulating-modify-and-append/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  0069: Test-BylawCompliance applies Modify and Append operations, and checks the result against the same rule
+
+    
+  </span>
+  
+  
+    
+  
+  
+    <span class="md-status md-status--accepted" title="Accepted">
+    </span>
+  
+
+  
+
+      </a>
+    </li>
+  
+
+                
+              
             </ul>
           </nav>
         
@@ -5521,6 +5632,7 @@
 <p>For <code>Effect</code>, the allowed values are <code>Audit</code>, <code>Deny</code> and <code>Disabled</code>. For a keyword in place of <code>Effect</code>, they are its own effect and <code>Disabled</code>, as built-in policies use, for example <code>Modify</code> and <code>Disabled</code> (ADR-0017). The default is the literal effect, so the policy behaves as written unless an assignment overrides it. The parameter is added after the declared parameters. The description is the text Azure built-in policies use.
 * A declared effect parameter (<code>Effect (Param Effect)</code>) gets <code>metadata.displayName</code> <code>Effect</code>, and the same description unless the author sets one.
 * Any other parameter without a <code>DisplayName</code> gets one from its name, split into words in sentence case: <code>AllowedLocations</code> becomes <code>Allowed locations</code> and <code>TLSVersion</code> becomes <code>TLS version</code>.</p>
+<p>Amended 2026-12-16: <code>ConvertTo-Bylaw</code> proves an EPAC input in this format (ADR-0039), so an input without what is generated here, such as an effect parameter without <code>metadata</code>, a parameter without a display name, or a literal effect, failed with BYL6004, as if the conversion were wrong. Its proof now compares the input as this build completes it: the generated value is added only where the input has none, and BYL6019, information, lists what was added. A value the input has is still compared as it is, so an effect parameter with another display name still fails.</p>
 <p><strong>Errors:</strong></p>
 <ul>
 <li><code>BYL4001</code>: <code>Category</code> is not set. There is no sensible default.</li>

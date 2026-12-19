@@ -12,7 +12,7 @@
       
       
       
-        <link rel="canonical" href="https://bylaw.cloud/1.3/decisions/0063-behaviour-tests-written-from-a-policy/">
+        <link rel="canonical" href="https://bylaw.cloud/1.4/decisions/0063-behaviour-tests-written-from-a-policy/">
       
       
       
@@ -2701,6 +2701,12 @@
       
         
       
+        
+      
+        
+      
+        
+      
     
     
     
@@ -5178,6 +5184,111 @@
 
                 
               
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../0067-checking-policy-json/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  0067: Test-Bylaw checks Azure Policy JSON by converting it, and reports each problem at the JSON
+
+    
+  </span>
+  
+  
+    
+  
+  
+    <span class="md-status md-status--accepted" title="Accepted">
+    </span>
+  
+
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../0068-splitting-related-type-expressions/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  0068: ConvertTo-Bylaw splits a policy whose related type depends on the resource's type into a policy for each type and an initiative
+
+    
+  </span>
+  
+  
+    
+  
+  
+    <span class="md-status md-status--accepted" title="Accepted">
+    </span>
+  
+
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../0069-simulating-modify-and-append/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  0069: Test-BylawCompliance applies Modify and Append operations, and checks the result against the same rule
+
+    
+  </span>
+  
+  
+    
+  
+  
+    <span class="md-status md-status--accepted" title="Accepted">
+    </span>
+  
+
+  
+
+      </a>
+    </li>
+  
+
+                
+              
             </ul>
           </nav>
         
@@ -5362,6 +5473,8 @@
 <p>For an AuditIfNotExists or DeployIfNotExists policy, it does the same for the related resource and the existence condition.</p>
 <p>Added on 2026-12-09: for a policy on the caller (ADR-0044), the claims and the IP address Caller compiles to are fields too, of the request rather than the resource. It writes a <code>New-RequestContext</code> function beside the resource's and gives every assertion <code>-RequestContext</code>. A test that changes the request changes a copy of it. Of the resources that comply, it starts from the first one that a single change makes violate the policy, when there is one, so that changes find violations.</p>
 <p>Added on 2026-12-09: a policy definition's JSON file, given by its path, gets tests too, which read the file with no build; it was the same search on the same JSON. A folder still gives only its <code>.bylaw.ps1</code> files, since the JSON beside them is usually their output, and testing both would test each policy twice.</p>
+<p>Added on 2026-12-16: for a <code>Modify</code> or <code>Append</code> policy, a violation is tested by what remediation makes of it (ADR-0069): <code>Should -BeRemediatedBy</code> when the operations fix it, a test marked TODO when they don't, and <code>Should -ViolatePolicy</code>, with the reason, when Azure would deny the request or the evaluator can't apply an operation.</p>
+<p>Added on 2026-12-17: when the policy reads <code>requestContext().apiVersion</code>, the request has an <code>apiVersion</code> its comparisons of it take, written out or a parameter's value, in an ARM function or a value condition. They are cut-offs, taken at their word, as Bylaw doesn't keep which API versions have which properties: that would be large to keep up to date, and of little use without each version's schema. A recent version, <code>2023-05-01</code>, is used when they take it, as a deployment today would use one; otherwise, of the versions they name and the day either side of each, the one that meets the most, preferring one named, then the newest. The comment on <code>New-RequestContext</code> names the cut-offs, or says the version is a placeholder when there are none.</p>
 <p>Only what it checked becomes a test:</p>
 <ul>
 <li>If no change gives a violation, it writes a test marked TODO, which fails until it's filled in.</li>

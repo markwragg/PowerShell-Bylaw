@@ -12,7 +12,7 @@
       
       
       
-        <link rel="canonical" href="https://bylaw.cloud/1.3/reference/Diagnostics-BYL6xxx/">
+        <link rel="canonical" href="https://bylaw.cloud/1.4/reference/Diagnostics-BYL6xxx/">
       
       
       
@@ -2700,6 +2700,28 @@
   
 </li>
       
+        <li class="md-nav__item">
+  <a href="#byl6018" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        BYL6018
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#byl6019" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        BYL6019
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
     </ul>
   
 </nav>
@@ -2802,6 +2824,12 @@
   
     
     
+      
+        
+      
+        
+      
+        
       
         
       
@@ -5285,6 +5313,111 @@
 
                 
               
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../decisions/0067-checking-policy-json/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  0067: Test-Bylaw checks Azure Policy JSON by converting it, and reports each problem at the JSON
+
+    
+  </span>
+  
+  
+    
+  
+  
+    <span class="md-status md-status--accepted" title="Accepted">
+    </span>
+  
+
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../decisions/0068-splitting-related-type-expressions/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  0068: ConvertTo-Bylaw splits a policy whose related type depends on the resource's type into a policy for each type and an initiative
+
+    
+  </span>
+  
+  
+    
+  
+  
+    <span class="md-status md-status--accepted" title="Accepted">
+    </span>
+  
+
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../decisions/0069-simulating-modify-and-append/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  0069: Test-BylawCompliance applies Modify and Append operations, and checks the result against the same rule
+
+    
+  </span>
+  
+  
+    
+  
+  
+    <span class="md-status md-status--accepted" title="Accepted">
+    </span>
+  
+
+  
+
+      </a>
+    </li>
+  
+
+                
+              
             </ul>
           </nav>
         
@@ -5529,6 +5662,28 @@
   
 </li>
       
+        <li class="md-nav__item">
+  <a href="#byl6018" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        BYL6018
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#byl6019" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        BYL6019
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
     </ul>
   
 </nav>
@@ -5642,6 +5797,16 @@
 <td>Warning</td>
 <td>Members scoped by a token</td>
 </tr>
+<tr>
+<td><a href="#byl6018">BYL6018</a></td>
+<td>Warning</td>
+<td>Split into a policy for each type</td>
+</tr>
+<tr>
+<td><a href="#byl6019">BYL6019</a></td>
+<td>Information</td>
+<td>EPAC input completed as the EPAC build writes it</td>
+</tr>
 </tbody>
 </table>
 <h2 id="byl6001">BYL6001<a class="headerlink" href="#byl6001" title="Permanent link">&para;</a></h2>
@@ -5651,7 +5816,7 @@
 <p>See <a href="../../decisions/0039-decompiler/">ADR-0039</a>.</p>
 <h2 id="byl6002">BYL6002<a class="headerlink" href="#byl6002" title="Permanent link">&para;</a></h2>
 <p><strong>Definition can't be converted</strong> (error)</p>
-<p>The definition uses something this version of ConvertTo-Bylaw doesn't convert, or that Bylaw's keywords can't write: a resource provider mode, an effect parameter it doesn't declare, effect details of an unknown shape, a DenyAction other than delete, or whose cascade behavior is a parameter or expression, a related resource type that is an expression, a Modify operation other than addOrReplace, add or remove, a Modify or DeployIfNotExists without roles, a deployment with a template link, a mode other than incremental, or properties other than its mode, template and parameters, or in an initiative a member or group with properties Bylaw doesn't write, a group with a display name, category or description in EPAC (which its schema doesn't allow), or policyDefinitionName in plain JSON. Also a top-level version in EPAC, whose schemas don't have it (ADR-0016) and a deployment parameter passed as something other than a value or a Key Vault reference. Also a definition with no name given on the pipeline, which has no file to be named after, and one with a name of its own given with -Name, which only names a definition without one. The message says which.</p>
+<p>The definition uses something this version of ConvertTo-Bylaw doesn't convert, or that Bylaw's keywords can't write: a resource provider mode, an effect parameter it doesn't declare, effect details of an unknown shape, a DenyAction other than delete, or whose cascade behavior is a parameter or expression, a related resource type that is an expression it can't split into a policy for each type (BYL6018, ADR-0068), a Modify operation other than addOrReplace, add or remove, a Modify or DeployIfNotExists without roles, a deployment with a template link, a mode other than incremental, or properties other than its mode, template and parameters, or in an initiative a member or group with properties Bylaw doesn't write, a group with a display name, category or description in EPAC (which its schema doesn't allow), or policyDefinitionName in plain JSON. Also a top-level version in EPAC, whose schemas don't have it (ADR-0016) and a deployment parameter passed as something other than a value or a Key Vault reference. Also a definition with no name given on the pipeline, which has no file to be named after, and one with a name of its own given with -Name, which only names a definition without one. The message says which.</p>
 <p><strong>To fix it:</strong> Write the policy in Bylaw by hand for now, using the JSON as a guide. Later versions convert more. For a definition with no name, give it one with -Name; for one with a name, leave -Name out.</p>
 <p>See <a href="../../decisions/0039-decompiler/">ADR-0039</a>.</p>
 <h2 id="byl6003">BYL6003<a class="headerlink" href="#byl6003" title="Permanent link">&para;</a></h2>
@@ -5817,6 +5982,22 @@
 <span class="p">}</span>
 </code></pre></div>
 <p>See <a href="../../decisions/0035-initiative-output/">ADR-0035</a>.</p>
+<h2 id="byl6018">BYL6018<a class="headerlink" href="#byl6018" title="Permanent link">&para;</a></h2>
+<p><strong>Split into a policy for each type</strong> (warning)</p>
+<p>The policy's AuditIfNotExists or DeployIfNotExists related resource type is an expression that picks one for each type the policy covers, as Community Policy's DSC policies pick a virtual machine or an Arc machine extension. Bylaw takes the related type written out (ADR-0030), so the definition was split, in one file, into a policy for each type, named <name>-<type>, with that type's related type, and an initiative with the definition's name that assigns them with the same parameters. Each was proved against a definition derived from the input. The deployment template is kept whole in each. The definitions have new names, so a policy already deployed under the old name keeps its assignments, exemptions and remediation tasks until you remove them. In plain JSON the initiative names its members by ID, which Build-Bylaw gives them only with a definition scope (ADR-0035).</p>
+<p><strong>To fix it:</strong> Assign the initiative where the policy was assigned, with the same parameters, and remove the policy's assignments. In plain JSON, build the file with the scope the policies are deployed at as its definition scope: "definitionScope" in bylaw.json, or -DefinitionScope. Rename the policies if you like: the initiative refers to them by name.</p>
+<p>For example:</p>
+<div class="highlight"><pre><span></span><code><span class="p">{</span>
+  <span class="s2">"languageVersion"</span><span class="p">:</span> <span class="s2">"1.0"</span><span class="p">,</span>
+  <span class="s2">"definitionScope"</span><span class="p">:</span> <span class="s2">"/providers/Microsoft.Management/managementGroups/contoso"</span>
+<span class="p">}</span>
+</code></pre></div>
+<p>See <a href="../../decisions/0068-splitting-related-type-expressions/">ADR-0068</a>.</p>
+<h2 id="byl6019">BYL6019<a class="headerlink" href="#byl6019" title="Permanent link">&para;</a></h2>
+<p><strong>EPAC input completed as the EPAC build writes it</strong> (information)</p>
+<p>The EPAC definition leaves out something Bylaw's EPAC build always writes (ADR-0023): a parameter's display name, which EPAC's schema requires, the effect parameter's display name, Effect, and description, or an effect parameter for a literal effect, whose default is that effect. The converted file builds with them, so the proof compared the input with them added, only where the input has none, and the message lists what was added. The rule is the same; the EPAC file Build-Bylaw writes has these values where the input didn't.</p>
+<p><strong>To fix it:</strong> Nothing is needed. To keep your own text, set DisplayName or Description on the parameter in the converted file. For a literal effect, the generated parameter's default is the effect, so the policy behaves as written unless an assignment overrides it.</p>
+<p>See <a href="../../decisions/0023-epac-schema-conformance/">ADR-0023</a>.</p>
 
 
 

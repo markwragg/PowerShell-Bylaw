@@ -12,7 +12,7 @@
       
       
       
-        <link rel="canonical" href="https://bylaw.cloud/1.3/reference/dsl/">
+        <link rel="canonical" href="https://bylaw.cloud/1.4/reference/dsl/">
       
       
       
@@ -3354,6 +3354,12 @@
       
         
       
+        
+      
+        
+      
+        
+      
     
     
     
@@ -5704,6 +5710,111 @@
 
                 
               
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../decisions/0067-checking-policy-json/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  0067: Test-Bylaw checks Azure Policy JSON by converting it, and reports each problem at the JSON
+
+    
+  </span>
+  
+  
+    
+  
+  
+    <span class="md-status md-status--accepted" title="Accepted">
+    </span>
+  
+
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../decisions/0068-splitting-related-type-expressions/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  0068: ConvertTo-Bylaw splits a policy whose related type depends on the resource's type into a policy for each type and an initiative
+
+    
+  </span>
+  
+  
+    
+  
+  
+    <span class="md-status md-status--accepted" title="Accepted">
+    </span>
+  
+
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../decisions/0069-simulating-modify-and-append/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  0069: Test-BylawCompliance applies Modify and Append operations, and checks the result against the same rule
+
+    
+  </span>
+  
+  
+    
+  
+  
+    <span class="md-status md-status--accepted" title="Accepted">
+    </span>
+  
+
+  
+
+      </a>
+    </li>
+  
+
+                
+              
             </ul>
           </nav>
         
@@ -6387,7 +6498,7 @@
 
 
 <h1 id="full-reference">Full reference<a class="headerlink" href="#full-reference" title="Permanent link">&para;</a></h1>
-<p>Every Bylaw keyword and command for Bylaw 1.3.1, generated from their help. Each keyword's own page has every example; the <a href="../../guide/writing-policies/">guide</a> explains how they fit together. This page is also published as plain text, <a href="../../llms-full.txt">llms-full.txt</a>, for AI agents.</p>
+<p>Every Bylaw keyword and command for Bylaw 1.4.0, generated from their help. Each keyword's own page has every example; the <a href="../../guide/writing-policies/">guide</a> explains how they fit together. This page is also published as plain text, <a href="../../llms-full.txt">llms-full.txt</a>, for AI agents.</p>
 <p>A <code>.bylaw.ps1</code> file holds <code>Policy</code> and <code>Initiative</code> blocks. Inside a <code>Policy</code>, <code>Resource</code> names the resource type, <code>Require</code> blocks say what a compliant resource has, and one effect keyword says what Azure does about one that doesn't. Keywords other than <code>Policy</code> and <code>Initiative</code> exist only inside those blocks. Check a file with <code>Build-Bylaw -Restricted</code>.</p>
 <p>A whole file, <code>storage-require-tls12.bylaw.ps1</code>:</p>
 <div class="highlight"><pre><span></span><code><span class="n">Policy</span> <span class="s1">'storage-require-tls12'</span> <span class="p">{</span>
@@ -7123,7 +7234,7 @@ Current for the innermost count. Used in: Count -Where, as a value. <a href="../
 </tr>
 <tr>
 <td><code>-ConflictEffect</code></td>
-<td>What happens when another policy modifies the same field, or the field can't be modified: Audit, Deny (Azure's default) or Disabled.</td>
+<td>What happens when another policy modifies the same field, or the field can't be modified: Audit or Deny (Azure's default). Azure refuses Disabled.</td>
 </tr>
 <tr>
 <td><code>-Effect</code></td>
@@ -7637,8 +7748,9 @@ file: a Pester file beside each one. <a href="../New-BylawTest/">More</a></p>
 <div class="highlight"><pre><span></span><code>New-BylawTest [[-Path] &lt;String[]&gt;] [-ModulePath &lt;String&gt;] [-Force] [-PassThru] [-Restricted] [-WhatIf] [-Confirm]
 </code></pre></div>
 <h3 id="test-bylaw">Test-Bylaw<a class="headerlink" href="#test-bylaw" title="Permanent link">&para;</a></h3>
-<p>Checks *.bylaw.ps1 files without building them, and returns every diagnostic as an object. <a href="../Test-Bylaw/">More</a></p>
-<div class="highlight"><pre><span></span><code>Test-Bylaw [[-Path] &lt;String[]&gt;] [-Quiet] [-Partial] [-Restricted] [-WarningsAsErrors] [-IncludeSuppressed] [-Format &lt;String&gt;] [-DefinitionScope &lt;String&gt;] [-SettingsPath &lt;String&gt;] [-AliasCachePath &lt;String&gt;] [-RoleCachePath &lt;String&gt;] [-AllowUnknownAlias] [-ThrottleLimit &lt;Int32&gt;]
+<p>Checks *.bylaw.ps1 files, or Azure Policy JSON, without building them, and returns every
+diagnostic as an object. <a href="../Test-Bylaw/">More</a></p>
+<div class="highlight"><pre><span></span><code>Test-Bylaw [[-Path] &lt;String[]&gt;] [-IncludeJson] [-Quiet] [-Partial] [-Restricted] [-WarningsAsErrors] [-IncludeSuppressed] [-Format &lt;String&gt;] [-DefinitionScope &lt;String&gt;] [-SettingsPath &lt;String&gt;] [-AliasCachePath &lt;String&gt;] [-RoleCachePath &lt;String&gt;] [-AllowUnknownAlias] [-ThrottleLimit &lt;Int32&gt;]
 </code></pre></div>
 <h3 id="test-bylawcompliance">Test-BylawCompliance<a class="headerlink" href="#test-bylawcompliance" title="Permanent link">&para;</a></h3>
 <p>Evaluates a policy against an example resource: whether it applies, and whether the resource

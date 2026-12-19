@@ -12,7 +12,7 @@
       
       
       
-        <link rel="canonical" href="https://bylaw.cloud/1.3/reference/Diagnostics-BYL3xxx/">
+        <link rel="canonical" href="https://bylaw.cloud/1.4/reference/Diagnostics-BYL3xxx/">
       
       
       
@@ -3753,6 +3753,17 @@
 </li>
       
         <li class="md-nav__item">
+  <a href="#byl3177" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        BYL3177
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#retired-codes" class="md-nav__link">
     <span class="md-ellipsis">
       <span class="md-typeset">
@@ -3985,6 +3996,12 @@
   
     
     
+      
+        
+      
+        
+      
+        
       
         
       
@@ -6468,6 +6485,111 @@
 
                 
               
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../decisions/0067-checking-policy-json/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  0067: Test-Bylaw checks Azure Policy JSON by converting it, and reports each problem at the JSON
+
+    
+  </span>
+  
+  
+    
+  
+  
+    <span class="md-status md-status--accepted" title="Accepted">
+    </span>
+  
+
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../decisions/0068-splitting-related-type-expressions/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  0068: ConvertTo-Bylaw splits a policy whose related type depends on the resource's type into a policy for each type and an initiative
+
+    
+  </span>
+  
+  
+    
+  
+  
+    <span class="md-status md-status--accepted" title="Accepted">
+    </span>
+  
+
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../decisions/0069-simulating-modify-and-append/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  0069: Test-BylawCompliance applies Modify and Append operations, and checks the result against the same rule
+
+    
+  </span>
+  
+  
+    
+  
+  
+    <span class="md-status md-status--accepted" title="Accepted">
+    </span>
+  
+
+  
+
+      </a>
+    </li>
+  
+
+                
+              
             </ul>
           </nav>
         
@@ -7846,6 +7968,17 @@
 </li>
       
         <li class="md-nav__item">
+  <a href="#byl3177" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        BYL3177
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#retired-codes" class="md-nav__link">
     <span class="md-ellipsis">
       <span class="md-typeset">
@@ -8522,6 +8655,11 @@
 <td><a href="#byl3176">BYL3176</a></td>
 <td>Warning</td>
 <td>Whole Array or Object compared as one value</td>
+</tr>
+<tr>
+<td><a href="#byl3177">BYL3177</a></td>
+<td>Error</td>
+<td>Constant -Condition</td>
 </tr>
 </tbody>
 </table>
@@ -9247,6 +9385,14 @@
 <span class="p">}</span>
 </code></pre></div>
 <p>See <a href="../../decisions/0053-diagnostics-from-linter-rules/">ADR-0053</a>.</p>
+<h2 id="byl3177">BYL3177<a class="headerlink" href="#byl3177" title="Permanent link">&para;</a></h2>
+<p><strong>Constant -Condition</strong> (error)</p>
+<p>A Modify operation's -Condition reads none of parameters(), requestContext(), policy() or utcNow(), so its value is the same for every request. Azure refuses such a definition, with InvalidModifyOperationCondition: "Modify operation conditions require at least one assignment-time or evaluation-time expressions". Learn doesn't say so; it was measured in a sandbox for ADR-0069. A condition that uses field(), resourceGroup() or subscription() is BYL3068 instead.</p>
+<p><strong>To fix it:</strong> Read a parameter, or the request, in the condition, as a condition on the API version does. If the operation should always apply, remove the condition. If it should never apply, remove the operation.</p>
+<p>For example:</p>
+<div class="highlight"><pre><span></span><code><span class="n">Field</span> <span class="n">minimumTlsVersion</span> <span class="p">|</span> <span class="n">AddOrReplace</span> <span class="s1">'TLS1_2'</span> <span class="n">-Condition</span> <span class="p">(</span><span class="n">Arm</span> <span class="s2">"[greaterOrEquals(requestContext().apiVersion, '2019-04-01')]"</span><span class="p">)</span>
+</code></pre></div>
+<p>See <a href="../../decisions/0069-simulating-modify-and-append/">ADR-0069</a>.</p>
 <h2 id="retired-codes">Retired codes<a class="headerlink" href="#retired-codes" title="Permanent link">&para;</a></h2>
 <p>These codes are no longer reported. Each keeps its number, which is never given to another check.</p>
 <h3 id="byl3077">BYL3077<a class="headerlink" href="#byl3077" title="Permanent link">&para;</a></h3>

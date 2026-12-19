@@ -12,7 +12,7 @@
       
       
       
-        <link rel="canonical" href="https://bylaw.cloud/1.3/decisions/0039-decompiler/">
+        <link rel="canonical" href="https://bylaw.cloud/1.4/decisions/0039-decompiler/">
       
       
       
@@ -2568,6 +2568,12 @@
   
     
     
+      
+        
+      
+        
+      
+        
       
         
       
@@ -5272,6 +5278,111 @@
 
                 
               
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../0067-checking-policy-json/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  0067: Test-Bylaw checks Azure Policy JSON by converting it, and reports each problem at the JSON
+
+    
+  </span>
+  
+  
+    
+  
+  
+    <span class="md-status md-status--accepted" title="Accepted">
+    </span>
+  
+
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../0068-splitting-related-type-expressions/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  0068: ConvertTo-Bylaw splits a policy whose related type depends on the resource's type into a policy for each type and an initiative
+
+    
+  </span>
+  
+  
+    
+  
+  
+    <span class="md-status md-status--accepted" title="Accepted">
+    </span>
+  
+
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../0069-simulating-modify-and-append/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  0069: Test-BylawCompliance applies Modify and Append operations, and checks the result against the same rule
+
+    
+  </span>
+  
+  
+    
+  
+  
+    <span class="md-status md-status--accepted" title="Accepted">
+    </span>
+  
+
+  
+
+      </a>
+    </li>
+  
+
+                
+              
             </ul>
           </nav>
         
@@ -5582,7 +5693,7 @@
 <li><strong><code>-Name</code> names a definition that has none.</strong> A new parameter, <code>-Name &lt;string&gt;</code>, gives the name to an input without one, policy or initiative, in place of the file's name, so BYL6008 isn't reported. The file is complete and can be built: the name is one the caller chose, not a placeholder, which is what the rejected option above lacked. A missing mode is still BYL6012.</li>
 <li><strong>The display name.</strong> Bylaw requires one (BYL3002, ADR-0016), and a definition copied from Microsoft Learn often has none, so without one <code>-Name</code> is the display name too, with a warning, BYL6016. The proof compares a copy of the input with it filled in, as for an initiative member's reference ID, so the input isn't changed. Building it settled this: as proposed, with the display name only what the input has, the wrapped rule above failed with BYL6013 every time. It is the caller's own name, not a placeholder, so the rejected option's concern doesn't apply. A definition named after its file still needs a display name of its own.</li>
 <li><strong>One input.</strong> <code>-Name</code> with more than one input, piped or found in <code>-Path</code>, stops before anything is converted, as a parameter error: one name can't identify two definitions.</li>
-<li><strong>Only to fill a gap.</strong> An input with a name of its own fails with BYL6002, which says so. Renaming on conversion, such as giving a built-in a readable name in place of its GUID, would change the definition's identity in Azure (ADR-0010) and what the proof compares, so it is left for its own decision.</li>
+<li><strong>Only to fill a gap.</strong> An input with a name of its own fails with BYL6002, which says so. Renaming on conversion, such as giving a built-in a readable name in place of its GUID, would change the definition's identity in Azure (ADR-0010) and what the proof compares, so it is left for its own decision. Amended 2026-12-16: ADR-0068 makes that decision for one case only. A policy whose related type is an expression of the resource's type is split into policies named <code>&lt;name&gt;-&lt;type&gt;</code> and an initiative with the definition's own name, and BYL6018 says the policies are new definitions. A definition is still never renamed otherwise.</li>
 <li><strong>Checked first.</strong> A name Bylaw doesn't allow (ADR-0010) is a parameter error, before anything is converted.</li>
 <li><strong>A bare rule.</strong> <code>{ if, then }</code> with <code>-Name</code> is still a rule on its own: <code>-Name</code> replaces the stand-in name <code>rule</code>, which never appears in the output. Only a definition's shape becomes a whole file.</li>
 <li><strong>BYL6002's message</strong> for an input with no name suggests <code>-Name</code> too: "It has no name. Add one, give one with -Name, or convert it from a file, which gives it the file's name."</li>
@@ -5601,7 +5712,7 @@
 <li><strong>Parameters and properties:</strong> parameter names become PascalCase DSL names, with <code>JsonName</code> where the original wouldn't round-trip (ADR-0018). Unknown metadata goes to <code>Properties.Metadata</code>.</li>
 <li><strong>Initiatives:</strong> an EPAC member referenced by <code>policyDefinitionName</code> becomes <code>PolicyDefinition '&lt;name&gt;'</code>; a built-in becomes <code>-Id &lt;guid&gt;</code>; any other ID is kept in full, including a plain JSON member from the user's own build, because naming it needs a <code>definitionScope</code> the converted file can't be built without (ADR-0035). Amended 2026-12-05: a member whose ID is scoped by a token a deployment replaces, such as AzPolicyFactory's <code>{policyLocationResourceId}/providers/Microsoft.Authorization/policyDefinitions/&lt;name&gt;</code>, becomes <code>PolicyDefinition '&lt;name&gt;'</code>. The token is the same wherever the definitions are deployed, so it is the definition scope, and the proof builds the initiative with it, which gives back each ID exactly. BYL6017 says to set <code>definitionScope</code> to the token. Only one token per initiative is read that way; a member with a second one keeps its ID. Groups become <code>DefinitionGroup</code>. A member or group too long for one line has its options in a hashtable after the name, one per line, or for a member by ID all in the hashtable; it was splatted from a variable until 2026-12-01 (ADR-0033). A member without a <code>policyDefinitionReferenceId</code>, which Azure generates when it's left out, is named after its policy, its name or the last part of its ID, made unique with <code>-2</code> and so on, since Bylaw always writes one; the proof compares the input with those names filled in, and BYL6010 lists them, because a deployed initiative needs the IDs Azure gave its members (added 2026-11-30).</li>
 <li><strong>Write</strong> the file in Bylaw's style: the README's layout, the hashtable form for parameters with several options (ADR-0021), and <code>Require</code> descriptions made from the condition, such as <code>'publicNetworkAccess is Disabled'</code>, because the JSON has none. A comment at the top says which file it was converted from.</li>
-<li><strong>Prove</strong> it: the converted file is compiled in memory and compared with the input by meaning (ADR-0041). A file that doesn't prove <code>Equivalent</code> isn't written, and is reported as <code>Failed</code> with the first difference.</li>
+<li><strong>Prove</strong> it: the converted file is compiled in memory and compared with the input by meaning (ADR-0041). A file that doesn't prove <code>Equivalent</code> isn't written, and is reported as <code>Failed</code> with the first difference. Amended 2026-12-16: a split file (ADR-0068) compiles to several definitions, and each is compared with a definition derived from the input, not with the input itself. The derivation is the one step the comparison doesn't check, so ADR-0068 limits it to cases it can argue are the same rule: the <code>if</code> with the resource's type known, and the related type the expression gives for it.</li>
 </ol>
 <p>Anything step 2 can't express in the language is written with the escape hatch (ADR-0040), for that condition only, so the rest of the policy stays readable. A definition fails outright only when even that can't express it, for example a resource provider mode such as <code>Microsoft.Kubernetes.Data</code>, which language version 1.0 doesn't support.</p>
 <h3 id="consequences">Consequences<a class="headerlink" href="#consequences" title="Permanent link">&para;</a></h3>

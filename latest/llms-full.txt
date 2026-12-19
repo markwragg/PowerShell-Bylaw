@@ -1,6 +1,6 @@
 # Full reference
 
-Every Bylaw keyword and command for Bylaw 1.3.1, generated from their help. Each keyword's own page has every example; the [guide](guide/writing-policies/) explains how they fit together. This page is also published as plain text, [llms-full.txt](llms-full.txt), for AI agents.
+Every Bylaw keyword and command for Bylaw 1.4.0, generated from their help. Each keyword's own page has every example; the [guide](guide/writing-policies/) explains how they fit together. This page is also published as plain text, [llms-full.txt](llms-full.txt), for AI agents.
 
 A `.bylaw.ps1` file holds `Policy` and `Initiative` blocks. Inside a `Policy`, `Resource` names the resource type, `Require` blocks say what a compliant resource has, and one effect keyword says what Azure does about one that doesn't. Keywords other than `Policy` and `Initiative` exist only inside those blocks. Check a file with `Build-Bylaw -Restricted`.
 
@@ -520,7 +520,7 @@ Modify [[-Body] <ScriptBlock>] [-Role <String[]>] [-ConflictEffect <String>] [-E
 |---|---|
 | `-Body` | The operations. |
 | `-Role` | Roles the assignment's managed identity needs: built-in role names, GUIDs or full role definition IDs (ADR-0022). |
-| `-ConflictEffect` | What happens when another policy modifies the same field, or the field can't be modified: Audit, Deny (Azure's default) or Disabled. |
+| `-ConflictEffect` | What happens when another policy modifies the same field, or the field can't be modified: Audit or Deny (Azure's default). Azure refuses Disabled. |
 | `-Effect` | The effect as a parameter, (Param Effect). Without it, the effect is Modify. |
 
 ```powershell
@@ -843,10 +843,11 @@ New-BylawTest [[-Path] <String[]>] [-ModulePath <String>] [-Force] [-PassThru] [
 
 ### Test-Bylaw
 
-Checks *.bylaw.ps1 files without building them, and returns every diagnostic as an object. [More](reference/Test-Bylaw/)
+Checks *.bylaw.ps1 files, or Azure Policy JSON, without building them, and returns every
+diagnostic as an object. [More](reference/Test-Bylaw/)
 
 ```
-Test-Bylaw [[-Path] <String[]>] [-Quiet] [-Partial] [-Restricted] [-WarningsAsErrors] [-IncludeSuppressed] [-Format <String>] [-DefinitionScope <String>] [-SettingsPath <String>] [-AliasCachePath <String>] [-RoleCachePath <String>] [-AllowUnknownAlias] [-ThrottleLimit <Int32>]
+Test-Bylaw [[-Path] <String[]>] [-IncludeJson] [-Quiet] [-Partial] [-Restricted] [-WarningsAsErrors] [-IncludeSuppressed] [-Format <String>] [-DefinitionScope <String>] [-SettingsPath <String>] [-AliasCachePath <String>] [-RoleCachePath <String>] [-AllowUnknownAlias] [-ThrottleLimit <Int32>]
 ```
 
 ### Test-BylawCompliance
