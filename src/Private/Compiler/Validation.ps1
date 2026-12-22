@@ -83,6 +83,9 @@ function Invoke-BylawValidation {
                 else {
                     "Policy '$($Policy.Name)' has no Require block, so every resource that matches the type and When conditions is non-compliant."
                 }
+                if ($one.When.Count -gt 0) {
+                    $message += " When isn't inverted: it describes the resources to flag, not the compliant ones."
+                }
                 & $add 'BYL3041' $message $one.Location ([BylawSeverity]::Warning)
             }
             if ($one.IsAnyType() -and $one.When.Count -eq 0 -and $one.Requirements.Count -eq 0) {

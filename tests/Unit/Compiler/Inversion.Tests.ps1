@@ -228,6 +228,7 @@ Require 'b' {
         $result = Invoke-BylawTestCompile -Script $script
         $result.Errors | Should -BeNullOrEmpty
         $result.Codes | Should -Contain 'BYL3041'
+        ($result.Diagnostics | Where-Object Code -EQ 'BYL3041').Message | Should -BeLike "*When isn't inverted*"
         Format-BylawTestCondition -Condition $result.RuleObject['if'] | Should -Be 'allOf[equals, equals]'
     }
 
