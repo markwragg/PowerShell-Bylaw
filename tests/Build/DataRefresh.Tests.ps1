@@ -145,6 +145,28 @@ Describe 'Alias paths in the data refresh (ADR-0038)' {
         $result.PathsChanged[0].After | Should -Be 'properties.new'
     }
 
+    It 'compares an alias several types share on each type, whatever order the types are in' {
+        $vm = 'Microsoft.Compute/virtualMachines'
+        $vmss = 'Microsoft.Compute/virtualMachineScaleSets'
+        $shared = 'Microsoft.Compute/imagePublisher'
+        $old = [ordered]@{ $vm = @{ $shared = 'properties.vm' }; $vmss = @{ $shared = 'properties.vmss' } }
+
+        $reordered = [ordered]@{ $vmss = @{ $shared = 'properties.vmss' }; $vm = @{ $shared = 'properties.vm' } }
+        $same = Compare-BylawAliasPathSet -Old $old -New $reordered
+        @($same.PathsAdded) + @($same.PathsRemoved) + @($same.PathsChanged) | Should -BeNullOrEmpty
+
+        # The type read last is unchanged, so it doesn't hide the change on the first.
+        $moved = [ordered]@{ $vm = @{ $shared = 'properties.new' }; $vmss = @{ $shared = 'properties.vmss' } }
+        $result = Compare-BylawAliasPathSet -Old $old -New $moved
+        $result.PathsChanged.Count | Should -Be 1
+        $result.PathsChanged[0].Alias | Should -Be "$shared ($vm)"
+        $result.PathsChanged[0].Before | Should -Be 'properties.vm'
+        $result.PathsChanged[0].After | Should -Be 'properties.new'
+
+        $result = Compare-BylawAliasPathSet -Old $old -New ([ordered]@{ $vmss = @{ $shared = 'properties.vmss' } })
+        $result.PathsRemoved | Should -Be @("$shared ($vm)")
+    }
+
     It 'keeps a path Azure no longer returns, and takes a changed path from Azure' {
         $merged = Merge-BylawAliasPathSet -Old $OldPaths -New $NewPaths
         $merged['Microsoft.Old/things']['Microsoft.Old/things/x'] | Should -Be 'properties.x'
