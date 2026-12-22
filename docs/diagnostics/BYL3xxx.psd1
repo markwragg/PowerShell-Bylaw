@@ -293,8 +293,16 @@ Parameter VMSku @{ Type = 'String'; JsonName = 'VMSku' }
             Code        = 'BYL3041'
             Severity    = 'Warning'
             Title       = 'Policy has no Require block'
-            Explanation = 'Without a Require, every resource that matches the resource type and When is non-compliant. That is sometimes intended, for example to deny a resource type, but usually a Require is missing. With several Resource blocks, each block is checked (ADR-0055).'
-            Fix         = 'Add a Require describing a compliant resource, or, to deny the type outright, keep it as it is.'
+            Explanation = 'Without a Require, every resource that matches the resource type and When is non-compliant. When is emitted as written, not inverted as Require is, so a condition there describes the resources to flag: with Deny, When { Field sku.name | Must -BeLike ''Standard_D*'' } denies the D series, and doesn''t require it. The policy is valid, and sometimes intended, for example to deny a resource type, but usually a Require is missing. With several Resource blocks, each block is checked (ADR-0055).'
+            Fix         = 'Add a Require describing a compliant resource. A When that describes what to deny can usually be written as a Require with -Not, as in the example, which also makes a resource without the field non-compliant. If the policy is as you intend, such as one that denies a resource type outright, suppress the warning with the reason: # bylaw-suppress BYL3041: denies every public IP address, by design.'
+            Example     = @'
+Resource 'Microsoft.Compute/virtualMachines' {
+    Require 'SKU is not in the G series' {
+        Field sku.name | Must -Not -BeLike 'Standard_G*'
+    }
+}
+'@
+            Adr         = '0002'
         }
         @{
             Code        = 'BYL3042'

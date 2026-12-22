@@ -5,6 +5,7 @@ A `## !Deploy` heading publishes the changes under it to the PowerShell Gallery 
 ## Unreleased
 
 * `Test-Bylaw` prints its diagnostics as a table for each file, under the file's path, so with several files, such as `Get-ChildItem *.json | Test-Bylaw`, you can tell which problem is in which file. Before, one table had no file at all. A line that isn't known, such as for a JSON definition, is blank rather than 0, and `Format-List` shows every property without `*`. The objects are unchanged.
+* BYL3041 (no `Require` block) says, for a policy with a `When`, that `When` isn't inverted: it describes the resources to flag, not the compliant ones. Its help shows how to write such a policy with `Require`, and how to suppress the warning when the policy is as you intend. When it's reported is unchanged.
 
 ## [1.4.0] - 2026-12-19
 
