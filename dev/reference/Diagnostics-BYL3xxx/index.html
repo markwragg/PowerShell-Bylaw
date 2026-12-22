@@ -8849,8 +8849,16 @@
 <p>See <a href="../../decisions/0016-properties-mapping-and-defaults/">ADR-0016</a>.</p>
 <h2 id="byl3041">BYL3041<a class="headerlink" href="#byl3041" title="Permanent link">&para;</a></h2>
 <p><strong>Policy has no Require block</strong> (warning)</p>
-<p>Without a Require, every resource that matches the resource type and When is non-compliant. That is sometimes intended, for example to deny a resource type, but usually a Require is missing. With several Resource blocks, each block is checked (ADR-0055).</p>
-<p><strong>To fix it:</strong> Add a Require describing a compliant resource, or, to deny the type outright, keep it as it is.</p>
+<p>Without a Require, every resource that matches the resource type and When is non-compliant. When is emitted as written, not inverted as Require is, so a condition there describes the resources to flag: with Deny, When { Field sku.name | Must -BeLike 'Standard_D*' } denies the D series, and doesn't require it. The policy is valid, and sometimes intended, for example to deny a resource type, but usually a Require is missing. With several Resource blocks, each block is checked (ADR-0055).</p>
+<p><strong>To fix it:</strong> Add a Require describing a compliant resource. A When that describes what to deny can usually be written as a Require with -Not, as in the example, which also makes a resource without the field non-compliant. If the policy is as you intend, such as one that denies a resource type outright, suppress the warning with the reason: # bylaw-suppress BYL3041: denies every public IP address, by design.</p>
+<p>For example:</p>
+<div class="highlight"><pre><span></span><code><span class="n">Resource</span> <span class="s1">'Microsoft.Compute/virtualMachines'</span> <span class="p">{</span>
+    <span class="n">Require</span> <span class="s1">'SKU is not in the G series'</span> <span class="p">{</span>
+        <span class="n">Field</span> <span class="n">sku</span><span class="p">.</span><span class="n">name</span> <span class="p">|</span> <span class="n">Must</span> <span class="o">-Not</span> <span class="n">-BeLike</span> <span class="s1">'Standard_G*'</span>
+    <span class="p">}</span>
+<span class="p">}</span>
+</code></pre></div>
+<p>See <a href="../../decisions/0002-desired-state-semantics/">ADR-0002</a>.</p>
 <h2 id="byl3042">BYL3042<a class="headerlink" href="#byl3042" title="Permanent link">&para;</a></h2>
 <p><strong>Policy with no conditions</strong> (error)</p>
 <p>Resource * with no When and no Require would match every resource in scope, which is almost never intended and, with Deny, would block every deployment.</p>
