@@ -161,7 +161,9 @@ function Merge-BylawAliasPathSet {
 }
 
 function Compare-BylawAliasPathSet {
-    # Paths added, removed and changed, by alias name, with Before and After for a change.
+    # Paths added, removed and changed, with Before and After for a change. Compared by type and
+    # alias: an alias that doesn't start with its type, such as Microsoft.Compute/imagePublisher, has
+    # a different path in each type it applies to, so it is reported with the type after it.
     param([Parameter(Mandatory)] [System.Collections.IDictionary] $Old, [Parameter(Mandatory)] [System.Collections.IDictionary] $New)
 
     $flatten = {
@@ -169,7 +171,8 @@ function Compare-BylawAliasPathSet {
         $paths = @{}
         foreach ($type in $Types.Keys) {
             foreach ($alias in $Types[$type].Keys) {
-                $paths[$alias] = [string] $Types[$type][$alias]
+                $label = if ($alias.StartsWith("$type/", [System.StringComparison]::OrdinalIgnoreCase)) { $alias } else { "$alias ($type)" }
+                $paths[$label] = [string] $Types[$type][$alias]
             }
         }
         $paths
