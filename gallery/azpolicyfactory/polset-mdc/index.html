@@ -32,7 +32,7 @@
 <div class="panels">
 <div class="panel tabs">
 <input type="radio" name="view" id="view-json" checked><input type="radio" name="view" id="view-bicep">
-<div class="label"><span class="tablist"><label for="view-json">Azure Policy JSON</label><label for="view-bicep">Bicep, built by Bylaw</label></span><span class="view-json">polset-mdc.json &middot; 1246 lines</span><span class="view-bicep">polset-mdc.bicep &middot; 1265 lines</span></div>
+<div class="label"><span class="tablist"><label for="view-json">Azure Policy JSON</label><label for="view-bicep">Bicep, built by Bylaw</label></span><span class="view-json">polset-mdc.json &middot; 1246 lines</span><span class="view-bicep">polset-mdc.bicep &middot; 1266 lines</span></div>
 <pre class="view-json"><code>{
   <span class="y">&quot;name&quot;</span>: <span class="s">&quot;polset-mdc&quot;</span>,
   <span class="y">&quot;properties&quot;</span>: {
@@ -1295,6 +1295,7 @@
 <span class="k">module</span> def_pol_deploy_defender_app_service <span class="s">&#39;pol-deploy-defender-app-service.bicep&#39;</span> = {}
 <span class="k">module</span> def_pol_deploy_defender_ai <span class="s">&#39;pol-deploy-defender-ai.bicep&#39;</span> = {}
 <span class="k">module</span> def_pol_deploy_defender_api <span class="s">&#39;pol-deploy-defender-api.bicep&#39;</span> = {}
+<span class="k">module</span> def_pol_deploy_defender_export_law <span class="s">&#39;pol-deploy-defender-export-law.bicep&#39;</span> = {}
 
 <span class="k">resource</span> initiative <span class="s">&#39;Microsoft.Authorization/policySetDefinitions@2025-11-01&#39;</span> = {
   <span class="y">name</span>: <span class="s">&#39;polset-mdc&#39;</span>
@@ -2444,7 +2445,7 @@
       }
       {
         <span class="y">policyDefinitionReferenceId</span>: <span class="s">&#39;MDC-014&#39;</span>
-        <span class="y">policyDefinitionId</span>: managementGroupResourceId(<span class="s">&#39;Microsoft.Authorization/policyDefinitions&#39;</span>, <span class="s">&#39;pol-deploy-defender-export-law&#39;</span>)
+        <span class="y">policyDefinitionId</span>: def_pol_deploy_defender_export_law.outputs.id
         <span class="y">parameters</span>: {
           <span class="y">effect</span>: {
             <span class="y">value</span>: <span class="s">&#39;[parameters(\&#39;MDC-014_effect\&#39;)]&#39;</span>
@@ -3252,12 +3253,12 @@ Set to -1 for unlimited scanning&#39;</span>
 <li><a href="../../azpolicyfactory/pol-deploy-defender-api/">Configure Microsoft Defender for APIs Plan</a></li>
 <li><a href="../../azpolicyfactory/pol-deploy-defender-export-law/">Configure Continuous Export to Log Analytics for Microsoft Defender for Cloud</a></li>
 </ul>
-<p class="source">Source: <a href="https://github.com/Azure/AzPolicyFactory/blob/0e7e5445743767dde7bf13f34f7783cb5dcb2595/policyInitiatives/polset-mdc.json">policyInitiatives/polset-mdc.json</a> in Azure/AzPolicyFactory, under the <a href="../../notices/">MIT licence</a>.</p>
+<p class="source">Source: <a href="https://github.com/Azure/AzPolicyFactory/blob/a6b8607c353fd816d8bd0bf7e6fe0ab7fbb2889a/policyInitiatives/polset-mdc.json">policyInitiatives/polset-mdc.json</a> in Azure/AzPolicyFactory, under the <a href="../../notices/">MIT licence</a>.</p>
 
 </main>
 <footer>
   <div class="wrap">
-    <span>Converted by Bylaw 1.4.0 from AzPolicyFactory at <a href="https://github.com/Azure/AzPolicyFactory/tree/0e7e5445743767dde7bf13f34f7783cb5dcb2595">0e7e544</a>.</span>
+    <span>Converted by Bylaw 1.4.2 from AzPolicyFactory at <a href="https://github.com/Azure/AzPolicyFactory/tree/a6b8607c353fd816d8bd0bf7e6fe0ab7fbb2889a">a6b8607</a>.</span>
     <span><a href="../../notices/">Notices</a> · Bylaw is free and open source under the MIT licence.</span>
   </div>
 </footer>
