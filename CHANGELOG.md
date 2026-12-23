@@ -2,7 +2,7 @@
 
 A `## !Deploy` heading publishes the changes under it to the PowerShell Gallery when they reach `main`, and the build replaces it with the version and date. `## !Deploy 0.2.0` or `## !Deploy 0.2.0-beta` sets the version; without one, the build takes the next patch after the newest published version. See [ADR-0036](docs/adr/0036-release-process.md).
 
-## !Deploy 1.4.2
+## [1.4.2] - 2026-12-23
 
 * Fixes for a key named `count` or `keys`, which PowerShell reads in place of a hashtable's own:
   * `Metadata` with a `count` of 0, on a policy, initiative or parameter, is written. Before, all of the metadata you gave was left out, without a warning.
