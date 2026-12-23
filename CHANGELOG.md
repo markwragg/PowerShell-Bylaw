@@ -2,6 +2,10 @@
 
 A `## !Deploy` heading publishes the changes under it to the PowerShell Gallery when they reach `main`, and the build replaces it with the version and date. `## !Deploy 0.2.0` or `## !Deploy 0.2.0-beta` sets the version; without one, the build takes the next patch after the newest published version. See [ADR-0036](docs/adr/0036-release-process.md).
 
+## Unreleased
+
+* Bylaw works when the current folder is the root of the filesystem, which is where VS Code can start the extension's session on macOS. Before, on macOS and Linux, a build from `/` failed with "The path is empty. (Parameter 'relativeTo')", and on Windows, messages from the root of a drive, such as `C:\`, could show a file's path relative to another folder.
+
 ## [1.4.2] - 2026-12-23
 
 * Fixes for a key named `count` or `keys`, which PowerShell reads in place of a hashtable's own:
