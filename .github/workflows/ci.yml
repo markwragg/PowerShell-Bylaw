@@ -155,8 +155,25 @@ jobs:
         shell: pwsh
         run: ./build/build.ps1 -Task UpdateCoverageBadge
 
-      - name: Publish to the PowerShell Gallery
+      # Again, as the tests take over half an hour, and a merge meanwhile would make the push below
+      # fail once the module is on the Gallery, where a version can't be replaced (ADR-0036).
+      - name: Check main hasn't moved during the tests
         if: steps.tip.outputs.current == 'true'
+        id: still
+        shell: pwsh
+        run: |
+          git fetch --quiet origin main
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          $tip = git rev-parse origin/main
+          if ($tip -eq $env:GITHUB_SHA) {
+            'current=true' | Add-Content -Path $env:GITHUB_OUTPUT
+          } else {
+            "::warning::main moved on to $tip during the tests, so this run publishes and commits nothing. That commit's run does instead."
+            'current=false' | Add-Content -Path $env:GITHUB_OUTPUT
+          }
+
+      - name: Publish to the PowerShell Gallery
+        if: steps.still.outputs.current == 'true'
         id: publish
         shell: pwsh
         env:
@@ -164,7 +181,7 @@ jobs:
         run: ./build/build.ps1 -Task Publish
 
       - name: Commit the badge, changelog and manifest
-        if: steps.tip.outputs.current == 'true'
+        if: steps.still.outputs.current == 'true'
         id: commit
         shell: pwsh
         run: |
@@ -199,7 +216,7 @@ jobs:
 
       # Last, so a wiki problem never holds up a release (ADR-0037).
       - name: Update the wiki
-        if: steps.tip.outputs.current == 'true'
+        if: steps.still.outputs.current == 'true'
         shell: pwsh
         env:
           GH_PAT: ${{ secrets.GH_PAT }}

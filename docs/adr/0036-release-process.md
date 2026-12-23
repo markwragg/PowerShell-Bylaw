@@ -51,7 +51,7 @@ A `release` job runs after the test matrix, on pushes to `main` only. A run star
 
 1. Runs the tests with code coverage (`Test -CI -Coverage`, written to `out/coverage.xml`). Coverage roughly doubles the test time, so pull requests don't measure it.
 2. `UpdateCoverageBadge` sets the shields.io badge in the README to the share of commands covered, rounded down.
-3. `Publish`, as above.
+3. Checks again that its commit is the tip of `main`, then runs `Publish`, as above. If `main` has moved, it publishes and commits nothing, and the newer commit's run releases instead. Amended 2026-12-23: the job checked only at its start, before the tests, so a merge during them put 1.4.1 on the Gallery without its changelog commit or GitHub release.
 4. Commits the README, changelog and manifest to `main` with `[skip ci]`, if any changed. `main` isn't protected, so the job's token can push.
 5. After a publish, creates the release `v<version>` on that commit with `gh`, marked as a prerelease when the version has a label, with the notes and the zipped module attached.
 
@@ -61,7 +61,7 @@ A `release` job runs after the test matrix, on pushes to `main` only. A run star
 * Good, because the published module is the one `Package` built and smoke-tested.
 * Good, because the version check makes a stale or mistyped version fail before anything is published, and so does a heading with nothing under it.
 * Bad, because the job pushes to `main`. If `main` becomes protected, the job needs a token that may bypass the protection.
-* Bad, because if the push fails after a publish, the changelog still has its Deploy heading, and the next build fails the version check until the heading is dated by hand.
+* Bad, because a merge in the seconds between the second check and the push still makes the push fail. If the push fails after a publish, the changelog still has its Deploy heading, and the next build fails the version check until the heading is dated by hand.
 
 ### Confirmation
 
