@@ -1375,7 +1375,7 @@ function ConvertTo-BylawScaffoldLiteral {
     if ($Value -is [string]) { return "'$(ConvertTo-BylawQuotedContent $Value)'" }
     if ($Value -is [ValueType]) { return [string]::Format([System.Globalization.CultureInfo]::InvariantCulture, '{0}', $Value) }
     if ($Value -is [System.Collections.IDictionary]) {
-        if ($Value.Count -eq 0) { return '@{}' }
+        if ($Value.PSBase.Count -eq 0) { return '@{}' }
         $entries = @(foreach ($key in @($Value.PSBase.Keys)) {
                 $name = if ($key -match '^[A-Za-z_][A-Za-z0-9_]*$') { $key } else { "'$(ConvertTo-BylawQuotedContent $key)'" }
                 @{ Name = $name; Value = (ConvertTo-BylawScaffoldLiteral -Value $Value[$key] -Indent ($Indent + 4)) }

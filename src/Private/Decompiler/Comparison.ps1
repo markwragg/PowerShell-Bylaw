@@ -83,7 +83,7 @@ function Compare-BylawDefinition {
                 $metadata = $parameter['metadata']
                 if ($metadata -is [System.Collections.IDictionary]) {
                     Remove-BylawEmptyDisplayText -Dictionary $metadata
-                    if ($metadata.Count -eq 0) {
+                    if ($metadata.PSBase.Count -eq 0) {
                         $parameter.Remove('metadata')
                     }
                 }
@@ -118,7 +118,7 @@ function Compare-BylawDefinition {
                 # without parameters does (ADR-0041). Defender for Cloud's plan policies have one.
                 $deployment = $thenValue['details']['deployment']
                 $deploymentProperties = if ($deployment -is [System.Collections.IDictionary]) { $deployment['properties'] }
-                if ($deploymentProperties -is [System.Collections.IDictionary] -and $deploymentProperties['parameters'] -is [System.Collections.IDictionary] -and $deploymentProperties['parameters'].Count -eq 0) {
+                if ($deploymentProperties -is [System.Collections.IDictionary] -and $deploymentProperties['parameters'] -is [System.Collections.IDictionary] -and $deploymentProperties['parameters'].PSBase.Count -eq 0) {
                     $deploymentProperties.Remove('parameters')
                 }
             }

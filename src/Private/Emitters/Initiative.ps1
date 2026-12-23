@@ -143,7 +143,7 @@ function ConvertTo-BylawPlainJsonInitiativeDocument {
         $properties['description'] = $Initiative.Properties.Description
     }
     $metadata = ConvertTo-BylawMetadataObject -Properties $Initiative.Properties
-    if ($metadata.Count -gt 0) {
+    if ($metadata.PSBase.Count -gt 0) {
         $properties['metadata'] = $metadata
     }
     if ($Initiative.Properties.PolicyVersion) {
@@ -204,7 +204,7 @@ function ConvertTo-BylawInitiativeMemberObject {
     if ($Member.Version) {
         $object['definitionVersion'] = $Member.Version
     }
-    if ($Member.Parameters.Count -gt 0) {
+    if ($Member.Parameters.PSBase.Count -gt 0) {
         $parameters = [ordered]@{}
         foreach ($entry in $Member.Parameters.GetEnumerator()) {
             $parameters[$entry.Key] = [ordered]@{ value = ConvertTo-BylawValueObject -Value $entry.Value -Policy $Initiative }

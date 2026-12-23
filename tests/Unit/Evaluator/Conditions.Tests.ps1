@@ -89,6 +89,13 @@ AfterAll {
 }
 
 Describe 'A field condition' {
+    It 'evaluates and shows a number too large for a decimal' {
+        $large = @{ type = $Storage; name = 'st1'; properties = @{ size = 1e30 } }
+        (Invoke-TestCondition -Json '{ "field": "Microsoft.Storage/storageAccounts/size", "greater": 5 }' -Resource $large).State | Should -Be 'True'
+        InModuleScope Bylaw { Format-BylawEvaluatorValue 1e30 } | Should -Be '1E+30'
+        InModuleScope Bylaw { Format-BylawEvaluatorValue ([decimal] 1.5) } | Should -Be '1.5'
+    }
+
     It '<Field> <Operator> <Value> is <Expected>' -ForEach @(
         @{ Field = 'minimumTlsVersion'; Operator = 'equals'; Value = 'tls1_2'; Expected = 'True' }
         @{ Field = 'minimumTlsVersion'; Operator = 'notEquals'; Value = 'TLS1_2'; Expected = 'False' }

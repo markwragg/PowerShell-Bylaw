@@ -183,7 +183,7 @@ function Kubernetes {
             return
         }
         $node.Values = [ordered]@{}
-        foreach ($key in $spec['Values'].Keys) {
+        foreach ($key in $spec['Values'].PSBase.Keys) {
             $value = ConvertTo-BylawValue -Value $spec['Values'][$key] -Location $location
             if ($null -eq $value) {
                 return

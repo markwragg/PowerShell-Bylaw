@@ -358,7 +358,7 @@ function ConvertTo-BylawIfNotExistsDetailsObject {
             mode     = 'incremental'
             template = $deployment.Template
         }
-        if ($deployment.Parameters.Count -gt 0) {
+        if ($deployment.Parameters.PSBase.Count -gt 0) {
             $parameters = [ordered]@{}
             foreach ($entry in $deployment.Parameters.GetEnumerator()) {
                 $parameters[$entry.Key] = if ($entry.Value -is [BylawKeyVaultSecret]) {

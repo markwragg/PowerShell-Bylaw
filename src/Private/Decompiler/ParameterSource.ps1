@@ -48,7 +48,7 @@ function Test-BylawGeneratedEffectParameter {
     $Spec.JsonName -ceq 'effect' -and $Spec.Type -eq 'String' -and $Spec.HasDefault -and
     $Spec.Default -in $Allowed -and
     ($values -join '|') -ceq ($Allowed -join '|') -and
-    $Spec.DisplayName -ceq 'Effect' -and $Spec.Description -ceq $script:BylawEffectDescription -and $Spec.Metadata.Count -eq 0
+    $Spec.DisplayName -ceq 'Effect' -and $Spec.Description -ceq $script:BylawEffectDescription -and $Spec.Metadata.PSBase.Count -eq 0
 }
 
 function Get-BylawPropertiesSource {
@@ -128,7 +128,7 @@ function Get-BylawParameterSource {
     if ($Spec.NeedsJsonName) {
         $entries['JsonName'] = $Spec.JsonName
     }
-    if ($Spec.Metadata.Count -gt 0) {
+    if ($Spec.Metadata.PSBase.Count -gt 0) {
         $entries['Metadata'] = $Spec.Metadata
     }
     $verbatim = @()

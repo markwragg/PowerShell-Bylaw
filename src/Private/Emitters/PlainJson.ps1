@@ -34,7 +34,7 @@ function ConvertTo-BylawPlainJsonDocument {
         $properties['description'] = $Policy.Properties.Description
     }
     $metadata = ConvertTo-BylawMetadataObject -Properties $Policy.Properties
-    if ($metadata.Count -gt 0) {
+    if ($metadata.PSBase.Count -gt 0) {
         $properties['metadata'] = $metadata
     }
     if ($Policy.Properties.PolicyVersion) {

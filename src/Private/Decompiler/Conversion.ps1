@@ -889,7 +889,7 @@ function Complete-BylawEpacReference {
     $compiled = ConvertFrom-BylawJson -Json $Output
     $outProperties = Get-BylawSourcePropertyBag -Definition $compiled
     $outParameters = Get-BylawDictionaryValue -Dictionary $outProperties -Key 'parameters'
-    if ($outParameters -isnot [System.Collections.IDictionary] -or $outParameters.Count -eq 0) {
+    if ($outParameters -isnot [System.Collections.IDictionary] -or $outParameters.PSBase.Count -eq 0) {
         return [pscustomobject]@{ Reference = $Reference; Added = $added }
     }
     $copy = ConvertFrom-BylawJson -Json (ConvertTo-BylawJson -InputObject $Reference)
