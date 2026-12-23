@@ -5640,7 +5640,7 @@
 <ol>
 <li>Runs the tests with code coverage (<code>Test -CI -Coverage</code>, written to <code>out/coverage.xml</code>). Coverage roughly doubles the test time, so pull requests don't measure it.</li>
 <li><code>UpdateCoverageBadge</code> sets the shields.io badge in the README to the share of commands covered, rounded down.</li>
-<li><code>Publish</code>, as above.</li>
+<li>Checks again that its commit is the tip of <code>main</code>, then runs <code>Publish</code>, as above. If <code>main</code> has moved, it publishes and commits nothing, and the newer commit's run releases instead. Amended 2026-12-23: the job checked only at its start, before the tests, so a merge during them put 1.4.1 on the Gallery without its changelog commit or GitHub release.</li>
 <li>Commits the README, changelog and manifest to <code>main</code> with <code>[skip ci]</code>, if any changed. <code>main</code> isn't protected, so the job's token can push.</li>
 <li>After a publish, creates the release <code>v&lt;version&gt;</code> on that commit with <code>gh</code>, marked as a prerelease when the version has a label, with the notes and the zipped module attached.</li>
 </ol>
@@ -5650,7 +5650,7 @@
 <li>Good, because the published module is the one <code>Package</code> built and smoke-tested.</li>
 <li>Good, because the version check makes a stale or mistyped version fail before anything is published, and so does a heading with nothing under it.</li>
 <li>Bad, because the job pushes to <code>main</code>. If <code>main</code> becomes protected, the job needs a token that may bypass the protection.</li>
-<li>Bad, because if the push fails after a publish, the changelog still has its Deploy heading, and the next build fails the version check until the heading is dated by hand.</li>
+<li>Bad, because a merge in the seconds between the second check and the push still makes the push fail. If the push fails after a publish, the changelog still has its Deploy heading, and the next build fails the version check until the heading is dated by hand.</li>
 </ul>
 <h3 id="confirmation">Confirmation<a class="headerlink" href="#confirmation" title="Permanent link">&para;</a></h3>
 <p><code>tests/Build/Release.Tests.ps1</code> covers the Deploy heading, the version rules, the manifest and changelog edits and the badge, including against the real manifest and README. It also runs the real <code>Invoke-Publish</code>, with the Gallery and the package stood in for, to check that a heading with nothing under it stops before the manifest is changed or anything is published. The first release, <code>0.1.0-alpha</code>, confirms the pipeline end to end.</p>
