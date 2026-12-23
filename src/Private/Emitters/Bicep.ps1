@@ -147,7 +147,7 @@ function Test-BylawBicepEnvironmentHost {
         return $false
     }
     if ($Value -is [System.Collections.IDictionary]) {
-        foreach ($key in $Value.Keys) {
+        foreach ($key in $Value.PSBase.Keys) {
             if ((Test-BylawBicepEnvironmentHost -Value $key) -or (Test-BylawBicepEnvironmentHost -Value $Value[$key])) {
                 return $true
             }
@@ -179,13 +179,13 @@ function ConvertTo-BylawBicepMemberReference {
     $symbols = [System.Collections.Generic.Dictionary[string, string]]::new([System.StringComparer]::OrdinalIgnoreCase)
     $used = [System.Collections.Generic.HashSet[string]]::new([System.StringComparer]::OrdinalIgnoreCase)
     $paths = [System.Collections.Generic.Dictionary[string, string]]::new([System.StringComparer]::OrdinalIgnoreCase)
-    foreach ($key in $MemberPath.Keys) {
+    foreach ($key in $MemberPath.PSBase.Keys) {
         $paths[$key] = $MemberPath[$key]
     }
     $scopeFunction = if ($TargetScope -eq 'subscription') { 'subscriptionResourceId' } else { 'managementGroupResourceId' }
 
     $properties = [ordered]@{}
-    foreach ($key in $Document['properties'].Keys) {
+    foreach ($key in $Document['properties'].PSBase.Keys) {
         $properties[$key] = $Document['properties'][$key]
     }
     $properties['policyDefinitions'] = [object[]] @(foreach ($member in $Document['properties']['policyDefinitions']) {
@@ -209,7 +209,7 @@ function ConvertTo-BylawBicepMemberReference {
                 New-BylawBicepExpression -Text $builder.Append(')').ToString()
             }
             $copy = [ordered]@{}
-            foreach ($memberKey in $member.Keys) {
+            foreach ($memberKey in $member.PSBase.Keys) {
                 if ($memberKey -eq 'policyDefinitionName') {
                     $copy['policyDefinitionId'] = $reference
                 }
@@ -221,7 +221,7 @@ function ConvertTo-BylawBicepMemberReference {
         })
 
     $result = [ordered]@{}
-    foreach ($key in $Document.Keys) {
+    foreach ($key in $Document.PSBase.Keys) {
         $result[$key] = if ($key -eq 'properties') { $properties } else { $Document[$key] }
     }
     [pscustomobject]@{ Document = $result; Modules = $modules.ToArray() }

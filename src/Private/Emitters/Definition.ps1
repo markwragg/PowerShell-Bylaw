@@ -83,7 +83,7 @@ function ConvertTo-BylawParameterObject {
     }
 
     $result = [ordered]@{ type = $Parameter.Type }
-    if ($metadata.Count -gt 0) {
+    if ($metadata.PSBase.Count -gt 0) {
         $result['metadata'] = $metadata
     }
     if ($null -ne $Parameter.AllowedValues -and $Parameter.AllowedValues.Count -gt 0) {
@@ -141,7 +141,7 @@ function Get-BylawDictionaryKey {
     # Keys in emitted order: insertion order for ordered dictionaries, ordinal order otherwise.
     param([AllowNull()] [System.Collections.IDictionary] $Dictionary)
 
-    if ($null -eq $Dictionary -or $Dictionary.Count -eq 0) {
+    if ($null -eq $Dictionary -or $Dictionary.PSBase.Count -eq 0) {
         return
     }
     $keys = [string[]] @($Dictionary.PSBase.Keys)

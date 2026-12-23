@@ -208,7 +208,7 @@ function Test-BylawEvaluatorSameValue {
     param([AllowNull()] [object] $Left, [AllowNull()] [object] $Right)
 
     if ($Left -is [System.Collections.IDictionary] -and $Right -is [System.Collections.IDictionary]) {
-        if ($Left.Count -ne $Right.Count) {
+        if ($Left.PSBase.Count -ne $Right.PSBase.Count) {
             return $false
         }
         foreach ($key in $Left.PSBase.Keys) {

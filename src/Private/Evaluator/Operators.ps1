@@ -145,7 +145,8 @@ function Format-BylawEvaluatorValue {
         'Null' { 'null' }
         'String' { "'" + $Value.Replace("'", "''") + "'" }
         'Boolean' { if ($Value) { 'true' } else { 'false' } }
-        'Number' { ([decimal] $Value).ToString([cultureinfo]::InvariantCulture) }
+        # A double is a number too large for a decimal, such as 1e30.
+        'Number' { $Value.ToString([cultureinfo]::InvariantCulture) }
         default { ConvertTo-Json -InputObject $Value -Depth 10 -Compress }
     }
     if ($text.Length -gt 120) {

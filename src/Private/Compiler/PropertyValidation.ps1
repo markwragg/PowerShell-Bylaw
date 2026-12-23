@@ -117,7 +117,7 @@ function Test-BylawPolicyProperty {
     # Azure limits the whole metadata to 65536 bytes, counting two per character of its JSON, so
     # 32768 characters. Learn's 1024 per property isn't applied, as a sandbox showed (ADR-0016).
     $metadata = if (-not $unserializable) { ConvertTo-BylawMetadataObject -Properties $properties }
-    if ($metadata -and $metadata.Count) {
+    if ($metadata -and $metadata.PSBase.Count) {
         $length = (ConvertTo-Json -InputObject $metadata -Depth 100 -Compress).Length
         if ($length -gt $script:BylawMetadataMaxLength) {
             & $Add 'BYL3007' "Metadata is $length characters as JSON; Azure allows at most $script:BylawMetadataMaxLength (65536 bytes) for the whole metadata." $location
