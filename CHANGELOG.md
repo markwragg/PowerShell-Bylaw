@@ -2,16 +2,19 @@
 
 A `## !Deploy` heading publishes the changes under it to the PowerShell Gallery when they reach `main`, and the build replaces it with the version and date. `## !Deploy 0.2.0` or `## !Deploy 0.2.0-beta` sets the version; without one, the build takes the next patch after the newest published version. See [ADR-0036](docs/adr/0036-release-process.md).
 
-## !Deploy 1.4.1
+## !Deploy 1.4.2
 
-* The bundled aliases and built-in roles are refreshed from Azure as of 2026-12-21: 24 new resource types, such as `Microsoft.CognitiveServices/accounts/attachedAksClusters` and `Microsoft.ResourceGraph/offerings`, and 66 new aliases, such as `Microsoft.App/managedEnvironments/environmentMode` and file shares' `encryption`, so policies on them build without `Update-BylawAliasCache` or `-AllowUnknownAlias`. The EAndM Data User, InfinityDB Contributor, InfinityDB Reader and Storage Blob Metadata Reader roles are added. No alias or role is removed (#279).
-* `Test-Bylaw` prints its diagnostics as a table for each file, under the file's path, so with several files, such as `Get-ChildItem *.json | Test-Bylaw`, you can tell which problem is in which file. Before, one table had no file at all. A line that isn't known, such as for a JSON definition, is blank rather than 0, and `Format-List` shows every property without `*`. The objects are unchanged.
-* BYL3041 (no `Require` block) says, for a policy with a `When`, that `When` isn't inverted: it describes the resources to flag, not the compliant ones. Its help shows how to write such a policy with `Require`, and how to suppress the warning when the policy is as you intend. When it's reported is unchanged.
 * Fixes for a key named `count` or `keys`, which PowerShell reads in place of a hashtable's own:
   * `Metadata` with a `count` of 0, on a policy, initiative or parameter, is written. Before, all of the metadata you gave was left out, without a warning.
   * `Kubernetes -Values` with a value named `keys` keeps every value.
   * `Test-BylawCompliance` no longer says a `Modify` `add` or an `Append` is already in place when the resource has only some of the value's keys and one is named `count`, such as a tag.
 * `Test-BylawCompliance` evaluates a resource with a number too large for a decimal, such as `1e30`, where it failed with a conversion error.
+
+## [1.4.1] - 2026-12-23
+
+* The bundled aliases and built-in roles are refreshed from Azure as of 2026-12-21: 24 new resource types, such as `Microsoft.CognitiveServices/accounts/attachedAksClusters` and `Microsoft.ResourceGraph/offerings`, and 66 new aliases, such as `Microsoft.App/managedEnvironments/environmentMode` and file shares' `encryption`, so policies on them build without `Update-BylawAliasCache` or `-AllowUnknownAlias`. The EAndM Data User, InfinityDB Contributor, InfinityDB Reader and Storage Blob Metadata Reader roles are added. No alias or role is removed (#279).
+* `Test-Bylaw` prints its diagnostics as a table for each file, under the file's path, so with several files, such as `Get-ChildItem *.json | Test-Bylaw`, you can tell which problem is in which file. Before, one table had no file at all. A line that isn't known, such as for a JSON definition, is blank rather than 0, and `Format-List` shows every property without `*`. The objects are unchanged.
+* BYL3041 (no `Require` block) says, for a policy with a `When`, that `When` isn't inverted: it describes the resources to flag, not the compliant ones. Its help shows how to write such a policy with `Require`, and how to suppress the warning when the policy is as you intend. When it's reported is unchanged.
 
 ## [1.4.0] - 2026-12-19
 
