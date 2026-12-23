@@ -96,6 +96,21 @@ Describe 'Summaries' {
             Get-BylawDisplayPath -Path (Get-Location -PSProvider FileSystem).ProviderPath -Folder | Should -Be '.'
         }
     }
+
+    It 'shows a path relative to the root when that is the current folder, as VS Code can start a session there' {
+        InModuleScope Bylaw {
+            $root = [System.IO.Path]::GetPathRoot((Get-Location -PSProvider FileSystem).ProviderPath)
+            $relative = Join-Path 'bylaw-elsewhere' 'a.json'
+            Push-Location -LiteralPath $root
+            try {
+                Get-BylawDisplayPath -Path (Join-Path $root $relative) | Should -Be $relative
+                Get-BylawDisplayPath -Path $root -Folder | Should -Be '.'
+            }
+            finally {
+                Pop-Location
+            }
+        }
+    }
 }
 
 Describe 'BylawSourceLocation' {

@@ -165,7 +165,9 @@ function Get-BylawDisplayPath {
         return '.'
     }
     if ($Path.StartsWith($here + [System.IO.Path]::DirectorySeparatorChar, $comparison)) {
-        return [System.IO.Path]::GetRelativePath($here, $Path)
+        # With its separator back: trimmed, / is empty, which GetRelativePath refuses, and C:\ is C:,
+        # which means the process's current folder on that drive.
+        return [System.IO.Path]::GetRelativePath($here + [System.IO.Path]::DirectorySeparatorChar, $Path)
     }
     $Path
 }
